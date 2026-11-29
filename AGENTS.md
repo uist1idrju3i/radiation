@@ -6,6 +6,7 @@
 
 - このリポジトリは静的 HTML サイトであり、Cloudflare Pages プロジェクト `radiation-moe` から公開されています。オフラインでも動作する自己完結型サイトを目指し、第三者 origin からの読み込みとアプリからの能動的なデータ送信を行わない方針です。
 - 公開対象コンテンツは `docs/` 配下です。現在はビルドシステム、パッケージマネージャー、ローカルテスト基盤はありません。GitHub Actions では workflow の静的検査、CodeQL、dependency review、OpenSSF Scorecard を実行します。
+- `.devin/wiki.json` は DeepWiki で生成するページとノートを指定し、Wiki を日本語で書く方針を伝える設定です。説明対象や注意点を変える場合は、このファイルも同じ Pull Request で更新してください。
 - `vendor/yomiyasu` は日本語推敲スキル yomiyasu の shallow submodule であり、公開対象ではありません。Devin、Claude Code、Codex から使えるよう、`.devin/skills/yomiyasu`、`.claude/skills/yomiyasu`、`.agents/skills/yomiyasu` が `vendor/yomiyasu/skills/yomiyasu` への相対 symlink として配置されています。
 - `main` は本番ブランチです。`main` への merge / push は自動的に本番デプロイを開始し、`https://radiation.moe/`（および本番用の `https://radiation-moe.pages.dev/`）へ反映されます。`www.radiation.moe` と `http://radiation.moe` へのアクセスは `https://radiation.moe/` へ redirect されます。
 - Cloudflare Pages は GitHub 連携で動作し、Pull Request またはブランチへの push ごとに `<hash>.radiation-moe.pages.dev` 形式のプレビューを作成します。ブランチへの push では、ブランチ名を使った `<branch>.radiation-moe.pages.dev` 形式のエイリアス（例: `feature-deepwiki.radiation-moe.pages.dev`）でも同じデプロイを開けます。
@@ -114,6 +115,12 @@ HTML、CSS、JavaScript、画像、リンクを変更した場合はブラウザ
 ```sh
 actionlint
 uvx zizmor@1.33.1 --persona auditor .
+```
+
+`.devin/wiki.json` を変更した場合は JSON 構文を確認します。
+
+```sh
+python3 -m json.tool .devin/wiki.json >/dev/null
 ```
 
 `docs/_headers` を変更した場合はローカルの静的サーバーでは Cloudflare Pages のヘッダが再現されないため、PR のプレビューで実際の応答ヘッダを確認します。将来 `package.json` やビルドスクリプトが追加された場合は、そちらの検証コマンドを優先し、このファイルを更新します。
