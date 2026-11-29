@@ -34,6 +34,9 @@ jobs:
           if git ls-files | grep --extended-regexp --quiet '\.(js|jsx|ts|tsx|mts|cts)$'; then
             languages="${languages},javascript-typescript"
           fi
+          if git ls-files | grep --extended-regexp --quiet '\.py$'; then
+            languages="${languages},python"
+          fi
           echo "languages=${languages}" >> "$GITHUB_OUTPUT"
       - uses: github/codeql-action/init@1bd86f2fdb4b86187fa4059f16f31a3202acc9ea # v4.39.4
         with:

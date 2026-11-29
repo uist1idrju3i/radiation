@@ -22,7 +22,7 @@
       "content": "ローカルの python3 -m http.server では Cloudflare Pages の _headers 処理を再現できません。ヘッダや 404 status の確認は PR プレビューで行います。build 成功、curl の成功、ブラウザ表示、セキュリティヘッダ確認はそれぞれ別の検証として区別してください。"
     },
     {
-      "content": "GitHub Actions はビルドやテストではなく、workflow の静的検査、CodeQL、Dependency Review、OpenSSF Scorecard を実行します。外部 action は full length SHA に固定し、workflow と job の permissions を必要最小限にする設計です。CI 成功をサイトの表示確認や本番公開済みの証拠に読み替えないでください。"
+      "content": "GitHub Actions はビルドやテストではなく、workflow の静的検査、CodeQL、Dependency Review、OpenSSF Scorecard、Dependabot で監視できない固定版の更新確認を実行します。外部 action は full length SHA に固定し、workflow と job の permissions を必要最小限にする設計です。CI 成功をサイトの表示確認や本番公開済みの証拠に読み替えないでください。"
     },
     {
       "content": "依存関係は vendor/yomiyasu の git submodule と GitHub Actions です。Dependabot は月曜日の Asia/Tokyo 09:00 に submodule、09:30 に actions を週次確認し、どちらにも 7 日の cooldown があります。yomiyasu は v3.4.1 の commit 3979c750b5e1fe9892bd47bb354f0fb51d534ff2 に固定されています。"
@@ -338,14 +338,14 @@
     },
     {
       "title": "GitHub Actions全体構成",
-      "purpose": "4 つの workflow の役割、実行契機、permissions の最小化、外部 action の SHA 固定を俯瞰できるようにする。",
+      "purpose": "5 つの workflow の役割、実行契機、permissions の最小化、外部 action の SHA 固定を俯瞰できるようにする。",
       "parent": null,
       "page_notes": [
         {
-          "content": "根拠は .github/workflows/workflow-lint.yml、codeql.yml、dependency-review.yml、scorecard.yml、README.md のセキュリティ検査です。"
+          "content": "根拠は .github/workflows/workflow-lint.yml、codeql.yml、dependency-review.yml、scorecard.yml、pins-check.yml、README.md のセキュリティ検査です。"
         },
         {
-          "content": "Workflow Lint、CodeQL、Dependency Review、OpenSSF Scorecard の目的と実行契機を表で整理してください。これらは静的サイトのビルドやブラウザテストではないことを明記してください。"
+          "content": "Workflow Lint、CodeQL、Dependency Review、OpenSSF Scorecard、固定版の更新確認の目的と実行契機を表で整理してください。これらは静的サイトのビルドやブラウザテストではないことを明記してください。"
         },
         {
           "content": "各 workflow はトップレベル permissions: {} で始め、job ごとに必要な権限だけを付けます。actions/checkout など外部 action は full length SHA に固定され、persist-credentials: false が使われています。"
@@ -385,15 +385,15 @@
       ]
     },
     {
-      "title": "CodeQLによるworkflowとJavaScript解析",
-      "purpose": "CodeQL workflow が対象言語を検出し、workflow と存在する場合の JavaScript / TypeScript を解析する仕組みを説明する。",
+      "title": "CodeQLによるworkflowとソース解析",
+      "purpose": "CodeQL workflow が対象言語を検出し、workflow と存在する場合の JavaScript / TypeScript / Python を解析する仕組みを説明する。",
       "parent": "GitHub Actions全体構成",
       "page_notes": [
         {
           "content": "根拠は .github/workflows/codeql.yml と .github/codeql/codeql-config.yml です。"
         },
         {
-          "content": "Detect languages ステップは常に actions を対象にし、git ls-files で .js、.jsx、.ts、.tsx、.mts、.cts があれば javascript-typescript を追加します。現在は docs/app.js と docs/sw.js があるため、actions と javascript-typescript の両方が対象です。"
+          "content": "Detect languages ステップは常に actions を対象にし、git ls-files で .js、.jsx、.ts、.tsx、.mts、.cts があれば javascript-typescript を追加し、.py があれば python を追加します。現在は docs/app.js、docs/sw.js、.github/scripts/ の Python があるため、actions、javascript-typescript、python が対象です。"
         },
         {
           "content": "CodeQL は build-mode: none、security-and-quality query suite で実行されます。default setup を勧める meta query actions/unnecessary-use-of-advanced-config だけを、advanced setup を使う方針である理由付きで除外しています。"
@@ -445,6 +445,25 @@
         },
         {
           "content": "github-actions には open-pull-requests-limit: 5 と dependencies・github_actions ラベルがあります。Dependabot PR でも upstream の CHANGELOG とリリースノートを確認し、tag または SHA 固定の更新であることを確かめてから merge を判断してください。"
+        },
+        {
+          "content": "Dependabot は manifest や submodule を監視できますが、workflow 内の ACTIONLINT_VERSION、zizmor の version 入力、runner label は監視できません。これらは固定版の更新確認 workflow が週次で tracking issue へ反映します。"
+        }
+      ]
+    },
+    {
+      "title": "固定版の更新確認とtracking issue",
+      "purpose": "Dependabot で監視できない固定版を週次で確認し、更新や監視失敗を tracking issue へ反映する仕組みを説明する。",
+      "parent": "GitHub Actions全体構成",
+      "page_notes": [
+        {
+          "content": "根拠は .github/workflows/pins-check.yml、.github/scripts/check-pins.py、.github/scripts/tracking-issue.py、README.md のセキュリティ検査です。"
+        },
+        {
+          "content": "check-pins.py は actionlint、zizmor、GitHub-hosted runner label、Node.js LTS を確認します。Node.js は現在未使用のため参考情報で、workflow で Node script を使う場合は .node-version などで固定する方針です。"
+        },
+        {
+          "content": "更新がある場合も scheduled job を失敗させず、tracking issue を作成または更新します。監視自体が失敗した場合だけ job を失敗させ、tracking issue へ失敗を記録します。workflow concurrency で tracking issue の同時更新を防いでいます。"
         }
       ]
     },

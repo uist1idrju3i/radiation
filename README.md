@@ -14,7 +14,8 @@
 | `.agents/skills/`、`.claude/skills/`、`.devin/skills/` | yomiyasu スキル本体への symlink を置くディレクトリ |
 | `.devin/wiki.json` | DeepWiki で生成するページとノートを指定し、Wiki を日本語で書く方針を伝える設定 |
 | `.github/dependabot.yml` | Dependabot が yomiyasu submodule と GitHub Actions の更新を週次で確認する設定 |
-| `.github/workflows/` | workflow の静的検査、CodeQL、dependency review、OpenSSF Scorecard の workflow |
+| `.github/workflows/` | workflow の静的検査、CodeQL、dependency review、OpenSSF Scorecard、固定版の更新確認の workflow |
+| `.github/scripts/` | Dependabot で監視できない固定版を確認し、tracking issue へ結果を反映するスクリプト |
 | `docs/_headers` | Cloudflare Pages が配信時に付けるセキュリティ系レスポンスヘッダ |
 | `docs/404.html` | 存在しないパスを HTTP 404 で返すためのページ |
 | `docs/app.js` | service worker を登録するスクリプト |
@@ -45,7 +46,7 @@ Devin と Claude Code では `/yomiyasu` で呼べます。Codex では upstream
 
 yomiyasu は nanaism によって公開されている MIT License のソフトウェアです。同梱の Unicode 由来データは Unicode License V3 に従います。著作権・許諾通知は `vendor/yomiyasu/LICENSE` と `vendor/yomiyasu/UNICODE-LICENSE.txt` を参照してください。
 
-submodule の更新は `.github/dependabot.yml` の設定により Dependabot が週次で確認し、tag リリースへの更新 Pull Request を作成します。GitHub Actions の更新も週次で確認します。公開直後のリリースをすぐ採用しないように、どちらにも 7 日の cooldown を設定しています。
+submodule の更新は `.github/dependabot.yml` の設定により Dependabot が週次で確認し、tag リリースへの更新 Pull Request を作成します。GitHub Actions の更新も週次で確認します。公開直後のリリースをすぐ採用しないように、どちらにも 7 日の cooldown を設定しています。Dependabot が扱えない固定値は、週次の `固定版の更新確認` workflow が tracking issue で報告します。
 
 ## 公開環境
 
@@ -64,8 +65,9 @@ GitHub Actionsでは対象ごとに次の検査を実行します。
 | workflow | 実行時期 | 内容 |
 | --- | --- | --- |
 | `Workflow Lint` | Pull Requestと`main`へのpush | actionlint で workflow の構文を検査し、zizmor で GitHub Actions の権限や参照の固定を監査します |
-| `CodeQL` | Pull Requestと`main`へのpush、週次 | workflow と、存在する場合は JavaScript / TypeScript を CodeQL で解析します |
+| `CodeQL` | Pull Requestと`main`へのpush、週次 | workflow と、存在する場合は JavaScript / TypeScript / Python を CodeQL で解析します |
 | `Dependency Review` | Pull Request | 追加・更新される依存に既知の脆弱性がないか確認します |
+| `固定版の更新確認` | 週次と手動実行 | Dependabot で監視できない actionlint、zizmor、runner label、Node.js LTS の固定状態を確認し、tracking issue へ結果を反映します |
 
 `main`へのpushと週次では、OpenSSF Scorecardも実行し、結果をGitHub code scanningとOpenSSFの公開APIへ登録します。すべての外部actionはfull length SHAに固定し、workflowとjobの権限は必要最小限にします。
 
