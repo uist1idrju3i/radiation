@@ -102,10 +102,10 @@
       "parent": "プロジェクト概要と現在の公開状態",
       "page_notes": [
         {
-          "content": "根拠は README.md のリポジトリ構成、AGENTS.md、.gitmodules、.gitignore、.github/CODEOWNERS です。"
+          "content": "根拠は README.md のリポジトリ構成、AGENTS.md、.gitmodules、.gitignore、.github/CODEOWNERS、.devin/wiki.json です。"
         },
         {
-          "content": "docs/ は公開対象、vendor/yomiyasu は公開対象外の submodule、.agents/skills/・.claude/skills/・.devin/skills/ は symlink、.github/ は CI と依存更新の設定です。SECURITY.md と LICENSE の役割も分けてください。"
+          "content": "docs/ は公開対象、vendor/yomiyasu は公開対象外の submodule、.agents/skills/・.claude/skills/・.devin/skills/ は symlink、.devin/wiki.json は DeepWiki 設定、.github/ は CI と依存更新の設定です。SECURITY.md と LICENSE の役割も分けてください。"
         },
         {
           "content": ".yomiyasu/ は推敲記録を含むため .gitignore 済みで、コミットや公開をしません。機密情報を含む可能性のある状態ファイルと公開コンテンツの違いを明確にしてください。"
@@ -169,7 +169,7 @@
           "content": "根拠は docs/_headers、README.md のセキュリティ検査、AGENTS.md のヘッダ確認手順です。"
         },
         {
-          "content": "先頭の /* ブロックが全パスに適用するセキュリティ系ヘッダで、後半の https://:project.pages.dev/* と https://:version.:project.pages.dev/* が Pages プレビューへ X-Robots-Tag: noindex を付けることを示してください。"
+          "content": "先頭の /* ブロックが全パスに適用するセキュリティ系ヘッダです。後半の https://:project.pages.dev/* は radiation-moe.pages.dev 側の本番ホストを含むプロジェクトドメイン、https://:version.:project.pages.dev/* はコミットごとのプレビューホストへ X-Robots-Tag: noindex を付けることを示してください。"
         },
         {
           "content": "_headers は Cloudflare Pages が配信時に処理する設定で、ローカル静的サーバーでは再現されません。HSTS はこのファイルになく、リポジトリ外の Cloudflare 側設定によるものとして区別してください。"
@@ -329,7 +329,7 @@
           "content": "根拠は AGENTS.md のプレビューを確認してから merge する節とトラブルシューティングです。"
         },
         {
-          "content": "curl -fsSI と curl -fsS で HTTP 応答を確認し、HTML、CSS、JavaScript、画像を変更した場合はブラウザで見た目、リンク、console error も確認します。curl の成功だけで視覚確認済みとしないでください。"
+          "content": "curl -fsSI と curl -fsS で HTTP 応答を確認し、変更内容にかかわらずブラウザでプレビューを開きます。HTML、CSS、JavaScript、画像を変更した場合は、見た目、リンク、console error も確認します。curl の成功だけで視覚確認済みとしないでください。"
         },
         {
           "content": "プレビューがログイン画面へ redirect した場合は Cloudflare Access などの設定変更を疑い、merge せずユーザーへ確認します。プレビューに問題がなくても、merge の明示指示がなければ PR で停止するルールを示してください。"
@@ -396,7 +396,7 @@
           "content": "Detect languages ステップは常に actions を対象にし、git ls-files で .js、.jsx、.ts、.tsx、.mts、.cts があれば javascript-typescript を追加します。現在のサイトに JS がなくても workflow は解析されることを示してください。"
         },
         {
-          "content": "CodeQL は build-mode: none、security-and-quality query suite で実行されます。advanced setup を勧める meta query actions/unnecessary-use-of-advanced-config だけを理由付きで除外しています。"
+          "content": "CodeQL は build-mode: none、security-and-quality query suite で実行されます。default setup を勧める meta query actions/unnecessary-use-of-advanced-config だけを、advanced setup を使う方針である理由付きで除外しています。"
         }
       ]
     },
@@ -508,7 +508,7 @@
           "content": "main へ直接 commit / push せず、最新 main から作業ブランチを作ります。コミットメッセージ、PR タイトル、PR 本文は日本語で書き、プレビュー確認後でも merge の明示指示がなければ PR で停止します。"
         },
         {
-          "content": "ローカルでは python3 -m http.server 4173 --directory docs と curl で最低限を確認し、workflow 変更時は actionlint と zizmor を実行します。ユーザーの未コミット変更を巻き込まないことも重要なルールです。"
+          "content": "公開コンテンツを変更した場合はローカルで python3 -m http.server 4173 --directory docs と curl を使って最低限を確認します。workflow または Dependabot 設定を変更した場合は actionlint と zizmor を実行します。ユーザーの未コミット変更を巻き込まないことも重要なルールです。"
         }
       ]
     }
