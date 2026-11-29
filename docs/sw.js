@@ -49,6 +49,10 @@ async function networkFirst(request) {
       return cached;
     }
     if (request.mode === 'navigate') {
+      const cachedNavigation = await cache.match(request, { ignoreSearch: true });
+      if (cachedNavigation) {
+        return cachedNavigation;
+      }
       const offlinePage = await cache.match('/404.html');
       if (offlinePage) {
         const headers = new Headers();
