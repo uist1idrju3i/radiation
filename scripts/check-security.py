@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Validate static security invariants for the radiation site."""
 
+import json
 from pathlib import Path
 import re
 import sys
@@ -49,20 +50,22 @@ for api in ('fetch(', 'XMLHttpRequest', 'WebSocket', 'sendBeacon', 'EventSource'
         fail(f'docs/app.js に通信 API があります: {api}')
 
 
-# npm の direct dependency は exact version で固定し、package.json と lockfile の不一致を防ぐ。
-import json
+# browser E2E が使う npm / Node 設定を必須にし、direct dependency は exact version で固定する。
 package_json = ROOT / 'package.json'
 package_lock = ROOT / 'package-lock.json'
-if package_json.exists() or package_lock.exists():
-    if not package_json.exists() or not package_lock.exists():
-        fail('package.json と package-lock.json は両方必要です')
-    else:
-        package_data = json.loads(package_json.read_text(encoding='utf-8'))
-        lock_data = json.loads(package_lock.read_text(encoding='utf-8'))
-        dependencies = package_data.get('devDependencies', {})
-        lock_root = lock_data.get('packages', {}).get('', {})
-        if dependencies != lock_root.get('devDependencies', {}):
-            fail('package.json と package-lock.json の direct dependency が一致しません')
+node_version = ROOT / '.node-version'
+for required_file in (package_json, package_lock, node_version):
+    if not required_file.exists():
+        fail(f'browser E2E に必要なファイルがありません: {required_file.relative_to(ROOT)}')
+
+if package_json.exists() and package_lock.exists():
+    package_data = json.loads(package_json.read_text(encoding='utf-8'))
+    lock_data = json.loads(package_lock.read_text(encoding='utf-8'))
+    lock_root = lock_data.get('packages', {}).get('', {})
+    for section in ('dependencies', 'devDependencies'):
+        dependencies = package_data.get(section, {})
+        if dependencies != lock_root.get(section, {}):
+            fail(f'package.json と package-lock.json の {section} が一致しません')
         for name, spec in dependencies.items():
             if spec.startswith(('^', '~')):
                 fail(f'npm dependency は exact version にしてください: {name}')
@@ -70,7 +73,6 @@ if package_json.exists() or package_lock.exists():
             if locked.get('version') != spec:
                 fail(f'npm dependency の lockfile version が一致しません: {name}')
 
-node_version = ROOT / '.node-version'
 if node_version.exists() and not re.fullmatch(r'\d+\.\d+\.\d+', node_version.read_text(encoding='utf-8').strip()):
     fail('.node-version は major.minor.patch 形式で固定してください')
 
@@ -82,7 +84,6 @@ manifest = ROOT / 'docs/asset-manifest.json'
 if not manifest.exists():
     fail('docs/asset-manifest.json がありません')
 else:
-    import json
     data = json.loads(manifest.read_text(encoding='utf-8'))
     sw_version = re.search(r'assetManifestVersion\s*=\s*(\d+)', sw)
     manifest_version = data.get('version')
