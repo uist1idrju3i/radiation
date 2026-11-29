@@ -4,7 +4,7 @@
       "content": "radiation は Cloudflare Pages プロジェクト radiation-moe から公開する静的 HTML サイトです。現在はビルドシステム、パッケージマネージャー、ローカルテスト基盤がなく、docs/ 配下をそのまま配信します。公開中のトップページは最小限の placeholder であり、機能が豊富なアプリケーションのように説明しないでください。"
     },
     {
-      "content": "Wiki の本文と見出しは日本語で書いてください。コード、コマンド、ファイル名、HTTP ヘッダ名、workflow 名、job 名、GitHub Actions の識別子は英語のままにします。説明の近くに、その説明を裏付けるファイルや行へのソースリンクを付けてください。"
+      "content": "Wiki の本文と見出しは日本語で書いてください。コード、コマンド、ファイル名、HTTP ヘッダ名、workflow 名、job 名、GitHub Actions の識別子は英語のままにします。説明の近くに、その説明を裏付けるファイルや行へのソースリンクを付けてください。pages に指定した 30 ページだけを作成し、指定外のページを追加しないでください。parent は独立した子ページの階層であり、親ページ内の節へ統合しないでください。"
     },
     {
       "content": "現行の main ブランチにあるファイルを根拠にしてください。README.md と AGENTS.md は運用ルール、docs/ は公開コンテンツ、.github/ は CI と依存更新、vendor/yomiyasu は外部スキル、.devin/wiki.json はこの Wiki の設定を示します。未 merge のブランチや過去の Wiki の記述を現在の実装として扱わないでください。"
@@ -113,22 +113,6 @@
       ]
     },
     {
-      "title": "service workerによるオフライン動作",
-      "purpose": "docs/app.js による登録、docs/sw.js の cache 対象、network-first の取得、offline 時の fallback を説明する。",
-      "parent": "オフライン自己完結サイト方針",
-      "page_notes": [
-        {
-          "content": "根拠は docs/app.js、docs/sw.js、docs/index.html、docs/_headers、README.md、AGENTS.md です。"
-        },
-        {
-          "content": "docs/app.js は serviceWorker 対応 browser で load 後に /sw.js を登録し、失敗時は console.warn に記録します。docs/sw.js は install 時に /、/index.html、/404.html、/app.js を radiation-static-v1 cache へ入れ、activate 時に古い cache を消して clients.claim() します。"
-        },
-        {
-          "content": "fetch は同一 origin の GET だけを network-first で扱い、HTTP error status を含む response はそのまま返します。response.ok のときだけ cache へ保存し、cache 書き込みに失敗しても network response を返します。fetch が例外で失敗した場合だけ cache.match(request)、navigate では ignoreSearch 付き cache、保存済み /404.html の順に探し、どれもなければ元の error を再送出します。"
-        }
-      ]
-    },
-    {
       "title": "オフライン自己完結サイト方針",
       "purpose": "第三者 origin に依存しない静的サイトを目指す方針、現状の実装範囲、将来の変更で守るべき制約を説明する。",
       "parent": null,
@@ -141,6 +125,22 @@
         },
         {
           "content": "docs/app.js と docs/sw.js による offline cache は実装済みです。ただし network-first であり、最初に取得して cache された範囲が offline で使える基盤です。将来追加される資産まで自動的に offline 対応済みとは書かないでください。"
+        }
+      ]
+    },
+    {
+      "title": "service workerによるオフライン動作",
+      "purpose": "docs/app.js による登録、docs/sw.js の cache 対象、network-first の取得、offline 時の fallback を説明する。",
+      "parent": "オフライン自己完結サイト方針",
+      "page_notes": [
+        {
+          "content": "根拠は docs/app.js、docs/sw.js、docs/index.html、docs/_headers、README.md、AGENTS.md です。"
+        },
+        {
+          "content": "docs/app.js は serviceWorker 対応 browser で load 後に /sw.js を登録し、失敗時は console.warn に記録します。docs/sw.js は install 時に /、/index.html、/404.html、/app.js を radiation-static-v1 cache へ入れ、activate 時に古い cache を消して clients.claim() します。"
+        },
+        {
+          "content": "fetch は同一 origin の GET だけを network-first で扱い、HTTP error status を含む response はそのまま返します。response.ok のときだけ cache へ保存し、cache 書き込みに失敗しても network response を返します。fetch が例外で失敗した場合だけ cache.match(request)、navigate では ignoreSearch 付き cache、保存済み /404.html の順に探し、どれもなければ元の error を再送出します。"
         }
       ]
     },
@@ -470,7 +470,7 @@
       "parent": "yomiyasu submoduleと固定更新",
       "page_notes": [
         {
-          "content": "根拠は README.md の symlink 表、AGENTS.md の配置と初期化、.devin/skills/yomiyasu、.claude/skills/yomiyasu、.agents/skills/yomiyasu です。"
+          "content": "根拠は README.md の symlink 表、AGENTS.md の配置と初期化、.devin/skills/yomiyasu、.claude/skills/yomiyasu、.agents/skills/yomiyasu です。このページは親ページ内の節ではなく、独立した子ページとして作成してください。"
         },
         {
           "content": "3 つの symlink はいずれも vendor/yomiyasu/skills/yomiyasu への相対 symlink で、実体コピーではありません。clone 直後や symlink が壊れた場合は git submodule update --init --depth 1 vendor/yomiyasu を実行します。"
