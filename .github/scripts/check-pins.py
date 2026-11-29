@@ -10,6 +10,7 @@ import re
 import sys
 from pathlib import Path
 from urllib.error import URLError
+from urllib.parse import urlsplit
 from urllib.request import Request, urlopen
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -19,7 +20,7 @@ USER_AGENT = "radiation-pins-check"
 def fetch(url: str) -> str:
     headers = {"User-Agent": USER_AGENT, "Accept": "application/json"}
     token = os.environ.get("GH_TOKEN") or os.environ.get("GITHUB_TOKEN")
-    if token and "api.github.com" in url:
+    if token and urlsplit(url).hostname == "api.github.com":
         headers["Authorization"] = f"Bearer {token}"
     request = Request(url, headers=headers)
     with urlopen(request, timeout=20) as response:
