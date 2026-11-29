@@ -197,7 +197,7 @@ def upstream(report_path: Path, root: Path) -> int:
         rows.append(("Node.js LTS", pin, latest, status, source))
     except (OSError, URLError, ValueError) as exc:
         print(f"Node.js: upstream check unavailable: {exc}", file=sys.stderr)
-        rows.append(("Node.js LTS", pin, "確認できず", "確認できず", source))
+        rows.append(("Node.js LTS", pin, "確認できず", "参考", source))
 
     informational = {"最新", "参考"}
     if any(row[3] == "確認できず" for row in rows):
