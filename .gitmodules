@@ -1,0 +1,4 @@
+[submodule "vendor/yomiyasu"]
+	path = vendor/yomiyasu
+	url = https://github.com/nanaism/yomiyasu
+	shallow = true

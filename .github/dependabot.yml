@@ -1,0 +1,9 @@
+version: 2
+updates:
+  # Check the yomiyasu git submodule for new tagged releases
+  - package-ecosystem: "gitsubmodule"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    allow:
+      - dependency-name: "vendor/yomiyasu"

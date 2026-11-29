@@ -1,0 +1,5 @@
+# yomiyasu の検査が書き込むローカルの状態
+.yomiyasu/
+
+# macOS のメタデータ
+.DS_Store
