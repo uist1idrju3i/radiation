@@ -3,6 +3,7 @@
 const cacheName = 'radiation-static-v2';
 const cachePrefix = 'radiation-static-';
 const cacheLimit = 50;
+const assetManifestVersion = 1;
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -11,6 +12,9 @@ self.addEventListener('install', (event) => {
       .then(async (cache) => {
         const response = await fetch('/asset-manifest.json');
         const manifest = await response.json();
+        if (manifest.version !== assetManifestVersion) {
+          throw new Error('asset manifest version mismatch');
+        }
         await cache.addAll(manifest.precache);
       })
       .then(() => self.skipWaiting()),

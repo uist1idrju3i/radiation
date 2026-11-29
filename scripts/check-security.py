@@ -38,7 +38,7 @@ if "connect-src 'self'" in (page_csp.group(1) if page_csp else ''):
 for path in (ROOT / 'docs').rglob('*'):
     if not path.is_file() or path.name == '_headers':
         continue
-    text = path.read_text(encoding='utf-8')
+    text = path.read_bytes().decode('utf-8', errors='ignore')
     for url in re.findall(r'https?://[^\s"\'<>)]+' , text):
         if not url.startswith(('https://radiation.moe', 'https://radiation-moe.pages.dev')):
             fail(f'外部 origin reference があります: {path.relative_to(ROOT)} -> {url}')
@@ -58,6 +58,9 @@ if not manifest.exists():
 else:
     import json
     data = json.loads(manifest.read_text(encoding='utf-8'))
+    sw_version = re.search(r'assetManifestVersion\s*=\s*(\d+)', sw)
+    if not sw_version or int(sw_version.group(1)) != data.get('version'):
+        fail('asset manifest version と docs/sw.js の assetManifestVersion が一致しません')
     for asset in data.get('precache', []):
         if asset in ('/', '/index.html'):
             target = ROOT / 'docs/index.html'

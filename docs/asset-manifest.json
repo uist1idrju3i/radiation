@@ -1,3 +1,10 @@
 {
-  "precache": ["/", "/index.html", "/404.html", "/app.js"]
+  "version": 1,
+  "precache": [
+    "/asset-manifest.json",
+    "/",
+    "/index.html",
+    "/404.html",
+    "/app.js"
+  ]
 }
