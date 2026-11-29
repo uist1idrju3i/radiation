@@ -5,12 +5,12 @@
 ## プロジェクト概要
 
 - このリポジトリは静的 HTML サイトであり、Cloudflare Pages プロジェクト `radiation-moe` から公開されています。
-- 公開対象コンテンツは `docs/` 配下です。現在はビルドシステム、パッケージマネージャー、GitHub Actions、ローカルテスト基盤はありません。
+- 公開対象コンテンツは `docs/` 配下です。現在はビルドシステム、パッケージマネージャー、ローカルテスト基盤はありません。GitHub Actions では workflow の静的検査、CodeQL、dependency review、OpenSSF Scorecard を実行します。
 - `vendor/yomiyasu` は日本語推敲スキル yomiyasu の shallow submodule であり、公開対象ではありません。Devin、Claude Code、Codex から使えるよう、`.devin/skills/yomiyasu`、`.claude/skills/yomiyasu`、`.agents/skills/yomiyasu` が `vendor/yomiyasu/skills/yomiyasu` への相対 symlink として配置されています。
 - `main` は本番ブランチです。`main` への merge / push は自動的に本番デプロイを開始し、`https://radiation.moe/`（および本番用の `https://radiation-moe.pages.dev/`）へ反映されます。`www.radiation.moe` と `http://radiation.moe` へのアクセスは `https://radiation.moe/` へ redirect されます。
 - Cloudflare Pages は GitHub 連携で動作し、Pull Request またはブランチへの push ごとに `<hash>.radiation-moe.pages.dev` 形式のプレビューを作成します。ブランチへの push では、ブランチ名を使った `<branch>.radiation-moe.pages.dev` 形式のエイリアス（例: `feature-deepwiki.radiation-moe.pages.dev`）でも同じデプロイを開けます。
 - プレビューを含むすべてのデプロイは認証なしで公開されており、Cloudflare Access は設定されていません。URL を知っていれば誰でも閲覧できます。プレビューのレスポンスには `X-Robots-Tag: noindex` が付き、検索エンジンへの登録は抑制されます。
-- リポジトリに `_headers`、`_redirects`、Wrangler などの設定ファイルはありません。`radiation.moe` に付く HSTS などのセキュリティ系レスポンスヘッダはリポジトリ外の Cloudflare 側の設定によるもので、`pages.dev` のドメインには付きません。
+- `docs/_headers` は Cloudflare Pages が配信時に付けるセキュリティ系レスポンスヘッダを定義します。`_redirects` と Wrangler の設定ファイルはありません。`radiation.moe` に付く HSTS はリポジトリ外の Cloudflare 側の設定によるものです。`docs/_headers` にないヘッダや HSTS を変更するときは、Cloudflare 側の設定と重複しないかを必ず確認します。
 - 存在しないパスへのアクセスは 404 ではなく、`docs/index.html` の内容が HTTP 200 で返ります（Cloudflare Pages の index.html フォールバック）。ファイルが配信されているかは、ステータスコードではなく content-type と本文で確認してください。
 
 ## 絶対に守ること
@@ -22,6 +22,7 @@
 5. 秘密情報を commit しない。API token、service token、Cookie、メール認証コードなどをファイルやログへ残さない。
 6. ユーザーの未コミット変更を巻き込まない。作業前に `git status` を確認し、無関係な変更は上書きせず、コミットにも含めない。
 7. ユーザーの明確な指示なく `main` への merge を実行しない。プレビュー確認と CI の成功後でも、`gh pr merge`、GitHub UI、手動 merge、fast-forward merge の方法を問わず、merge の明示指示があるまでは Pull Request で停止する。PR 作成だけを指示された場合は、必ず PR 作成までで停止する。
+8. workflow の権限を緩めない。外部 action は full length SHA に固定し、`GITHUB_TOKEN` の権限は workflow と job で必要最小限にする。zizmor、actionlint、CodeQL、dependency review、OpenSSF Scorecard の検査を無効化したり、警告を理由なく無視したりしない。
 
 ## yomiyasu スキルの運用
 
@@ -63,7 +64,7 @@
   ```
 
 - yomiyasu の検査状態 `.yomiyasu/` には原稿の写しと検査記録が残ります。機密情報を含む文章を推敲した場合もあるため、コミットしたり公開したりしないでください。
-- `.github/dependabot.yml` の `gitsubmodule` 設定で、Dependabot が `vendor/yomiyasu` の更新を週次で確認し、semver tag のリリースへ更新する Pull Request を作成します。Dependabot の PR が来た場合も、上記のとおり upstream の CHANGELOG とリリースノートを確認し、tag 単位の更新であることを確かめてから merge を判断してください。
+- `.github/dependabot.yml` の `gitsubmodule` 設定で、Dependabot が `vendor/yomiyasu` の更新を週次で確認し、semver tag のリリースへ更新する Pull Request を作成します。`github-actions` 設定でも action の更新を週次で確認します。どちらにも 7 日の cooldown を設定し、公開直後のリリースをすぐ採用しないようにしています。Dependabot の PR が来た場合も、upstream の CHANGELOG とリリースノートを確認し、tag または SHA 固定の更新であることを確かめてから merge を判断してください。
 
 ## 標準ワークフロー
 
@@ -107,7 +108,14 @@ python3 -m http.server 4173 --directory docs
 curl -fsSI http://127.0.0.1:4173/
 ```
 
-HTML、CSS、JavaScript、画像、リンクを変更した場合はブラウザでも見た目を確認します。将来 `package.json` やビルドスクリプトが追加された場合は、そちらの検証コマンドを優先し、このファイルを更新します。
+HTML、CSS、JavaScript、画像、リンクを変更した場合はブラウザでも見た目を確認します。workflow または Dependabot 設定を変更した場合は、actionlint と zizmor で検査します。
+
+```sh
+actionlint
+uvx zizmor@1.33.1 --persona auditor .
+```
+
+`docs/_headers` を変更した場合はローカルの静的サーバーでは Cloudflare Pages のヘッダが再現されないため、PR のプレビューで実際の応答ヘッダを確認します。将来 `package.json` やビルドスクリプトが追加された場合は、そちらの検証コマンドを優先し、このファイルを更新します。
 
 ### 4. Pull Request を作る
 
@@ -158,6 +166,7 @@ curl -fsS "<プレビューURL>/" | head
 - プレビューが PR の最新コミットに対応しており、HTTP 200 で表示される
 - 変更したコンテンツが意図どおり表示される
 - リンク、画像、CSS、JavaScript が正しく読み込まれる
+- `docs/_headers` を変更した場合は `Content-Security-Policy`、`Permissions-Policy`、`Cross-Origin-Opener-Policy`、`Cross-Origin-Resource-Policy` が応答に含まれ、Cloudflare 側が返す `X-Content-Type-Options` と `Referrer-Policy` が重複していない
 - 日本語の文字化け、レイアウト崩れ、ブラウザ console error がない
 - 本番ドメインではなく、必ずプレビュードメインで確認している
 

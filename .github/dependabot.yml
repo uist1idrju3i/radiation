@@ -1,9 +1,27 @@
 version: 2
 updates:
-  # Check the yomiyasu git submodule for new tagged releases
+  # yomiyasu git submodule の新しい tag リリースを確認する
   - package-ecosystem: "gitsubmodule"
     directory: "/"
     schedule:
       interval: "weekly"
+      day: "monday"
+      time: "09:00"
+      timezone: "Asia/Tokyo"
+    cooldown:
+      default-days: 7
     allow:
       - dependency-name: "vendor/yomiyasu"
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "09:30"
+      timezone: "Asia/Tokyo"
+    cooldown:
+      default-days: 7
+    open-pull-requests-limit: 5
+    labels:
+      - "dependencies"
+      - "github_actions"
