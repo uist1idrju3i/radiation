@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Validate static security invariants for the radiation site."""
 
+import hashlib
+from html.parser import HTMLParser
 import json
 from pathlib import Path
 import re
@@ -36,11 +38,47 @@ if not sw_match or "connect-src 'self'" not in sw_match.group(0):
 if "connect-src 'self'" in (page_csp.group(1) if page_csp else ''):
     fail('ページ本体の CSP が connect-src \'self\' を許可しています')
 
+class IndexNavigation(HTMLParser):
+    allowed_urls = {
+        'https://github.com/uist1idrju3i/radiation',
+        'https://deepwiki.com/uist1idrju3i/radiation',
+    }
+
+    def __init__(self, text):
+        super().__init__()
+        self.line_offsets = [0, *(match.end() for match in re.finditer('\n', text))]
+        self.url_offsets = set()
+        self.feed(text)
+        self.close()
+
+    def handle_starttag(self, tag, attrs):
+        if tag != 'a' or len(attrs) != 1 or attrs[0][0] != 'href':
+            return
+        url = attrs[0][1]
+        if url not in self.allowed_urls or self.get_starttag_text() != f'<a href="{url}">':
+            return
+        line, column = self.getpos()
+        self.url_offsets.add(self.line_offsets[line - 1] + column + len('<a href="'))
+
+
+# AI 生成の来歴を示す C2PA メタデータ内の URL は、読み込まれない。内容を変えたら hash を見直す。
+c2pa_exempt = {
+    ROOT / 'docs/social-preview-source.png': 'dca0158d19278c3ccdc0c689e5a5290c2e5a4f4d09de9e4ef43d35fe40db24e3',
+}
+
 for path in (ROOT / 'docs').rglob('*'):
     if not path.is_file() or path.name == '_headers':
         continue
+    if path in c2pa_exempt:
+        if hashlib.sha256(path.read_bytes()).hexdigest() != c2pa_exempt[path]:
+            fail(f'C2PA 例外の hash が一致しません: {path.relative_to(ROOT)}')
+        continue
     text = path.read_bytes().decode('utf-8', errors='ignore')
-    for url in re.findall(r'https?://[^\s"\'<>)]+' , text):
+    navigation_offsets = IndexNavigation(text).url_offsets if path == ROOT / 'docs/index.html' else set()
+    for match in re.finditer(r'https?://[^\s"\'<>)]+' , text):
+        if match.start() in navigation_offsets:
+            continue
+        url = match.group()
         if not url.startswith(('https://radiation.moe', 'https://radiation-moe.pages.dev')):
             fail(f'外部 origin reference があります: {path.relative_to(ROOT)} -> {url}')
 

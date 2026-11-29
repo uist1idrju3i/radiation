@@ -20,9 +20,14 @@
 | `package.json`、`package-lock.json` | 本番 browser E2E に使う `playwright-core` を固定する npm 設定 |
 | `.node-version` | 本番 browser E2E に使う Node.js の固定版 |
 | `docs/_headers` | Cloudflare Pages が配信時に付けるセキュリティ系レスポンスヘッダ |
+| `docs/index.html` | 画像と GitHub・DeepWiki へのリンクを表示するトップページ |
+| `docs/style.css` | トップページのレイアウトと配色を定義するスタイルシート |
 | `docs/404.html` | 存在しないパスを HTTP 404 で返すためのページ |
 | `docs/app.js` | service worker を登録するスクリプト |
 | `docs/asset-manifest.json` | service worker が事前 cache する asset と manifest version を定義するファイル |
+| `docs/social-preview-jpegli.jpg` | 元画像にブラッグピークの曲線を重ね、共有用に切り抜いた JPEG |
+| `docs/social-preview-source.png` | 保管用の元画像（AI 生成を示す C2PA メタデータを保持） |
+| `docs/social-preview-cwebp.webp`、`docs/social-preview-zopflipng.png` | 同じ曲線を重ねた画像を元の寸法で保存した WebP と PNG。どちらも可逆圧縮で、WebP 非対応ブラウザでは PNG を使う |
 | `docs/sw.js` | オフライン用の cache を管理する service worker |
 | `AGENTS.md` | 開発者とAIエージェント向けの作業ルール |
 | `SECURITY.md` | 脆弱性の報告方法 |

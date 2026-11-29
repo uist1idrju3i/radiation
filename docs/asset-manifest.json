@@ -1,10 +1,13 @@
 {
-  "version": 1,
+  "version": 5,
   "precache": [
     "/asset-manifest.json",
     "/",
     "/index.html",
     "/404.html",
-    "/app.js"
+    "/app.js",
+    "/style.css",
+    "/social-preview-cwebp.webp",
+    "/social-preview-zopflipng.png"
   ]
 }

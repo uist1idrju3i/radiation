@@ -115,6 +115,11 @@ try {
   });
 
   const bodyText = async () => (await page.locator('body').innerText()).trim();
+  const pageImage = () => page.locator('main img').evaluate((img) => ({
+    source: img.currentSrc ? new URL(img.currentSrc).pathname : null,
+    width: img.naturalWidth,
+    height: img.naturalHeight,
+  }));
   const swState = () => page.evaluate(async () => {
     const registration = await navigator.serviceWorker.getRegistration('/');
     return {
@@ -178,12 +183,22 @@ try {
   results.checks.initial = {
     status: setupResponse?.status() || null,
     body: await bodyText(),
+    language: await page.locator('html').getAttribute('lang'),
     sw,
     cacheNames: initialCacheState.names,
     cacheEntries: initialEntries,
+    image: await pageImage(),
     screenshot: await screenshot('01-online-root.png'),
   };
   assert(setupResponse?.status() === 200, 'initial page did not return HTTP 200');
+  assert(results.checks.initial.language === 'ja', 'root document language was not Japanese');
+  const onlineImage = results.checks.initial.image;
+  assert(onlineImage.source === '/social-preview-cwebp.webp' && onlineImage.width === 1536 && onlineImage.height === 1024,
+    'WebP image did not load on the online root');
+  const shareImageUrl = await page.locator('meta[property="og:image"]').getAttribute('content');
+  assert(shareImageUrl === 'https://radiation.moe/social-preview-jpegli.jpg', 'unexpected Open Graph image URL');
+  const shareImage = await fetch(new URL(new URL(shareImageUrl).pathname, base));
+  assert(shareImage.status === 200 && shareImage.headers.get('content-type') === 'image/jpeg', 'Open Graph image was not served as a JPEG');
   assert(initialEntries[cacheName]?.join(',') === expectedPrecache.join(','), 'precache entries do not match docs/asset-manifest.json');
   assert(!initialCacheState.names.includes(obsoleteCacheName), 'obsolete radiation-static cache was not deleted');
 
@@ -215,11 +230,29 @@ try {
   results.checks.offlineRoot = {
     status: offlineRootResponse?.status() || null,
     body: await bodyText(),
+    links: await page.locator('body a').evaluateAll((anchors) => anchors.map((anchor) => anchor.href)),
+    image: await pageImage(),
     fromServiceWorker: offlineRootResponse?.fromServiceWorker() || false,
     screenshot: await screenshot('04-offline-root.png'),
   };
   assert(offlineRootResponse?.status() === 200, 'offline root did not return HTTP 200');
-  assert(results.checks.offlineRoot.body === "It's works!", 'offline root body was not the production page');
+  assert(results.checks.offlineRoot.body.replace(/\s+/g, ' ') === 'GitHub DeepWiki', 'offline root body was not the production page');
+  assert(
+    results.checks.offlineRoot.links.join(',') === 'https://github.com/uist1idrju3i/radiation,https://deepwiki.com/uist1idrju3i/radiation',
+    'offline root links did not match the project links',
+  );
+  const { source, width, height } = results.checks.offlineRoot.image;
+  assert(source === '/social-preview-cwebp.webp' && width === 1536 && height === 1024, 'WebP image did not load on the offline root');
+  await page.locator('picture source').evaluate((source) => { source.media = 'not all'; });
+  await page.waitForFunction(() => {
+    const img = document.querySelector('picture img');
+    return img.currentSrc.endsWith('/social-preview-zopflipng.png') && img.complete &&
+      img.naturalWidth === 1536 && img.naturalHeight === 1024;
+  });
+  results.checks.offlinePngFallback = {
+    image: await pageImage(),
+    screenshot: await screenshot('07-offline-png-fallback.png'),
+  };
 
   const offlineQueryResponse = await page.goto(`${base}/${query}`, { waitUntil: 'load' });
   results.checks.offlineQuery = {
