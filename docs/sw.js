@@ -44,6 +44,34 @@ self.addEventListener('fetch', (event) => {
   event.respondWith(networkFirst(request));
 });
 
+
+async function trimRuntimeCache(cache) {
+  const keys = await cache.keys();
+  if (keys.length <= cacheLimit) {
+    return;
+  }
+  const protectedUrls = new Set();
+  const manifestResponse = await cache.match('/asset-manifest.json');
+  if (manifestResponse) {
+    const manifest = await manifestResponse.json();
+    for (const asset of manifest.precache) {
+      protectedUrls.add(new URL(asset, self.location.origin).href);
+    }
+  }
+  const excess = keys.length - cacheLimit;
+  let removed = 0;
+  for (const key of keys) {
+    if (removed >= excess) {
+      break;
+    }
+    if (protectedUrls.has(key.url)) {
+      continue;
+    }
+    await cache.delete(key);
+    removed += 1;
+  }
+}
+
 async function networkFirst(request) {
   const cache = await caches.open(cacheName);
   try {
@@ -52,10 +80,7 @@ async function networkFirst(request) {
       try {
         if (!new URL(request.url).search) {
           await cache.put(request, response.clone());
-          const keys = await cache.keys();
-          if (keys.length > cacheLimit) {
-            await cache.delete(keys[0]);
-          }
+          await trimRuntimeCache(cache);
         }
       } catch {
         // cache へ書けなくても network response は返す。
