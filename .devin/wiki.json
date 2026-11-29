@@ -1,7 +1,7 @@
 {
   "repo_notes": [
     {
-      "content": "radiation は Cloudflare Pages プロジェクト radiation-moe から公開する静的 HTML サイトです。現在はビルドシステム、パッケージマネージャー、ローカルテスト基盤がなく、docs/ 配下をそのまま配信します。公開中のトップページは最小限の placeholder であり、機能が豊富なアプリケーションのように説明しないでください。"
+      "content": "radiation は Cloudflare Pages プロジェクト radiation-moe から公開する静的 HTML サイトです。公開コンテンツにビルドシステムはなく、docs/ 配下をそのまま配信します。npm は本番 browser E2E 専用です。公開中のトップページは最小限の placeholder であり、機能が豊富なアプリケーションのように説明しないでください。"
     },
     {
       "content": "Wiki の本文と見出しは日本語で書いてください。コード、コマンド、ファイル名、HTTP ヘッダ名、workflow 名、job 名、GitHub Actions の識別子は英語のままにします。説明の近くに、その説明を裏付けるファイルや行へのソースリンクを付けてください。"
@@ -22,13 +22,13 @@
       "content": "ローカルの python3 -m http.server では Cloudflare Pages の _headers 処理を再現できません。ヘッダや 404 status の確認は PR プレビューで行います。build 成功、curl の成功、ブラウザ表示、セキュリティヘッダ確認はそれぞれ別の検証として区別してください。"
     },
     {
-      "content": "GitHub Actions はビルドやテストではなく、workflow の静的検査、静的 security invariant、CodeQL、Dependency Review、OpenSSF Scorecard、Dependabot で監視できない固定版の更新確認、本番 deployment smoke を実行します。外部 action は full length SHA に固定し、workflow と job の permissions を必要最小限にする設計です。CI 成功をサイトの表示確認や本番公開済みの証拠に読み替えないでください。"
+      "content": "GitHub Actions は公開物のビルドではなく、workflow の静的検査、静的 security invariant、CodeQL、Dependency Review、OpenSSF Scorecard、Dependabot で監視できない固定版の更新確認、本番 deployment smoke と browser E2E を実行します。外部 action は full length SHA に固定し、workflow と job の permissions を必要最小限にする設計です。CI 成功をサイトの表示確認や本番公開済みの証拠に読み替えないでください。"
     },
     {
-      "content": "依存関係は vendor/yomiyasu の git submodule と GitHub Actions です。Dependabot は月曜日の Asia/Tokyo 09:00 に submodule、09:30 に actions を週次確認し、どちらにも 7 日の cooldown があります。yomiyasu は v3.4.1 の commit 3979c750b5e1fe9892bd47bb354f0fb51d534ff2 に固定されています。"
+      "content": "依存関係は vendor/yomiyasu の git submodule、GitHub Actions、本番 browser E2E 用の npm 依存です。Dependabot は月曜日の Asia/Tokyo 09:00 に submodule、09:30 に actions、10:00 に npm を週次確認し、7 日の cooldown があります。yomiyasu は v3.4.1 の commit 3979c750b5e1fe9892bd47bb354f0fb51d534ff2 に固定されています。"
     },
     {
-      "content": "確認済みの事実、運用ルール、将来の方針、未確認事項を分けて書いてください。現在のサイトにある JavaScript は docs/app.js と docs/sw.js だけです。CSS、画像、ビルド生成物、テスト基盤はありません。これらを存在するものとして説明したり、計画を実装済みの機能として書いたりしないでください。"
+      "content": "確認済みの事実、運用ルール、将来の方針、未確認事項を分けて書いてください。現在のサイトにある JavaScript は docs/app.js と docs/sw.js だけです。CSS、画像、ビルド生成物はありません。テスト基盤は本番 browser E2E 用で、公開コンテンツには使いません。存在しないものをあるものとして説明したり、計画を実装済みの機能として書いたりしないでください。"
     }
   ],
   "pages": [
@@ -345,7 +345,7 @@
           "content": "根拠は .github/workflows/workflow-lint.yml、codeql.yml、dependency-review.yml、scorecard.yml、pins-check.yml、deployment-smoke.yml、README.md のセキュリティ検査です。"
         },
         {
-          "content": "Workflow Lint、CodeQL、Dependency Review、OpenSSF Scorecard、固定版の更新確認、Deployment Smoke の目的と実行契機を表で整理してください。これらは静的サイトのビルドやブラウザテストではないことを明記してください。"
+          "content": "Workflow Lint、CodeQL、Dependency Review、OpenSSF Scorecard、固定版の更新確認、Deployment Smoke の目的と実行契機を表で整理してください。Deployment Smoke には本番 browser E2E が含まれること、他 workflow は静的サイトのビルドやブラウザテストではないことを明記してください。"
         },
         {
           "content": "各 workflow はトップレベル permissions: {} で始め、job ごとに必要な権限だけを付けます。actions/checkout など外部 action は full length SHA に固定され、persist-credentials: false が使われています。"
@@ -412,7 +412,7 @@
           "content": "Dependency Review は pull_request のみで実行され、actions/dependency-review-action v5.0.1 を full length SHA で使います。job の permissions は contents: read だけです。"
         },
         {
-          "content": "この検査は PR で変わる依存差分を見るもので、依存が全くない現在の公開コンテンツの安全性を証明するものではありません。Dependabot の更新提案とは役割が違うことを説明してください。"
+          "content": "この検査は PR で変わる依存差分を見るもので、公開コンテンツに依存がないことや、既存依存の現在の安全性を証明するものではありません。npm lockfile、GitHub Actions、submodule の差分と Dependabot の更新提案とは役割が違うことを説明してください。"
         }
       ]
     },
@@ -441,10 +441,10 @@
           "content": "根拠は .github/dependabot.yml、README.md の yomiyasu スキルと依存更新、AGENTS.md の更新ルールです。"
         },
         {
-          "content": "gitsubmodule は月曜 09:00 Asia/Tokyo、github-actions は月曜 09:30 Asia/Tokyo に週次確認します。どちらにも cooldown: default-days: 7 があり、公開直後のリリースをすぐ採用しません。"
+          "content": "gitsubmodule は月曜 09:00 Asia/Tokyo、github-actions は月曜 09:30、npm は月曜 10:00 に週次確認します。cooldown: default-days: 7 があり、公開直後のリリースをすぐ採用しません。"
         },
         {
-          "content": "github-actions には open-pull-requests-limit: 5 と dependencies・github_actions ラベルがあります。Dependabot PR でも upstream の CHANGELOG とリリースノートを確認し、tag または SHA 固定の更新であることを確かめてから merge を判断してください。"
+          "content": "github-actions と npm には open-pull-requests-limit: 5 があります。Dependabot PR でも upstream の CHANGELOG とリリースノートを確認し、tag、SHA、npm version の更新であることを確かめてから merge を判断してください。"
         },
         {
           "content": "Dependabot は manifest や submodule を監視できますが、workflow 内の ACTIONLINT_VERSION、zizmor の version 入力、runner label は監視できません。これらは固定版の更新確認 workflow が週次で tracking issue へ反映します。"
@@ -460,13 +460,32 @@
           "content": "根拠は .github/workflows/pins-check.yml、.github/scripts/check-pins.py、.github/scripts/tracking-issue.py、README.md のセキュリティ検査です。"
         },
         {
-          "content": "check-pins.py は actionlint、zizmor、GitHub-hosted runner label、Node.js LTS を確認します。Node.js は現在未使用のため参考情報で、workflow で Node script を使う場合は .node-version などで固定する方針です。"
+          "content": "check-pins.py は actionlint、zizmor、GitHub-hosted runner label、Node.js LTS を確認します。Node.js は本番 browser E2E で使うため .node-version に固定し、最新 LTS との差分を監視します。"
         },
         {
           "content": "更新がある場合も scheduled job を失敗させず、tracking issue を作成または更新します。監視自体が失敗した場合だけ job を失敗させ、tracking issue へ失敗を記録します。workflow concurrency で tracking issue の同時更新を防いでいます。"
         },
         {
-          "content": "runner は軽量な lint・invariant・smoke job が ubuntu-slim、CodeQL / Scorecard と pins-check が ubuntu-latest です。check-pins.py は ubuntu-slim と ubuntu-latest を意図した rolling label として扱い、公開 runner image から消えた場合や versioned Ubuntu label が最新 GA でない場合を検出します。"
+          "content": "runner は軽量な lint・invariant・smoke job が ubuntu-slim、CodeQL / Scorecard / browser E2E と pins-check が ubuntu-latest です。check-pins.py は ubuntu-slim と ubuntu-latest を意図した rolling label として扱い、公開 runner image から消えた場合や versioned Ubuntu label が最新 GA でない場合を検出します。"
+        }
+      ]
+    },
+    {
+      "title": "本番browser E2E",
+      "purpose": "Deployment Smoke の browser-e2e job が公開サイトの service worker、offline 動作、cache、外部通信をどう検査するかを説明する。",
+      "parent": "GitHub Actions全体構成",
+      "page_notes": [
+        {
+          "content": "根拠は .github/workflows/deployment-smoke.yml の browser-e2e job、scripts/e2e-production.mjs、package.json、package-lock.json、.node-version です。"
+        },
+        {
+          "content": "browser-e2e は smoke job の後に直列実行されます。main push では smoke が Cloudflare Pages の対象 commit のデプロイ完了を待つため、古い本番を検査しません。週次と手動実行はその時点の本番を検査します。"
+        },
+        {
+          "content": "E2E は公開サイトへ GET だけを行い、service worker activation、precache、radiation-static- prefix の古い cache の削除、query 付き URL の非保存、online/offline の 200 と 404、第三者通信、console error、cache 上限と precache asset 保護を確認します。"
+        },
+        {
+          "content": "playwright-core は package-lock.json で固定し、Node.js は .node-version で固定します。npm ci --ignore-scripts と npm audit signatures を使い、system Chrome を使って browser binary の追加 download を避けます。evidence JSON と screenshot は artifact に7日間保存されます。"
         }
       ]
     },

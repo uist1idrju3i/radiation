@@ -22,3 +22,14 @@ updates:
     cooldown:
       default-days: 7
     open-pull-requests-limit: 5
+  # playwright-core を週次で確認する
+  - package-ecosystem: "npm"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "10:00"
+      timezone: "Asia/Tokyo"
+    cooldown:
+      default-days: 7
+    open-pull-requests-limit: 5

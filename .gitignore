@@ -7,3 +7,5 @@
 # Python のローカルキャッシュ
 __pycache__/
 *.py[cod]
+node_modules/
+e2e-artifacts/

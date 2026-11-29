@@ -3,7 +3,7 @@
 [![Ask DeepWiki](https://deepwiki.com/badge.svg)](https://deepwiki.com/uist1idrju3i/radiation)
 [![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/uist1idrju3i/radiation/badge)](https://securityscorecards.dev/viewer/?uri=github.com/uist1idrju3i/radiation)
 
-`radiation` は Cloudflare Pages で公開している静的サイトです。現在はビルド工程がなく、`docs/` 以下のファイルをそのまま配信しています。トップページは `docs/index.html` です。`docs/sw.js` の service worker は `docs/asset-manifest.json` の versioned precache を使い、同一 origin の GET を network-first で扱い、オフラインでは cache へ退避します。
+`radiation` は Cloudflare Pages で公開している静的サイトです。公開コンテンツにビルド工程はなく、`docs/` 以下のファイルをそのまま配信しています。npm は公開コンテンツではなく、本番 browser E2E だけに使います。トップページは `docs/index.html` です。`docs/sw.js` の service worker は `docs/asset-manifest.json` の versioned precache を使い、同一 origin の GET を network-first で扱い、オフラインでは cache へ退避します。
 
 ## リポジトリ構成
 
@@ -13,10 +13,12 @@
 | `vendor/yomiyasu/` | 日本語推敲スキル yomiyasu の shallow submodule（公開対象ではない） |
 | `.agents/skills/`、`.claude/skills/`、`.devin/skills/` | yomiyasu スキル本体への symlink を置くディレクトリ |
 | `.devin/wiki.json` | DeepWiki で生成するページとノートを指定し、Wiki を日本語で書く方針を伝える設定 |
-| `.github/dependabot.yml` | Dependabot が yomiyasu submodule と GitHub Actions の更新を週次で確認する設定 |
-| `.github/workflows/` | workflow の静的検査、CodeQL、dependency review、OpenSSF Scorecard、固定版の更新確認、deployment smoke の workflow |
+| `.github/dependabot.yml` | Dependabot が yomiyasu submodule、GitHub Actions、npm の更新を週次で確認する設定 |
+| `.github/workflows/` | workflow の静的検査、CodeQL、dependency review、OpenSSF Scorecard、固定版の更新確認、deployment smoke と browser E2E の workflow |
 | `.github/scripts/` | Dependabot で監視できない固定版を確認し、tracking issue へ結果を反映するスクリプト |
-| `scripts/` | 公開ファイルと `_headers` の静的 security invariant を検査するスクリプト |
+| `scripts/` | 公開ファイルと `_headers` の静的 security invariant、本番 browser E2E を検査するスクリプト |
+| `package.json`、`package-lock.json` | 本番 browser E2E に使う `playwright-core` を固定する npm 設定 |
+| `.node-version` | 本番 browser E2E に使う Node.js の固定版 |
 | `docs/_headers` | Cloudflare Pages が配信時に付けるセキュリティ系レスポンスヘッダ |
 | `docs/404.html` | 存在しないパスを HTTP 404 で返すためのページ |
 | `docs/app.js` | service worker を登録するスクリプト |
@@ -48,7 +50,7 @@ Devin と Claude Code では `/yomiyasu` で呼べます。Codex では upstream
 
 yomiyasu は nanaism によって公開されている MIT License のソフトウェアです。同梱の Unicode 由来データは Unicode License V3 に従います。著作権・許諾通知は `vendor/yomiyasu/LICENSE` と `vendor/yomiyasu/UNICODE-LICENSE.txt` を参照してください。
 
-submodule の更新は `.github/dependabot.yml` の設定により Dependabot が週次で確認し、tag リリースへの更新 Pull Request を作成します。GitHub Actions の更新も週次で確認します。公開直後のリリースをすぐ採用しないように、どちらにも 7 日の cooldown を設定しています。Dependabot が扱えない固定値は、週次の `固定版の更新確認` workflow が tracking issue で報告します。
+submodule の更新は `.github/dependabot.yml` の設定により Dependabot が週次で確認し、tag リリースへの更新 Pull Request を作成します。GitHub Actions と npm の更新も週次で確認します。公開直後のリリースをすぐ採用しないように、すべてに 7 日の cooldown を設定しています。Dependabot が扱えない固定値は、週次の `固定版の更新確認` workflow が tracking issue で報告します。
 
 ## 公開環境
 
@@ -70,9 +72,9 @@ GitHub Actionsでは対象ごとに次の検査を実行します。
 | `CodeQL` | Pull Requestと`main`へのpush、週次 | workflow と、存在する場合は JavaScript / TypeScript / Python を CodeQL で解析します |
 | `Dependency Review` | Pull Request | 追加・更新される依存に既知の脆弱性がないか確認します |
 | `固定版の更新確認` | 週次と手動実行 | Dependabot で監視できない actionlint、zizmor、runner label、Node.js LTS の固定状態を確認し、tracking issue へ結果を反映します |
-| `Deployment Smoke` | `main`へのpush、週次、手動実行 | Cloudflare Pages のデプロイ完了を待ち、本番のヘッダ、404、Cloudflare 側機能の再発を確認します |
+| `Deployment Smoke` | `main`へのpush、週次、手動実行 | Cloudflare Pages のデプロイ完了を待ち、本番のヘッダ、404、Cloudflare 側機能の再発を確認し、browser E2E で service worker・offline・cache・外部通信を検査します |
 
-`main`へのpushと週次では、OpenSSF Scorecardも実行し、結果をGitHub code scanningとOpenSSFの公開APIへ登録します。`main`へのpushでは、Deployment Smoke が Cloudflare Pages の対象 commit のデプロイ完了を待ってから本番を確認します。 runner は job の性質で使い分け、軽量な lint・invariant・smoke は `ubuntu-slim`、CodeQL / Scorecard と runner 廃止の監視 workflow は `ubuntu-latest` を使います。すべての外部actionはfull length SHAに固定し、workflowとjobの権限は必要最小限にします。
+`main`へのpushと週次では、OpenSSF Scorecardも実行し、結果をGitHub code scanningとOpenSSFの公開APIへ登録します。`main`へのpushでは、Deployment Smoke が Cloudflare Pages の対象 commit のデプロイ完了を待ってから本番を確認します。 runner は job の性質で使い分け、軽量な lint・invariant・smoke は `ubuntu-slim`、CodeQL / Scorecard / browser E2E と runner 廃止の監視 workflow は `ubuntu-latest` を使います。すべての外部actionはfull length SHAに固定し、workflowとjobの権限は必要最小限にします。
 
 `docs/_headers` では、Content Security Policy、clickjackingの抑制、cross-originでの埋め込み制限、不要なブラウザ権限の無効化、MIME sniffingの抑制、referrerの送信抑止を設定しています。`Cache-Control: no-transform` は Cloudflare が HTML へスクリプトなどを自動挿入する機能への防御として付けています。ページ本体の CSP は第三者 origin の読み込みを許可せず、`connect-src 'none'` により `fetch()`、`XMLHttpRequest`、`WebSocket`、`EventSource`、`navigator.sendBeacon()`、`<a ping>` など script interface による通信を止めます。`sw.js` にだけ cache 更新用の `connect-src 'self'` を認め、利用者データを送る用途には使いません。Cloudflare Pagesが既定で返す `Access-Control-Allow-Origin: *` は、このサイトで必要ないため外しています。`docs/404.html` により、存在しないパスは SPA fallback の HTTP 200 ではなく HTTP 404 で返ります。Cloudflare Pagesのpreviewを確認するときは、表示だけでなく、これらのレスポンスヘッダと status code も確認してください。
 
