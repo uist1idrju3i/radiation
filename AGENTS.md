@@ -7,16 +7,18 @@
 - このリポジトリは静的 HTML サイトであり、Cloudflare Pages プロジェクト `radiation-moe` から公開されています。
 - 公開対象コンテンツは `docs/` 配下です。現在はビルドシステム、パッケージマネージャー、GitHub Actions、ローカルテスト基盤はありません。
 - `vendor/yomiyasu` は日本語推敲スキル yomiyasu の shallow submodule であり、公開対象ではありません。Devin、Claude Code、Codex から使えるよう、`.devin/skills/yomiyasu`、`.claude/skills/yomiyasu`、`.agents/skills/yomiyasu` が `vendor/yomiyasu/skills/yomiyasu` への相対 symlink として配置されています。
-- `main` は本番ブランチです。`main` への merge / push は自動的に本番デプロイを開始し、`https://radiation.moe/`（および本番用の `https://radiation-moe.pages.dev/`）へ反映されます。
-- Cloudflare Pages は GitHub 連携で動作し、標準設定では Pull Request またはブランチへの push ごとに `<hash>.radiation-moe.pages.dev` 形式のプレビューを作成します。
-- プレビューデプロイは Cloudflare Access で保護されています。未認証アクセスが Cloudflare Access のログイン画面へ 302 redirect されるのは正常です。
+- `main` は本番ブランチです。`main` への merge / push は自動的に本番デプロイを開始し、`https://radiation.moe/`（および本番用の `https://radiation-moe.pages.dev/`）へ反映されます。`www.radiation.moe` と `http://radiation.moe` へのアクセスは `https://radiation.moe/` へ redirect されます。
+- Cloudflare Pages は GitHub 連携で動作し、Pull Request またはブランチへの push ごとに `<hash>.radiation-moe.pages.dev` 形式のプレビューを作成します。ブランチへの push では、ブランチ名を使った `<branch>.radiation-moe.pages.dev` 形式のエイリアス（例: `feature-deepwiki.radiation-moe.pages.dev`）でも同じデプロイを開けます。
+- プレビューを含むすべてのデプロイは認証なしで公開されており、Cloudflare Access は設定されていません。URL を知っていれば誰でも閲覧できます。プレビューのレスポンスには `X-Robots-Tag: noindex` が付き、検索エンジンへの登録は抑制されます。
+- リポジトリに `_headers`、`_redirects`、Wrangler などの設定ファイルはありません。`radiation.moe` に付く HSTS などのセキュリティ系レスポンスヘッダはリポジトリ外の Cloudflare 側の設定によるもので、`pages.dev` のドメインには付きません。
+- 存在しないパスへのアクセスは 404 ではなく、`docs/index.html` の内容が HTTP 200 で返ります（Cloudflare Pages の index.html フォールバック）。ファイルが配信されているかは、ステータスコードではなく content-type と本文で確認してください。
 
 ## 絶対に守ること
 
 1. `main` へ直接 commit / push しない。どんなに小さな変更でも、必ず作業ブランチと Pull Request を使う。
 2. プレビュー確認なしで `main` へ merge しない。Cloudflare Pages の build 成功だけを根拠に merge してはいけない。
-3. Cloudflare Access を迂回・無効化しない。認証情報や Cookie を探したり、Access を回避する方法を使ったりしない。認証済みブラウザで確認できない場合は、必ずユーザーに確認を依頼する。
-4. Cloudflare 側の設定を無断で変更しない。Pages、DNS、Access、通知などのダッシュボード設定はリポジトリ外の本番設定なので、明示的なユーザー承認なしに変更しない。
+3. プレビューは認証なしの公開 URL であり、URL を知っていれば誰でも閲覧できる。機密情報や公開を前提としない内容を含むファイルを commit しない。Cloudflare Access などのアクセス制御を独断で有効化・変更しない。ログイン画面への redirect など、ドキュメントにない認証の挙動を観測した場合は、サイトの不具合と決めつけず、ユーザーに確認する。
+4. Cloudflare 側の設定を無断で変更しない。Pages、DNS、Access、通知などのダッシュボード設定はリポジトリ外の本番設定なので、明示的なユーザー承認なしに変更しない。Cloudflare 側の設定を変更した場合は、このファイルと `README.md` の記述も同じ Pull Request で実態に合わせて更新する。
 5. 秘密情報を commit しない。API token、service token、Cookie、メール認証コードなどをファイルやログへ残さない。
 6. ユーザーの未コミット変更を巻き込まない。作業前に `git status` を確認し、無関係な変更は上書きせず、コミットにも含めない。
 7. ユーザーの明確な指示なく `main` への merge を実行しない。プレビュー確認と CI の成功後でも、`gh pr merge`、GitHub UI、手動 merge、fast-forward merge の方法を問わず、merge の明示指示があるまでは Pull Request で停止する。PR 作成だけを指示された場合は、必ず PR 作成までで停止する。
@@ -140,20 +142,26 @@ gh api repos/uist1idrju3i/radiation/commits/$(git rev-parse HEAD)/check-runs \
   | head -n 1
 ```
 
+ブランチエイリアス（`<branch>.radiation-moe.pages.dev`）でも同じデプロイを開けます。プレビューは認証なしで公開されているため、HTTP レベルの確認は次のように行えます。
+
+```sh
+curl -fsSI "<プレビューURL>/"
+curl -fsS "<プレビューURL>/" | head
+```
+
 プレビュー URL が見つからない、check が失敗する、または古いコミットを指している場合は、原因を解決するまで merge しません。
 
 ### 6. プレビューを確認してから merge する
 
-Cloudflare Access で認証したブラウザでプレビューを開き、少なくとも次を確認します。
+ブラウザでプレビューを開き、少なくとも次を確認します。プレビューは認証なしで開けます。
 
-- 認証後に HTTP 200 で表示される
-- プレビューが PR の最新コミットに対応している
+- プレビューが PR の最新コミットに対応しており、HTTP 200 で表示される
 - 変更したコンテンツが意図どおり表示される
 - リンク、画像、CSS、JavaScript が正しく読み込まれる
 - 日本語の文字化け、レイアウト崩れ、ブラウザ console error がない
 - 本番ドメインではなく、必ずプレビュードメインで確認している
 
-追加 commit を push した場合は、新しいデプロイを待ってプレビュー確認をやり直します。Cloudflare Access で認証できない場合は「確認できた」とみなさず、ユーザーに認証済みのブラウザでの確認を依頼するか、スクリーンショットなどの証跡を求めます。
+追加 commit を push した場合は、新しいデプロイを待ってプレビュー確認をやり直します。HTML、CSS、JavaScript、画像を変更した場合は curl の応答だけで済ませず、ブラウザで見た目を確認してください。プレビューがログイン画面へ redirect された場合は、Cloudflare Access などのアクセス制御が有効になった可能性があります。merge せずにユーザーへ確認してください。
 
 ### 7. 本番デプロイを確認する
 
@@ -168,8 +176,8 @@ curl -fsS https://radiation.moe/ | head
 
 ## トラブルシューティング
 
-- 未認証でプレビューへアクセスしたときに 302 redirect されるのは、Cloudflare Access による正常な保護です。サイトの不具合とは判断しないでください。
+- プレビューや本番サイトがログイン画面や認証ページへ redirect された場合は、Cloudflare 側でアクセス制御が有効になった可能性があります。サイトの不具合と決めつけず、ユーザーに確認してください。2026-11-29 時点では Cloudflare Access は未設定で、プレビューは認証なしで HTTP 200 が返ります。
 - プレビュー URL が出ない場合は、PR が同じリポジトリ内ブランチから作られているか、Cloudflare Pages check の状態、Pages の branch build control を確認してください。
 - merge 後も本番が変わらない場合は、対象コミットの本番デプロイが成功したかを確認してください。成功していなければ Cloudflare のログを調べ、キャッシュと決めつけてむやみに再デプロイを繰り返さないでください。
-- ファイルが 404 になる場合は、`docs/` 配下にあるか、パスの大文字小文字が一致しているか、`docs/` 直下に `index.html` があるかを確認してください。
+- 存在しないパスは 404 ではなく `docs/index.html` の内容が HTTP 200 で返るため、画像や CSS のリンク切れはステータスコードでは検出できません。`curl -fsSI <URL>` で content-type と本文を確認し、ファイルが意図どおり配信されない場合は `docs/` 配下にあるか、パスの大文字小文字が一致しているかを確認してください。
 - ビルド設定が必要になった場合は、Cloudflare dashboard 側の build command / output directory とリポジトリ内の設定を両方確認し、変更にはユーザーの承認を得てください。
