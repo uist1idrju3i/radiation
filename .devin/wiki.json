@@ -73,7 +73,7 @@
           "content": "根拠は docs/index.html、README.md の変更手順、AGENTS.md のローカル検証とプレビュー確認です。"
         },
         {
-          "content": "本文には画像と GitHub・DeepWiki へのリンクがあります。picture 要素は social-preview-cwebp.webp を優先し、非対応のブラウザでは social-preview-zopflipng.png を使います。style.css は画面幅に合わせて画像を中央に配置します。Open Graph の画像は https://radiation.moe/social-preview-jpegli.jpg で、X 向けには summary_large_image を指定しています。favicon 指定と app.js の読み込みは、ソースどおりに説明してください。"
+          "content": "本文には画像と GitHub・DeepWiki へのリンクがあります。picture 要素は social-preview-cwebp.webp を優先し、非対応のブラウザでは social-preview-zopflipng.png を使います。表示用画像は元画像に計算したブラッグピークの曲線を重ねたものです。style.css は画面幅に合わせて画像を中央に配置します。Open Graph の画像は同じ合成画像を共有用に切り抜いた https://radiation.moe/social-preview-jpegli.jpg で、X 向けには summary_large_image を指定しています。favicon 指定と app.js の読み込みは、ソースどおりに説明してください。"
         },
         {
           "content": "index.html を変更した場合はローカル静的サーバーで HTTP 200 を確認し、ブラウザで表示を見て、Cloudflare Pages プレビューで最新コミットの表示を確認する流れを説明してください。"
@@ -121,7 +121,7 @@
           "content": "根拠は docs/app.js、docs/sw.js、docs/index.html、docs/_headers、README.md、AGENTS.md です。"
         },
         {
-          "content": "docs/app.js は serviceWorker 対応 browser で load 後に /sw.js を登録し、失敗時は console.warn に記録します。docs/sw.js は install 時に docs/asset-manifest.json の precache 一覧を読み、manifest version と assetManifestVersion の一致を確認して radiation-static-v5 cache へ入れます。表示用の WebP、PNG と style.css も precache し、オフライン時の表示に使います。activate 時に radiation-static- prefix の古い cache だけを消して clients.claim() します。"
+          "content": "docs/app.js は serviceWorker 対応 browser で load 後に /sw.js を登録し、失敗時は console.warn に記録します。docs/sw.js は install 時に docs/asset-manifest.json の precache 一覧を読み、manifest version と assetManifestVersion の一致を確認して radiation-static-v6 cache へ入れます。表示用の WebP、PNG と style.css も precache し、オフライン時の表示に使います。activate 時に radiation-static- prefix の古い cache だけを消して clients.claim() します。"
         },
         {
           "content": "fetch は同一 origin の GET だけを network-first で扱い、HTTP error status を含む response はそのまま返します。response.ok で query のない URL だけを cache へ保存し、件数に上限を付けます。cache 書き込みに失敗しても network response を返します。fetch が例外で失敗した場合だけ cache.match(request)、navigate では ignoreSearch 付き cache、保存済み /404.html の順に探し、どれもなければ元の error を再送出します。"
