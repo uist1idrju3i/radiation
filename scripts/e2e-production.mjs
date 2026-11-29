@@ -178,12 +178,14 @@ try {
   results.checks.initial = {
     status: setupResponse?.status() || null,
     body: await bodyText(),
+    language: await page.locator('html').getAttribute('lang'),
     sw,
     cacheNames: initialCacheState.names,
     cacheEntries: initialEntries,
     screenshot: await screenshot('01-online-root.png'),
   };
   assert(setupResponse?.status() === 200, 'initial page did not return HTTP 200');
+  assert(results.checks.initial.language === 'ja', 'root document language was not Japanese');
   const shareImageUrl = await page.locator('meta[property="og:image"]').getAttribute('content');
   assert(shareImageUrl === 'https://radiation.moe/social-preview.jpg', 'unexpected Open Graph image URL');
   const shareImage = await fetch(new URL(new URL(shareImageUrl).pathname, base));
