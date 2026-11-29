@@ -15,6 +15,7 @@
 | `.github/dependabot.yml` | Dependabot が yomiyasu submodule と GitHub Actions の更新を週次で確認する設定 |
 | `.github/workflows/` | workflow の静的検査、CodeQL、dependency review、OpenSSF Scorecard の workflow |
 | `docs/_headers` | Cloudflare Pages が配信時に付けるセキュリティ系レスポンスヘッダ |
+| `docs/404.html` | 存在しないパスを HTTP 404 で返すためのページ |
 | `AGENTS.md` | 開発者とAIエージェント向けの作業ルール |
 | `SECURITY.md` | 脆弱性の報告方法 |
 | `README.md` | このファイル |
@@ -65,7 +66,7 @@ GitHub Actionsでは対象ごとに次の検査を実行します。
 
 `main`へのpushと週次では、OpenSSF Scorecardも実行し、結果をGitHub code scanningとOpenSSFの公開APIへ登録します。すべての外部actionはfull length SHAに固定し、workflowとjobの権限は必要最小限にします。
 
-`docs/_headers` では、Content Security Policy、clickjackingの抑制、cross-originでの埋め込み制限、不要なブラウザ権限の無効化を設定しています。`X-Content-Type-Options` と `Referrer-Policy` はCloudflare側がすでに返しているため、重複を避けて `docs/_headers` には書いていません。Cloudflare Pagesのpreviewを確認するときは、表示だけでなく、これらのレスポンスヘッダも確認してください。
+`docs/_headers` では、Content Security Policy、clickjackingの抑制、cross-originでの埋め込み制限、不要なブラウザ権限の無効化、MIME sniffingの抑制、referrerの送信抑止を設定しています。Cloudflare Pagesが既定で返す `Access-Control-Allow-Origin: *` は、このサイトで必要ないため外しています。`docs/404.html` により、存在しないパスは SPA fallback の HTTP 200 ではなく HTTP 404 で返ります。Cloudflare Pagesのpreviewを確認するときは、表示だけでなく、これらのレスポンスヘッダと status code も確認してください。
 
 ## 変更手順
 

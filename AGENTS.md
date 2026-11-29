@@ -11,7 +11,7 @@
 - Cloudflare Pages は GitHub 連携で動作し、Pull Request またはブランチへの push ごとに `<hash>.radiation-moe.pages.dev` 形式のプレビューを作成します。ブランチへの push では、ブランチ名を使った `<branch>.radiation-moe.pages.dev` 形式のエイリアス（例: `feature-deepwiki.radiation-moe.pages.dev`）でも同じデプロイを開けます。
 - プレビューを含むすべてのデプロイは認証なしで公開されており、Cloudflare Access は設定されていません。URL を知っていれば誰でも閲覧できます。プレビューのレスポンスには `X-Robots-Tag: noindex` が付き、検索エンジンへの登録は抑制されます。
 - `docs/_headers` は Cloudflare Pages が配信時に付けるセキュリティ系レスポンスヘッダを定義します。`_redirects` と Wrangler の設定ファイルはありません。`radiation.moe` に付く HSTS はリポジトリ外の Cloudflare 側の設定によるものです。`docs/_headers` にないヘッダや HSTS を変更するときは、Cloudflare 側の設定と重複しないかを必ず確認します。
-- 存在しないパスへのアクセスは 404 ではなく、`docs/index.html` の内容が HTTP 200 で返ります（Cloudflare Pages の index.html フォールバック）。ファイルが配信されているかは、ステータスコードではなく content-type と本文で確認してください。
+- `docs/404.html` があるため、存在しないパスへのアクセスは SPA fallback ではなく HTTP 404 で返ります。radiation は SPA ではないので、リンク切れや存在しない asset を status code で検出できます。
 
 ## 絶対に守ること
 
@@ -166,7 +166,8 @@ curl -fsS "<プレビューURL>/" | head
 - プレビューが PR の最新コミットに対応しており、HTTP 200 で表示される
 - 変更したコンテンツが意図どおり表示される
 - リンク、画像、CSS、JavaScript が正しく読み込まれる
-- `docs/_headers` を変更した場合は `Content-Security-Policy`、`Permissions-Policy`、`Cross-Origin-Opener-Policy`、`Cross-Origin-Resource-Policy` が応答に含まれ、Cloudflare 側が返す `X-Content-Type-Options` と `Referrer-Policy` が重複していない
+- `docs/_headers` を変更した場合は `Content-Security-Policy`、`Permissions-Policy`、`Cross-Origin-Embedder-Policy`、`Cross-Origin-Opener-Policy`、`Cross-Origin-Resource-Policy`、`X-Content-Type-Options`、`X-Frame-Options`、`Referrer-Policy` が応答に含まれ、`Access-Control-Allow-Origin` が返らない
+- `docs/404.html` を変更した場合は、存在しないパスが HTTP 404 で返り、`/` は HTTP 200 で返る
 - 日本語の文字化け、レイアウト崩れ、ブラウザ console error がない
 - 本番ドメインではなく、必ずプレビュードメインで確認している
 
@@ -188,5 +189,5 @@ curl -fsS https://radiation.moe/ | head
 - プレビューや本番サイトがログイン画面や認証ページへ redirect された場合は、Cloudflare 側でアクセス制御が有効になった可能性があります。サイトの不具合と決めつけず、ユーザーに確認してください。2026-11-29 時点では Cloudflare Access は未設定で、プレビューは認証なしで HTTP 200 が返ります。
 - プレビュー URL が出ない場合は、PR が同じリポジトリ内ブランチから作られているか、Cloudflare Pages check の状態、Pages の branch build control を確認してください。
 - merge 後も本番が変わらない場合は、対象コミットの本番デプロイが成功したかを確認してください。成功していなければ Cloudflare のログを調べ、キャッシュと決めつけてむやみに再デプロイを繰り返さないでください。
-- 存在しないパスは 404 ではなく `docs/index.html` の内容が HTTP 200 で返るため、画像や CSS のリンク切れはステータスコードでは検出できません。`curl -fsSI <URL>` で content-type と本文を確認し、ファイルが意図どおり配信されない場合は `docs/` 配下にあるか、パスの大文字小文字が一致しているかを確認してください。
+- 画像や CSS のリンク切れは HTTP 404 で検出できます。ファイルが意図どおり配信されない場合は `docs/` 配下にあるか、パスの大文字小文字が一致しているかを確認してください。SPA へ変更する場合だけ、fallback と `404.html` の関係を再検討してください。
 - ビルド設定が必要になった場合は、Cloudflare dashboard 側の build command / output directory とリポジトリ内の設定を両方確認し、変更にはユーザーの承認を得てください。
