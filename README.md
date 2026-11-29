@@ -25,6 +25,7 @@
 | `docs/app.js` | service worker を登録するスクリプト |
 | `docs/asset-manifest.json` | service worker が事前 cache する asset と manifest version を定義するファイル |
 | `docs/social-preview.jpg` | トップページのリンクを共有したときに使う画像 |
+| `docs/social-preview-source.png` | `social-preview.jpg` の縮小前の元画像（画像生成 AI の出力。AI 生成を示す C2PA メタデータを残している） |
 | `docs/sw.js` | オフライン用の cache を管理する service worker |
 | `AGENTS.md` | 開発者とAIエージェント向けの作業ルール |
 | `SECURITY.md` | 脆弱性の報告方法 |
