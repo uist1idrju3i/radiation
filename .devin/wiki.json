@@ -1,0 +1,516 @@
+{
+  "repo_notes": [
+    {
+      "content": "radiation は Cloudflare Pages プロジェクト radiation-moe から公開する静的 HTML サイトです。現在はビルドシステム、パッケージマネージャー、ローカルテスト基盤がなく、docs/ 配下をそのまま配信します。公開中のトップページは最小限の placeholder であり、機能が豊富なアプリケーションのように説明しないでください。"
+    },
+    {
+      "content": "Wiki の本文と見出しは日本語で書いてください。コード、コマンド、ファイル名、HTTP ヘッダ名、workflow 名、job 名、GitHub Actions の識別子は英語のままにします。説明の近くに、その説明を裏付けるファイルや行へのソースリンクを付けてください。"
+    },
+    {
+      "content": "現行の main ブランチにあるファイルを根拠にしてください。README.md と AGENTS.md は運用ルール、docs/ は公開コンテンツ、.github/ は CI と依存更新、vendor/yomiyasu は外部スキル、.devin/wiki.json はこの Wiki の設定を示します。未 merge のブランチや過去の Wiki の記述を現在の実装として扱わないでください。"
+    },
+    {
+      "content": "公開対象は docs/ だけです。vendor/yomiyasu、エージェント用 symlink、GitHub Actions、README.md、AGENTS.md は公開コンテンツではなく、開発と運用の仕組みです。Cloudflare Pages、DNS、Access、通知などリポジトリ外の設定を、リポジトリ内で管理されている設定と混同しないでください。"
+    },
+    {
+      "content": "このサイトは第三者 origin からの読み込みとアプリからの能動的なデータ送信を抑止する方針です。docs/_headers の CSP は default-src 'none'、connect-src 'none'、object-src 'none'、base-uri 'none'、form-action 'none'、frame-ancestors 'none' を含みます。方針と現在の実装を分け、オフライン対応が完全に実装済みとは書かないでください。"
+    },
+    {
+      "content": "main への merge または push は本番デプロイを開始します。Pull Request やブランチへの push で作られるプレビューは認証なしで公開され、URL を知っていれば誰でも見られます。プレビュー確認なしで merge しない運用を、人間による公開前の確認として説明してください。"
+    },
+    {
+      "content": "ローカルの python3 -m http.server では Cloudflare Pages の _headers 処理を再現できません。ヘッダや 404 status の確認は PR プレビューで行います。build 成功、curl の成功、ブラウザ表示、セキュリティヘッダ確認はそれぞれ別の検証として区別してください。"
+    },
+    {
+      "content": "GitHub Actions はビルドやテストではなく、workflow の静的検査、CodeQL、Dependency Review、OpenSSF Scorecard を実行します。外部 action は full length SHA に固定し、workflow と job の permissions を必要最小限にする設計です。CI 成功をサイトの表示確認や本番公開済みの証拠に読み替えないでください。"
+    },
+    {
+      "content": "依存関係は vendor/yomiyasu の git submodule と GitHub Actions です。Dependabot は月曜日の Asia/Tokyo 09:00 に submodule、09:30 に actions を週次確認し、どちらにも 7 日の cooldown があります。yomiyasu は v3.4.1 の commit 3979c750b5e1fe9892bd47bb354f0fb51d534ff2 に固定されています。"
+    },
+    {
+      "content": "確認済みの事実、運用ルール、将来の方針、未確認事項を分けて書いてください。現在のサイトには JavaScript、CSS、画像、ビルド生成物、service worker、テスト基盤がありません。これらを存在するものとして説明したり、計画を実装済みの機能として書いたりしないでください。"
+    }
+  ],
+  "pages": [
+    {
+      "title": "プロジェクト概要と現在の公開状態",
+      "purpose": "radiation が何を公開するリポジトリか、現在のサイトがどの程度実装されているか、設計上の優先事項を最初に理解できるようにする。",
+      "parent": null,
+      "page_notes": [
+        {
+          "content": "根拠は README.md、AGENTS.md、docs/index.html、docs/_headers、SECURITY.md です。DeepWiki badge と OpenSSF Scorecard badge も README.md にあります。"
+        },
+        {
+          "content": "Cloudflare Pages で公開する静的サイトであり、ビルド工程なしで docs/ をそのまま配信することを最初に示してください。本番 URL は https://radiation.moe/、Cloudflare Pages の本番ドメインは https://radiation-moe.pages.dev/ です。"
+        },
+        {
+          "content": "トップページは現状 placeholder です。自己完結型サイトと外部通信抑止は設計方針として説明し、現在のページにアプリケーション機能や豊富なコンテンツがあるように書かないでください。"
+        }
+      ]
+    },
+    {
+      "title": "公開コンテンツとdocs配下の役割",
+      "purpose": "docs/ が公開対象のルートであり、どのファイルが配信され、どのファイルが公開対象外かを明確にする。",
+      "parent": "プロジェクト概要と現在の公開状態",
+      "page_notes": [
+        {
+          "content": "根拠は README.md のリポジトリ構成、AGENTS.md のプロジェクト概要、docs/index.html、docs/404.html、docs/_headers です。"
+        },
+        {
+          "content": "docs/ に置くものは公開されるファイルだけです。HTML、CSS、JavaScript、画像、音声、_headers、将来の _redirects をここに置くルールを説明し、内部文書や検査記録を置く場所ではないことを示してください。"
+        },
+        {
+          "content": "現在の docs/ は index.html、404.html、_headers の 3 ファイルだけです。CSS、JavaScript、画像、manifest、service worker は存在しないので、あるものとして扱わないでください。"
+        }
+      ]
+    },
+    {
+      "title": "docs/index.htmlの現状と編集上の注意",
+      "purpose": "現在のトップページの内容、favicon 指定、最小限の HTML 構造、編集時に確認すべき表示と配信上の影響を説明する。",
+      "parent": "公開コンテンツとdocs配下の役割",
+      "page_notes": [
+        {
+          "content": "根拠は docs/index.html、README.md の変更手順、AGENTS.md のローカル検証とプレビュー確認です。"
+        },
+        {
+          "content": "現行ファイルは <link rel=\"icon\" href=\"data:,\"> と本文 It's works! だけです。引用するときはソースどおりに書き、暗黙に文言を修正しないでください。doctype や html 要素がない現状も推測で補わないでください。"
+        },
+        {
+          "content": "index.html を変更した場合はローカル静的サーバーで HTTP 200 を確認し、ブラウザで表示を見て、Cloudflare Pages プレビューで最新コミットの表示を確認する流れを説明してください。"
+        }
+      ]
+    },
+    {
+      "title": "docs/404.htmlとHTTP statusの意味",
+      "purpose": "404.html が存在しないパスを HTTP 404 で返すために果たす役割と、SPA fallback との違いを説明する。",
+      "parent": "公開コンテンツとdocs配下の役割",
+      "page_notes": [
+        {
+          "content": "根拠は docs/404.html、README.md のセキュリティ検査、AGENTS.md のプレビュー確認とトラブルシューティングです。"
+        },
+        {
+          "content": "現行の 404.html は doctype、html lang=\"en\"、meta charset、viewport、title、h1 を持つ最小限のページです。存在しないパスが SPA fallback の HTTP 200 ではなく HTTP 404 で返ることを説明してください。"
+        },
+        {
+          "content": "リンク切れや存在しない asset を status code で検出できる利点を示し、404.html を変更した場合は / が HTTP 200、存在しないパスが HTTP 404 になることをプレビューで確認すると書いてください。"
+        }
+      ]
+    },
+    {
+      "title": "リポジトリ構成と公開・非公開の境界",
+      "purpose": "README、AGENTS、docs、.github、vendor、スキル symlink の役割を整理し、公開物と運用基盤の境界を示す。",
+      "parent": "プロジェクト概要と現在の公開状態",
+      "page_notes": [
+        {
+          "content": "根拠は README.md のリポジトリ構成、AGENTS.md、.gitmodules、.gitignore、.github/CODEOWNERS、.devin/wiki.json です。"
+        },
+        {
+          "content": "docs/ は公開対象、vendor/yomiyasu は公開対象外の submodule、.agents/skills/・.claude/skills/・.devin/skills/ は symlink、.devin/wiki.json は DeepWiki 設定、.github/ は CI と依存更新の設定です。SECURITY.md と LICENSE の役割も分けてください。"
+        },
+        {
+          "content": ".yomiyasu/ は推敲記録を含むため .gitignore 済みで、コミットや公開をしません。機密情報を含む可能性のある状態ファイルと公開コンテンツの違いを明確にしてください。"
+        }
+      ]
+    },
+    {
+      "title": "README・AGENTS・SECURITYの役割分担",
+      "purpose": "README.md、AGENTS.md、SECURITY.md がそれぞれどの読者と用途を持つか、重複と基準にする記述の関係を説明する。",
+      "parent": "プロジェクト概要と現在の公開状態",
+      "page_notes": [
+        {
+          "content": "根拠は README.md、AGENTS.md、SECURITY.md です。"
+        },
+        {
+          "content": "README.md はプロジェクト概要、公開環境、セキュリティ検査、変更手順の入口です。AGENTS.md は人間と AI エージェントが守る詳細な必須ルールで、SECURITY.md は脆弱性報告の窓口です。"
+        },
+        {
+          "content": "両方に書かれた運用が食い違う場合は現行ファイルを確認し、一方の要約だけを根拠に断定しないでください。リポジトリ構成やデプロイ方式を変えるときは AGENTS.md も同じ PR で更新するルールを説明してください。"
+        }
+      ]
+    },
+    {
+      "title": "オフライン自己完結サイト方針",
+      "purpose": "第三者 origin に依存しない静的サイトを目指す方針、現状の実装範囲、将来の変更で守るべき制約を説明する。",
+      "parent": null,
+      "page_notes": [
+        {
+          "content": "根拠は AGENTS.md の絶対に守ること、README.md のセキュリティ検査、docs/_headers です。"
+        },
+        {
+          "content": "第三者 origin の script、style、image、font、media、worker、manifest を追加しない方針を説明してください。同一 origin でも、利用者データを能動的に送信する仕組みはユーザー承認なしに追加しません。"
+        },
+        {
+          "content": "現在の main には service worker やオフライン cache の実装がありません。オフラインでも動作する自己完結型サイトは目指す方向であり、完了済みの機能として書かないでください。"
+        }
+      ]
+    },
+    {
+      "title": "外部通信を抑止する実装制約",
+      "purpose": "fetch、XMLHttpRequest、WebSocket、EventSource、sendBeacon、ping などの通信を CSP と設計方針で止める考え方を説明する。",
+      "parent": "オフライン自己完結サイト方針",
+      "page_notes": [
+        {
+          "content": "根拠は docs/_headers の Content-Security-Policy、README.md のセキュリティ検査、AGENTS.md の外部通信に関する禁止事項です。"
+        },
+        {
+          "content": "connect-src 'none' が script interface による通信を止めることを、fetch()、XMLHttpRequest、WebSocket、EventSource、navigator.sendBeacon()、<a ping> の例とともに説明してください。"
+        },
+        {
+          "content": "CSP は配信ヘッダとしての防御であり、アプリ側の設計制約と両輪です。CSP だけですべての情報流出や利用者操作を防げるとは書かず、第三者 origin を読み込まない方針と分けてください。"
+        }
+      ]
+    },
+    {
+      "title": "docs/_headersの全体構造",
+      "purpose": "Cloudflare Pages の _headers ファイルの記法、適用対象、セキュリティヘッダと noindex 指定の配置を説明する。",
+      "parent": "オフライン自己完結サイト方針",
+      "page_notes": [
+        {
+          "content": "根拠は docs/_headers、README.md のセキュリティ検査、AGENTS.md のヘッダ確認手順です。"
+        },
+        {
+          "content": "先頭の /* ブロックが全パスに適用するセキュリティ系ヘッダです。後半の https://:project.pages.dev/* は本番用の radiation-moe.pages.dev へ、https://:version.:project.pages.dev/* はコミットやブランチのプレビューホストへ、それぞれ X-Robots-Tag: noindex を付けることを示してください。"
+        },
+        {
+          "content": "_headers は Cloudflare Pages が配信時に処理する設定で、ローカル静的サーバーでは再現されません。HSTS はこのファイルになく、リポジトリ外の Cloudflare 側設定によるものとして区別してください。"
+        }
+      ]
+    },
+    {
+      "title": "Content Security Policy",
+      "purpose": "CSP の各 directive が何を許可し何を拒否するか、現在の静的サイトに合わせた意図を説明する。",
+      "parent": "docs/_headersの全体構造",
+      "page_notes": [
+        {
+          "content": "根拠は docs/_headers の Content-Security-Policy 行です。"
+        },
+        {
+          "content": "default-src 'none' を基底に、script-src 'self'、style-src 'self'、img-src 'self' data:、font-src 'self'、media-src 'self'、manifest-src 'self'、worker-src 'self' を必要な種類だけ許可していることを説明してください。"
+        },
+        {
+          "content": "connect-src、object-src、child-src、frame-src、base-uri、form-action、frame-ancestors は 'none' で、upgrade-insecure-requests があります。現状にない機能まで許可していると読み替えないでください。"
+        }
+      ]
+    },
+    {
+      "title": "cross-origin分離と埋め込み制御",
+      "purpose": "COEP、COOP、CORP、X-Frame-Options、frame-ancestors が iframe や cross-origin 埋め込みをどう制限するかを説明する。",
+      "parent": "docs/_headersの全体構造",
+      "page_notes": [
+        {
+          "content": "根拠は docs/_headers の Cross-Origin-Embedder-Policy、Cross-Origin-Opener-Policy、Cross-Origin-Resource-Policy、X-Frame-Options、CSP frame-ancestors です。"
+        },
+        {
+          "content": "require-corp、same-origin、DENY、frame-ancestors 'none' の組み合わせを、外部へ埋め込まれることと外部資源を取り込むことの両方の制御として説明してください。"
+        },
+        {
+          "content": "cross-origin isolation の効果や制約を一般論だけで断定せず、現在のページにはその機能を必要とする JavaScript がないことを添えてください。将来の実装ではヘッダと実装の両方を確認します。"
+        }
+      ]
+    },
+    {
+      "title": "ブラウザ権限・Referrer・MIME・frame制御",
+      "purpose": "Permissions-Policy、Referrer-Policy、X-Content-Type-Options、X-Frame-Options の値と、不要な権限を無効化する方針を説明する。",
+      "parent": "docs/_headersの全体構造",
+      "page_notes": [
+        {
+          "content": "根拠は docs/_headers の Permissions-Policy、Referrer-Policy、X-Content-Type-Options、X-Frame-Options です。"
+        },
+        {
+          "content": "Permissions-Policy では accelerometer、bluetooth、camera、clipboard、display-capture、geolocation、gyroscope、hid、magnetometer、microphone、midi、payment、serial、usb が無効化されています。全ブラウザ機能の完全な列挙とは書かないでください。"
+        },
+        {
+          "content": "Referrer-Policy: no-referrer と X-Content-Type-Options: nosniff の意味を簡潔に説明し、これらのヘッダがプレビュー応答に含まれることを確認する運用へつなげてください。"
+        }
+      ]
+    },
+    {
+      "title": "Cache-ControlとAccess-Control-Allow-Origin除去",
+      "purpose": "Cache-Control: no-transform の目的、再検証の挙動、Access-Control-Allow-Origin を返さないようにする意図を説明する。",
+      "parent": "docs/_headersの全体構造",
+      "page_notes": [
+        {
+          "content": "根拠は docs/_headers の Cache-Control と ! Access-Control-Allow-Origin、README.md のセキュリティ検査です。"
+        },
+        {
+          "content": "Cache-Control は public, max-age=0, must-revalidate, no-transform です。no-transform は Cloudflare が HTML へスクリプトなどを自動挿入する機能への防御として説明してください。"
+        },
+        {
+          "content": "Access-Control-Allow-Origin はこのサイトで必要ないため返さない方針です。CORS を広く許可しないことと、同一 origin の静的配信が使えることを混同しないでください。"
+        }
+      ]
+    },
+    {
+      "title": "ヘッダ変更時の確認とCloudflare設定の境界",
+      "purpose": "docs/_headers を変更したときに確認するヘッダ、リポジトリ外の Cloudflare 設定との責任分界、承認なしの設定変更禁止を説明する。",
+      "parent": "docs/_headersの全体構造",
+      "page_notes": [
+        {
+          "content": "根拠は AGENTS.md のプレビュー確認、トラブルシューティング、Cloudflare 側設定に関する禁止事項です。"
+        },
+        {
+          "content": "ヘッダ変更時は Content-Security-Policy、Permissions-Policy、COEP、COOP、CORP、X-Content-Type-Options、X-Frame-Options、Referrer-Policy が応答に含まれ、Access-Control-Allow-Origin が返らないことをプレビューで確認します。"
+        },
+        {
+          "content": "Pages、DNS、Access、通知などのダッシュボード設定は本番設定です。明示的なユーザー承認なしに変更せず、変更した場合は AGENTS.md と README.md を実態に合わせるルールを説明してください。"
+        }
+      ]
+    },
+    {
+      "title": "Cloudflare Pagesの公開構成",
+      "purpose": "GitHub 連携で Cloudflare Pages が本番とプレビューを作る構成、公開範囲、運用上の責任分界を説明する。",
+      "parent": null,
+      "page_notes": [
+        {
+          "content": "根拠は README.md の公開環境、AGENTS.md のプロジェクト概要と標準ワークフローです。"
+        },
+        {
+          "content": "Cloudflare Pages プロジェクト名は radiation-moe です。GitHub 連携により main への merge / push で本番デプロイ、Pull Request やブランチへの push でプレビューデプロイが始まることを説明してください。"
+        },
+        {
+          "content": "プレビューを含むすべてのデプロイは認証なしで公開されています。Cloudflare Access は設定されていないという現状と、将来設定された場合はドキュメントと実態を確認する運用を分けてください。"
+        }
+      ]
+    },
+    {
+      "title": "本番デプロイとドメイン",
+      "purpose": "本番ブランチ、公開 URL、redirect、merge 後の確認手順を説明する。",
+      "parent": "Cloudflare Pagesの公開構成",
+      "page_notes": [
+        {
+          "content": "根拠は README.md の公開環境、AGENTS.md の本番デプロイ確認です。"
+        },
+        {
+          "content": "main は本番ブランチで、merge または push が本番デプロイを開始します。公開先は https://radiation.moe/ と本番用 https://radiation-moe.pages.dev/ で、www.radiation.moe と http://radiation.moe は https://radiation.moe/ へ redirect されます。"
+        },
+        {
+          "content": "merge 後は Cloudflare Pages のデプロイ成功と本番の HTTP 応答を確認します。curl -fsSI https://radiation.moe/ と本文取得の例を示し、メール通知だけを根拠にしないことを書いてください。"
+        }
+      ]
+    },
+    {
+      "title": "プレビューデプロイの公開範囲とnoindex",
+      "purpose": "プレビュー URL の形式、認証なし公開、noindex、機密情報を置かない理由を説明する。",
+      "parent": "Cloudflare Pagesの公開構成",
+      "page_notes": [
+        {
+          "content": "根拠は README.md の公開環境、AGENTS.md の絶対に守ること、docs/_headers の noindex 設定です。"
+        },
+        {
+          "content": "プレビューは <hash>.radiation-moe.pages.dev 形式で、ブランチ名を使った <branch>.radiation-moe.pages.dev エイリアスでも開けます。URL を知っていれば誰でも閲覧できることを強調してください。"
+        },
+        {
+          "content": "X-Robots-Tag: noindex は検索エンジン登録の抑制であり、アクセス制御ではありません。機密情報や公開前提でない内容を commit しない理由として説明してください。"
+        }
+      ]
+    },
+    {
+      "title": "プレビューURL特定と最新性確認",
+      "purpose": "GitHub check からプレビュー URL を抽出し、PR の最新コミットに対応しているかを確認する方法を説明する。",
+      "parent": "プレビューデプロイの公開範囲とnoindex",
+      "page_notes": [
+        {
+          "content": "根拠は AGENTS.md の Cloudflare Pages プレビューを待つ手順と gh api コマンドです。"
+        },
+        {
+          "content": "gh pr checks --watch で Cloudflare Pages check の成功を待ち、commit の check-runs から cloudflare-workers-and-pages の output.summary に含まれる radiation-moe.pages.dev URL を抽出する流れを示してください。"
+        },
+        {
+          "content": "URL が見つからない、check が失敗する、古いコミットを指している場合は merge しません。追加 commit のたびに新しいデプロイを待ち、プレビュー確認をやり直すことを説明してください。"
+        }
+      ]
+    },
+    {
+      "title": "HTTP・ブラウザ確認とmerge停止条件",
+      "purpose": "curl とブラウザで何を確認し、どの状態で merge を止めるかを具体的に説明する。",
+      "parent": "Cloudflare Pagesの公開構成",
+      "page_notes": [
+        {
+          "content": "根拠は AGENTS.md のプレビューを確認してから merge する節とトラブルシューティングです。"
+        },
+        {
+          "content": "curl -fsSI と curl -fsS で HTTP 応答を確認し、変更内容にかかわらずブラウザでプレビューを開きます。HTML、CSS、JavaScript、画像を変更した場合は、見た目、リンク、console error も確認します。curl の成功だけで視覚確認済みとしないでください。"
+        },
+        {
+          "content": "プレビューがログイン画面へ redirect した場合は Cloudflare Access などの設定変更を疑い、merge せずユーザーへ確認します。プレビューに問題がなくても、merge の明示指示がなければ PR で停止するルールを示してください。"
+        }
+      ]
+    },
+    {
+      "title": "GitHub Actions全体構成",
+      "purpose": "4 つの workflow の役割、実行契機、permissions の最小化、外部 action の SHA 固定を俯瞰できるようにする。",
+      "parent": null,
+      "page_notes": [
+        {
+          "content": "根拠は .github/workflows/workflow-lint.yml、codeql.yml、dependency-review.yml、scorecard.yml、README.md のセキュリティ検査です。"
+        },
+        {
+          "content": "Workflow Lint、CodeQL、Dependency Review、OpenSSF Scorecard の目的と実行契機を表で整理してください。これらは静的サイトのビルドやブラウザテストではないことを明記してください。"
+        },
+        {
+          "content": "各 workflow はトップレベル permissions: {} で始め、job ごとに必要な権限だけを付けます。actions/checkout など外部 action は full length SHA に固定され、persist-credentials: false が使われています。"
+        }
+      ]
+    },
+    {
+      "title": "actionlintによるworkflow構文検査",
+      "purpose": "Workflow Lint の actionlint job が workflow の構文や設定ミスをどう検査するかを説明する。",
+      "parent": "GitHub Actions全体構成",
+      "page_notes": [
+        {
+          "content": "根拠は .github/workflows/workflow-lint.yml の actionlint job と .github/actionlint.yaml です。"
+        },
+        {
+          "content": "actionlint はバージョン 1.7.12 のアーカイブを GitHub Releases から取得し、checksums.txt と sha256sum --check で検証してから実行します。この供給経路の確認を説明してください。"
+        },
+        {
+          "content": ".github/actionlint.yaml では ubuntu-26.04 runner label を actionlint が認識しない問題だけを限定的に無視しています。広い除外ではなく、対象を絞った例外であることを書いてください。"
+        }
+      ]
+    },
+    {
+      "title": "zizmorによる権限と参照固定の監査",
+      "purpose": "zizmor job が GitHub Actions の権限、参照固定、危険な設定をどう監査するかを説明する。",
+      "parent": "GitHub Actions全体構成",
+      "page_notes": [
+        {
+          "content": "根拠は .github/workflows/workflow-lint.yml の zizmor job と AGENTS.md の workflow 権限ルールです。"
+        },
+        {
+          "content": "zizmorcore/zizmor-action は full length SHA に固定し、version: 1.33.1、persona: auditor、advanced-security: false、annotations: true、strict-collection: true で実行されます。"
+        },
+        {
+          "content": "zizmor、actionlint、CodeQL、dependency review、OpenSSF Scorecard の検査を無効化したり、警告を理由なく無視したりしないルールを説明してください。警告への対応は意味を確認して行います。"
+        }
+      ]
+    },
+    {
+      "title": "CodeQLによるworkflowとJavaScript解析",
+      "purpose": "CodeQL workflow が対象言語を検出し、workflow と存在する場合の JavaScript / TypeScript を解析する仕組みを説明する。",
+      "parent": "GitHub Actions全体構成",
+      "page_notes": [
+        {
+          "content": "根拠は .github/workflows/codeql.yml と .github/codeql/codeql-config.yml です。"
+        },
+        {
+          "content": "Detect languages ステップは常に actions を対象にし、git ls-files で .js、.jsx、.ts、.tsx、.mts、.cts があれば javascript-typescript を追加します。現在のサイトに JS がなくても workflow は解析されることを示してください。"
+        },
+        {
+          "content": "CodeQL は build-mode: none、security-and-quality query suite で実行されます。default setup を勧める meta query actions/unnecessary-use-of-advanced-config だけを、advanced setup を使う方針である理由付きで除外しています。"
+        }
+      ]
+    },
+    {
+      "title": "Dependency Reviewによる依存差分検査",
+      "purpose": "Pull Request で追加・更新される依存に既知の脆弱性がないか確認する仕組みと適用範囲を説明する。",
+      "parent": "GitHub Actions全体構成",
+      "page_notes": [
+        {
+          "content": "根拠は .github/workflows/dependency-review.yml と README.md のセキュリティ検査です。"
+        },
+        {
+          "content": "Dependency Review は pull_request のみで実行され、actions/dependency-review-action v5.0.1 を full length SHA で使います。job の permissions は contents: read だけです。"
+        },
+        {
+          "content": "この検査は PR で変わる依存差分を見るもので、依存が全くない現在の公開コンテンツの安全性を証明するものではありません。Dependabot の更新提案とは役割が違うことを説明してください。"
+        }
+      ]
+    },
+    {
+      "title": "OpenSSF Scorecardと結果公開",
+      "purpose": "OpenSSF Scorecard の実行契機、SARIF アップロード、公開 API への登録、badge の関係を説明する。",
+      "parent": "GitHub Actions全体構成",
+      "page_notes": [
+        {
+          "content": "根拠は .github/workflows/scorecard.yml と README.md の badge およびセキュリティ検査です。"
+        },
+        {
+          "content": "Scorecard は main への push、週次 schedule、workflow_dispatch で起動し、job は github.ref_name == 'main' の場合だけ実行されます。結果は SARIF として code scanning に登録され、OpenSSF API にも公開されます。"
+        },
+        {
+          "content": "id-token: write は結果公開のため、security-events: write は SARIF 登録のため、actions: read と contents: read は分析に必要な読み取りのために付いています。権限の目的をセットで説明してください。"
+        }
+      ]
+    },
+    {
+      "title": "Dependabotと依存更新のcooldown",
+      "purpose": "Dependabot が監視する ecosystem、時刻、timezone、cooldown、ラベル、更新判断の手順を説明する。",
+      "parent": "GitHub Actions全体構成",
+      "page_notes": [
+        {
+          "content": "根拠は .github/dependabot.yml、README.md の yomiyasu スキルと依存更新、AGENTS.md の更新ルールです。"
+        },
+        {
+          "content": "gitsubmodule は月曜 09:00 Asia/Tokyo、github-actions は月曜 09:30 Asia/Tokyo に週次確認します。どちらにも cooldown: default-days: 7 があり、公開直後のリリースをすぐ採用しません。"
+        },
+        {
+          "content": "github-actions には open-pull-requests-limit: 5 と dependencies・github_actions ラベルがあります。Dependabot PR でも upstream の CHANGELOG とリリースノートを確認し、tag または SHA 固定の更新であることを確かめてから merge を判断してください。"
+        }
+      ]
+    },
+    {
+      "title": "yomiyasu submoduleと固定更新",
+      "purpose": "yomiyasu の役割、固定バージョン、shallow submodule、ライセンス、更新時の確認を説明する。",
+      "parent": null,
+      "page_notes": [
+        {
+          "content": "根拠は .gitmodules、README.md の AIエージェント用の yomiyasu スキル、AGENTS.md の yomiyasu スキル運用、vendor/yomiyasu の LICENSE と UNICODE-LICENSE.txt です。"
+        },
+        {
+          "content": "yomiyasu は日本語推敲スキルで、upstream は nanaism/yomiyasu、v3.4.1（commit 3979c750b5e1fe9892bd47bb354f0fb51d534ff2）に固定された shallow submodule です。vendor 内を直接編集しません。"
+        },
+        {
+          "content": "ライセンスは MIT License、同梱の Unicode 由来データは Unicode License V3 です。更新は upstream の CHANGELOG とリリースノートを確認し、tag 単位で gitlink を更新します。最新ブランチへ自動追従させないでください。"
+        }
+      ]
+    },
+    {
+      "title": "エージェント向けskill symlinkの配置",
+      "purpose": "Devin、Claude Code、Codex から同じ yomiyasu を使えるようにする symlink 構成と初期化、呼び出し名の違いを説明する。",
+      "parent": "yomiyasu submoduleと固定更新",
+      "page_notes": [
+        {
+          "content": "根拠は README.md の symlink 表、AGENTS.md の配置と初期化、.devin/skills/yomiyasu、.claude/skills/yomiyasu、.agents/skills/yomiyasu です。"
+        },
+        {
+          "content": "3 つの symlink はいずれも vendor/yomiyasu/skills/yomiyasu への相対 symlink で、実体コピーではありません。clone 直後や symlink が壊れた場合は git submodule update --init --depth 1 vendor/yomiyasu を実行します。"
+        },
+        {
+          "content": "Devin と Claude Code では /yomiyasu、Codex ではプラグイン設定の影響で yomiyasu:yomiyasu と表示される場合があります。呼び出し名の違いはあっても参照する実体は同じです。"
+        }
+      ]
+    },
+    {
+      "title": "CODEOWNERS・SECURITY・LICENSEによる治理",
+      "purpose": "変更責任者、脆弱性報告、ライセンスの 3 つの治理ファイルがリポジトリをどう保護するかを説明する。",
+      "parent": null,
+      "page_notes": [
+        {
+          "content": "根拠は .github/CODEOWNERS、SECURITY.md、LICENSE です。"
+        },
+        {
+          "content": "CODEOWNERS は /.github/、/.gitmodules、/SECURITY.md、/docs/_headers、/vendor/yomiyasu を uist1idrju3i の領域として指定しています。セキュリティに関係する経路が所有者レビュー対象であることを説明してください。"
+        },
+        {
+          "content": "脆弱性は GitHub の非公開 advisory 窓口へ報告し、公開 Issue、PR、Discussion に詳細を書かないでください。リポジトリ本体のライセンスは BSD 3-Clause License、copyright は 2026 Y.Yamashiro です。"
+        }
+      ]
+    },
+    {
+      "title": "AGENTS.mdに基づく開発ワークフロー",
+      "purpose": "ブランチ作成からローカル検証、PR、プレビュー確認、merge 停止、本番確認までの標準手順を一通り説明する。",
+      "parent": null,
+      "page_notes": [
+        {
+          "content": "根拠は AGENTS.md の標準ワークフロー、README.md の変更手順です。"
+        },
+        {
+          "content": "main へ直接 commit / push せず、最新 main から作業ブランチを作ります。コミットメッセージ、PR タイトル、PR 本文は日本語で書き、プレビュー確認後でも merge の明示指示がなければ PR で停止します。"
+        },
+        {
+          "content": "公開コンテンツを変更した場合はローカルで python3 -m http.server 4173 --directory docs と curl を使って最低限を確認します。workflow または Dependabot 設定を変更した場合は actionlint と zizmor を実行します。ユーザーの未コミット変更を巻き込まないことも重要なルールです。"
+        }
+      ]
+    }
+  ]
+}

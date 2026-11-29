@@ -12,6 +12,7 @@
 | `docs/` | 公開対象のファイルを置くディレクトリ |
 | `vendor/yomiyasu/` | 日本語推敲スキル yomiyasu の shallow submodule（公開対象ではない） |
 | `.agents/skills/`、`.claude/skills/`、`.devin/skills/` | yomiyasu スキル本体への symlink を置くディレクトリ |
+| `.devin/wiki.json` | DeepWiki で生成するページとノートを指定し、Wiki を日本語で書く方針を伝える設定 |
 | `.github/dependabot.yml` | Dependabot が yomiyasu submodule と GitHub Actions の更新を週次で確認する設定 |
 | `.github/workflows/` | workflow の静的検査、CodeQL、dependency review、OpenSSF Scorecard の workflow |
 | `docs/_headers` | Cloudflare Pages が配信時に付けるセキュリティ系レスポンスヘッダ |
