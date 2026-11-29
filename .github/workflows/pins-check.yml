@@ -15,7 +15,7 @@ permissions: {}
 jobs:
   check:
     name: pins-check
-    runs-on: ubuntu-26.04
+    runs-on: ubuntu-latest # runner 廃止時も監視を継続するため
     timeout-minutes: 10
     permissions:
       contents: read

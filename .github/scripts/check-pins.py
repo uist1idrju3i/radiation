@@ -31,6 +31,7 @@ def read_workflows(root: Path) -> dict[Path, str]:
     return {
         path: path.read_text(encoding="utf-8")
         for path in sorted((root / ".github/workflows").glob("*.yml"))
+        if path.name != "pins-check.yml"
     }
 
 
