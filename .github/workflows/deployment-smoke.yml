@@ -16,7 +16,7 @@ permissions: {}
 jobs:
   smoke:
     name: deployment-smoke
-    runs-on: ubuntu-26.04
+    runs-on: ubuntu-slim
     timeout-minutes: 10
     permissions:
       contents: read

@@ -31,7 +31,6 @@ def read_workflows(root: Path) -> dict[Path, str]:
     return {
         path: path.read_text(encoding="utf-8")
         for path in sorted((root / ".github/workflows").glob("*.yml"))
-        if path.name != "pins-check.yml"
     }
 
 
@@ -76,7 +75,9 @@ def zizmor_pin(root: Path) -> str:
 
 def runner_labels(root: Path) -> list[str]:
     labels: list[str] = []
-    for text in read_workflows(root).values():
+    for path, text in read_workflows(root).items():
+        if path.name == "pins-check.yml":
+            continue
         for raw in re.findall(r"^\s*runs-on:\s*([^\s#]+)", text, re.M):
             labels.append(raw.strip('"\''))
     return sorted(set(labels))
@@ -102,12 +103,18 @@ def latest_pypi_version(package: str) -> str:
     return version
 
 
-def latest_runner_label() -> tuple[str, list[str]]:
+def latest_runner_label() -> tuple[str, list[str], str]:
     text = fetch("https://raw.githubusercontent.com/actions/runner-images/main/README.md")
     labels = sorted(set(re.findall(r"`(ubuntu-\d+\.04)`", text)), key=version_key)
     if not labels:
         raise ValueError("no Ubuntu runner labels found")
-    return labels[-1], labels
+    slim_listed = "`ubuntu-slim`" in text
+    slim_os = ""
+    if slim_listed:
+        slim_text = fetch("https://raw.githubusercontent.com/actions/runner-images/main/images/ubuntu-slim/ubuntu-slim-Readme.md")
+        match = re.search(r"^- OS Version: (.+)$", slim_text, re.M)
+        slim_os = match.group(1) if match else "確認できず"
+    return labels[-1], labels, slim_os if slim_listed else ""
 
 
 def latest_node_lts() -> str:
@@ -171,18 +178,25 @@ def upstream(report_path: Path, root: Path) -> int:
     labels = runner_labels(root)
     source = "https://github.com/actions/runner-images"
     try:
-        newest, published = latest_runner_label()
+        newest, published, slim_os = latest_runner_label()
         published_text = ", ".join(published)
-        if not labels:
+        versioned = [label for label in labels if re.fullmatch(r"ubuntu-\d+\.04", label)]
+        rolling = [label for label in labels if label in {"ubuntu-latest", "ubuntu-slim"}]
+        unsupported_rolling = [label for label in labels if label not in versioned and label not in rolling]
+        slim_missing = "ubuntu-slim" in labels and not slim_os
+        if not labels or unsupported_rolling:
             status = "確認できず"
-        elif all(label == newest for label in labels):
-            status = "最新"
-        else:
+        elif any(label != newest for label in versioned) or slim_missing:
             status = "更新あり"
+        else:
+            status = "最新"
+        latest_text = f"最新: {newest}; 公開label: {published_text}"
+        if slim_os:
+            latest_text += f"; ubuntu-slim OS: {slim_os}"
         rows.append((
             "GitHub-hosted runner",
             ", ".join(labels) or "未設定",
-            f"最新: {newest}; 公開label: {published_text}",
+            latest_text,
             status,
             source,
         ))

@@ -464,6 +464,9 @@
         },
         {
           "content": "更新がある場合も scheduled job を失敗させず、tracking issue を作成または更新します。監視自体が失敗した場合だけ job を失敗させ、tracking issue へ失敗を記録します。workflow concurrency で tracking issue の同時更新を防いでいます。"
+        },
+        {
+          "content": "runner は軽量な lint・invariant・smoke job が ubuntu-slim、CodeQL / Scorecard が ubuntu-26.04、runner 廃止検知用の pins-check だけ ubuntu-latest です。check-pins.py は ubuntu-slim を意図した rolling label として扱い、versioned Ubuntu label は最新 GA かどうかを確認します。"
         }
       ]
     },
