@@ -40,7 +40,11 @@ async function networkFirst(request) {
   try {
     const response = await fetch(request);
     if (response.ok) {
-      await cache.put(request, response.clone());
+      try {
+        await cache.put(request, response.clone());
+      } catch {
+        // cache へ書けなくても network response は返す。
+      }
     }
     return response;
   } catch (error) {
