@@ -1,13 +1,18 @@
 'use strict';
 
-const cacheName = 'radiation-static-v1';
-const coreAssets = ['/', '/index.html', '/404.html', '/app.js'];
+const cacheName = 'radiation-static-v2';
+const cachePrefix = 'radiation-static-';
+const cacheLimit = 50;
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches
       .open(cacheName)
-      .then((cache) => cache.addAll(coreAssets))
+      .then(async (cache) => {
+        const response = await fetch('/asset-manifest.json');
+        const manifest = await response.json();
+        await cache.addAll(manifest.precache);
+      })
       .then(() => self.skipWaiting()),
   );
 });
@@ -17,7 +22,7 @@ self.addEventListener('activate', (event) => {
     (async () => {
       const names = await caches.keys();
       await Promise.all(
-        names.filter((name) => name !== cacheName).map((name) => caches.delete(name)),
+        names.filter((name) => name.startsWith(cachePrefix) && name !== cacheName).map((name) => caches.delete(name)),
       );
       await self.clients.claim();
     })(),
@@ -41,7 +46,13 @@ async function networkFirst(request) {
     const response = await fetch(request);
     if (response.ok) {
       try {
-        await cache.put(request, response.clone());
+        if (!new URL(request.url).search) {
+          await cache.put(request, response.clone());
+          const keys = await cache.keys();
+          if (keys.length > cacheLimit) {
+            await cache.delete(keys[0]);
+          }
+        }
       } catch {
         // cache へ書けなくても network response は返す。
       }

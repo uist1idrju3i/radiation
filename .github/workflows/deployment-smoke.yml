@@ -1,0 +1,45 @@
+name: Deployment Smoke
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "31 0 * * 1"
+  workflow_dispatch:
+
+concurrency:
+  group: deployment-smoke
+  cancel-in-progress: true
+
+permissions: {}
+
+jobs:
+  smoke:
+    name: deployment-smoke
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - name: Check production headers and content
+        run: |
+          set -euo pipefail
+          base=https://radiation.moe
+          headers=$(mktemp)
+          body=$(mktemp)
+          curl --fail --silent --show-error --dump-header "$headers" "$base/" -o "$body"
+          grep -qi '^content-security-policy:.*connect-src '\''none'\''' "$headers"
+          grep -qi '^cache-control:.*no-transform' "$headers"
+          grep -qi '^cross-origin-opener-policy: same-origin' "$headers"
+          grep -qi '^cross-origin-embedder-policy: require-corp' "$headers"
+          grep -qi '^x-frame-options: DENY' "$headers"
+          if grep -qi '^access-control-allow-origin:' "$headers"; then exit 1; fi
+          if grep -qi '^speculation-rules:' "$headers"; then exit 1; fi
+          if grep -qi '^x-xss-protection:' "$headers"; then exit 1; fi
+          if grep -qi '^expect-ct:' "$headers"; then exit 1; fi
+          if grep -q 'static.cloudflareinsights.com' "$body"; then exit 1; fi
+          sw_headers=$(mktemp)
+          curl --fail --silent --show-error --dump-header "$sw_headers" "$base/sw.js" -o /dev/null
+          grep -qi '^content-security-policy:.*connect-src '\''self'\''' "$sw_headers"
+          status=$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' "$base/definitely-missing-smoke")
+          test "$status" = 404

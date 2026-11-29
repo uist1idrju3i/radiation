@@ -1,0 +1,73 @@
+#!/usr/bin/env python3
+"""Validate static security invariants for the radiation site."""
+
+from pathlib import Path
+import re
+import sys
+
+ROOT = Path(__file__).resolve().parents[1]
+errors = []
+
+def fail(message):
+    errors.append(message)
+
+headers = (ROOT / 'docs/_headers').read_text(encoding='utf-8')
+required = [
+    '! Access-Control-Allow-Origin',
+    'X-Content-Type-Options: nosniff',
+    'X-Frame-Options: DENY',
+    'Referrer-Policy: no-referrer',
+    'Cross-Origin-Embedder-Policy: require-corp',
+    'Cross-Origin-Opener-Policy: same-origin',
+    'Cross-Origin-Resource-Policy: same-origin',
+    'Cache-Control: public, max-age=0, must-revalidate, no-transform',
+]
+for directive in required:
+    if directive not in headers:
+        fail(f'_headers に必須 directive がありません: {directive}')
+
+page_csp = re.search(r'^  Content-Security-Policy: (.+)$', headers, re.M)
+if not page_csp or "connect-src 'none'" not in page_csp.group(1):
+    fail('ページ本体の CSP に connect-src \'none\' がありません')
+sw_match = re.search(r'^/sw\.js\n(?:  .+\n)+', headers, re.M)
+if not sw_match or "connect-src 'self'" not in sw_match.group(0):
+    fail('/sw.js だけの CSP 例外 connect-src \'self\' がありません')
+if "connect-src 'self'" in (page_csp.group(1) if page_csp else ''):
+    fail('ページ本体の CSP が connect-src \'self\' を許可しています')
+
+for path in (ROOT / 'docs').rglob('*'):
+    if not path.is_file() or path.name == '_headers':
+        continue
+    text = path.read_text(encoding='utf-8')
+    for url in re.findall(r'https?://[^\s"\'<>)]+' , text):
+        if not url.startswith(('https://radiation.moe', 'https://radiation-moe.pages.dev')):
+            fail(f'外部 origin reference があります: {path.relative_to(ROOT)} -> {url}')
+
+app = (ROOT / 'docs/app.js').read_text(encoding='utf-8')
+for api in ('fetch(', 'XMLHttpRequest', 'WebSocket', 'sendBeacon', 'EventSource'):
+    if api in app:
+        fail(f'docs/app.js に通信 API があります: {api}')
+
+sw = (ROOT / 'docs/sw.js').read_text(encoding='utf-8')
+match = 'asset-manifest.json' in sw
+if not match:
+    fail('docs/sw.js が asset manifest を読んでいません')
+manifest = ROOT / 'docs/asset-manifest.json'
+if not manifest.exists():
+    fail('docs/asset-manifest.json がありません')
+else:
+    import json
+    data = json.loads(manifest.read_text(encoding='utf-8'))
+    for asset in data.get('precache', []):
+        if asset in ('/', '/index.html'):
+            target = ROOT / 'docs/index.html'
+        else:
+            target = ROOT / 'docs' / asset.lstrip('/')
+        if not target.exists():
+            fail(f'precache asset が実在しません: {asset}')
+
+if errors:
+    for error in errors:
+        print(f'error: {error}', file=sys.stderr)
+    sys.exit(1)
+print('security invariants: ok')
