@@ -1,5 +1,5 @@
 {
-  "version": 2,
+  "version": 3,
   "precache": [
     "/asset-manifest.json",
     "/",
@@ -7,6 +7,7 @@
     "/404.html",
     "/app.js",
     "/style.css",
-    "/social-preview-source.png"
+    "/social-preview-page.webp",
+    "/social-preview-page.png"
   ]
 }

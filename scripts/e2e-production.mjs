@@ -223,7 +223,7 @@ try {
     body: await bodyText(),
     links: await page.locator('body a').evaluateAll((anchors) => anchors.map((anchor) => anchor.href)),
     image: await page.locator('main img').evaluate((img) => ({
-      source: img.getAttribute('src'),
+      source: new URL(img.currentSrc).pathname,
       width: img.naturalWidth,
       height: img.naturalHeight,
     })),
@@ -237,7 +237,13 @@ try {
     'offline root links did not match the project links',
   );
   const { source, width, height } = results.checks.offlineRoot.image;
-  assert(source === '/social-preview-source.png' && width === 1536 && height === 1024, 'original image did not load on the offline root');
+  assert(source === '/social-preview-page.webp' && width === 1536 && height === 1024, 'WebP image did not load on the offline root');
+  await page.locator('picture source').evaluate((source) => { source.media = 'not all'; });
+  await page.waitForFunction(() => {
+    const img = document.querySelector('picture img');
+    return img.currentSrc.endsWith('/social-preview-page.png') && img.complete &&
+      img.naturalWidth === 1536 && img.naturalHeight === 1024;
+  });
 
   const offlineQueryResponse = await page.goto(`${base}/${query}`, { waitUntil: 'load' });
   results.checks.offlineQuery = {
