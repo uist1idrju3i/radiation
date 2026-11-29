@@ -103,13 +103,31 @@ def latest_pypi_version(package: str) -> str:
     return version
 
 
+def runner_table_labels(text: str) -> str:
+    labels: list[str] = []
+    in_table = False
+    for line in text.splitlines():
+        if line.startswith("| Image |"):
+            in_table = True
+            continue
+        if not in_table or line.startswith("| ---"):
+            continue
+        if not line.startswith("|"):
+            break
+        cells = [cell.strip() for cell in line.strip("|").split("|")]
+        if len(cells) >= 3:
+            labels.append(cells[2])
+    return "\n".join(labels)
+
+
 def latest_runner_label() -> tuple[str, list[str], str, bool]:
     text = fetch("https://raw.githubusercontent.com/actions/runner-images/main/README.md")
-    labels = sorted(set(re.findall(r"`(ubuntu-\d+\.04)`", text)), key=version_key)
+    table_labels = runner_table_labels(text)
+    labels = sorted(set(re.findall(r"`(ubuntu-\d+\.04)`", table_labels)), key=version_key)
     if not labels:
         raise ValueError("no Ubuntu runner labels found")
-    latest_listed = "`ubuntu-latest`" in text
-    slim_listed = "`ubuntu-slim`" in text
+    latest_listed = "`ubuntu-latest`" in table_labels
+    slim_listed = "`ubuntu-slim`" in table_labels
     slim_os = ""
     if slim_listed:
         slim_text = fetch("https://raw.githubusercontent.com/actions/runner-images/main/images/ubuntu-slim/ubuntu-slim-Readme.md")
