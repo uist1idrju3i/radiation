@@ -169,7 +169,7 @@
           "content": "根拠は docs/_headers、README.md のセキュリティ検査、AGENTS.md のヘッダ確認手順です。"
         },
         {
-          "content": "先頭の /* ブロックが全パスに適用するセキュリティ系ヘッダです。後半の https://:project.pages.dev/* は radiation-moe.pages.dev 側の本番ホストを含むプロジェクトドメイン、https://:version.:project.pages.dev/* はコミットごとのプレビューホストへ X-Robots-Tag: noindex を付けることを示してください。"
+          "content": "先頭の /* ブロックが全パスに適用するセキュリティ系ヘッダです。後半の https://:project.pages.dev/* は本番用の radiation-moe.pages.dev へ、https://:version.:project.pages.dev/* はコミットやブランチのプレビューホストへ、それぞれ X-Robots-Tag: noindex を付けることを示してください。"
         },
         {
           "content": "_headers は Cloudflare Pages が配信時に処理する設定で、ローカル静的サーバーでは再現されません。HSTS はこのファイルになく、リポジトリ外の Cloudflare 側設定によるものとして区別してください。"
