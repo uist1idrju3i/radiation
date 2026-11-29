@@ -4,7 +4,7 @@
 
 ## プロジェクト概要
 
-- このリポジトリは静的 HTML サイトであり、Cloudflare Pages プロジェクト `radiation-moe` から公開されています。
+- このリポジトリは静的 HTML サイトであり、Cloudflare Pages プロジェクト `radiation-moe` から公開されています。オフラインでも動作する自己完結型サイトを目指し、第三者 origin からの読み込みとアプリからの能動的なデータ送信を行わない方針です。
 - 公開対象コンテンツは `docs/` 配下です。現在はビルドシステム、パッケージマネージャー、ローカルテスト基盤はありません。GitHub Actions では workflow の静的検査、CodeQL、dependency review、OpenSSF Scorecard を実行します。
 - `vendor/yomiyasu` は日本語推敲スキル yomiyasu の shallow submodule であり、公開対象ではありません。Devin、Claude Code、Codex から使えるよう、`.devin/skills/yomiyasu`、`.claude/skills/yomiyasu`、`.agents/skills/yomiyasu` が `vendor/yomiyasu/skills/yomiyasu` への相対 symlink として配置されています。
 - `main` は本番ブランチです。`main` への merge / push は自動的に本番デプロイを開始し、`https://radiation.moe/`（および本番用の `https://radiation-moe.pages.dev/`）へ反映されます。`www.radiation.moe` と `http://radiation.moe` へのアクセスは `https://radiation.moe/` へ redirect されます。
@@ -23,6 +23,7 @@
 6. ユーザーの未コミット変更を巻き込まない。作業前に `git status` を確認し、無関係な変更は上書きせず、コミットにも含めない。
 7. ユーザーの明確な指示なく `main` への merge を実行しない。プレビュー確認と CI の成功後でも、`gh pr merge`、GitHub UI、手動 merge、fast-forward merge の方法を問わず、merge の明示指示があるまでは Pull Request で停止する。PR 作成だけを指示された場合は、必ず PR 作成までで停止する。
 8. workflow の権限を緩めない。外部 action は full length SHA に固定し、`GITHUB_TOKEN` の権限は workflow と job で必要最小限にする。zizmor、actionlint、CodeQL、dependency review、OpenSSF Scorecard の検査を無効化したり、警告を理由なく無視したりしない。
+9. オフラインで動く自己完結型サイトの方針を崩さない。第三者 origin の script、style、image、font、media、worker、manifest を追加しない。`fetch()`、`XMLHttpRequest`、`WebSocket`、`EventSource`、`navigator.sendBeacon()`、`<a ping>` など script interface による通信は CSP の `connect-src 'none'` で禁止する。同一 origin でも、アプリが利用者のデータを能動的に送信する仕組みをユーザー承認なしに追加しない。
 
 ## yomiyasu スキルの運用
 
