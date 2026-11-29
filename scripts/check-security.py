@@ -48,6 +48,32 @@ for api in ('fetch(', 'XMLHttpRequest', 'WebSocket', 'sendBeacon', 'EventSource'
     if api in app:
         fail(f'docs/app.js に通信 API があります: {api}')
 
+
+# npm の direct dependency は exact version で固定し、package.json と lockfile の不一致を防ぐ。
+import json
+package_json = ROOT / 'package.json'
+package_lock = ROOT / 'package-lock.json'
+if package_json.exists() or package_lock.exists():
+    if not package_json.exists() or not package_lock.exists():
+        fail('package.json と package-lock.json は両方必要です')
+    else:
+        package_data = json.loads(package_json.read_text(encoding='utf-8'))
+        lock_data = json.loads(package_lock.read_text(encoding='utf-8'))
+        dependencies = package_data.get('devDependencies', {})
+        lock_root = lock_data.get('packages', {}).get('', {})
+        if dependencies != lock_root.get('devDependencies', {}):
+            fail('package.json と package-lock.json の direct dependency が一致しません')
+        for name, spec in dependencies.items():
+            if spec.startswith(('^', '~')):
+                fail(f'npm dependency は exact version にしてください: {name}')
+            locked = lock_data.get('packages', {}).get(f'node_modules/{name}', {})
+            if locked.get('version') != spec:
+                fail(f'npm dependency の lockfile version が一致しません: {name}')
+
+node_version = ROOT / '.node-version'
+if node_version.exists() and not re.fullmatch(r'\d+\.\d+\.\d+', node_version.read_text(encoding='utf-8').strip()):
+    fail('.node-version は major.minor.patch 形式で固定してください')
+
 sw = (ROOT / 'docs/sw.js').read_text(encoding='utf-8')
 match = 'asset-manifest.json' in sw
 if not match:
