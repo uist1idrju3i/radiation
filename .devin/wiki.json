@@ -124,7 +124,7 @@
           "content": "docs/app.js は serviceWorker 対応 browser で load 後に /sw.js を登録し、失敗時は console.warn に記録します。docs/sw.js は install 時に /、/index.html、/404.html、/app.js を radiation-static-v1 cache へ入れ、activate 時に古い cache を消して clients.claim() します。"
         },
         {
-          "content": "fetch は同一 origin の GET だけを network-first で扱います。成功した応答を cache へ保存し、cache へ書けなくても network response を返します。network 取得に失敗したときは cache.match(request) を使い、navigate では ignoreSearch 付きの cache と 404.html を status 404 の Response として返します。navigate 以外で cache がなければ error を返し直します。"
+          "content": "fetch は同一 origin の GET だけを network-first で扱い、HTTP error status を含む response はそのまま返します。response.ok のときだけ cache へ保存し、cache 書き込みに失敗しても network response を返します。fetch が例外で失敗した場合だけ cache.match(request)、navigate では ignoreSearch 付き cache、保存済み /404.html の順に探し、どれもなければ元の error を再送出します。"
         }
       ]
     },
@@ -188,7 +188,7 @@
           "content": "/* では default-src 'none' を基底に、script-src 'self'、style-src 'self'、img-src 'self' data:、font-src 'self'、media-src 'self'、manifest-src 'self'、worker-src 'self' を必要な種類だけ許可していることを説明してください。"
         },
         {
-          "content": "/* では connect-src、object-src、child-src、frame-src、base-uri、form-action、frame-ancestors が 'none' です。/sw.js では CSP が default-src 'none'; script-src 'self'; connect-src 'self'; object-src 'none'; upgrade-insecure-requests に差し替えられ、cache 更新用の同一 origin fetch だけを許可します。"
+          "content": "/* では connect-src、object-src、child-src、frame-src、base-uri、form-action、frame-ancestors が 'none' です。/sw.js では CSP が default-src 'none'; script-src 'self'; connect-src 'self'; object-src 'none'; upgrade-insecure-requests に差し替えられ、同一 origin への接続を許可します。GET と cache 更新への限定は docs/sw.js の fetch handler 側の条件として説明してください。"
         }
       ]
     },
@@ -329,7 +329,7 @@
           "content": "根拠は AGENTS.md のプレビューを確認してから merge する節とトラブルシューティングです。"
         },
         {
-          "content": "curl -fsSI と curl -fsS で HTTP 応答を確認し、変更内容にかかわらずブラウザでプレビューを開きます。HTML、CSS、JavaScript、画像を変更した場合は、見た目、リンク、console error も確認します。service worker や CSP を変えた場合は online と offline の表示も確認し、curl の成功だけで視覚確認済みとしないでください。"
+          "content": "curl -fsSI と curl -fsS で HTTP 応答を確認し、変更内容にかかわらずブラウザでプレビューを開きます。HTML、CSS、JavaScript、画像を変更した場合は、見た目、リンク、console error も確認します。service worker や CSP を変えた場合は登録、online と offline での / の表示、offline で存在しないパスが HTTP 404 相当になることも確認し、curl の成功だけで視覚確認済みとしないでください。"
         },
         {
           "content": "プレビューがログイン画面へ redirect した場合は Cloudflare Access などの設定変更を疑い、merge せずユーザーへ確認します。プレビューに問題がなくても、merge の明示指示がなければ PR で停止するルールを示してください。"
