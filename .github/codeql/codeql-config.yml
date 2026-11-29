@@ -1,0 +1,7 @@
+queries:
+  - uses: security-and-quality
+
+query-filters:
+  # advanced setup を使う方針なので、default setup を勧める meta query は対象外にする。
+  - exclude:
+      id: actions/unnecessary-use-of-advanced-config
