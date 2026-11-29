@@ -1,0 +1,5 @@
+paths:
+  .github/workflows/*.yml:
+    ignore:
+      # actionlint がこの GitHub-hosted runner ラベルをまだ認識しないため、runner-label の指摘だけを外す。
+      - 'label "ubuntu-26.04" is unknown'

@@ -1,6 +1,7 @@
 # radiation
 
 [![Ask DeepWiki](https://deepwiki.com/badge.svg)](https://deepwiki.com/uist1idrju3i/radiation)
+[![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/uist1idrju3i/radiation/badge)](https://securityscorecards.dev/viewer/?uri=github.com/uist1idrju3i/radiation)
 
 `radiation` は Cloudflare Pages で公開している静的サイトです。現在はビルド工程がなく、`docs/` 以下のファイルをそのまま配信しています。トップページは `docs/index.html` です。
 
@@ -11,7 +12,10 @@
 | `docs/` | 公開対象のファイルを置くディレクトリ |
 | `vendor/yomiyasu/` | 日本語推敲スキル yomiyasu の shallow submodule（公開対象ではない） |
 | `.agents/skills/`、`.claude/skills/`、`.devin/skills/` | yomiyasu スキル本体への symlink を置くディレクトリ |
-| `.github/dependabot.yml` | Dependabot が yomiyasu submodule の更新を週次で確認する設定 |
+| `.github/dependabot.yml` | Dependabot が yomiyasu submodule と GitHub Actions の更新を週次で確認する設定 |
+| `.github/workflows/` | workflow の静的検査、CodeQL、dependency review、OpenSSF Scorecard の workflow |
+| `docs/_headers` | Cloudflare Pages が配信時に付けるセキュリティ系レスポンスヘッダ |
+| `docs/404.html` | 存在しないパスを HTTP 404 で返すためのページ |
 | `AGENTS.md` | 開発者とAIエージェント向けの作業ルール |
 | `SECURITY.md` | 脆弱性の報告方法 |
 | `README.md` | このファイル |
@@ -38,7 +42,7 @@ Devin と Claude Code では `/yomiyasu` で呼べます。Codex では upstream
 
 yomiyasu は nanaism によって公開されている MIT License のソフトウェアです。同梱の Unicode 由来データは Unicode License V3 に従います。著作権・許諾通知は `vendor/yomiyasu/LICENSE` と `vendor/yomiyasu/UNICODE-LICENSE.txt` を参照してください。
 
-submodule の更新は `.github/dependabot.yml` の設定により Dependabot が週次で確認し、tag リリースへの更新 Pull Request を作成します。
+submodule の更新は `.github/dependabot.yml` の設定により Dependabot が週次で確認し、tag リリースへの更新 Pull Request を作成します。GitHub Actions の更新も週次で確認します。公開直後のリリースをすぐ採用しないように、どちらにも 7 日の cooldown を設定しています。
 
 ## 公開環境
 
@@ -49,6 +53,20 @@ Pull Requestやブランチへのpushでは、Cloudflare Pagesがプレビュー
 デプロイされるとメール通知が届きます。確認するときはメールだけに頼らず、GitHubのcheck、Cloudflare Pagesのデプロイ状況、実際のHTTP応答を確かめてください。
 
 HTML、CSS、JavaScript、画像を変更したときは、表示とリンクをブラウザで確認してください。将来ビルド工程を追加した場合は、このREADMEと`AGENTS.md`の手順もあわせて更新してください。
+
+## セキュリティ検査
+
+GitHub Actionsでは対象ごとに次の検査を実行します。
+
+| workflow | 実行時期 | 内容 |
+| --- | --- | --- |
+| `Workflow Lint` | Pull Requestと`main`へのpush | actionlint で workflow の構文を検査し、zizmor で GitHub Actions の権限や参照の固定を監査します |
+| `CodeQL` | Pull Requestと`main`へのpush、週次 | workflow と、存在する場合は JavaScript / TypeScript を CodeQL で解析します |
+| `Dependency Review` | Pull Request | 追加・更新される依存に既知の脆弱性がないか確認します |
+
+`main`へのpushと週次では、OpenSSF Scorecardも実行し、結果をGitHub code scanningとOpenSSFの公開APIへ登録します。すべての外部actionはfull length SHAに固定し、workflowとjobの権限は必要最小限にします。
+
+`docs/_headers` では、Content Security Policy、clickjackingの抑制、cross-originでの埋め込み制限、不要なブラウザ権限の無効化、MIME sniffingの抑制、referrerの送信抑止を設定しています。Cloudflare Pagesが既定で返す `Access-Control-Allow-Origin: *` は、このサイトで必要ないため外しています。`docs/404.html` により、存在しないパスは SPA fallback の HTTP 200 ではなく HTTP 404 で返ります。Cloudflare Pagesのpreviewを確認するときは、表示だけでなく、これらのレスポンスヘッダと status code も確認してください。
 
 ## 変更手順
 
