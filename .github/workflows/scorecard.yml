@@ -17,7 +17,7 @@ jobs:
   analysis:
     name: OpenSSF Scorecard analysis
     if: github.ref_name == 'main'
-    runs-on: ubuntu-26.04
+    runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
       contents: read

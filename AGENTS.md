@@ -5,7 +5,7 @@
 ## プロジェクト概要
 
 - このリポジトリは静的 HTML サイトであり、Cloudflare Pages プロジェクト `radiation-moe` から公開されています。オフラインでも動作する自己完結型サイトを目指し、第三者 origin からの読み込みとアプリからの能動的なデータ送信を行わない方針です。
-- 公開対象コンテンツは `docs/` 配下です。現在はビルドシステム、パッケージマネージャー、ローカルテスト基盤はありません。GitHub Actions では workflow の静的検査、CodeQL、dependency review、OpenSSF Scorecard を実行します。
+- 公開対象コンテンツは `docs/` 配下です。現在はビルドシステムとパッケージマネージャーはありません。`scripts/check-security.py` が公開ファイルの静的 security invariant を検査します。GitHub Actions では workflow の静的検査、CodeQL、dependency review、OpenSSF Scorecard、Dependabot で監視できない固定版の更新確認、本番 deployment smoke を実行します。
 - `.devin/wiki.json` は DeepWiki で生成するページとノートを指定し、Wiki を日本語で書く方針を伝える設定です。説明対象や注意点を変える場合は、このファイルも同じ Pull Request で更新してください。
 - `vendor/yomiyasu` は日本語推敲スキル yomiyasu の shallow submodule であり、公開対象ではありません。Devin、Claude Code、Codex から使えるよう、`.devin/skills/yomiyasu`、`.claude/skills/yomiyasu`、`.agents/skills/yomiyasu` が `vendor/yomiyasu/skills/yomiyasu` への相対 symlink として配置されています。
 - `main` は本番ブランチです。`main` への merge / push は自動的に本番デプロイを開始し、`https://radiation.moe/`（および本番用の `https://radiation-moe.pages.dev/`）へ反映されます。`www.radiation.moe` と `http://radiation.moe` へのアクセスは `https://radiation.moe/` へ redirect されます。
@@ -13,7 +13,7 @@
 - プレビューを含むすべてのデプロイは認証なしで公開されており、Cloudflare Access は設定されていません。URL を知っていれば誰でも閲覧できます。プレビューのレスポンスには `X-Robots-Tag: noindex` が付き、検索エンジンへの登録は抑制されます。
 - `docs/_headers` は Cloudflare Pages が配信時に付けるセキュリティ系レスポンスヘッダと、HTML の書き換えを抑止する `Cache-Control: no-transform` を定義します。`_redirects` と Wrangler の設定ファイルはありません。`radiation.moe` に付く HSTS はリポジトリ外の Cloudflare 側の設定によるものです。`docs/_headers` にないヘッダや HSTS を変更するときは、Cloudflare 側の設定と重複しないかを必ず確認します。
 - `docs/404.html` があるため、存在しないパスへのアクセスは SPA fallback ではなく HTTP 404 で返ります。radiation は SPA ではないので、リンク切れや存在しない asset を status code で検出できます。
-- `docs/app.js` は `docs/sw.js` を service worker として登録します。service worker は同一 origin の GET を network-first で扱い、オフラインでは cache へ退避します。cache 更新以外の目的で通信へ使わないでください。
+- `docs/app.js` は `docs/sw.js` を service worker として登録します。service worker は `docs/asset-manifest.json` の versioned precache を使い、同一 origin の GET を network-first で扱い、オフラインでは cache へ退避します。cache 更新以外の目的で通信へ使わないでください。precache 対象を変えるときは `docs/asset-manifest.json` の `version` と `docs/sw.js` の `assetManifestVersion` を同じ正の整数へそろえて増やします。
 
 ## 絶対に守ること
 
@@ -111,11 +111,17 @@ python3 -m http.server 4173 --directory docs
 curl -fsSI http://127.0.0.1:4173/
 ```
 
-HTML、CSS、JavaScript、画像、リンクを変更した場合はブラウザでも見た目を確認します。workflow または Dependabot 設定を変更した場合は、actionlint と zizmor で検査します。
+HTML、CSS、JavaScript、画像、リンクを変更した場合はブラウザでも見た目を確認します。workflow または Dependabot 設定を変更した場合は、actionlint と zizmor で検査します。固定版 checker を変更した場合は Python の構文検査と checker の試行も行います。公開ファイル、`_headers`、service worker、asset manifest を変更した場合は静的 security invariant も実行します。
 
 ```sh
 actionlint
 uvx zizmor@1.33.1 --persona auditor .
+python3 scripts/check-security.py
+node --check docs/app.js
+node --check docs/sw.js
+python3 -m py_compile .github/scripts/check-pins.py .github/scripts/tracking-issue.py
+python3 .github/scripts/check-pins.py consistency
+python3 .github/scripts/check-pins.py upstream --report /tmp/radiation-pins.md
 ```
 
 `.devin/wiki.json` を変更した場合は JSON 構文を確認します。

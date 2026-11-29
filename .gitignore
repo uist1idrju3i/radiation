@@ -3,3 +3,7 @@
 
 # macOS のメタデータ
 .DS_Store
+
+# Python のローカルキャッシュ
+__pycache__/
+*.py[cod]

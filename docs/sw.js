@@ -1,13 +1,22 @@
 'use strict';
 
-const cacheName = 'radiation-static-v1';
-const coreAssets = ['/', '/index.html', '/404.html', '/app.js'];
+const cacheName = 'radiation-static-v2';
+const cachePrefix = 'radiation-static-';
+const cacheLimit = 50;
+const assetManifestVersion = 1;
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches
       .open(cacheName)
-      .then((cache) => cache.addAll(coreAssets))
+      .then(async (cache) => {
+        const response = await fetch('/asset-manifest.json');
+        const manifest = await response.json();
+        if (manifest.version !== assetManifestVersion) {
+          throw new Error('asset manifest version mismatch');
+        }
+        await cache.addAll(manifest.precache);
+      })
       .then(() => self.skipWaiting()),
   );
 });
@@ -17,7 +26,7 @@ self.addEventListener('activate', (event) => {
     (async () => {
       const names = await caches.keys();
       await Promise.all(
-        names.filter((name) => name !== cacheName).map((name) => caches.delete(name)),
+        names.filter((name) => name.startsWith(cachePrefix) && name !== cacheName).map((name) => caches.delete(name)),
       );
       await self.clients.claim();
     })(),
@@ -35,13 +44,44 @@ self.addEventListener('fetch', (event) => {
   event.respondWith(networkFirst(request));
 });
 
+
+async function trimRuntimeCache(cache) {
+  const keys = await cache.keys();
+  if (keys.length <= cacheLimit) {
+    return;
+  }
+  const protectedUrls = new Set();
+  const manifestResponse = await cache.match('/asset-manifest.json');
+  if (manifestResponse) {
+    const manifest = await manifestResponse.json();
+    for (const asset of manifest.precache) {
+      protectedUrls.add(new URL(asset, self.location.origin).href);
+    }
+  }
+  const excess = keys.length - cacheLimit;
+  let removed = 0;
+  for (const key of keys) {
+    if (removed >= excess) {
+      break;
+    }
+    if (protectedUrls.has(key.url)) {
+      continue;
+    }
+    await cache.delete(key);
+    removed += 1;
+  }
+}
+
 async function networkFirst(request) {
   const cache = await caches.open(cacheName);
   try {
     const response = await fetch(request);
     if (response.ok) {
       try {
-        await cache.put(request, response.clone());
+        if (!new URL(request.url).search) {
+          await cache.put(request, response.clone());
+          await trimRuntimeCache(cache);
+        }
       } catch {
         // cache へ書けなくても network response は返す。
       }
