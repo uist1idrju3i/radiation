@@ -1,5 +1,7 @@
 # radiation
 
+[![Ask DeepWiki](https://deepwiki.com/badge.svg)](https://deepwiki.com/uist1idrju3i/radiation)
+
 `radiation` は Cloudflare Pages で公開している静的サイトです。現在はビルド工程がなく、`docs/` 以下のファイルをそのまま配信しています。トップページは `docs/index.html` です。
 
 ## リポジトリ構成
