@@ -1,10 +1,12 @@
 {
-  "version": 1,
+  "version": 2,
   "precache": [
     "/asset-manifest.json",
     "/",
     "/index.html",
     "/404.html",
-    "/app.js"
+    "/app.js",
+    "/style.css",
+    "/social-preview-source.png"
   ]
 }

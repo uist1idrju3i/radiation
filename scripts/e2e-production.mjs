@@ -220,6 +220,11 @@ try {
     status: offlineRootResponse?.status() || null,
     body: await bodyText(),
     links: await page.locator('body a').evaluateAll((anchors) => anchors.map((anchor) => anchor.href)),
+    image: await page.locator('main img').evaluate((img) => ({
+      source: img.getAttribute('src'),
+      width: img.naturalWidth,
+      height: img.naturalHeight,
+    })),
     fromServiceWorker: offlineRootResponse?.fromServiceWorker() || false,
     screenshot: await screenshot('04-offline-root.png'),
   };
@@ -229,6 +234,8 @@ try {
     results.checks.offlineRoot.links.join(',') === 'https://github.com/uist1idrju3i/radiation,https://deepwiki.com/uist1idrju3i/radiation',
     'offline root links did not match the project links',
   );
+  const { source, width, height } = results.checks.offlineRoot.image;
+  assert(source === '/social-preview-source.png' && width === 1536 && height === 1024, 'original image did not load on the offline root');
 
   const offlineQueryResponse = await page.goto(`${base}/${query}`, { waitUntil: 'load' });
   results.checks.offlineQuery = {

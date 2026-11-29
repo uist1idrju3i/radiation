@@ -1,7 +1,7 @@
 {
   "repo_notes": [
     {
-      "content": "radiation は Cloudflare Pages プロジェクト radiation-moe から公開する静的 HTML サイトです。公開コンテンツにビルドシステムはなく、docs/ 配下をそのまま配信します。npm は本番 browser E2E 専用です。トップページの本文は GitHub と DeepWiki へのリンクだけです。"
+      "content": "radiation は Cloudflare Pages プロジェクト radiation-moe から公開する静的 HTML サイトです。公開コンテンツにビルドシステムはなく、docs/ 配下をそのまま配信します。npm は本番 browser E2E 専用です。トップページには共有用画像の元画像と GitHub・DeepWiki へのリンクを表示します。"
     },
     {
       "content": "Wiki の本文と見出しは日本語で書いてください。コード、コマンド、ファイル名、HTTP ヘッダ名、workflow 名、job 名、GitHub Actions の識別子は英語のままにします。説明の近くに、その説明を裏付けるファイルや行へのソースリンクを付けてください。"
@@ -28,7 +28,7 @@
       "content": "依存関係は vendor/yomiyasu の git submodule、GitHub Actions、本番 browser E2E 用の npm 依存です。Dependabot は月曜日の Asia/Tokyo 09:00 に submodule、09:30 に actions、10:00 に npm を週次確認し、7 日の cooldown があります。yomiyasu は v3.4.1 の commit 3979c750b5e1fe9892bd47bb354f0fb51d534ff2 に固定されています。"
     },
     {
-      "content": "確認済みの事実、運用ルール、将来の方針、未確認事項を分けて書いてください。現在のサイトにある JavaScript は docs/app.js と docs/sw.js だけです。画像はリンク共有用の docs/social-preview.jpg と、その元画像 docs/social-preview-source.png だけです。CSS やビルド生成物はありません。テスト基盤は本番 browser E2E 用で、公開コンテンツには使いません。存在しないものをあるものとして説明したり、計画を実装済みの機能として書いたりしないでください。"
+      "content": "確認済みの事実、運用ルール、将来の方針、未確認事項を分けて書いてください。現在のサイトにある JavaScript は docs/app.js と docs/sw.js だけです。画像はリンク共有用の docs/social-preview.jpg と、その元画像 docs/social-preview-source.png だけです。トップページの配色とレイアウトは docs/style.css で設定します。ビルド生成物はありません。テスト基盤は本番 browser E2E 用で、公開コンテンツには使いません。存在しないものをあるものとして説明したり、計画を実装済みの機能として書いたりしないでください。"
     }
   ],
   "pages": [
@@ -60,7 +60,7 @@
           "content": "docs/ に置くものは公開されるファイルだけです。HTML、CSS、JavaScript、画像、音声、_headers、将来の _redirects をここに置くルールを説明し、内部文書や検査記録を置く場所ではないことを示してください。"
         },
         {
-          "content": "docs/ にあるファイルは index.html、404.html、_headers、app.js、sw.js、asset-manifest.json、social-preview.jpg、social-preview-source.png です。_headers は配信時のレスポンスヘッダを設定します。social-preview.jpg はリンク共有用で、ページ内には表示せず、precache にも含めません。social-preview-source.png は縮小前の元画像で、AI 生成を示す C2PA メタデータを残しています。"
+          "content": "docs/ にあるファイルは index.html、404.html、_headers、app.js、sw.js、asset-manifest.json、style.css、social-preview.jpg、social-preview-source.png です。_headers は配信時のレスポンスヘッダを設定します。social-preview.jpg はリンク共有用で、ページ内には表示せず、precache にも含めません。トップページに表示する元画像 social-preview-source.png には AI 生成を示す C2PA メタデータを残しています。"
         }
       ]
     },
@@ -73,7 +73,7 @@
           "content": "根拠は docs/index.html、README.md の変更手順、AGENTS.md のローカル検証とプレビュー確認です。"
         },
         {
-          "content": "本文には GitHub と DeepWiki へのリンクだけがあります。Open Graph の画像は https://radiation.moe/social-preview.jpg で、X 向けには summary_large_image を指定しています。favicon 指定、app.js の読み込み、doctype や html 要素を省略した構造は、ソースどおりに説明してください。"
+          "content": "本文には social-preview-source.png と GitHub・DeepWiki へのリンクがあります。style.css は画面幅に合わせて画像を中央に配置します。Open Graph の画像は https://radiation.moe/social-preview.jpg で、X 向けには summary_large_image を指定しています。favicon 指定と app.js の読み込みは、ソースどおりに説明してください。"
         },
         {
           "content": "index.html を変更した場合はローカル静的サーバーで HTTP 200 を確認し、ブラウザで表示を見て、Cloudflare Pages プレビューで最新コミットの表示を確認する流れを説明してください。"
@@ -121,7 +121,7 @@
           "content": "根拠は docs/app.js、docs/sw.js、docs/index.html、docs/_headers、README.md、AGENTS.md です。"
         },
         {
-          "content": "docs/app.js は serviceWorker 対応 browser で load 後に /sw.js を登録し、失敗時は console.warn に記録します。docs/sw.js は install 時に docs/asset-manifest.json の precache 一覧を読み、manifest version と assetManifestVersion の一致を確認して radiation-static-v2 cache へ入れます。activate 時に radiation-static- prefix の古い cache だけを消して clients.claim() します。"
+          "content": "docs/app.js は serviceWorker 対応 browser で load 後に /sw.js を登録し、失敗時は console.warn に記録します。docs/sw.js は install 時に docs/asset-manifest.json の precache 一覧を読み、manifest version と assetManifestVersion の一致を確認して radiation-static-v3 cache へ入れます。元画像と style.css も precache し、オフライン時の表示に使います。activate 時に radiation-static- prefix の古い cache だけを消して clients.claim() します。"
         },
         {
           "content": "fetch は同一 origin の GET だけを network-first で扱い、HTTP error status を含む response はそのまま返します。response.ok で query のない URL だけを cache へ保存し、件数に上限を付けます。cache 書き込みに失敗しても network response を返します。fetch が例外で失敗した場合だけ cache.match(request)、navigate では ignoreSearch 付き cache、保存済み /404.html の順に探し、どれもなければ元の error を再送出します。"
