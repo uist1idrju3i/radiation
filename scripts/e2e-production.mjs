@@ -184,6 +184,10 @@ try {
     screenshot: await screenshot('01-online-root.png'),
   };
   assert(setupResponse?.status() === 200, 'initial page did not return HTTP 200');
+  const shareImageUrl = await page.locator('meta[property="og:image"]').getAttribute('content');
+  assert(shareImageUrl === 'https://radiation.moe/social-preview.jpg', 'unexpected Open Graph image URL');
+  const shareImage = await fetch(new URL(new URL(shareImageUrl).pathname, base));
+  assert(shareImage.status === 200 && shareImage.headers.get('content-type') === 'image/jpeg', 'Open Graph image was not served as a JPEG');
   assert(initialEntries[cacheName]?.join(',') === expectedPrecache.join(','), 'precache entries do not match docs/asset-manifest.json');
   assert(!initialCacheState.names.includes(obsoleteCacheName), 'obsolete radiation-static cache was not deleted');
 
@@ -215,11 +219,16 @@ try {
   results.checks.offlineRoot = {
     status: offlineRootResponse?.status() || null,
     body: await bodyText(),
+    links: await page.locator('body a').evaluateAll((anchors) => anchors.map((anchor) => anchor.href)),
     fromServiceWorker: offlineRootResponse?.fromServiceWorker() || false,
     screenshot: await screenshot('04-offline-root.png'),
   };
   assert(offlineRootResponse?.status() === 200, 'offline root did not return HTTP 200');
-  assert(results.checks.offlineRoot.body === "It's works!", 'offline root body was not the production page');
+  assert(results.checks.offlineRoot.body.replace(/\s+/g, ' ') === 'GitHub DeepWiki', 'offline root body was not the production page');
+  assert(
+    results.checks.offlineRoot.links.join(',') === 'https://github.com/uist1idrju3i/radiation,https://deepwiki.com/uist1idrju3i/radiation',
+    'offline root links did not match the project links',
+  );
 
   const offlineQueryResponse = await page.goto(`${base}/${query}`, { waitUntil: 'load' });
   results.checks.offlineQuery = {

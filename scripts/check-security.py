@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Validate static security invariants for the radiation site."""
 
+from html.parser import HTMLParser
 import json
 from pathlib import Path
 import re
@@ -36,11 +37,38 @@ if not sw_match or "connect-src 'self'" not in sw_match.group(0):
 if "connect-src 'self'" in (page_csp.group(1) if page_csp else ''):
     fail('ページ本体の CSP が connect-src \'self\' を許可しています')
 
+class IndexNavigation(HTMLParser):
+    allowed_urls = {
+        'https://github.com/uist1idrju3i/radiation',
+        'https://deepwiki.com/uist1idrju3i/radiation',
+    }
+
+    def __init__(self, text):
+        super().__init__()
+        self.line_offsets = [0, *(match.end() for match in re.finditer('\n', text))]
+        self.url_offsets = set()
+        self.feed(text)
+        self.close()
+
+    def handle_starttag(self, tag, attrs):
+        if tag != 'a' or len(attrs) != 1 or attrs[0][0] != 'href':
+            return
+        url = attrs[0][1]
+        if url not in self.allowed_urls or self.get_starttag_text() != f'<a href="{url}">':
+            return
+        line, column = self.getpos()
+        self.url_offsets.add(self.line_offsets[line - 1] + column + len('<a href="'))
+
+
 for path in (ROOT / 'docs').rglob('*'):
     if not path.is_file() or path.name == '_headers':
         continue
     text = path.read_bytes().decode('utf-8', errors='ignore')
-    for url in re.findall(r'https?://[^\s"\'<>)]+' , text):
+    navigation_offsets = IndexNavigation(text).url_offsets if path == ROOT / 'docs/index.html' else set()
+    for match in re.finditer(r'https?://[^\s"\'<>)]+' , text):
+        if match.start() in navigation_offsets:
+            continue
+        url = match.group()
         if not url.startswith(('https://radiation.moe', 'https://radiation-moe.pages.dev')):
             fail(f'外部 origin reference があります: {path.relative_to(ROOT)} -> {url}')
 

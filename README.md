@@ -20,9 +20,11 @@
 | `package.json`、`package-lock.json` | 本番 browser E2E に使う `playwright-core` を固定する npm 設定 |
 | `.node-version` | 本番 browser E2E に使う Node.js の固定版 |
 | `docs/_headers` | Cloudflare Pages が配信時に付けるセキュリティ系レスポンスヘッダ |
+| `docs/index.html` | GitHub と DeepWiki へのリンクと、共有時のプレビュー情報を記載したトップページ |
 | `docs/404.html` | 存在しないパスを HTTP 404 で返すためのページ |
 | `docs/app.js` | service worker を登録するスクリプト |
 | `docs/asset-manifest.json` | service worker が事前 cache する asset と manifest version を定義するファイル |
+| `docs/social-preview.jpg` | トップページのリンクを共有したときに使う画像 |
 | `docs/sw.js` | オフライン用の cache を管理する service worker |
 | `AGENTS.md` | 開発者とAIエージェント向けの作業ルール |
 | `SECURITY.md` | 脆弱性の報告方法 |
