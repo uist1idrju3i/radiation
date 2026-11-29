@@ -42,9 +42,9 @@ submodule の更新は `.github/dependabot.yml` の設定により Dependabot �
 
 ## 公開環境
 
-本番サイトは `https://radiation.moe/` です。`main` ブランチへmergeまたはpushすると、Cloudflare Pagesが自動的にデプロイを始めます。
+本番サイトは `https://radiation.moe/` です。`https://radiation-moe.pages.dev/` からも同じ内容を確認できます。`main` ブランチへmergeまたはpushすると、Cloudflare Pagesが自動的にデプロイを始めます。`www.radiation.moe` と `http://` でのアクセスは `https://radiation.moe/` へredirectされます。
 
-Pull Request用のプレビューもCloudflare Pages上に作られます。プレビューはCloudflare Accessでアクセスが制限されているため、未認証のアクセスがログイン画面へredirectされるのは正常な動作です。
+Pull Requestやブランチへのpushでは、Cloudflare Pagesがプレビューを作成します。URLはコミットごとの `<hash>.radiation-moe.pages.dev` と、ブランチ名を使ったエイリアス（例: `feature-deepwiki.radiation-moe.pages.dev`）です。プレビューは認証なしで公開されており、URLを知っていれば誰でも閲覧できます。機密情報や公開を前提としない内容をリポジトリへcommitしないでください。プレビューのレスポンスには `X-Robots-Tag: noindex` が付き、検索エンジンへの登録は抑制されます。
 
 デプロイされるとメール通知が届きます。確認するときはメールだけに頼らず、GitHubのcheck、Cloudflare Pagesのデプロイ状況、実際のHTTP応答を確かめてください。
 
@@ -55,14 +55,14 @@ HTML、CSS、JavaScript、画像を変更したときは、表示とリンクを
 1. `main`を最新の状態にし、作業ブランチを作成してください。
 2. サイトに公開するファイルを変更するときは、`docs/`以下で作業してください。
 3. コミットメッセージ、Pull Requestのタイトルと本文を日本語で書き、作業ブランチをpushしてPull Requestを作成してください。
-4. Cloudflare Pagesのcheckが成功するまで待ってください。
-5. Cloudflare Accessで認証したブラウザでプレビューを開き、最新の変更が意図どおりに表示されるかを確認してください。
+4. Cloudflare Pagesのcheckが成功するまで待ち、checkの結果からプレビューURLを確認してください。
+5. ブラウザでプレビューを開き、最新の変更が意図どおりに表示されるかを確認してください。プレビューは認証なしで開けます。
 6. プレビューに問題がなく、mergeすることを明示的に指示された場合だけ`main`へmergeできます。merge後はデプロイの成功と本番サイトの応答を確認してください。
 
 `main`への直接commitやpushはしないでください。プレビューを確認する前にmergeもしないでください。運用ルールの詳細と確認コマンドは`AGENTS.md`を参照してください。
 
 ## プレビューが確認できないとき
 
-Cloudflare Accessで認証できない場合は、プレビューを確認済みとみなさないでください。認証できる人に確認を依頼してください。
-
 プレビューURLが見つからないとき、checkが失敗したとき、または古いコミットの内容が表示されたときは、原因を解決するまでmergeしないでください。
+
+プレビューや本番サイトがログイン画面へredirectされた場合は、Cloudflare側でアクセス制御が設定された可能性があります。この場合はドキュメントの記述が実態とずれているものとして、mergeを保留してユーザーに確認してください。
