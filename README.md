@@ -61,7 +61,7 @@ GitHub Actionsでは対象ごとに次の検査を実行します。
 | workflow | 実行時期 | 内容 |
 | --- | --- | --- |
 | `Workflow Lint` | Pull Requestと`main`へのpush | actionlint で workflow の構文を検査し、zizmor で GitHub Actions の権限や参照の固定を監査します |
-| `CodeQL` | Pull Requestと`main`へのpush、週次 | workflow と JavaScript / TypeScript を CodeQL で解析します |
+| `CodeQL` | Pull Requestと`main`へのpush、週次 | workflow と、存在する場合は JavaScript / TypeScript を CodeQL で解析します |
 | `Dependency Review` | Pull Request | 追加・更新される依存に既知の脆弱性がないか確認します |
 
 `main`へのpushと週次では、OpenSSF Scorecardも実行し、結果をGitHub code scanningとOpenSSFの公開APIへ登録します。すべての外部actionはfull length SHAに固定し、workflowとjobの権限は必要最小限にします。
