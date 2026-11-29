@@ -65,3 +65,5 @@ jobs:
           persist-credentials: false
       - name: Check static security invariants
         run: python3 scripts/check-security.py
+      - name: Check production E2E syntax
+        run: node --check scripts/e2e-production.mjs

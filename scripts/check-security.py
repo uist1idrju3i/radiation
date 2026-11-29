@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Validate static security invariants for the radiation site."""
 
+import json
 from pathlib import Path
 import re
 import sys
@@ -48,6 +49,33 @@ for api in ('fetch(', 'XMLHttpRequest', 'WebSocket', 'sendBeacon', 'EventSource'
     if api in app:
         fail(f'docs/app.js に通信 API があります: {api}')
 
+
+# browser E2E が使う npm / Node 設定を必須にし、direct dependency は exact version で固定する。
+package_json = ROOT / 'package.json'
+package_lock = ROOT / 'package-lock.json'
+node_version = ROOT / '.node-version'
+for required_file in (package_json, package_lock, node_version):
+    if not required_file.exists():
+        fail(f'browser E2E に必要なファイルがありません: {required_file.relative_to(ROOT)}')
+
+if package_json.exists() and package_lock.exists():
+    package_data = json.loads(package_json.read_text(encoding='utf-8'))
+    lock_data = json.loads(package_lock.read_text(encoding='utf-8'))
+    lock_root = lock_data.get('packages', {}).get('', {})
+    for section in ('dependencies', 'devDependencies'):
+        dependencies = package_data.get(section, {})
+        if dependencies != lock_root.get(section, {}):
+            fail(f'package.json と package-lock.json の {section} が一致しません')
+        for name, spec in dependencies.items():
+            if spec.startswith(('^', '~')):
+                fail(f'npm dependency は exact version にしてください: {name}')
+            locked = lock_data.get('packages', {}).get(f'node_modules/{name}', {})
+            if locked.get('version') != spec:
+                fail(f'npm dependency の lockfile version が一致しません: {name}')
+
+if node_version.exists() and not re.fullmatch(r'\d+\.\d+\.\d+', node_version.read_text(encoding='utf-8').strip()):
+    fail('.node-version は major.minor.patch 形式で固定してください')
+
 sw = (ROOT / 'docs/sw.js').read_text(encoding='utf-8')
 match = 'asset-manifest.json' in sw
 if not match:
@@ -56,7 +84,6 @@ manifest = ROOT / 'docs/asset-manifest.json'
 if not manifest.exists():
     fail('docs/asset-manifest.json がありません')
 else:
-    import json
     data = json.loads(manifest.read_text(encoding='utf-8'))
     sw_version = re.search(r'assetManifestVersion\s*=\s*(\d+)', sw)
     manifest_version = data.get('version')

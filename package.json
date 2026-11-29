@@ -1,0 +1,11 @@
+{
+  "name": "radiation-e2e",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test:e2e": "node scripts/e2e-production.mjs"
+  },
+  "devDependencies": {
+    "playwright-core": "1.65.1"
+  }
+}

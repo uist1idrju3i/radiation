@@ -250,9 +250,15 @@ def upstream(report_path: Path, root: Path) -> int:
         f"| {name} | `{pin}` | `{latest}` | {status} | {url} |"
         for name, pin, latest, status, url in rows
     )
+    node_pin = local_node_pin(root)
+    node_note = (
+        "Node.js LTS は現在使用していないため参考情報です。workflow で Node script を使う場合は `.node-version` などで固定し、この表の監視対象になります。"
+        if node_pin == "未使用"
+        else "Node.js LTS は `.node-version` に固定し、この表で最新 LTS との差分を監視します。"
+    )
     lines.extend([
         "",
-        "Node.js LTS は現在使用していないため参考情報です。workflow で Node script を使う場合は `.node-version` などで固定し、この表の監視対象になります。",
+        node_note,
     ])
     report_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
     print(summary)

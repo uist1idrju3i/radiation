@@ -5,7 +5,7 @@
 ## プロジェクト概要
 
 - このリポジトリは静的 HTML サイトであり、Cloudflare Pages プロジェクト `radiation-moe` から公開されています。オフラインでも動作する自己完結型サイトを目指し、第三者 origin からの読み込みとアプリからの能動的なデータ送信を行わない方針です。
-- 公開対象コンテンツは `docs/` 配下です。現在はビルドシステムとパッケージマネージャーはありません。`scripts/check-security.py` が公開ファイルの静的 security invariant を検査します。GitHub Actions では workflow の静的検査、CodeQL、dependency review、OpenSSF Scorecard、Dependabot で監視できない固定版の更新確認、本番 deployment smoke を実行します。
+- 公開対象コンテンツは `docs/` 配下です。公開コンテンツにビルドシステムはありません。npm は本番 browser E2E 専用で、公開サイトの配信物には使いません。`scripts/check-security.py` が公開ファイルの静的 security invariant を検査し、`scripts/e2e-production.mjs` が本番 browser E2E を実行します。GitHub Actions では workflow の静的検査、CodeQL、dependency review、OpenSSF Scorecard、Dependabot で監視できない固定版の更新確認、本番 deployment smoke と browser E2E を実行します。
 - `.devin/wiki.json` は DeepWiki で生成するページとノートを指定し、Wiki を日本語で書く方針を伝える設定です。説明対象や注意点を変える場合は、このファイルも同じ Pull Request で更新してください。
 - `vendor/yomiyasu` は日本語推敲スキル yomiyasu の shallow submodule であり、公開対象ではありません。Devin、Claude Code、Codex から使えるよう、`.devin/skills/yomiyasu`、`.claude/skills/yomiyasu`、`.agents/skills/yomiyasu` が `vendor/yomiyasu/skills/yomiyasu` への相対 symlink として配置されています。
 - `main` は本番ブランチです。`main` への merge / push は自動的に本番デプロイを開始し、`https://radiation.moe/`（および本番用の `https://radiation-moe.pages.dev/`）へ反映されます。`www.radiation.moe` と `http://radiation.moe` へのアクセスは `https://radiation.moe/` へ redirect されます。
@@ -24,7 +24,7 @@
 5. 秘密情報を commit しない。API token、service token、Cookie、メール認証コードなどをファイルやログへ残さない。
 6. ユーザーの未コミット変更を巻き込まない。作業前に `git status` を確認し、無関係な変更は上書きせず、コミットにも含めない。
 7. ユーザーの明確な指示なく `main` への merge を実行しない。プレビュー確認と CI の成功後でも、`gh pr merge`、GitHub UI、手動 merge、fast-forward merge の方法を問わず、merge の明示指示があるまでは Pull Request で停止する。PR 作成だけを指示された場合は、必ず PR 作成までで停止する。
-8. workflow の権限を緩めない。外部 action は full length SHA に固定し、`GITHUB_TOKEN` の権限は workflow と job で必要最小限にする。zizmor、actionlint、CodeQL、dependency review、OpenSSF Scorecard の検査を無効化したり、警告を理由なく無視したりしない。
+8. workflow の権限を緩めない。外部 action は full length SHA に固定し、`GITHUB_TOKEN` の権限は workflow と job で必要最小限にする。zizmor、actionlint、CodeQL、dependency review、OpenSSF Scorecard、deployment smoke、browser E2E の検査を無効化したり、警告を理由なく無視したりしない。
 9. オフラインで動く自己完結型サイトの方針を崩さない。第三者 origin の script、style、image、font、media、worker、manifest を追加しない。ページ本体では、`fetch()`、`XMLHttpRequest`、`WebSocket`、`EventSource`、`navigator.sendBeacon()`、`<a ping>` など script interface による通信を CSP の `connect-src 'none'` で禁止する。`/sw.js` だけ cache 更新のために `connect-src 'self'` を許可し、利用者データの送信へ使わない。同一 origin でも、アプリが利用者のデータを能動的に送信する仕組みをユーザー承認なしに追加しない。
 
 ## yomiyasu スキルの運用
@@ -111,7 +111,7 @@ python3 -m http.server 4173 --directory docs
 curl -fsSI http://127.0.0.1:4173/
 ```
 
-HTML、CSS、JavaScript、画像、リンクを変更した場合はブラウザでも見た目を確認します。workflow または Dependabot 設定を変更した場合は、actionlint と zizmor で検査します。固定版 checker を変更した場合は Python の構文検査と checker の試行も行います。公開ファイル、`_headers`、service worker、asset manifest を変更した場合は静的 security invariant も実行します。
+HTML、CSS、JavaScript、画像、リンクを変更した場合はブラウザでも見た目を確認します。workflow または Dependabot 設定を変更した場合は、actionlint と zizmor で検査します。固定版 checker を変更した場合は Python の構文検査と checker の試行も行います。browser E2E、npm 依存、`.node-version` を変更した場合は npm install と本番 E2E も実行します。公開ファイル、`_headers`、service worker、asset manifest を変更した場合は静的 security invariant も実行します。
 
 ```sh
 actionlint
@@ -122,6 +122,9 @@ node --check docs/sw.js
 python3 -m py_compile .github/scripts/check-pins.py .github/scripts/tracking-issue.py
 python3 .github/scripts/check-pins.py consistency
 python3 .github/scripts/check-pins.py upstream --report /tmp/radiation-pins.md
+npm ci --ignore-scripts
+npm audit signatures
+npm run test:e2e
 ```
 
 `.devin/wiki.json` を変更した場合は JSON 構文を確認します。
@@ -130,7 +133,7 @@ python3 .github/scripts/check-pins.py upstream --report /tmp/radiation-pins.md
 python3 -m json.tool .devin/wiki.json >/dev/null
 ```
 
-`docs/_headers` を変更した場合はローカルの静的サーバーでは Cloudflare Pages のヘッダが再現されないため、PR のプレビューで実際の応答ヘッダを確認します。将来 `package.json` やビルドスクリプトが追加された場合は、そちらの検証コマンドを優先し、このファイルを更新します。
+`docs/_headers` を変更した場合はローカルの静的サーバーでは Cloudflare Pages のヘッダが再現されないため、PR のプレビューで実際の応答ヘッダを確認します。`package.json` は本番 browser E2E 専用です。公開コンテンツのビルドスクリプトを追加した場合は、そちらの検証コマンドを優先し、このファイルを更新します。
 
 ### 4. Pull Request を作る
 

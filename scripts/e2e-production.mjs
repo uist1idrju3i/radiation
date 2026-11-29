@@ -1,0 +1,318 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { execFileSync } from 'node:child_process';
+import { chromium } from 'playwright-core';
+
+const base = process.env.E2E_BASE_URL || 'https://radiation.moe';
+const outDir = process.env.E2E_OUT_DIR || 'e2e-artifacts';
+const runId = `${Date.now()}`;
+const rootDir = path.resolve(new URL('..', import.meta.url).pathname);
+const assetManifest = JSON.parse(fs.readFileSync(path.join(rootDir, 'docs/asset-manifest.json'), 'utf8'));
+const swSource = fs.readFileSync(path.join(rootDir, 'docs/sw.js'), 'utf8');
+const constant = (name) => swSource.match(new RegExp(`const ${name} = '([^']+)'`))?.[1];
+const cacheName = constant('cacheName');
+const cachePrefix = constant('cachePrefix');
+const cacheLimit = Number(swSource.match(/const cacheLimit = (\d+)/)?.[1]);
+const expectedPrecache = [...assetManifest.precache].sort();
+const runtimeSeedCount = cacheLimit + 10;
+const obsoleteCacheName = `${cachePrefix}obsolete-e2e`;
+
+fs.rmSync(outDir, { recursive: true, force: true });
+fs.mkdirSync(outDir, { recursive: true });
+
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+function chromeExecutable() {
+  if (process.env.CHROME_PATH) {
+    return process.env.CHROME_PATH;
+  }
+  for (const candidate of ['/opt/google/chrome/chrome', '/usr/bin/google-chrome', `${process.env.HOME}/.local/bin/google-chrome`]) {
+    if (fs.existsSync(candidate)) {
+      return candidate;
+    }
+  }
+  try {
+    return execFileSync('which', ['google-chrome'], { encoding: 'utf8' }).trim() || null;
+  } catch {
+    return null;
+  }
+}
+
+function assert(condition, message) {
+  if (!condition) {
+    throw new Error(message);
+  }
+}
+assert(
+  cacheName && cachePrefix && Number.isInteger(cacheLimit) && cacheLimit > 0,
+  `unexpected service worker cache constants: ${cacheName}, ${cachePrefix}, ${cacheLimit}`,
+);
+function pathAndQuery(url) {
+  const parsed = new URL(url);
+  return parsed.pathname + parsed.search;
+}
+
+const results = {
+  base,
+  startedAt: new Date().toISOString(),
+  checks: {},
+  requests: [],
+  responses: [],
+  console: [],
+  pageErrors: [],
+};
+
+let browser;
+let context;
+let failure = null;
+
+async function saveEvidence() {
+  results.finishedAt = new Date().toISOString();
+  fs.writeFileSync(path.join(outDir, 'evidence.json'), JSON.stringify(results, null, 2));
+}
+
+try {
+  const rootHeaderResponse = await fetch(`${base}/`, { cache: 'no-store' });
+  const swHeaderResponse = await fetch(`${base}/sw.js`, { cache: 'no-store' });
+  const rootCsp = rootHeaderResponse.headers.get('content-security-policy') || '';
+  const swCsp = swHeaderResponse.headers.get('content-security-policy') || '';
+  results.checks.headers = {
+    root: { status: rootHeaderResponse.status, contentSecurityPolicy: rootCsp },
+    sw: { status: swHeaderResponse.status, contentSecurityPolicy: swCsp },
+  };
+  assert(rootHeaderResponse.status === 200, 'production root did not return HTTP 200');
+  assert(swHeaderResponse.status === 200, 'service worker did not return HTTP 200');
+  assert(rootCsp.includes("connect-src 'none'"), 'root CSP does not contain connect-src none');
+  assert(swCsp.includes("connect-src 'self'"), 'service worker CSP does not contain connect-src self');
+
+  const executablePath = chromeExecutable();
+  assert(executablePath, 'Google Chrome executable was not found');
+  browser = await chromium.launch({ executablePath, headless: true });
+  context = await browser.newContext();
+  const page = await context.newPage();
+  page.setDefaultTimeout(15000);
+
+  context.on('request', (request) => {
+    results.requests.push({
+      method: request.method(),
+      url: request.url(),
+      resourceType: request.resourceType(),
+      serviceWorker: Boolean(request.serviceWorker()),
+    });
+  });
+  context.on('response', (response) => {
+    results.responses.push({
+      url: response.url(),
+      status: response.status(),
+      fromServiceWorker: response.fromServiceWorker(),
+      speculationRules: response.headers()['speculation-rules'] || '',
+    });
+  });
+  page.on('console', (message) => {
+    results.console.push({ type: message.type(), text: message.text(), url: message.location()?.url || '' });
+  });
+  page.on('pageerror', (error) => {
+    results.pageErrors.push(String(error));
+  });
+
+  const bodyText = async () => (await page.locator('body').innerText()).trim();
+  const swState = () => page.evaluate(async () => {
+    const registration = await navigator.serviceWorker.getRegistration('/');
+    return {
+      activeState: registration?.active?.state || null,
+      controlled: Boolean(navigator.serviceWorker.controller),
+      controllerScriptURL: navigator.serviceWorker.controller?.scriptURL || null,
+      scope: registration?.scope || null,
+    };
+  });
+  const cacheState = () => page.evaluate(async () => {
+    const names = await caches.keys();
+    const entries = {};
+    for (const name of names) {
+      const cache = await caches.open(name);
+      entries[name] = (await cache.keys()).map((request) => request.url).sort();
+    }
+    return { names: names.sort(), entries };
+  });
+  const cachePathEntries = (state) => Object.fromEntries(
+    Object.entries(state.entries).map(([name, urls]) => [name, urls.map(pathAndQuery).sort()]),
+  );
+  const screenshot = async (name) => {
+    const file = path.join(outDir, name);
+    await page.screenshot({ path: file, fullPage: true });
+    return file;
+  };
+  async function waitForServiceWorker() {
+    let last;
+    for (let attempt = 0; attempt < 100; attempt += 1) {
+      last = await swState();
+      if (last.activeState === 'activated' && last.controlled) {
+        return last;
+      }
+      await sleep(100);
+    }
+    throw new Error(`service worker did not activate/control the page: ${JSON.stringify(last)}`);
+  }
+
+  let releaseServiceWorker;
+  const serviceWorkerGate = new Promise((resolve) => {
+    releaseServiceWorker = resolve;
+  });
+  await context.route(`${base}/sw.js`, async (route) => {
+    await serviceWorkerGate;
+    await route.continue();
+  });
+
+  const setupResponse = await page.goto(`${base}/`, { waitUntil: 'load' });
+  await page.evaluate(async (obsoleteName) => {
+    const oldCache = await caches.open(obsoleteName);
+    await oldCache.put('/obsolete-v1-seed', new Response('obsolete cache seed', {
+      headers: { 'Content-Type': 'text/plain' },
+    }));
+  }, obsoleteCacheName);
+  releaseServiceWorker();
+
+  const sw = await waitForServiceWorker();
+  await sleep(500);
+  const initialCacheState = await cacheState();
+  const initialEntries = cachePathEntries(initialCacheState);
+  results.checks.initial = {
+    status: setupResponse?.status() || null,
+    body: await bodyText(),
+    sw,
+    cacheNames: initialCacheState.names,
+    cacheEntries: initialEntries,
+    screenshot: await screenshot('01-online-root.png'),
+  };
+  assert(setupResponse?.status() === 200, 'initial page did not return HTTP 200');
+  assert(initialEntries[cacheName]?.join(',') === expectedPrecache.join(','), 'precache entries do not match docs/asset-manifest.json');
+  assert(!initialCacheState.names.includes(obsoleteCacheName), 'obsolete radiation-static cache was not deleted');
+
+  const query = `?x=e2e-${runId}`;
+  const onlineQueryResponse = await page.goto(`${base}/${query}`, { waitUntil: 'load' });
+  await sleep(300);
+  const afterQueryCache = cachePathEntries(await cacheState());
+  results.checks.onlineQuery = {
+    status: onlineQueryResponse?.status() || null,
+    body: await bodyText(),
+    cacheEntries: afterQueryCache,
+    screenshot: await screenshot('02-online-query.png'),
+  };
+  assert(onlineQueryResponse?.status() === 200, 'online query URL did not return HTTP 200');
+  assert(!JSON.stringify(afterQueryCache).includes(query), 'query URL was cached');
+
+  const missingOnline = `/missing-online-${runId}`;
+  const online404Response = await page.goto(`${base}${missingOnline}`, { waitUntil: 'load' });
+  results.checks.online404 = {
+    path: missingOnline,
+    status: online404Response?.status() || null,
+    body: await bodyText(),
+    screenshot: await screenshot('03-online-404.png'),
+  };
+  assert(online404Response?.status() === 404, 'online missing path did not return HTTP 404');
+
+  await context.setOffline(true);
+  const offlineRootResponse = await page.goto(`${base}/`, { waitUntil: 'load' });
+  results.checks.offlineRoot = {
+    status: offlineRootResponse?.status() || null,
+    body: await bodyText(),
+    fromServiceWorker: offlineRootResponse?.fromServiceWorker() || false,
+    screenshot: await screenshot('04-offline-root.png'),
+  };
+  assert(offlineRootResponse?.status() === 200, 'offline root did not return HTTP 200');
+  assert(results.checks.offlineRoot.body === "It's works!", 'offline root body was not the production page');
+
+  const offlineQueryResponse = await page.goto(`${base}/${query}`, { waitUntil: 'load' });
+  results.checks.offlineQuery = {
+    status: offlineQueryResponse?.status() || null,
+    body: await bodyText(),
+    fromServiceWorker: offlineQueryResponse?.fromServiceWorker() || false,
+    screenshot: await screenshot('05-offline-query.png'),
+  };
+  assert(offlineQueryResponse?.status() === 200, 'offline query URL did not return HTTP 200');
+
+  const missingOffline = `/missing-offline-${runId}`;
+  const offline404Response = await page.goto(`${base}${missingOffline}`, { waitUntil: 'load' });
+  results.checks.offline404 = {
+    path: missingOffline,
+    status: offline404Response?.status() || null,
+    body: await bodyText(),
+    fromServiceWorker: offline404Response?.fromServiceWorker() || false,
+    screenshot: await screenshot('06-offline-404.png'),
+  };
+  assert(offline404Response?.status() === 404, 'offline missing path did not return HTTP 404');
+  assert(results.checks.offline404.body.includes('404 Not Found'), 'offline missing path did not render the 404 page');
+
+  await context.setOffline(false);
+  await page.evaluate(async ({ runId: seedRunId, cacheName, seedCount }) => {
+    const cache = await caches.open(cacheName);
+    for (let index = 0; index < seedCount; index += 1) {
+      await cache.put(`/runtime-seed-${seedRunId}-${index}`, new Response('runtime cache seed'));
+    }
+  }, { runId, cacheName, seedCount: runtimeSeedCount });
+  const beforeTrim = cachePathEntries(await cacheState())[cacheName] || [];
+  const trimResponse = await page.goto(`${base}/`, { waitUntil: 'load' });
+  await sleep(500);
+  const afterTrimState = cachePathEntries(await cacheState());
+  const afterTrim = afterTrimState[cacheName] || [];
+  results.checks.cacheLimit = {
+    navigationStatus: trimResponse?.status() || null,
+    beforeCount: beforeTrim.length,
+    afterCount: afterTrim.length,
+    precacheRetained: expectedPrecache.every((asset) => afterTrim.includes(asset)),
+    queryRetained: afterTrim.some((asset) => asset.includes('?')),
+  };
+  assert(beforeTrim.length === expectedPrecache.length + runtimeSeedCount, `cache trim setup expected ${expectedPrecache.length + runtimeSeedCount} entries but found ${beforeTrim.length}`);
+  assert(trimResponse?.status() === 200, 'cache trim navigation did not return HTTP 200');
+  assert(afterTrim.length <= cacheLimit, `cache was not trimmed to the configured limit: ${afterTrim.length}`);
+  assert(results.checks.cacheLimit.precacheRetained, 'cache trim evicted a precache asset');
+  assert(!results.checks.cacheLimit.queryRetained, 'cache trim left a query URL in cache');
+
+  const thirdPartyRequests = results.requests.filter((request) => {
+    try {
+      const origin = new URL(request.url).origin;
+      return origin !== base && origin !== 'https://a.nel.cloudflare.com';
+    } catch {
+      return true;
+    }
+  });
+  const analyticsOrSpeculationRequests = results.requests.filter((request) => (
+    request.url.includes('cloudflareinsights') ||
+    request.url.includes('/cdn-cgi/rum') ||
+    request.url.includes('/cdn-cgi/speculation')
+  ));
+  const expectedConsole = (entry) => (
+    entry.type === 'warning' && entry.text.includes('Permissions-Policy') && entry.text.includes('bluetooth')
+  ) || (
+    entry.type === 'error' && entry.text.includes('Failed to load resource') && entry.text.includes('404')
+  );
+  const serviceWorkerRequests = results.requests.filter((request) => request.serviceWorker);
+  results.summary = {
+    thirdPartyRequests,
+    analyticsOrSpeculationRequests,
+    responsesWithSpeculationRulesHeader: results.responses.filter((response) => response.speculationRules),
+    unexpectedConsoleEntries: results.console.filter((entry) => !expectedConsole(entry)),
+    pageErrors: results.pageErrors,
+    serviceWorkerRequestCount: serviceWorkerRequests.length,
+  };
+  assert(serviceWorkerRequests.some((request) => request.url.endsWith('/asset-manifest.json')), 'service worker network requests were not captured');
+  assert(thirdPartyRequests.length === 0, `third-party requests were observed: ${JSON.stringify(thirdPartyRequests)}`);
+  assert(analyticsOrSpeculationRequests.length === 0, 'Web Analytics or Speed Brain requests were observed');
+  assert(results.summary.responsesWithSpeculationRulesHeader.length === 0, 'Speculation-Rules header was observed');
+  assert(results.summary.unexpectedConsoleEntries.length === 0, `unexpected console entries: ${JSON.stringify(results.summary.unexpectedConsoleEntries)}`);
+  assert(results.pageErrors.length === 0, `page errors: ${JSON.stringify(results.pageErrors)}`);
+
+  console.log('production E2E: ok');
+} catch (error) {
+  failure = error;
+  console.error(error?.stack || error);
+  process.exitCode = 1;
+} finally {
+  results.failure = failure ? String(failure.stack || failure) : null;
+  await saveEvidence();
+  if (context) {
+    await context.close();
+  }
+  if (browser) {
+    await browser.close();
+  }
+}
