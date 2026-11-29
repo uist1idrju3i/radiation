@@ -13,7 +13,7 @@
       "content": "公開対象は docs/ だけです。vendor/yomiyasu、エージェント用 symlink、GitHub Actions、README.md、AGENTS.md は公開コンテンツではなく、開発と運用の仕組みです。Cloudflare Pages、DNS、Access、通知などリポジトリ外の設定を、リポジトリ内で管理されている設定と混同しないでください。"
     },
     {
-      "content": "このサイトは第三者 origin からの読み込みとアプリからの能動的なデータ送信を抑止する方針です。docs/_headers の CSP は default-src 'none'、connect-src 'none'、object-src 'none'、base-uri 'none'、form-action 'none'、frame-ancestors 'none' を含みます。方針と現在の実装を分け、オフライン対応が完全に実装済みとは書かないでください。"
+      "content": "このサイトは第三者 origin からの読み込みとアプリからの能動的なデータ送信を抑止する方針です。ページ本体の CSP は default-src 'none'、connect-src 'none'、object-src 'none'、base-uri 'none'、form-action 'none'、frame-ancestors 'none' を含みます。/sw.js には cache 更新のため connect-src 'self' の例外があり、利用者データの送信には使いません。方針と現在の実装を分けて説明してください。"
     },
     {
       "content": "main への merge または push は本番デプロイを開始します。Pull Request やブランチへの push で作られるプレビューは認証なしで公開され、URL を知っていれば誰でも見られます。プレビュー確認なしで merge しない運用を、人間による公開前の確認として説明してください。"
@@ -28,7 +28,7 @@
       "content": "依存関係は vendor/yomiyasu の git submodule と GitHub Actions です。Dependabot は月曜日の Asia/Tokyo 09:00 に submodule、09:30 に actions を週次確認し、どちらにも 7 日の cooldown があります。yomiyasu は v3.4.1 の commit 3979c750b5e1fe9892bd47bb354f0fb51d534ff2 に固定されています。"
     },
     {
-      "content": "確認済みの事実、運用ルール、将来の方針、未確認事項を分けて書いてください。現在のサイトには JavaScript、CSS、画像、ビルド生成物、service worker、テスト基盤がありません。これらを存在するものとして説明したり、計画を実装済みの機能として書いたりしないでください。"
+      "content": "確認済みの事実、運用ルール、将来の方針、未確認事項を分けて書いてください。現在のサイトにある JavaScript は docs/app.js と docs/sw.js だけです。CSS、画像、ビルド生成物、テスト基盤はありません。これらを存在するものとして説明したり、計画を実装済みの機能として書いたりしないでください。"
     }
   ],
   "pages": [
@@ -38,13 +38,13 @@
       "parent": null,
       "page_notes": [
         {
-          "content": "根拠は README.md、AGENTS.md、docs/index.html、docs/_headers、SECURITY.md です。DeepWiki badge と OpenSSF Scorecard badge も README.md にあります。"
+          "content": "根拠は README.md、AGENTS.md、docs/index.html、docs/app.js、docs/sw.js、docs/_headers、SECURITY.md です。DeepWiki badge と OpenSSF Scorecard badge も README.md にあります。"
         },
         {
           "content": "Cloudflare Pages で公開する静的サイトであり、ビルド工程なしで docs/ をそのまま配信することを最初に示してください。本番 URL は https://radiation.moe/、Cloudflare Pages の本番ドメインは https://radiation-moe.pages.dev/ です。"
         },
         {
-          "content": "トップページは現状 placeholder です。自己完結型サイトと外部通信抑止は設計方針として説明し、現在のページにアプリケーション機能や豊富なコンテンツがあるように書かないでください。"
+          "content": "トップページは現状 placeholder ですが、service worker による offline cache はあります。自己完結型サイトと外部通信抑止を説明し、現在のページにアプリケーション機能や豊富なコンテンツがあるように書かないでください。"
         }
       ]
     },
@@ -54,13 +54,13 @@
       "parent": "プロジェクト概要と現在の公開状態",
       "page_notes": [
         {
-          "content": "根拠は README.md のリポジトリ構成、AGENTS.md のプロジェクト概要、docs/index.html、docs/404.html、docs/_headers です。"
+          "content": "根拠は README.md のリポジトリ構成、AGENTS.md のプロジェクト概要、docs/index.html、docs/404.html、docs/app.js、docs/sw.js、docs/_headers です。"
         },
         {
           "content": "docs/ に置くものは公開されるファイルだけです。HTML、CSS、JavaScript、画像、音声、_headers、将来の _redirects をここに置くルールを説明し、内部文書や検査記録を置く場所ではないことを示してください。"
         },
         {
-          "content": "現在の docs/ は index.html、404.html、_headers の 3 ファイルだけです。CSS、JavaScript、画像、manifest、service worker は存在しないので、あるものとして扱わないでください。"
+          "content": "現在の docs/ は index.html、404.html、_headers、app.js、sw.js の 5 ファイルです。CSS、画像、manifest は存在しないので、あるものとして扱わないでください。"
         }
       ]
     },
@@ -73,7 +73,7 @@
           "content": "根拠は docs/index.html、README.md の変更手順、AGENTS.md のローカル検証とプレビュー確認です。"
         },
         {
-          "content": "現行ファイルは <link rel=\"icon\" href=\"data:,\"> と本文 It's works! だけです。引用するときはソースどおりに書き、暗黙に文言を修正しないでください。doctype や html 要素がない現状も推測で補わないでください。"
+          "content": "現行ファイルは <link rel=\"icon\" href=\"data:,\">、<script src=\"/app.js\" defer></script>、本文 It's works! です。引用するときはソースどおりに書き、暗黙に文言を修正しないでください。doctype や html 要素がない現状も推測で補わないでください。"
         },
         {
           "content": "index.html を変更した場合はローカル静的サーバーで HTTP 200 を確認し、ブラウザで表示を見て、Cloudflare Pages プレビューで最新コミットの表示を確認する流れを説明してください。"
@@ -89,7 +89,7 @@
           "content": "根拠は docs/404.html、README.md のセキュリティ検査、AGENTS.md のプレビュー確認とトラブルシューティングです。"
         },
         {
-          "content": "現行の 404.html は doctype、html lang=\"en\"、meta charset、viewport、title、h1 を持つ最小限のページです。存在しないパスが SPA fallback の HTTP 200 ではなく HTTP 404 で返ることを説明してください。"
+          "content": "現行の 404.html は doctype、html lang=\"en\"、meta charset、viewport、favicon link、title、h1 を持つ最小限のページです。存在しないパスが SPA fallback の HTTP 200 ではなく HTTP 404 で返ることを説明してください。"
         },
         {
           "content": "リンク切れや存在しない asset を status code で検出できる利点を示し、404.html を変更した場合は / が HTTP 200、存在しないパスが HTTP 404 になることをプレビューで確認すると書いてください。"
@@ -113,18 +113,18 @@
       ]
     },
     {
-      "title": "README・AGENTS・SECURITYの役割分担",
-      "purpose": "README.md、AGENTS.md、SECURITY.md がそれぞれどの読者と用途を持つか、重複と基準にする記述の関係を説明する。",
-      "parent": "プロジェクト概要と現在の公開状態",
+      "title": "service workerによるオフライン動作",
+      "purpose": "docs/app.js による登録、docs/sw.js の cache 対象、network-first の取得、offline 時の fallback を説明する。",
+      "parent": "オフライン自己完結サイト方針",
       "page_notes": [
         {
-          "content": "根拠は README.md、AGENTS.md、SECURITY.md です。"
+          "content": "根拠は docs/app.js、docs/sw.js、docs/index.html、docs/_headers、README.md、AGENTS.md です。"
         },
         {
-          "content": "README.md はプロジェクト概要、公開環境、セキュリティ検査、変更手順の入口です。AGENTS.md は人間と AI エージェントが守る詳細な必須ルールで、SECURITY.md は脆弱性報告の窓口です。"
+          "content": "docs/app.js は serviceWorker 対応 browser で load 後に /sw.js を登録し、失敗時は console.warn に記録します。docs/sw.js は install 時に /、/index.html、/404.html、/app.js を radiation-static-v1 cache へ入れ、activate 時に古い cache を消して clients.claim() します。"
         },
         {
-          "content": "両方に書かれた運用が食い違う場合は現行ファイルを確認し、一方の要約だけを根拠に断定しないでください。リポジトリ構成やデプロイ方式を変えるときは AGENTS.md も同じ PR で更新するルールを説明してください。"
+          "content": "fetch は同一 origin の GET だけを network-first で扱い、HTTP error status を含む response はそのまま返します。response.ok のときだけ cache へ保存し、cache 書き込みに失敗しても network response を返します。fetch が例外で失敗した場合だけ cache.match(request)、navigate では ignoreSearch 付き cache、保存済み /404.html の順に探し、どれもなければ元の error を再送出します。"
         }
       ]
     },
@@ -134,13 +134,13 @@
       "parent": null,
       "page_notes": [
         {
-          "content": "根拠は AGENTS.md の絶対に守ること、README.md のセキュリティ検査、docs/_headers です。"
+          "content": "根拠は AGENTS.md の絶対に守ること、README.md のセキュリティ検査、docs/_headers、docs/app.js、docs/sw.js です。"
         },
         {
           "content": "第三者 origin の script、style、image、font、media、worker、manifest を追加しない方針を説明してください。同一 origin でも、利用者データを能動的に送信する仕組みはユーザー承認なしに追加しません。"
         },
         {
-          "content": "現在の main には service worker やオフライン cache の実装がありません。オフラインでも動作する自己完結型サイトは目指す方向であり、完了済みの機能として書かないでください。"
+          "content": "docs/app.js と docs/sw.js による offline cache は実装済みです。ただし network-first であり、最初に取得して cache された範囲が offline で使える基盤です。将来追加される資産まで自動的に offline 対応済みとは書かないでください。"
         }
       ]
     },
@@ -153,10 +153,10 @@
           "content": "根拠は docs/_headers の Content-Security-Policy、README.md のセキュリティ検査、AGENTS.md の外部通信に関する禁止事項です。"
         },
         {
-          "content": "connect-src 'none' が script interface による通信を止めることを、fetch()、XMLHttpRequest、WebSocket、EventSource、navigator.sendBeacon()、<a ping> の例とともに説明してください。"
+          "content": "ページ本体の connect-src 'none' が script interface による通信を止めることを、fetch()、XMLHttpRequest、WebSocket、EventSource、navigator.sendBeacon()、<a ping> の例とともに説明してください。/sw.js だけ cache 更新のため connect-src 'self' が許可されます。"
         },
         {
-          "content": "CSP は配信ヘッダとしての防御であり、アプリ側の設計制約と両輪です。CSP だけですべての情報流出や利用者操作を防げるとは書かず、第三者 origin を読み込まない方針と分けてください。"
+          "content": "CSP は配信ヘッダとしての防御であり、アプリ側の設計制約と両輪です。service worker の同一 origin GET は cache 更新に限り、利用者データの送信へ使いません。CSP だけですべての情報流出や利用者操作を防げるとは書かないでください。"
         }
       ]
     },
@@ -169,7 +169,7 @@
           "content": "根拠は docs/_headers、README.md のセキュリティ検査、AGENTS.md のヘッダ確認手順です。"
         },
         {
-          "content": "先頭の /* ブロックが全パスに適用するセキュリティ系ヘッダです。後半の https://:project.pages.dev/* は本番用の radiation-moe.pages.dev へ、https://:version.:project.pages.dev/* はコミットやブランチのプレビューホストへ、それぞれ X-Robots-Tag: noindex を付けることを示してください。"
+          "content": "先頭の /* ブロックが全パスに適用するセキュリティ系ヘッダです。/sw.js ブロックは CSP だけを差し替えて cache 更新用の同一 origin 通信を許可します。後半の https://:project.pages.dev/* は本番用の radiation-moe.pages.dev へ、https://:version.:project.pages.dev/* はコミットやブランチのプレビューホストへ、それぞれ X-Robots-Tag: noindex を付けることを示してください。"
         },
         {
           "content": "_headers は Cloudflare Pages が配信時に処理する設定で、ローカル静的サーバーでは再現されません。HSTS はこのファイルになく、リポジトリ外の Cloudflare 側設定によるものとして区別してください。"
@@ -182,13 +182,13 @@
       "parent": "docs/_headersの全体構造",
       "page_notes": [
         {
-          "content": "根拠は docs/_headers の Content-Security-Policy 行です。"
+          "content": "根拠は docs/_headers の /* と /sw.js にある Content-Security-Policy 行です。"
         },
         {
-          "content": "default-src 'none' を基底に、script-src 'self'、style-src 'self'、img-src 'self' data:、font-src 'self'、media-src 'self'、manifest-src 'self'、worker-src 'self' を必要な種類だけ許可していることを説明してください。"
+          "content": "/* では default-src 'none' を基底に、script-src 'self'、style-src 'self'、img-src 'self' data:、font-src 'self'、media-src 'self'、manifest-src 'self'、worker-src 'self' を必要な種類だけ許可していることを説明してください。"
         },
         {
-          "content": "connect-src、object-src、child-src、frame-src、base-uri、form-action、frame-ancestors は 'none' で、upgrade-insecure-requests があります。現状にない機能まで許可していると読み替えないでください。"
+          "content": "/* では connect-src、object-src、child-src、frame-src、base-uri、form-action、frame-ancestors が 'none' です。/sw.js では CSP が default-src 'none'; script-src 'self'; connect-src 'self'; object-src 'none'; upgrade-insecure-requests に差し替えられ、同一 origin への接続を許可します。GET と cache 更新への限定は docs/sw.js の fetch handler 側の条件として説明してください。"
         }
       ]
     },
@@ -204,7 +204,7 @@
           "content": "require-corp、same-origin、DENY、frame-ancestors 'none' の組み合わせを、外部へ埋め込まれることと外部資源を取り込むことの両方の制御として説明してください。"
         },
         {
-          "content": "cross-origin isolation の効果や制約を一般論だけで断定せず、現在のページにはその機能を必要とする JavaScript がないことを添えてください。将来の実装ではヘッダと実装の両方を確認します。"
+          "content": "cross-origin isolation の効果や制約を一般論だけで断定せず、現在の JavaScript が service worker 登録と cache 更新に限られることを添えてください。将来の実装ではヘッダと実装の両方を確認します。"
         }
       ]
     },
@@ -249,7 +249,7 @@
           "content": "根拠は AGENTS.md のプレビュー確認、トラブルシューティング、Cloudflare 側設定に関する禁止事項です。"
         },
         {
-          "content": "ヘッダ変更時は Content-Security-Policy、Permissions-Policy、COEP、COOP、CORP、X-Content-Type-Options、X-Frame-Options、Referrer-Policy が応答に含まれ、Access-Control-Allow-Origin が返らないことをプレビューで確認します。"
+          "content": "ヘッダ変更時は Content-Security-Policy、Permissions-Policy、COEP、COOP、CORP、X-Content-Type-Options、X-Frame-Options、Referrer-Policy が応答に含まれ、Access-Control-Allow-Origin が返らないことをプレビューで確認します。/sw.js の CSP 例外を変えた場合は service worker の登録と offline 応答も確認対象です。"
         },
         {
           "content": "Pages、DNS、Access、通知などのダッシュボード設定は本番設定です。明示的なユーザー承認なしに変更せず、変更した場合は AGENTS.md と README.md を実態に合わせるルールを説明してください。"
@@ -329,7 +329,7 @@
           "content": "根拠は AGENTS.md のプレビューを確認してから merge する節とトラブルシューティングです。"
         },
         {
-          "content": "curl -fsSI と curl -fsS で HTTP 応答を確認し、変更内容にかかわらずブラウザでプレビューを開きます。HTML、CSS、JavaScript、画像を変更した場合は、見た目、リンク、console error も確認します。curl の成功だけで視覚確認済みとしないでください。"
+          "content": "curl -fsSI と curl -fsS で HTTP 応答を確認し、変更内容にかかわらずブラウザでプレビューを開きます。HTML、CSS、JavaScript、画像を変更した場合は、見た目、リンク、console error も確認します。service worker や CSP を変えた場合は登録、online と offline での / の表示、offline で存在しないパスが HTTP 404 相当になることも確認し、curl の成功だけで視覚確認済みとしないでください。"
         },
         {
           "content": "プレビューがログイン画面へ redirect した場合は Cloudflare Access などの設定変更を疑い、merge せずユーザーへ確認します。プレビューに問題がなくても、merge の明示指示がなければ PR で停止するルールを示してください。"
@@ -393,7 +393,7 @@
           "content": "根拠は .github/workflows/codeql.yml と .github/codeql/codeql-config.yml です。"
         },
         {
-          "content": "Detect languages ステップは常に actions を対象にし、git ls-files で .js、.jsx、.ts、.tsx、.mts、.cts があれば javascript-typescript を追加します。現在のサイトに JS がなくても workflow は解析されることを示してください。"
+          "content": "Detect languages ステップは常に actions を対象にし、git ls-files で .js、.jsx、.ts、.tsx、.mts、.cts があれば javascript-typescript を追加します。現在は docs/app.js と docs/sw.js があるため、actions と javascript-typescript の両方が対象です。"
         },
         {
           "content": "CodeQL は build-mode: none、security-and-quality query suite で実行されます。default setup を勧める meta query actions/unnecessary-use-of-advanced-config だけを、advanced setup を使う方針である理由付きで除外しています。"
