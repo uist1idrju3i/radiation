@@ -10,7 +10,7 @@
 - `main` は本番ブランチです。`main` への merge / push は自動的に本番デプロイを開始し、`https://radiation.moe/`（および本番用の `https://radiation-moe.pages.dev/`）へ反映されます。`www.radiation.moe` と `http://radiation.moe` へのアクセスは `https://radiation.moe/` へ redirect されます。
 - Cloudflare Pages は GitHub 連携で動作し、Pull Request またはブランチへの push ごとに `<hash>.radiation-moe.pages.dev` 形式のプレビューを作成します。ブランチへの push では、ブランチ名を使った `<branch>.radiation-moe.pages.dev` 形式のエイリアス（例: `feature-deepwiki.radiation-moe.pages.dev`）でも同じデプロイを開けます。
 - プレビューを含むすべてのデプロイは認証なしで公開されており、Cloudflare Access は設定されていません。URL を知っていれば誰でも閲覧できます。プレビューのレスポンスには `X-Robots-Tag: noindex` が付き、検索エンジンへの登録は抑制されます。
-- `docs/_headers` は Cloudflare Pages が配信時に付けるセキュリティ系レスポンスヘッダを定義します。`_redirects` と Wrangler の設定ファイルはありません。`radiation.moe` に付く HSTS はリポジトリ外の Cloudflare 側の設定によるものです。`docs/_headers` にないヘッダや HSTS を変更するときは、Cloudflare 側の設定と重複しないかを必ず確認します。
+- `docs/_headers` は Cloudflare Pages が配信時に付けるセキュリティ系レスポンスヘッダと、HTML の書き換えを抑止する `Cache-Control: no-transform` を定義します。`_redirects` と Wrangler の設定ファイルはありません。`radiation.moe` に付く HSTS はリポジトリ外の Cloudflare 側の設定によるものです。`docs/_headers` にないヘッダや HSTS を変更するときは、Cloudflare 側の設定と重複しないかを必ず確認します。
 - `docs/404.html` があるため、存在しないパスへのアクセスは SPA fallback ではなく HTTP 404 で返ります。radiation は SPA ではないので、リンク切れや存在しない asset を status code で検出できます。
 
 ## 絶対に守ること

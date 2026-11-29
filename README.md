@@ -66,7 +66,7 @@ GitHub Actionsでは対象ごとに次の検査を実行します。
 
 `main`へのpushと週次では、OpenSSF Scorecardも実行し、結果をGitHub code scanningとOpenSSFの公開APIへ登録します。すべての外部actionはfull length SHAに固定し、workflowとjobの権限は必要最小限にします。
 
-`docs/_headers` では、Content Security Policy、clickjackingの抑制、cross-originでの埋め込み制限、不要なブラウザ権限の無効化、MIME sniffingの抑制、referrerの送信抑止を設定しています。CSP は第三者 origin の読み込みを許可せず、`connect-src 'none'` により `fetch()`、`XMLHttpRequest`、`WebSocket`、`EventSource`、`navigator.sendBeacon()`、`<a ping>` など script interface による通信を止めます。これはオフラインで動く自己完結型サイトにするための方針です。Cloudflare Pagesが既定で返す `Access-Control-Allow-Origin: *` は、このサイトで必要ないため外しています。`docs/404.html` により、存在しないパスは SPA fallback の HTTP 200 ではなく HTTP 404 で返ります。Cloudflare Pagesのpreviewを確認するときは、表示だけでなく、これらのレスポンスヘッダと status code も確認してください。
+`docs/_headers` では、Content Security Policy、clickjackingの抑制、cross-originでの埋め込み制限、不要なブラウザ権限の無効化、MIME sniffingの抑制、referrerの送信抑止を設定しています。`Cache-Control: no-transform` は Cloudflare が HTML へスクリプトなどを自動挿入する機能への防御として付けています。CSP は第三者 origin の読み込みを許可せず、`connect-src 'none'` により `fetch()`、`XMLHttpRequest`、`WebSocket`、`EventSource`、`navigator.sendBeacon()`、`<a ping>` など script interface による通信を止めます。これはオフラインで動く自己完結型サイトにするための方針です。Cloudflare Pagesが既定で返す `Access-Control-Allow-Origin: *` は、このサイトで必要ないため外しています。`docs/404.html` により、存在しないパスは SPA fallback の HTTP 200 ではなく HTTP 404 で返ります。Cloudflare Pagesのpreviewを確認するときは、表示だけでなく、これらのレスポンスヘッダと status code も確認してください。
 
 ## 変更手順
 
