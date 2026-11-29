@@ -13,6 +13,7 @@
 - プレビューを含むすべてのデプロイは認証なしで公開されており、Cloudflare Access は設定されていません。URL を知っていれば誰でも閲覧できます。プレビューのレスポンスには `X-Robots-Tag: noindex` が付き、検索エンジンへの登録は抑制されます。
 - `docs/_headers` は Cloudflare Pages が配信時に付けるセキュリティ系レスポンスヘッダと、HTML の書き換えを抑止する `Cache-Control: no-transform` を定義します。`_redirects` と Wrangler の設定ファイルはありません。`radiation.moe` に付く HSTS はリポジトリ外の Cloudflare 側の設定によるものです。`docs/_headers` にないヘッダや HSTS を変更するときは、Cloudflare 側の設定と重複しないかを必ず確認します。
 - `docs/404.html` があるため、存在しないパスへのアクセスは SPA fallback ではなく HTTP 404 で返ります。radiation は SPA ではないので、リンク切れや存在しない asset を status code で検出できます。
+- `docs/app.js` は `docs/sw.js` を service worker として登録します。service worker は同一 origin の GET を network-first で扱い、オフラインでは cache へ退避します。cache 更新以外の目的で通信へ使わないでください。
 
 ## 絶対に守ること
 
@@ -24,7 +25,7 @@
 6. ユーザーの未コミット変更を巻き込まない。作業前に `git status` を確認し、無関係な変更は上書きせず、コミットにも含めない。
 7. ユーザーの明確な指示なく `main` への merge を実行しない。プレビュー確認と CI の成功後でも、`gh pr merge`、GitHub UI、手動 merge、fast-forward merge の方法を問わず、merge の明示指示があるまでは Pull Request で停止する。PR 作成だけを指示された場合は、必ず PR 作成までで停止する。
 8. workflow の権限を緩めない。外部 action は full length SHA に固定し、`GITHUB_TOKEN` の権限は workflow と job で必要最小限にする。zizmor、actionlint、CodeQL、dependency review、OpenSSF Scorecard の検査を無効化したり、警告を理由なく無視したりしない。
-9. オフラインで動く自己完結型サイトの方針を崩さない。第三者 origin の script、style、image、font、media、worker、manifest を追加しない。`fetch()`、`XMLHttpRequest`、`WebSocket`、`EventSource`、`navigator.sendBeacon()`、`<a ping>` など script interface による通信は CSP の `connect-src 'none'` で禁止する。同一 origin でも、アプリが利用者のデータを能動的に送信する仕組みをユーザー承認なしに追加しない。
+9. オフラインで動く自己完結型サイトの方針を崩さない。第三者 origin の script、style、image、font、media、worker、manifest を追加しない。ページ本体では、`fetch()`、`XMLHttpRequest`、`WebSocket`、`EventSource`、`navigator.sendBeacon()`、`<a ping>` など script interface による通信を CSP の `connect-src 'none'` で禁止する。`/sw.js` だけ cache 更新のために `connect-src 'self'` を許可し、利用者データの送信へ使わない。同一 origin でも、アプリが利用者のデータを能動的に送信する仕組みをユーザー承認なしに追加しない。
 
 ## yomiyasu スキルの運用
 
@@ -176,6 +177,7 @@ curl -fsS "<プレビューURL>/" | head
 - リンク、画像、CSS、JavaScript が正しく読み込まれる
 - `docs/_headers` を変更した場合は `Content-Security-Policy`、`Permissions-Policy`、`Cross-Origin-Embedder-Policy`、`Cross-Origin-Opener-Policy`、`Cross-Origin-Resource-Policy`、`X-Content-Type-Options`、`X-Frame-Options`、`Referrer-Policy` が応答に含まれ、`Access-Control-Allow-Origin` が返らない
 - `docs/404.html` を変更した場合は、存在しないパスが HTTP 404 で返り、`/` は HTTP 200 で返る
+- `docs/app.js`、`docs/sw.js`、または `docs/_headers` の CSP を変更した場合は、service worker が登録され、online と offline の両方で `/` が表示され、offline の存在しないパスが HTTP 404 相当で返る
 - 日本語の文字化け、レイアウト崩れ、ブラウザ console error がない
 - 本番ドメインではなく、必ずプレビュードメインで確認している
 

@@ -10,6 +10,11 @@
   Cache-Control: public, max-age=0, must-revalidate, no-transform
   Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'none'; media-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; child-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; upgrade-insecure-requests
 
+# ページ本体の connect-src 'none' は維持し、service worker だけ cache 更新用の同一 origin 通信を許可する。
+/sw.js
+  ! Content-Security-Policy
+  Content-Security-Policy: default-src 'none'; script-src 'self'; connect-src 'self'; object-src 'none'; upgrade-insecure-requests
+
 https://:project.pages.dev/*
   X-Robots-Tag: noindex
 
