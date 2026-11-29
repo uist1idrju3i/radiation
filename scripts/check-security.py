@@ -59,8 +59,10 @@ else:
     import json
     data = json.loads(manifest.read_text(encoding='utf-8'))
     sw_version = re.search(r'assetManifestVersion\s*=\s*(\d+)', sw)
-    if not sw_version or int(sw_version.group(1)) != data.get('version'):
-        fail('asset manifest version と docs/sw.js の assetManifestVersion が一致しません')
+    manifest_version = data.get('version')
+    valid_manifest_version = isinstance(manifest_version, int) and not isinstance(manifest_version, bool) and manifest_version > 0
+    if not sw_version or not valid_manifest_version or int(sw_version.group(1)) != manifest_version:
+        fail('asset manifest version と docs/sw.js の assetManifestVersion は正の整数で一致している必要があります')
     for asset in data.get('precache', []):
         if asset in ('/', '/index.html'):
             target = ROOT / 'docs/index.html'
