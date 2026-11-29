@@ -25,9 +25,9 @@
 | `docs/404.html` | 存在しないパスを HTTP 404 で返すためのページ |
 | `docs/app.js` | service worker を登録するスクリプト |
 | `docs/asset-manifest.json` | service worker が事前 cache する asset と manifest version を定義するファイル |
-| `docs/social-preview.jpg` | トップページのリンクを共有したときに使う画像 |
+| `docs/social-preview-jpegli.jpg` | トップページのリンクを共有したときに使う画像 |
 | `docs/social-preview-source.png` | 保管用の元画像（AI 生成を示す C2PA メタデータを保持） |
-| `docs/social-preview-page.webp`、`docs/social-preview-page.png` | トップページで使う可逆圧縮の WebP と、WebP 非対応ブラウザ向けの PNG |
+| `docs/social-preview-cwebp.webp`、`docs/social-preview-zopflipng.png` | トップページで使う可逆圧縮の WebP と、WebP 非対応ブラウザ向けの PNG |
 | `docs/sw.js` | オフライン用の cache を管理する service worker |
 | `AGENTS.md` | 開発者とAIエージェント向けの作業ルール |
 | `SECURITY.md` | 脆弱性の報告方法 |
