@@ -91,10 +91,15 @@ try {
   const page = await context.newPage();
   page.setDefaultTimeout(15000);
 
-  page.on('request', (request) => {
-    results.requests.push({ method: request.method(), url: request.url(), resourceType: request.resourceType() });
+  context.on('request', (request) => {
+    results.requests.push({
+      method: request.method(),
+      url: request.url(),
+      resourceType: request.resourceType(),
+      serviceWorker: Boolean(request.serviceWorker()),
+    });
   });
-  page.on('response', (response) => {
+  context.on('response', (response) => {
     results.responses.push({
       url: response.url(),
       status: response.status(),
