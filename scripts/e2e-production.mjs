@@ -285,13 +285,16 @@ try {
   ) || (
     entry.type === 'error' && entry.text.includes('Failed to load resource') && entry.text.includes('404')
   );
+  const serviceWorkerRequests = results.requests.filter((request) => request.serviceWorker);
   results.summary = {
     thirdPartyRequests,
     analyticsOrSpeculationRequests,
     responsesWithSpeculationRulesHeader: results.responses.filter((response) => response.speculationRules),
     unexpectedConsoleEntries: results.console.filter((entry) => !expectedConsole(entry)),
     pageErrors: results.pageErrors,
+    serviceWorkerRequestCount: serviceWorkerRequests.length,
   };
+  assert(serviceWorkerRequests.some((request) => request.url.endsWith('/asset-manifest.json')), 'service worker network requests were not captured');
   assert(thirdPartyRequests.length === 0, `third-party requests were observed: ${JSON.stringify(thirdPartyRequests)}`);
   assert(analyticsOrSpeculationRequests.length === 0, 'Web Analytics or Speed Brain requests were observed');
   assert(results.summary.responsesWithSpeculationRulesHeader.length === 0, 'Speculation-Rules header was observed');
