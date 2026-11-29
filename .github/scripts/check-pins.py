@@ -103,18 +103,19 @@ def latest_pypi_version(package: str) -> str:
     return version
 
 
-def latest_runner_label() -> tuple[str, list[str], str]:
+def latest_runner_label() -> tuple[str, list[str], str, bool]:
     text = fetch("https://raw.githubusercontent.com/actions/runner-images/main/README.md")
     labels = sorted(set(re.findall(r"`(ubuntu-\d+\.04)`", text)), key=version_key)
     if not labels:
         raise ValueError("no Ubuntu runner labels found")
+    latest_listed = "`ubuntu-latest`" in text
     slim_listed = "`ubuntu-slim`" in text
     slim_os = ""
     if slim_listed:
         slim_text = fetch("https://raw.githubusercontent.com/actions/runner-images/main/images/ubuntu-slim/ubuntu-slim-Readme.md")
         match = re.search(r"^- OS Version: (.+)$", slim_text, re.M)
         slim_os = match.group(1) if match else "確認できず"
-    return labels[-1], labels, slim_os if slim_listed else ""
+    return labels[-1], labels, slim_os if slim_listed else "", latest_listed
 
 
 def latest_node_lts() -> str:
@@ -178,15 +179,16 @@ def upstream(report_path: Path, root: Path) -> int:
     labels = runner_labels(root)
     source = "https://github.com/actions/runner-images"
     try:
-        newest, published, slim_os = latest_runner_label()
+        newest, published, slim_os, latest_listed = latest_runner_label()
         published_text = ", ".join(published)
         versioned = [label for label in labels if re.fullmatch(r"ubuntu-\d+\.04", label)]
         rolling = [label for label in labels if label in {"ubuntu-latest", "ubuntu-slim"}]
         unsupported_rolling = [label for label in labels if label not in versioned and label not in rolling]
         slim_missing = "ubuntu-slim" in labels and not slim_os
+        latest_missing = "ubuntu-latest" in labels and not latest_listed
         if not labels or unsupported_rolling:
             status = "確認できず"
-        elif any(label != newest for label in versioned) or slim_missing:
+        elif any(label != newest for label in versioned) or slim_missing or latest_missing:
             status = "更新あり"
         else:
             status = "最新"

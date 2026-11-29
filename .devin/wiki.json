@@ -358,13 +358,13 @@
       "parent": "GitHub Actions全体構成",
       "page_notes": [
         {
-          "content": "根拠は .github/workflows/workflow-lint.yml の actionlint job と .github/actionlint.yaml です。"
+          "content": "根拠は .github/workflows/workflow-lint.yml の actionlint job です。"
         },
         {
           "content": "actionlint はバージョン 1.7.12 のアーカイブを GitHub Releases から取得し、checksums.txt と sha256sum --check で検証してから実行します。この供給経路の確認を説明してください。"
         },
         {
-          "content": ".github/actionlint.yaml では ubuntu-26.04 runner label を actionlint が認識しない問題だけを限定的に無視しています。広い除外ではなく、対象を絞った例外であることを書いてください。"
+          "content": "runner label の例外設定は使わず、actionlint が認識する公開 label だけを使います。"
         }
       ]
     },
@@ -466,7 +466,7 @@
           "content": "更新がある場合も scheduled job を失敗させず、tracking issue を作成または更新します。監視自体が失敗した場合だけ job を失敗させ、tracking issue へ失敗を記録します。workflow concurrency で tracking issue の同時更新を防いでいます。"
         },
         {
-          "content": "runner は軽量な lint・invariant・smoke job が ubuntu-slim、CodeQL / Scorecard が ubuntu-26.04、runner 廃止検知用の pins-check だけ ubuntu-latest です。check-pins.py は ubuntu-slim を意図した rolling label として扱い、versioned Ubuntu label は最新 GA かどうかを確認します。"
+          "content": "runner は軽量な lint・invariant・smoke job が ubuntu-slim、CodeQL / Scorecard と pins-check が ubuntu-latest です。check-pins.py は ubuntu-slim と ubuntu-latest を意図した rolling label として扱い、公開 runner image から消えた場合や versioned Ubuntu label が最新 GA でない場合を検出します。"
         }
       ]
     },
