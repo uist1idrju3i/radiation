@@ -78,6 +78,23 @@ class StaticSecurityTest(unittest.TestCase):
         self.assertEqual(result.returncode, 1, result.stdout)
         self.assertIn('外部 origin reference', result.stderr)
 
+    def test_drawio_svg_root_namespace(self):
+        svg = '<svg xmlns="http://www.w3.org/2000/svg"><text>図</text></svg>'
+        result = self.check('<?xml version="1.0" encoding="UTF-8"?>\n<!-- draw.io -->\n' + svg, 'drawio.svg')
+        self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_drawio_svg_namespace_does_not_exempt_references(self):
+        cases = [
+            '<svg xmlns="http://www.w3.org/2000/svg"><image href="http://www.w3.org/2000/svg"/></svg>',
+            '<svg xmlns="https://example.org"><text>図</text></svg>',
+            '<!-- <svg xmlns="http://www.w3.org/2000/svg"> --><svg/>',
+        ]
+        for svg in cases:
+            with self.subTest(svg=svg):
+                result = self.check(svg, 'drawio.svg')
+                self.assertEqual(result.returncode, 1, result.stdout)
+                self.assertIn('外部 origin reference', result.stderr)
+
     def test_ping_is_forbidden_even_with_same_origin_url(self):
         result = self.check('<a href="/reference" ping="/telemetry">出典</a>')
         self.assertEqual(result.returncode, 1, result.stdout)

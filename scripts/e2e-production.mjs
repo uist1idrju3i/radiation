@@ -18,6 +18,10 @@ const runtimeSeedCount = cacheLimit + 10;
 const obsoleteCacheName = `${cachePrefix}obsolete-e2e`;
 const siteName = 'radiation.moe';
 const footerDisclaimer = '当サイトは現状有姿で提供し、いかなる保証も行いません。';
+const guideDiagrams = {
+  '/guide/introduction/': '/radiation-design-flow.drawio.svg',
+  '/guide/terms-units/': '/flux-fluence.drawio.svg',
+};
 const sitePages = [
   { route: '/guide/', heading: '技術解説の目次', nav: '技術解説' },
   { route: '/tools/', heading: 'ツール', nav: 'ツール' },
@@ -30,6 +34,16 @@ fs.rmSync(outDir, { recursive: true, force: true });
 fs.mkdirSync(outDir, { recursive: true });
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+async function assertGuideDiagram(page, route) {
+  const src = guideDiagrams[route];
+  if (!src) {
+    return;
+  }
+  const diagram = page.locator(`figure img[src="${src}"]`);
+  assert(await diagram.count() === 1, `${route} is missing its diagram`);
+  assert(await diagram.evaluate((img) => img.complete && img.naturalWidth > 0 && img.alt.trim().length > 0),
+    `${route} diagram did not load or lacks alternative text`);
+}
 function chromeExecutable() {
   if (process.env.CHROME_PATH) {
     return process.env.CHROME_PATH;
@@ -300,6 +314,7 @@ try {
     results.checks.offlinePages[route] = { status: response?.status(), fromServiceWorker: response?.fromServiceWorker() };
     assert(response?.status() === 200 && response.fromServiceWorker(), `first visit to ${route} did not work offline`);
     assert(await hasHeading(heading) === 1, `${route} heading is missing offline`);
+    await assertGuideDiagram(page, route);
     await assertSiteIdentity(title);
     assert(JSON.stringify(await navLinks()) === expectedNav, `${route} site navigation is incorrect`);
     if (nav) {
@@ -435,6 +450,7 @@ try {
     const response = await page.goto(`${base}${route}`, { waitUntil: 'load' });
     assert(response?.status() === 200 && page.url() === `${base}${route}`, `${route} is not served at its expected URL`);
     assert(await hasHeading(heading) === 1, `${route} heading is missing online`);
+    await assertGuideDiagram(page, route);
     await assertSiteIdentity(title);
   }
   await page.evaluate(async ({ runId: seedRunId, cacheName, seedCount }) => {

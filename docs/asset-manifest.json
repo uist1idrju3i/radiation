@@ -1,5 +1,5 @@
 {
-  "version": 18,
+  "version": 19,
   "precache": [
     "/asset-manifest.json",
     "/",
@@ -12,6 +12,8 @@
     "/404.html",
     "/app.js",
     "/style.css",
+    "/radiation-design-flow.drawio.svg",
+    "/flux-fluence.drawio.svg",
     "/social-preview-cwebp.webp",
     "/social-preview-zopflipng.png"
   ]

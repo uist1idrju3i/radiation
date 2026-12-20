@@ -107,6 +107,11 @@ c2pa_exempt = {
     ROOT / 'docs/social-preview-source.png': 'dca0158d19278c3ccdc0c689e5a5290c2e5a4f4d09de9e4ef43d35fe40db24e3',
 }
 
+svg_namespace = re.compile(
+    r'\A(?:<\?xml [^?]*\?>\s*)?(?:<!--[^<]*?-->\s*)?'
+    r'<svg\s+xmlns="(?P<url>http://www\.w3\.org/2000/svg)"',
+)
+
 for path in (ROOT / 'docs').rglob('*'):
     if not path.is_file() or path.name == '_headers':
         continue
@@ -116,6 +121,7 @@ for path in (ROOT / 'docs').rglob('*'):
         continue
     text = path.read_bytes().decode('utf-8', errors='ignore')
     navigation_offsets = set()
+    namespace = svg_namespace.match(text) if path.name.endswith('.drawio.svg') else None
     if path.suffix.lower() == '.html':
         navigation = HtmlNavigation(text)
         if navigation.has_ping:
@@ -124,7 +130,7 @@ for path in (ROOT / 'docs').rglob('*'):
             fail(f'<base> は使用できません: {path.relative_to(ROOT)}')
         navigation_offsets = navigation.url_offsets
     for match in re.finditer(r'https?://[^\s"\'<>)]+', text, re.IGNORECASE):
-        if match.start() in navigation_offsets:
+        if match.start() in navigation_offsets or (namespace and match.start() == namespace.start('url')):
             continue
         url = match.group()
         if https_origin(url) not in (('radiation.moe', 443), ('radiation-moe.pages.dev', 443)):

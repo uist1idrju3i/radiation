@@ -207,6 +207,23 @@ li + li {
   margin-block-start: 2.25rem;
 }
 
+.guide-diagram {
+  max-width: 23rem;
+  margin: 1rem auto;
+}
+
+.guide-diagram img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+.guide-diagram figcaption {
+  margin-block-start: 0.5rem;
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
 .effects-table {
   width: 100%;
   table-layout: fixed;
