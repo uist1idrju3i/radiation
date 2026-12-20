@@ -20,7 +20,12 @@ const siteName = 'radiation.moe';
 const footerDisclaimer = '当サイトは現状有姿で提供し、いかなる保証も行いません。';
 const guideDiagrams = {
   '/guide/introduction/': ['/radiation-design-flow.drawio.svg', '/semiconductor-effects.drawio.svg', '/internal-charging.drawio.svg', '/die-coat.drawio.svg'],
-  '/guide/terms-units/': ['/particle-species.drawio.svg', '/flux-fluence.drawio.svg', '/energy-spectrum.drawio.svg', '/shielding-areal-density.drawio.svg', '/bragg-curve.drawio.svg', '/dose-depth-curve.drawio.svg', '/irbem-dose-depth.drawio.svg', '/let-cross-section.drawio.svg', '/proton-cross-section.drawio.svg', '/availability-series-parallel.drawio.svg'],
+  '/guide/terms-units/': ['/particle-species.drawio.svg', '/flux-fluence.drawio.svg', '/energy-spectrum.drawio.svg'],
+  '/guide/energy-loss/': ['/bragg-curve.drawio.svg'],
+  '/guide/shielding-dose/': ['/dose-depth-curve.drawio.svg', '/irbem-dose-depth.drawio.svg'],
+  '/guide/see-testing/': ['/let-cross-section.drawio.svg', '/proton-cross-section.drawio.svg'],
+  '/guide/shielding/': ['/shielding-areal-density.drawio.svg'],
+  '/guide/see-mitigation/': ['/availability-series-parallel.drawio.svg'],
   '/guide/radiation-detectors/': ['/gas-detector-regions.drawio.svg', '/beam-measurement.drawio.svg'],
 };
 const sitePages = [
@@ -30,6 +35,14 @@ const sitePages = [
   { route: '/guide/terms-units/', heading: '用語と単位', title: '用語と単位 | 技術解説' },
   { route: '/guide/radiation-detectors/', heading: '放射線の検出とビーム計測', title: '放射線の検出とビーム計測 | 技術解説' },
   { route: '/guide/references/', heading: '参考資料', title: '参考資料 | 技術解説' },
+  ...[
+    ['energy-loss', '粒子が物質に与えるエネルギー'],
+    ['shielding-dose', '遮蔽と線量の見積もり'],
+    ['tid-testing', 'TID 試験'],
+    ['see-testing', 'SEE 試験（重イオン・陽子）'],
+    ['shielding', '遮蔽による対策とその限界'],
+    ['see-mitigation', '回路とシステムでの SEE 対策'],
+  ].map(([slug, heading]) => ({ route: `/guide/${slug}/`, heading, title: `${heading} | 技術解説` })),
 ];
 
 fs.rmSync(outDir, { recursive: true, force: true });
@@ -315,6 +328,15 @@ try {
     assert(response?.status() === 200 && response.fromServiceWorker(), `first visit to ${route} did not work offline`);
     assert(await hasHeading(heading) === 1, `${route} heading is missing offline`);
     await assertGuideDiagram(page, route);
+    if (route.startsWith('/guide/') && route !== '/guide/references/') {
+      const notes = await page.locator('#sources + ol > li').evaluateAll((items) => items.map((item, i) => {
+        const n = i + 1;
+        const citation = document.getElementById(`cite-${n}`);
+        return item.id === `source-${n}` && citation?.getAttribute('href') === `#source-${n}` &&
+          !!item.querySelector(`a[href="#cite-${n}"]`);
+      }));
+      assert(notes.length > 0 && notes.every(Boolean), `${route} has missing or out-of-order source links`);
+    }
     await assertSiteIdentity(title);
     assert(JSON.stringify(await navLinks()) === expectedNav, `${route} site navigation is incorrect`);
     if (nav) {
@@ -348,7 +370,7 @@ try {
   assert(sources.length === new Set(sources).size, 'reference materials repeat an external destination');
   await page.getByRole('link', { name: '技術解説の目次に戻る', exact: true }).click();
   assert(page.url() === `${base}/guide/`, 'reference materials did not lead back to the guide');
-  const guideSections = page.locator('main > section');
+  const guideSections = page.locator('main > section:not(.citations)');
   const chapterTargets = await page.getByRole('navigation', { name: '章の一覧' }).getByRole('link').evaluateAll((links) =>
     links.map((link) => link.getAttribute('href')));
   assert(chapterTargets.length === 8 && chapterTargets.join(',') ===
@@ -356,10 +378,14 @@ try {
     'guide chapter navigation does not match its sections');
   const guideEntries = guideSections.locator('dl > div');
   const plannedEntries = guideEntries.filter({ hasText: '準備中' });
-  assert(await plannedEntries.count() === 26 && await plannedEntries.locator('dt a').count() === 0,
+  assert(await plannedEntries.count() === 20 && await plannedEntries.locator('dt a').count() === 0,
     'unpublished guide topics must be marked and must not link to an article');
-  assert(await guideEntries.locator('dd .source').count() === await guideEntries.count(),
+  assert(await guideEntries.locator('dd .source a[href^="#source-"]').count() === await guideEntries.count(),
     'guide topics are missing source information');
+  for (const { route, heading } of sitePages.slice(-6)) {
+    assert(await guideEntries.getByRole('link', { name: heading, exact: true }).getAttribute('href') === route,
+      `guide is missing a link to ${route}`);
+  }
   await page.getByRole('link', { name: '参考資料', exact: true }).click();
   assert(page.url() === `${base}/guide/references/`, 'guide did not lead to reference materials');
   await page.getByRole('link', { name: '技術解説の目次に戻る', exact: true }).click();
@@ -370,7 +396,7 @@ try {
   const introductionHeadings = await page.getByRole('heading', { level: 2 }).allTextContents();
   assert(introductionHeadings.join('|') === [
     '宇宙で放射線が問題になる理由', '放射線はどこから来るか', '半導体に何が起こるか',
-    '内部帯電と静電気放電', '環境から判断までの流れ', '見落としやすい点', '読み進め方', '参考資料',
+    '内部帯電と静電気放電', '環境から判断までの流れ', '見落としやすい点', '読み進め方', '参考資料', '出典',
   ].join('|'), 'introduction sections did not match the reading order');
   const effectsTable = page.getByRole('table', { name: '半導体で起こる放射線影響の比較' });
   assert((await effectsTable.getByRole('columnheader').allTextContents()).join(',') === '比較項目,TID 効果,変位損傷,SEE',
@@ -402,6 +428,26 @@ try {
     table.getBoundingClientRect().right <= document.documentElement.clientWidth &&
     document.documentElement.scrollWidth === document.documentElement.clientWidth), 'glossary overflowed on mobile');
   await page.setViewportSize(originalViewport);
+  for (const [id, route, target = id] of [
+    ['bragg-peak', 'energy-loss'], ['dose-depth-curve', 'shielding-dose'], ['tid', 'tid-testing', 'bias-temperature'],
+    ['see-test-plot', 'see-testing'], ['maximum-test-let', 'see-testing'], ['proton-see-plot', 'see-testing'],
+    ['shielding-thickness', 'shielding'], ['availability', 'see-mitigation'],
+  ]) {
+    await page.goto(`${base}${termsRoute}#${id}`);
+    assert(await page.locator(`#${id}:target`).count() === 1, `legacy glossary target is missing: ${id}`);
+    const href = `/guide/${route}/#${target}`;
+    await page.locator(`main a[href="${href}"]`).click();
+    assert(await page.locator(`#${target}:target`).count() === 1, `article target is missing: ${href}`);
+  }
+  await page.goto(`${base}${termsRoute}`);
+  const citation = page.getByRole('link', { name: '出典 1', exact: true });
+  await citation.focus();
+  await page.keyboard.press('Enter');
+  assert(await page.locator('#source-1:target').count() === 1, 'citation did not reach its source by keyboard');
+  const backToCitation = page.getByRole('link', { name: '出典 1 の引用箇所へ戻る', exact: true });
+  await backToCitation.focus();
+  await page.keyboard.press('Enter');
+  assert(await page.locator('#cite-1:target').count() === 1, 'source did not return to its citation by keyboard');
   await page.getByRole('link', { name: '技術解説の目次に戻る', exact: true }).click();
   await page.getByRole('link', { name: '用語と単位', exact: true }).click();
   assert(page.url() === `${base}${termsRoute}`, 'guide did not lead to the glossary offline');

@@ -1,5 +1,5 @@
 {
-  "version": 33,
+  "version": 34,
   "precache": [
     "/asset-manifest.json",
     "/",
@@ -7,6 +7,12 @@
     "/guide/",
     "/guide/introduction/",
     "/guide/terms-units/",
+    "/guide/energy-loss/",
+    "/guide/shielding-dose/",
+    "/guide/tid-testing/",
+    "/guide/see-testing/",
+    "/guide/shielding/",
+    "/guide/see-mitigation/",
     "/guide/radiation-detectors/",
     "/guide/references/",
     "/tools/",

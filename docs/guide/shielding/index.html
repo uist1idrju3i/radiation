@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>遮蔽による対策とその限界 | 技術解説 | radiation.moe</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">本文へ移動</a>
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a class="brand" href="/">radiation.moe</a>
+      <nav aria-label="サイト内">
+        <a href="/guide/" aria-current="location">技術解説</a>
+        <a href="/tools/">ツール</a>
+      </nav>
+    </div>
+  </header>
+  <main id="main" class="shell prose" tabindex="-1">
+    <h1>遮蔽による対策とその限界</h1>
+    <p class="intro">遮蔽材は何を基準に選び、その効果はどこまで期待できるのでしょうか。<a href="/guide/energy-loss/#stopping-power">粒子が物質に与えるエネルギー</a>と<a href="/guide/shielding-dose/#dose-depth-curve">遮蔽と線量の見積もり</a>も参照できます。</p>
+    <section>
+      <h2 id="shielding-thickness">遮蔽厚と面密度（Shield Thickness and Areal Density）</h2>
+      <p>mm Al はアルミニウムの厚さ、g/cm² は単位面積あたりの質量（面密度）を表します。一様な材料を直角に通る場合、面密度は材料の密度と厚さの積です。アルミニウム換算厚で示した見積もりでは、実際の材料や形状も確認します。面密度が同じでも、異なる材料や形状で常に同じ線量になるとは限りません。</p>
+      <p class="source"><a id="cite-1" href="#source-1" aria-label="出典 1">[1]</a></p>
+      <figure class="guide-diagram">
+        <img src="/shielding-areal-density.drawio.svg" width="369" height="327" alt="一様な材料を直角に通るとき、密度と厚さの積が面密度です。同じ面密度でも材料や形状が異なれば線量は同じとは限りません。">
+        <figcaption>一様な遮蔽材の厚さと面密度の関係を示す模式図。出典は直前の説明と同じです。</figcaption>
+      </figure>
+      <h2>高 Z 材と低 Z 材</h2>
+      <p>Z は原子番号です。<strong>高 Z 材（High-Z Material）</strong>にはタングステン（W）やタンタル（Ta）などがあります。これらは密度が高く、部品の近くだけを薄い板で覆う局所遮蔽（Spot Shielding）に使われます。ただし、高 Z 材では電子が減速するときに制動放射が生じやすく、電子を止めても、その光子が内側の部品に線量を与えます。捕捉電子が主な環境では、原子番号の異なる材料を重ねる傾斜 Z 遮蔽（Graded-Z Shielding）が、同じ質量の単一材より有効な場合があります。電子だけでなく、層で発生する光子も含めて比較します。</p>
+      <p>陽子や銀河宇宙線が主な場合は、単位面積あたりの質量をそろえて、ポリエチレンのような水素を多く含む低 Z 材（Low-Z Material）も候補にします。遮蔽物での核反応は中性子や破砕片を生みますが、高 Z 材のほうがすべての二次粒子を多く作るわけではありません。例えば同じ面密度のポリエチレンとアルミニウムに鉄イオン（1 GeV/nucleon）を入射させた実験では、ポリエチレンのほうが破砕片が多く、線量低減には有利と報告されています。材料は、入射粒子の種類とエネルギー、厚さ、部品位置での線量など、評価したい量をそろえて選びます。</p>
+      <p class="source"><a id="cite-2" href="#source-2" aria-label="出典 2">[2]</a></p>
+    </section>
+    <p><a href="/guide/">技術解説の目次に戻る</a></p>
+    <section class="citations" aria-labelledby="sources">
+      <h2 id="sources">出典</h2>
+      <ol>
+        <li id="source-1">出典：<a href="https://sma.jaxa.jp/techdoc.html">JAXA JERG-2-141（宇宙環境標準、2010年制定・NOTICE-1）</a> §9.4.2・図9-12、<a href="https://sma.jaxa.jp/techdoc.html">JAXA JERG-2-143A（耐放射線設計標準、2023年A改定）</a> §2.3.2・図2.3-2。 <a href="#cite-1" aria-label="出典 1 の引用箇所へ戻る">引用箇所へ戻る</a></li>
+        <li id="source-2">出典：JAXA JERG-2-143A §2.3.1、NASA JPL <a href="https://parts.jpl.nasa.gov/mmic/contents.htm">Radiation Effects in MMIC Devices</a> §C、NASA NTRS <a href="https://ntrs.nasa.gov/citations/20140002469">Mitigating the Effects of the Space Radiation Environment</a>（Graded-Z Shielding）、<a href="https://doi.org/10.1016/j.nimb.2006.08.019">Polyethylene as a radiation shielding standard in simulated cosmic-ray environments</a>（2006年、図2）。 <a href="#cite-2" aria-label="出典 2 の引用箇所へ戻る">引用箇所へ戻る</a></li>
+      </ol>
+    </section>
+  </main>
+  <footer class="site-footer">
+    <div class="shell footer-inner">
+      <p class="footer-disclaimer">当サイトは現状有姿で提供し、いかなる保証も行いません。</p>
+      <nav aria-label="プロジェクト情報">
+        <a href="https://github.com/uist1idrju3i/radiation">GitHub</a>
+        <a href="https://deepwiki.com/uist1idrju3i/radiation">DeepWiki</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

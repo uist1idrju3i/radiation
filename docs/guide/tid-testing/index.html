@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TID 試験 | 技術解説 | radiation.moe</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">本文へ移動</a>
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a class="brand" href="/">radiation.moe</a>
+      <nav aria-label="サイト内">
+        <a href="/guide/" aria-current="location">技術解説</a>
+        <a href="/tools/">ツール</a>
+      </nav>
+    </div>
+  </header>
+  <main id="main" class="shell prose" tabindex="-1">
+    <h1>TID 試験</h1>
+    <p class="intro">試験の温度・通電条件・線量率や、照射後に測定する時期は、結果にどう関わるのでしょうか。<a href="/guide/terms-units/#tid">全電離線量（TID）</a>の定義を参照できます。</p>
+    <section>
+      <h2 id="dose-rate">線量率（Dose Rate）</h2>
+      <p>単位時間あたりの線量です。たとえば Gy(Si)/s と表します。試験結果を比較するときは、最終的な吸収線量だけでなく、照射中の線量率や部品の動作状態も確認します。</p>
+      <p class="source"><a id="cite-1" href="#source-1" aria-label="出典 1">[1]</a></p>
+      <h2 id="bias-temperature">照射中の温度と通電状態</h2>
+      <p>MOS 素子では、酸化膜に捕まった正電荷が高温ほど早く減ることがあります。この電荷が支配する特性では、照射中にも回復が進むため、同じ線量でも高温側で劣化が小さく見えることがあります。通電中は酸化膜の電界によって電荷の捕まり方が変わるため、非通電より劣化が大きくなる場合があります。</p>
+      <p>一方、<strong>非通電のほうが厳しい部品もあります。</strong> バイポーラ系の負電圧レギュレータ LT1185CT を使ったコバルト60の低線量率試験では、全端子を短絡して照射した無バイアス群のほうが、通電群よりも最大出力電流が大きく低下しました。無バイアス群は 30 krad(Si)（300 Gy(Si)）の照射後に出力が得られませんでした。この比較は特定ロットの出力電流についての結果で、すべての特性や部品に当てはまるわけではありません。ESCC 22900 Issue 6 は、MOSFET のゲートなど高インピーダンス端子について、別の指定がない限り、放射線による劣化が最大になるバイアスを使うと定めています。電源のオン・オフだけでなく、端子電圧や動作モードも考慮して、特性ごとに厳しい条件を確認します。</p>
+      <p class="source"><a id="cite-2" href="#source-2" aria-label="出典 2">[2]</a></p>
+      <h2 id="annealing">照射後のアニール</h2>
+      <p>照射で変わった特性が時間とともに回復する現象を、アニール（Annealing、アニーリング）と呼びます。室温でも進み、加熱すると速く進むことがあります。一方、酸化膜の捕獲電荷と、酸化膜・シリコン界面の欠陥の影響は、同じ速さでは変化しません。二つの影響が打ち消し合っていた場合に、片方が先に減ると、照射直後よりも特性が悪化することがあります。このような時間変化をリバウンド（Rebound）と呼びます。</p>
+      <p>MIL-STD-883-1（2019年版）の Method 1019.9 §3.12.2 b では、適用条件を満たす MOS 素子の加速アニール条件として、最も劣化が大きくなる静的バイアス下で 100 ± 5 °C、168 ± 12 時間を定めています。特性評価で同等以上の変化を確認した場合は別の温度と時間も使えます。これは照射後の時間変化を調べる試験条件であり、すべての部品に適用する加熱条件ではありません。 <a id="cite-3" href="#source-3" aria-label="出典 3">[3]</a></p>
+      <p class="source"><a id="cite-4" href="#source-4" aria-label="出典 4">[4]</a></p>
+      <h2 id="eldrs">低線量率増速劣化（Enhanced Low Dose Rate Sensitivity、ELDRS）</h2>
+      <p>一部のリニア・バイポーラ素子で、同じ吸収線量でも線量率の低い照射の方が劣化が大きくなる現象です。高線量率で短時間に照射した結果だけで、低線量率での耐性を判断できるとは限りません。</p>
+      <p>一部のバイポーラ素子では、高温で照射すると高線量率でも劣化が増え、低線量率での劣化を短時間で調べる加速試験に利用できます。これは照射後に加熱する MOS の加速アニールとは別です。高温照射でも低線量率ほど劣化しない実測例があるため、代用するには対象部品での比較が必要です。</p>
+      <p class="source"><a id="cite-5" href="#source-5" aria-label="出典 5">[5]</a></p>
+    </section>
+    <p><a href="/guide/">技術解説の目次に戻る</a></p>
+    <section class="citations" aria-labelledby="sources">
+      <h2 id="sources">出典</h2>
+      <ol>
+        <li id="source-1">出典：<a href="https://sma.jaxa.jp/techdoc.html">JAXA JERG-2-143A（耐放射線設計標準、2023年A改定）</a> §1.4.1 (18)・§2.3.3。 <a href="#cite-1" aria-label="出典 1 の引用箇所へ戻る">引用箇所へ戻る</a></li>
+        <li id="source-2">出典：McClure ほか <a href="https://doi.org/10.1109/REDW.2000.896278">Dose Rate and Bias Dependency of Total Dose Sensitivity of Low Dropout Voltage Regulators</a>（2000年、表I・§III・§IV.E・図10）、<a href="https://escies.org/specification/listpubspecs?family=1&amp;pubcode=1">ESCC 22900</a>（Issue 6、2026年10月、§4.9.3）。 <a href="#cite-2" aria-label="出典 2 の引用箇所へ戻る">引用箇所へ戻る</a></li>
+        <li id="source-3"><a href="https://quicksearch.dla.mil/qsDocDetails.aspx?ident_number=283310">MIL-STD-883-1（2019年版）</a> Method 1019.9 §3.12.2 b。 <a href="#cite-3" aria-label="出典 3 の引用箇所へ戻る">引用箇所へ戻る</a></li>
+        <li id="source-4">出典：JAXA JERG-2-143A §1.4.1 (15)・§2.3.3 (b)、McWhorter ほか <a href="https://www.osti.gov/biblio/6713271">Modeling the Anneal of Radiation-Induced Trapped Holes in a Varying Thermal Environment</a>（図5・図9）、Oldham <a href="https://nepp.nasa.gov/files/25337/Oldham_NSREC2011SC.pdf">Basic Mechanisms of TID and DDD Response in MOS and Bipolar Microelectronics</a>（2011年、図40・図55）。 <a href="#cite-4" aria-label="出典 4 の引用箇所へ戻る">引用箇所へ戻る</a></li>
+        <li id="source-5">出典：<a href="https://sma.jaxa.jp/techdoc.html">JAXA JERG-2-143A（耐放射線設計標準、2023年A改定）</a> §2.3.3、Witczak ほか <a href="https://digital.library.unt.edu/ark:/67531/metadc669135">Accelerated tests for bounding the low dose rate radiation response of lateral PNP bipolar junction transistors</a>（1996年）、Pease ほか <a href="https://doi.org/10.1109/23.556920">Elevated temperature irradiation of bipolar linear microcircuits</a>（1996年、公開抄録）。 <a href="#cite-5" aria-label="出典 5 の引用箇所へ戻る">引用箇所へ戻る</a></li>
+      </ol>
+    </section>
+  </main>
+  <footer class="site-footer">
+    <div class="shell footer-inner">
+      <p class="footer-disclaimer">当サイトは現状有姿で提供し、いかなる保証も行いません。</p>
+      <nav aria-label="プロジェクト情報">
+        <a href="https://github.com/uist1idrju3i/radiation">GitHub</a>
+        <a href="https://deepwiki.com/uist1idrju3i/radiation">DeepWiki</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

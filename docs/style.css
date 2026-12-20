@@ -256,6 +256,15 @@ li + li {
   font-size: 0.95rem;
 }
 
+.citations li {
+  overflow-wrap: anywhere;
+}
+
+.citations li:target {
+  outline: 2px solid currentColor;
+  outline-offset: 0.25rem;
+}
+
 .reference-list dt {
   font-weight: 700;
 }
