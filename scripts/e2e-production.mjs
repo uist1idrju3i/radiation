@@ -19,8 +19,8 @@ const obsoleteCacheName = `${cachePrefix}obsolete-e2e`;
 const siteName = 'radiation.moe';
 const footerDisclaimer = '当サイトは現状有姿で提供し、いかなる保証も行いません。';
 const guideDiagrams = {
-  '/guide/introduction/': '/radiation-design-flow.drawio.svg',
-  '/guide/terms-units/': '/flux-fluence.drawio.svg',
+  '/guide/introduction/': ['/radiation-design-flow.drawio.svg', '/semiconductor-effects.drawio.svg'],
+  '/guide/terms-units/': ['/flux-fluence.drawio.svg'],
 };
 const sitePages = [
   { route: '/guide/', heading: '技術解説の目次', nav: '技術解説' },
@@ -35,14 +35,12 @@ fs.mkdirSync(outDir, { recursive: true });
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 async function assertGuideDiagram(page, route) {
-  const src = guideDiagrams[route];
-  if (!src) {
-    return;
+  for (const src of guideDiagrams[route] ?? []) {
+    const diagram = page.locator(`figure img[src="${src}"]`);
+    assert(await diagram.count() === 1, `${route} is missing ${src}`);
+    assert(await diagram.evaluate((img) => img.complete && img.naturalWidth > 0 && img.alt.trim().length > 0),
+      `${src} did not load on ${route} or lacks alternative text`);
   }
-  const diagram = page.locator(`figure img[src="${src}"]`);
-  assert(await diagram.count() === 1, `${route} is missing its diagram`);
-  assert(await diagram.evaluate((img) => img.complete && img.naturalWidth > 0 && img.alt.trim().length > 0),
-    `${route} diagram did not load or lacks alternative text`);
 }
 function chromeExecutable() {
   if (process.env.CHROME_PATH) {
