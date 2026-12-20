@@ -209,6 +209,22 @@ li + li {
   font-size: 0.95rem;
 }
 
+.reference-list dt {
+  font-weight: 700;
+}
+
+.reference-list dd {
+  margin-inline-start: 0;
+}
+
+.reference-list dd p {
+  margin-block: 0.25rem;
+}
+
+.reference-list > div + div {
+  margin-block-start: 1rem;
+}
+
 .contents {
   display: block;
   padding: 0.75rem 1rem;

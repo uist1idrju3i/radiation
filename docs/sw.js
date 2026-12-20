@@ -1,9 +1,9 @@
 'use strict';
 
-const cacheName = 'radiation-static-v11';
+const cacheName = 'radiation-static-v13';
 const cachePrefix = 'radiation-static-';
 const cacheLimit = 50;
-const assetManifestVersion = 10;
+const assetManifestVersion = 12;
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
