@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>解説 | radiation</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">本文へ移動</a>
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a class="brand" href="/">radiation</a>
+      <nav aria-label="サイト内">
+        <a href="/guide/" aria-current="page">解説</a>
+        <a href="/references/">参照資料</a>
+        <a href="/tools/">ツール</a>
+      </nav>
+    </div>
+  </header>
+  <main id="main" class="shell prose" tabindex="-1">
+    <h1>宇宙放射線の影響を知る</h1>
+    <p class="intro">宇宙空間を飛び交う粒子、半導体に起きる変化、設計と試験での確かめ方の順に見ていきます。</p>
+    <section>
+      <h2>1. どんな粒子が届くか</h2>
+      <p>地球の磁場に捕捉された粒子、太陽からの高エネルギー粒子、銀河宇宙線が、宇宙空間の放射線環境をつくります。通る軌道や運用期間によって受ける放射線は異なり、機器に届く粒子は遮蔽の影響も受けます。</p>
+      <p class="source">出典：<a href="https://sma.jaxa.jp/TechDoc/Docs/JAXA-JERG-2-141_N1.pdf">JAXA JERG-2-141 宇宙環境標準</a>、第9章（2026年12月20日確認）。</p>
+    </section>
+    <section>
+      <h2>2. 半導体にどんな影響があるか</h2>
+      <ul>
+        <li>全電離線量（Total Ionizing Dose、TID）：電離による影響が積み重なり、部品の電気特性が変わることがあります。</li>
+        <li>変位損傷（Displacement Damage）：粒子との相互作用で結晶の原子が元の位置から外れ、素子の特性が変わることがあります。</li>
+        <li>シングルイベント効果（Single Event Effects、SEE）：一つの粒子による事象です。記憶した値が反転することもあれば、部品が壊れることもあります。</li>
+      </ul>
+      <p class="source">出典：<a href="https://ntrs.nasa.gov/citations/20220002512">NASA NEPP, Radiation Effects Testing Primer</a>（2022年、2026年12月20日確認）。</p>
+    </section>
+    <section>
+      <h2>3. 設計と試験で何を確かめるか</h2>
+      <p>軌道と遮蔽をもとに部品が受ける放射線を見積もり、対象の部品でどの影響を評価すべきかを決めます。照射試験の報告を読むときは、型番だけでなく動作状態や照射条件も照合します。モデルから得た見積もりと、照射試験で測った部品の応答は区別します。</p>
+      <p class="source">出典：<a href="https://sma.jaxa.jp/TechDoc/Docs/JAXA-JERG-2-143A.pdf">JAXA JERG-2-143A 耐宇宙環境設計標準（耐放射線設計標準）</a>、2.2–2.5節（2026年12月20日確認）。</p>
+    </section>
+    <p><a href="/references/">参照資料の選び方を見る</a></p>
+  </main>
+  <footer class="site-footer">
+    <div class="shell footer-inner">
+      <span>radiation</span>
+      <nav aria-label="プロジェクト情報">
+        <a href="https://github.com/uist1idrju3i/radiation">GitHub</a>
+        <a href="https://deepwiki.com/uist1idrju3i/radiation">DeepWiki</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

@@ -4,10 +4,10 @@
 
 ## プロジェクト概要
 
-- 宇宙空間の放射線が半導体に与える影響を扱う技術サイトです。解説ページとツールを公開します。ツールは未公開です（Coming soon）。
+- 宇宙空間の放射線が半導体に与える影響を扱う技術サイトです。解説と参照資料を公開し、ツールの公開状況は [ツールページ](docs/tools/index.html) で案内します。
 - このリポジトリは静的 HTML サイトであり、Cloudflare Pages プロジェクト `radiation-moe` から公開されています。オフラインでも動作する自己完結型サイトを目指し、第三者 origin からの読み込みとアプリからの能動的なデータ送信を行わない方針です。
 - 公開対象コンテンツは `docs/` 配下です。公開コンテンツにビルドシステムはありません。npm は本番 browser E2E 専用で、公開サイトの配信物には使いません。`scripts/check-security.py` が公開ファイルの静的 security invariant を検査し、`scripts/e2e-production.mjs` が本番 browser E2E を実行します。GitHub Actions では workflow の静的検査、CodeQL、dependency review、OpenSSF Scorecard、Dependabot で監視できない固定版の更新確認、本番 deployment smoke と browser E2E を実行します。
-- `docs/index.html` は可逆圧縮の `docs/social-preview-cwebp.webp`（非対応のブラウザでは `docs/social-preview-zopflipng.png`）と GitHub・DeepWiki へのリンクを表示します。リンク先のリソースはページ内に読み込みません。表示用の画像2種と `docs/style.css` は precache に含めます。表示用の画像と共有用の `docs/social-preview-jpegli.jpg` は、元画像に計算したブラッグピークの曲線を重ねたものから作ります。共有用の JPEG と保管用の `docs/social-preview-source.png` はページに表示せず、precache にも含めません。AI 生成を示す C2PA メタデータは元画像だけに残します。メタデータ内の URL は読み込まれないため、`scripts/check-security.py` は SHA-256 が一致する場合に限り、元画像を外部 origin の検査から除外します。
+- `docs/index.html` は解説、参照資料、ツールへの案内の後に、可逆圧縮の装飾画像 `docs/social-preview-cwebp.webp`（非対応のブラウザでは `docs/social-preview-zopflipng.png`）を表示します。GitHub・DeepWiki はフッターからリンクし、リンク先のリソースはページ内に読み込みません。主要ページと表示用の画像2種、共通 CSS・JS は precache に含めます。表示用の画像と共有用の `docs/social-preview-jpegli.jpg` は、元画像に計算したブラッグピークの曲線を重ねたものから作ります。共有用の JPEG と保管用の `docs/social-preview-source.png` はページに表示せず、precache にも含めません。AI 生成を示す C2PA メタデータは元画像だけに残します。メタデータ内の URL は読み込まれないため、`scripts/check-security.py` は SHA-256 が一致する場合に限り、元画像を外部 origin の検査から除外します。
 - `.devin/wiki.json` は DeepWiki で生成するページとノートを指定し、Wiki を日本語で書く方針を伝える設定です。説明対象や注意点を変える場合は、このファイルも同じ Pull Request で更新してください。
 - `vendor/yomiyasu` は日本語推敲スキル yomiyasu の shallow submodule であり、公開対象ではありません。Devin、Claude Code、Codex から使えるよう、`.devin/skills/yomiyasu`、`.claude/skills/yomiyasu`、`.agents/skills/yomiyasu` が `vendor/yomiyasu/skills/yomiyasu` への相対 symlink として配置されています。
 - `main` は本番ブランチです。`main` への merge / push は自動的に本番デプロイを開始し、`https://radiation.moe/`（および本番用の `https://radiation-moe.pages.dev/`）へ反映されます。`www.radiation.moe` と `http://radiation.moe` へのアクセスは `https://radiation.moe/` へ redirect されます。
@@ -44,27 +44,9 @@
 
 #### 参照先の選び方
 
-- 要求・試験法・用語は、適用する規格の発行元が公開する原典を優先します。原理や数値は、公的機関のデータ、原著の査読論文、条件が明記された一次試験報告から、主張と条件が合う資料を選びます。資料の版やモデルのバージョンを記録し、正誤表や公開後の訂正も確認します。概要しか読めない規格から、条項やしきい値を断定しません。
-- メーカーのデータシートや試験報告は、該当する部品の仕様や実測値の根拠に使えます。型番、品種・ロット、試験条件などを確認し、別の製品に一般化しません。査読論文でも条件の違いは明記します。講習資料は理解の補助に使い、Wikipedia、出典をたどれないブログ、生成 AI の出力は技術的な主張の出典にしません。
-- 環境モデルの計算値にはモデル名とバージョンを添えます。軌道、期間、粒子種、エネルギー範囲、遮蔽、統計条件のうち、結果に関わる入力も記載します。モデルの出力、実測値、規格で要求される値は別々に示します。
-- 学会の Data Workshop、公開リポジトリ、SNS は、資料を探したり更新に気づいたりするために使います。技術的な主張の根拠は、発行元の文書、該当する版のデータセット、論文や試験原報から引用します。公開データを使うときは登録日と観測日・試験日を区別し、利用条件も確認します。
-- シミュレーションでは、入射粒子の環境、地磁気遮蔽、材料内の輸送、部品の応答を分けます。入力と出力の単位・粒子種・エネルギー範囲をそろえ、条件の合う実測やベンチマークで照合します。モデルやデータの入手条件とライセンスを確認し、再配布が認められていないものは同梱しません。
-
-| 用途 | 参照先の例 |
-| --- | --- |
-| 設計要求・耐放射線保証 | JERG のほか、[JAXA 共通技術文書の JMR-012](https://sma.jaxa.jp/techdoc.html)、[ECSS の現行規格一覧](https://ecss.nl/standards/active-standards/)（E-ST-10-04: 宇宙環境、E-ST-10-12: 放射線影響の計算と設計マージン、Q-ST-60-15: 耐放射線保証、Q-ST-60: EEE 部品、Q-ST-60-13: 民生 EEE 部品の選定・管理・調達）。[ISO 21980](https://www.iso.org/standard/71848.html) は低軌道衛星向けの市販部品（COTS）の放射線評価を扱います。適用する軌道、部品群、規格の版を確認します。 |
-| 放射線試験法 | [ESCC 発行一覧](https://escies.org/specification/listpubspecs?family=1&pubcode=1)（22900: 定常照射トータルドーズ、25100: SEE、22500: 変位損傷）、JEDEC の [JESD57A](https://www.jedec.org/standards-documents/docs/jesd-57)（重イオン SEE）と [JESD234](https://www.jedec.org/standards-documents/docs/jesd234)（陽子 SEE）、[DLA の MIL-STD-883](https://quicksearch.dla.mil/qsDocDetails.aspx?ident_number=283310)（Method 1019: トータルドーズ）。中性子による変位損傷には [ASTM E722](https://store.astm.org/e0722-19r26.html) と [ASTM E1854](https://store.astm.org/e1854-26.html) も参照し、等価フルエンスを示すときは材料、換算に使った損傷関数、規格の版を記載します。[JESD89B](https://www.jedec.org/standards-documents/docs/jesd-89a) は地上のソフトエラー率を扱います。 |
-| 宇宙放射線環境・モデル | [JAXA SEES](https://sees.tksc.jaxa.jp/fw_e/dfw/SEES/English/WhatsSEES/whats_sees_e.shtml)、[ESA SPENVIS](https://www.spenvis.eu/models.php)、[AFRL IRENE（AE9/AP9/SPM）](https://www.vdl.afrl.af.mil/programs/ae9ap9/)、[Vanderbilt University の CREME96 / CREME-MC](https://creme.isde.vanderbilt.edu/)。モデルを使うときは対象粒子・用途・適用範囲を確認します。 |
-| 宇宙放射線の観測データ | [NOAA NCEI GOES-R SEISS](https://www.ncei.noaa.gov/products/goes-r-space-environment-in-situ)、[NICT ひまわり SEDA](https://himawari-seda.nict.go.jp/en/)、[NASA SPDF CDAWeb](https://cdaweb.gsfc.nasa.gov/cdaweb/misc/master_notes.html)、[ESA 環境データの目録](https://swe.ssa.esa.int/scd_arv)。速報と校正済みデータを区別し、衛星、観測装置、観測期間、データの版、校正上の注意を記録します。ひまわり SEDA は発行元が校正上の制約を示しているため、定量評価に使う前に精度を確認します。 |
-| 太陽粒子・銀河宇宙線・地磁気遮蔽 | [ESA Network of Models](https://nom.esa.int/) の [SAPPHIRE](https://nom.esa.int/models/sapphire-total-fluence)（太陽高エネルギー粒子）、[NASA BON2020](https://software.nasa.gov/software/MSC-26835-1)（銀河宇宙線）、[IAGA IGRF-14](https://www.ngdc.noaa.gov/IAGA/vmod/coeffs/igrf14coeffs.txt)（内部磁場）、[SPENVIS の地磁気カットオフ解説](https://www.spenvis.oma.be/help/models/cutoff.html)。ピークフラックスと積算フルエンスを区別し、内部磁場のモデルだけで粒子の透過を決めません。 |
-| モデルとの照合に使う観測データ | [NOAA POES/MetOp SEM](https://www.ncei.noaa.gov/products/poes-metop-space-environment-monitor)、[NASA SPDF の Van Allen Probes データ](https://helio.data.nasa.gov/dataset/RBSP_A_ECT_REPT_L3_Sectors_Release03_PT4_2S)、[JAXA DARTS の SEDA-AP SDOM データ](https://darts.isas.jaxa.jp/en/datasets/darts:sedaap-sdom-data/)、[宇宙線データベース CRDB](https://lpsc.in2p3.fr/crdb/)。観測機器、粒子種、観測期間、エネルギーまたは磁気剛性の範囲を照合し、データセットと原著を引用します。 |
-| 粒子輸送・遮蔽計算 | [Geant4](https://geant4.web.cern.ch/download/all.html)、[ESA GRAS](https://essr.esa.int/project/gras-geant4-radiation-analysis-for-space)・[MULASSIS](https://escies.org/webdocument/showArticle?groupid=6&id=743)、[JAEA PHITS](https://phits.jaea.go.jp/)、[SHIELDOSE-2](https://nom.esa.int/models/sd2)。簡易形状と詳細形状の計算を区別し、コードのバージョン、物理モデル、材料と形状、評価位置、統計条件を記録します。 |
-| SEE 発生率・変位損傷 | SEE 発生率には [CREME96 / CREME-MC](https://creme.isde.vanderbilt.edu/) や [SPENVIS の SEU 計算法](https://spenvis.oma.be/help/models/longupset.html)を参照し、部品の断面積を測った条件と近似の適用範囲を確認します。変位損傷には [SR-NIEL](https://www.sr-niel.org/) も参照します。損傷関数、対象材料、しきいエネルギーを記録し、計算した変位損傷線量を部品の劣化の実測値と区別します。 |
-| 物理量・単位・用語 | [NIST ESTAR/PSTAR/ASTAR](https://physics.nist.gov/PhysRefData/Star/Text/intro.html)（電子・陽子・ヘリウムイオンの阻止能・飛程）、[BIPM SI 文書](https://www.bipm.org/en/si-brochure-9)（単位）、[IEC Electropedia 395](https://electropedia.org/iev/iev.nsf/index?openform=&part=395)（原子力計測の用語）。半導体試験に固有の用語は該当する試験規格で確認します。 |
-| 試験データ・技術文献 | [NASA GSFC Radiation Database](https://www.nasa.gov/goddard/etd/resources/goddard-radiation-database/)、[NASA NEPP](https://nepp.nasa.gov/)、[NASA NTRS](https://ntrs.nasa.gov/)、[ESA Radiation Reports](https://esarad.esa.int/)、[JPL Radiation Effects Database](https://www.jpl.nasa.gov/go/space-radiation/radiation-database/)、[Zenodo の RADNEXT 公開成果](https://zenodo.org/communities/radnext/records)、[IEEE Transactions on Nuclear Science](https://ieeexplore.ieee.org/xpl/RecentIssue.jsp?punumber=23)、[NSREC](https://www.nsrec.com/)、[RADECS](https://radecs.eu/conferences)、[SEE/SoCS（旧 SEE/MAPLD）](https://www.seesocs.org/)。個々の主張には一覧ページではなく、確認した論文や試験報告を引用します。 |
-| 照射試験の会議録 | NSREC に併設される [IEEE Radiation Effects Data Workshop（REDW）会議録](https://ieeexplore.ieee.org/xpl/conhome/1000609/all-proceedings/popular) と [RADECS Data Workshop](https://radecs.eu/conferences) では、年別の原報から部品の型番、ロット、試験条件を確認します。全文の入手条件は文献ごとに確認します。 |
-| 阻止能の実測資料 | [IAEA Stopping Power Database](https://nds.iaea.org/stopping) から、イオン、標的材料、エネルギーが合う測定原報を探します。 |
-| 照射施設 | [理研 RIBF](https://ribf.riken.jp/sisetu-kyoyo/HIbeam/)、[東北大 RARiS](https://www.raris.tohoku.ac.jp/facility/aobayama/semiconductor/)、[QST TIARA](https://www.qst.go.jp/site/taka-riyoukanri/2163.html)、[大阪大 RCNP](https://www.rcnp.osaka-u.ac.jp/Divisions/np1-a/RCF/RCNPCF-WNj.html)、[RADNEXT の施設利用案内](https://radnext.web.cern.ch/transnational-access/)。利用できるビームや試験条件は各施設の運営元に確認します。施設案内は部品固有の試験結果の根拠にしません。 |
+- 用途別の資料と適用範囲は、公開ページ「[参照資料の選び方](docs/references/index.html)」を参照します。規格の発行元、公的機関のデータ、原著の査読論文、条件の明記された一次試験報告を優先し、該当する版と訂正を確認します。概要から規格の条項やしきい値を断定せず、型番・ロット・試験条件の異なる部品には測定結果を一般化しません。
+- 学会、公開リポジトリ、SNS は資料の発見に使い、技術的な主張の根拠は原典から引用します。講習資料は理解の補助に使い、Wikipedia、出典をたどれないブログ、生成 AI の出力は根拠にしません。観測日・試験日と登録日は区別し、利用条件を確認します。
+- 計算ではモデル名とバージョン、結果に関わる軌道・期間・粒子種・エネルギー範囲・遮蔽・統計条件を記載します。入射環境、地磁気遮蔽、材料内の輸送、部品の応答を分け、単位と範囲をそろえて実測やベンチマークと照合します。モデルやデータの入手条件とライセンスを確認し、再配布が認められていないものは同梱しません。
 
 ### 図解
 
@@ -75,7 +57,7 @@
 
 ## ツールの公開条件
 
-- 未公開のツール（Coming soon）は、使用するモデルとデータの名称・バージョン、適用範囲、不確かさを表示します。公開前に既知の参照値との照合試験を行い、出典、入力、期待値、許容差を記録します。利用者が出力を設計の根拠にする前に、適用条件と数値を原典で確認するよう案内します。
+- 公開するツールは、使用するモデルとデータの名称・バージョン、適用範囲、不確かさを表示します。公開前に既知の参照値との照合試験を行い、出典、入力、期待値、許容差を記録します。利用者が出力を設計の根拠にする前に、適用条件と数値を原典で確認するよう案内します。
 - 利用者の入力はブラウザ内で処理し、送信しません。
 
 ## GitHub Actions の実行時間

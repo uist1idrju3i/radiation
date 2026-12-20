@@ -3,7 +3,7 @@
 [![Ask DeepWiki](https://deepwiki.com/badge.svg)](https://deepwiki.com/uist1idrju3i/radiation)
 [![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/uist1idrju3i/radiation/badge)](https://securityscorecards.dev/viewer/?uri=github.com/uist1idrju3i/radiation)
 
-宇宙空間の放射線が半導体に与える影響を扱う技術サイトです。技術解説とツールを公開する方針で、ツールは未公開です（Coming soon）。執筆・公開の方針は [AGENTS.md](AGENTS.md) を参照してください。
+宇宙空間の放射線が半導体に与える影響を扱う技術サイトです。[公開サイト](https://radiation.moe/)から解説、参照資料、ツールの案内へ進めます。執筆・公開の方針は [AGENTS.md](AGENTS.md) を参照してください。
 
 `radiation` は Cloudflare Pages で公開している静的サイトです。公開コンテンツにビルド工程はなく、`docs/` 以下のファイルをそのまま配信しています。npm は公開コンテンツではなく、本番 browser E2E だけに使います。トップページは `docs/index.html` です。`docs/sw.js` の service worker は `docs/asset-manifest.json` の versioned precache を使い、同一 origin の GET を network-first で扱い、オフラインでは cache へ退避します。
 
@@ -22,8 +22,11 @@
 | `package.json`、`package-lock.json` | 本番 browser E2E に使う `playwright-core` を固定する npm 設定 |
 | `.node-version` | 本番 browser E2E に使う Node.js の固定版 |
 | `docs/_headers` | Cloudflare Pages が配信時に付けるセキュリティ系レスポンスヘッダ |
-| `docs/index.html` | 画像と GitHub・DeepWiki へのリンクを表示するトップページ |
-| `docs/style.css` | トップページのレイアウトと配色を定義するスタイルシート |
+| `docs/index.html` | サイトの主題と、解説・参照資料・ツールへの案内を示すトップページ |
+| `docs/guide/index.html` | 宇宙放射線の影響を知るための導入 |
+| `docs/references/index.html` | 参照資料の選び方と用途別の資料一覧 |
+| `docs/tools/index.html` | ツールの案内 |
+| `docs/style.css` | 公開ページのレイアウトと配色を定義するスタイルシート |
 | `docs/404.html` | 存在しないパスを HTTP 404 で返すためのページ |
 | `docs/app.js` | service worker を登録するスクリプト |
 | `docs/asset-manifest.json` | service worker が事前 cache する asset と manifest version を定義するファイル |

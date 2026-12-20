@@ -1,9 +1,9 @@
 'use strict';
 
-const cacheName = 'radiation-static-v6';
+const cacheName = 'radiation-static-v8';
 const cachePrefix = 'radiation-static-';
 const cacheLimit = 50;
-const assetManifestVersion = 5;
+const assetManifestVersion = 7;
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -96,6 +96,16 @@ async function networkFirst(request) {
       const cachedNavigation = await cache.match(request, { ignoreSearch: true });
       if (cachedNavigation) {
         return cachedNavigation;
+      }
+      const canonical = new URL(request.url);
+      if (!canonical.pathname.endsWith('/')) {
+        canonical.pathname = canonical.pathname.endsWith('/index.html')
+          ? canonical.pathname.slice(0, -'index.html'.length)
+          : `${canonical.pathname}/`;
+        const cachedDirectory = await cache.match(canonical.href, { ignoreSearch: true });
+        if (cachedDirectory) {
+          return cachedDirectory;
+        }
       }
       const offlinePage = await cache.match('/404.html');
       if (offlinePage) {

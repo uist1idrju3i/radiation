@@ -17,14 +17,14 @@ class StaticSecurityTest(unittest.TestCase):
         cls.addClassCleanup(directory.cleanup)
         cls.root = Path(directory.name)
         shutil.copytree(ROOT / 'docs', cls.root / 'docs')
-        (cls.root / 'docs' / 'references').mkdir()
+        (cls.root / 'docs' / 'security-fixtures').mkdir()
         (cls.root / 'scripts').mkdir()
         shutil.copy(ROOT / 'scripts/check-security.py', cls.root / 'scripts')
         for name in ('package.json', 'package-lock.json', '.node-version'):
             shutil.copy(ROOT / name, cls.root)
 
     def check(self, content, extension='html'):
-        path = self.root / 'docs' / 'references' / f'fixture.{extension}'
+        path = self.root / 'docs' / 'security-fixtures' / f'fixture.{extension}'
         path.write_text(content, encoding='utf-8')
         try:
             return subprocess.run(
