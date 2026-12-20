@@ -17,24 +17,25 @@ MODELS = {"AE8 MAX": (2, .05, 7.), "AP8 MIN": (3, .1, 250.)}
 COMPONENTS = ("solar_proton", "trapped_proton", "electron", "bremsstrahlung", "total")
 
 
-def points(orbit, step, *, elements=None):
+def points(orbit, step, *, elements=None, duration=SECONDS, phase_deg=0):
     if orbit == "geo":
         radius, longitude = 42164 / RE_KM, math.radians(140)
         position = (radius * math.cos(longitude), radius * math.sin(longitude), 0.)
-        for elapsed in range(0, SECONDS, step):
+        for elapsed in range(0, duration, step):
             day, ut = divmod(elapsed, 86400)
             yield day + 1, ut, position
         return
     altitude, angle, raan = ORBITS[orbit] if elements is None else elements
     radius, inclination = (RE_KM + altitude) / RE_KM, math.radians(angle)
     ra0 = math.radians(raan)
+    phase = math.radians(phase_deg)
     motion = math.sqrt(398600.4418 / (radius * RE_KM)**3)
     term = 1.5 * 1.08262668e-3 * motion * (6378.137 / (radius * RE_KM))**2
     rate = -term * math.cos(inclination)
     motion += term * (4 * math.cos(inclination)**2 - 1)
-    for elapsed in range(0, SECONDS, step):
+    for elapsed in range(0, duration, step):
         day, ut = divmod(elapsed, 86400)
-        ra, u = ra0 + rate * elapsed, motion * elapsed
+        ra, u = ra0 + rate * elapsed, phase + motion * elapsed
         cu, su = math.cos(u), math.sin(u)
         cr, sr = math.cos(ra), math.sin(ra)
         ci, si = math.cos(inclination), math.sin(inclination)

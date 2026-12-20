@@ -18,6 +18,8 @@ with patch.object(sys, "path", [str(MODULE.parent), *sys.path]):
     import belt_spectra
     import dose_plots
     import plots
+    import sep_cutoff
+    import sep_let
     import sep_spectra
 
 
@@ -94,6 +96,23 @@ class ModelPlotsTests(unittest.TestCase):
         rows = list(sep_spectra.spectrum(fit, sep_spectra.measured_limits(measurements)))
         self.assertEqual(rows, [(1, 1, 11, 8), (8, 1, 33, 24), (1, 2, 11, 8),
                                 (2, 2, 22, 16), (8, 2, 33, 24), (1, 3, 11, 8), (2, 3, 22, 16)])
+
+    def test_sep_directional_cutoff_and_earth_shadow(self):
+        self.assertEqual(sep_cutoff.cutoff(64, 1, 1, 0), 16)
+        self.assertGreater(sep_cutoff.cutoff(64, 1, 1, 1),
+                           sep_cutoff.cutoff(64, 1, 1, -1))
+        self.assertGreater(sep_cutoff.rigidity(8, 7, 20), sep_cutoff.rigidity(8, 8, 20))
+        with patch.object(sep_cutoff, "points", return_value=[(1, 0, (2, 0, 0))]):
+            grid = sep_cutoff.cutoff_samples("geo", sep_spectra.EVENT_SECONDS, 4)
+            below, above = sep_cutoff.transmission(grid, [-1, 1000])
+        self.assertEqual(below, 0)
+        self.assertAlmostEqual(above, (1 + 3**.5 / 2) / 2)
+
+    def test_sep_let_integrates_both_sides_of_stopping_peak(self):
+        self.assertEqual(sep_let.integral([(1, 2), (3, 6)], [(1, 1), (2, 3), (3, 1)],
+                                          [1, 2, 3, 4]), [8, 4, 0, 0])
+        with self.assertRaisesRegex(ValueError, "outside tabulation"):
+            sep_let.integral([(1, 2), (4, 6)], [(1, 1), (2, 3), (3, 1)], [1])
 
     def test_bragg_plot_uses_bin_centers_without_extrapolation(self):
         rows = [{"mode": "base", "bin_mid_mm": mid, "bin_width_mm": "1",
