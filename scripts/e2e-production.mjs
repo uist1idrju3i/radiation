@@ -389,7 +389,7 @@ try {
   const termIds = await terms.evaluateAll((headings) => headings.map((heading) => `#${heading.id}`));
   assert(termIds.length > 0 && new Set(termIds).size === termIds.length && termTargets.join(',') === termIds.join(','),
     'glossary index did not link to every term');
-  for (const [name, id] of [['飛程', 'range'], ['ブラッグピーク', 'bragg-peak'], ['線量–深さ曲線', 'dose-depth-curve']]) {
+  for (const [name, id] of [['飛程', 'range'], ['ブラッグピーク', 'bragg-peak'], ['放射化', 'activation'], ['線量–深さ曲線', 'dose-depth-curve']]) {
     await termsIndex.getByRole('link', { name, exact: true }).click();
     assert(await page.locator(`#${id}:target`).count() === 1, `glossary index did not reach ${id}`);
   }
