@@ -21,26 +21,53 @@
   </header>
   <main id="main" class="shell prose" tabindex="-1">
     <h1>遮蔽による対策とその限界</h1>
-    <p class="intro">遮蔽材は何を基準に選び、その効果はどこまで期待できるのでしょうか。<a href="/guide/energy-loss/#stopping-power">粒子が物質に与えるエネルギー</a>と<a href="/guide/shielding-dose/#dose-depth-curve">遮蔽と線量の見積もり</a>も参照できます。</p>
+    <p class="intro">筐体を厚くする、部品の近くだけを覆う、薄い方向から遠ざける。限られた質量で、どの案を残すかを考えます。前提となる<a href="/guide/energy-loss/#stopping-power">阻止能と飛程</a>、<a href="/guide/shielding-dose/#dose-depth-curve">線量–深さ曲線</a>も参照できます。</p>
     <section>
       <h2 id="shielding-thickness">遮蔽厚と面密度（Shield Thickness and Areal Density）</h2>
       <p>mm Al はアルミニウムの厚さ、g/cm² は単位面積あたりの質量（面密度）を表します。一様な材料を直角に通る場合、面密度は材料の密度と厚さの積です。アルミニウム換算厚で示した見積もりでは、実際の材料や形状も確認します。面密度が同じでも、異なる材料や形状で常に同じ線量になるとは限りません。</p>
-      <p class="source"><a id="cite-1" href="#source-1" aria-label="出典 1">[1]</a></p>
+      <p>平らな層を法線から角度 θ で通り、板の端から抜けない場合は、各層の密度 ρ と厚さ t から面密度 ∑ρt/cos θ を求められます。実機では、部品から方向ごとに筐体、基板、隣接機器をたどり、材料と通過距離を記録します。コネクタ開口などの薄い方向は平均厚さでは見えません。均一な Al 球殻は初期見積もりに使えますが、配置の違いを比べる段階では方向別の質量分布を使います。 <a id="cite-1a" href="#source-1" aria-label="出典 1a">[1a]</a></p>
       <figure class="guide-diagram">
         <img src="/shielding-areal-density.drawio.svg" width="369" height="327" alt="一様な材料を直角に通るとき、密度と厚さの積が面密度です。同じ面密度でも材料や形状が異なれば線量は同じとは限りません。">
-        <figcaption>一様な遮蔽材の厚さと面密度の関係を示す模式図。出典は直前の説明と同じです。</figcaption>
+        <figcaption>一様な遮蔽材の厚さと面密度の関係を示す模式図。</figcaption>
       </figure>
-      <h2>高 Z 材と低 Z 材</h2>
-      <p>Z は原子番号です。<strong>高 Z 材（High-Z Material）</strong>にはタングステン（W）やタンタル（Ta）などがあります。これらは密度が高く、部品の近くだけを薄い板で覆う局所遮蔽（Spot Shielding）に使われます。ただし、高 Z 材では電子が減速するときに制動放射が生じやすく、電子を止めても、その光子が内側の部品に線量を与えます。捕捉電子が主な環境では、原子番号の異なる材料を重ねる傾斜 Z 遮蔽（Graded-Z Shielding）が、同じ質量の単一材より有効な場合があります。電子だけでなく、層で発生する光子も含めて比較します。</p>
-      <p>陽子や銀河宇宙線が主な場合は、単位面積あたりの質量をそろえて、ポリエチレンのような水素を多く含む低 Z 材（Low-Z Material）も候補にします。遮蔽物での核反応は中性子や破砕片を生みますが、高 Z 材のほうがすべての二次粒子を多く作るわけではありません。例えば同じ面密度のポリエチレンとアルミニウムに鉄イオン（1 GeV/nucleon）を入射させた実験では、ポリエチレンのほうが破砕片が多く、線量低減には有利と報告されています。材料は、入射粒子の種類とエネルギー、厚さ、部品位置での線量など、評価したい量をそろえて選びます。</p>
-      <p class="source"><a id="cite-2" href="#source-2" aria-label="出典 2">[2]</a></p>
+      <p>垂直入射で板の面積が同じなら、<strong>面密度をそろえる比較</strong>は板の質量をそろえる比較です。NIST の密度（Al 2.699、ポリエチレン 0.930 g/cm³）から、どちらも 0.270 g/cm² なら Al は 1.00 mm、ポリエチレンは 2.90 mm です（t = 面密度 / ρ）。一方、<strong>厚さをそろえる比較</strong>は同じ隙間に収める比較です。両方とも 1.00 mm なら、面密度は Al 0.270、ポリエチレン 0.0930 g/cm² です（面密度 = ρt）。この換算で分かるのは質量と寸法で、遮蔽後の線量ではありません。 <a id="cite-2" href="#source-2" aria-label="出典 2">[2]</a></p>
+      <h2 id="graded-z">高 Z・低 Z・積層材の選び方</h2>
+      <p>Z は原子番号です。タングステン（W）やタンタル（Ta）などの高 Z 材（High-Z Material）は密度が高く、薄い板で大きい面密度をとれます。ただし、捕捉電子が減速するときに生じる制動放射（Bremsstrahlung）は、電子が止まった先にも光子として届きます。厚くした結果、電子による線量は減っても、残った線量に占める光子の割合が大きくなる場合があります。 <a id="cite-3a" href="#source-3" aria-label="出典 3a">[3a]</a></p>
+      <p>原子番号の異なる材料を重ねる傾斜 Z 遮蔽（Graded-Z Shielding）では、例えば捕捉電子が外側から主に入る条件で、外側の低 Z 材（Low-Z Material）で電子を減速し、内側の高 Z 層で一部の光子を減弱させる案を単一材と比べます。高 Z 層に達した電子からも制動放射が生じ、光子を吸収した層からは蛍光 X 線が出ることがあります。NASA の資料は高 Z 層から低 Z 層へ順に重ね、内側へ向かう蛍光 X 線を抑える構成も例示しています。前後を逆にしても同じ結果になるとは限りません。入射電子のスペクトル・方向、層順と各層の面密度、Si の位置をそろえ、電子と光子の両方による吸収線量で判定します。 <a id="cite-3b" href="#source-3" aria-label="出典 3b">[3b]</a> <a id="cite-4" href="#source-4" aria-label="出典 4">[4]</a></p>
+      <p>陽子や銀河宇宙線（Galactic Cosmic Rays、GCR）では、一次粒子の減速・飛程に加え、核反応による中性子や破砕片が部品まで届くかを比べます。Zeitlin らは、加速器ビームでポリエチレン試料を照射し、下流の Si 検出器で通過した一次イオンと破砕片を測定しました。同じ 2.83 g/cm² のポリエチレンでも入射イオン種とエネルギーによって測定結果が異なります。この実測と論文の全 GCR スペクトルのモンテカルロ計算は別で、人体防護の線量当量を部品の吸収線量や SEE 発生率に読み替えることはできません。材質を選ぶときは、入射粒子と実装条件、減らしたい影響を先に決めます。 <a id="cite-1b" href="#source-1" aria-label="出典 1b">[1b]</a> <a id="cite-5" href="#source-5" aria-label="出典 5">[5]</a></p>
+    </section>
+    <section>
+      <h2 id="spot-shielding">局所遮蔽と部品の配置</h2>
+      <p>局所遮蔽（Spot Shielding）は部品近傍だけに板を足す方法です。板が覆わない方向からは粒子が入り得るので、全体を厚くする案の縮小版ではありません。次の図では、薄い方向に板を置く案と、既存の筐体や隣接機器に覆われる位置へ基板を移す案を比べます。</p>
+      <figure class="guide-diagram">
+        <img src="/shielding-layout.drawio.svg" width="420" height="431" alt="同じ面密度では Al 1.00 mm とポリエチレン 2.90 mm が同じ面積あたりの質量。筐体では開口側が薄い方向になる。部品の近くを板で覆うか、既存の構造の陰へ部品を移す案を比べる。">
+        <figcaption>上は垂直入射の平板で面積と面密度をそろえた寸法比較です。下は入射電子と陽子の経路の例で、到達量や線量を表す図ではありません。</figcaption>
+      </figure>
+      <p>架空の質量予算を 30 g とします。Al の密度を 2.70 g/cm³ に丸めると、厚さ 1.00 mm の板を 100 cm² に加える案は 27.0 g（面積 × 厚さ × 密度）です。筐体の合計 1,000 cm² に同じ厚さを加える案は 270 g なので除外します。局所板でも締結材を含めれば 30 g を超える場合があります。配置変更案では取付具や配線の増分も数え、放熱経路、組み立て・交換の空間、振動時の荷重と固定方法を両案で確認します。 <a id="cite-6a" href="#source-6" aria-label="出典 6a">[6a]</a></p>
+      <ul>
+        <li><strong>総電離線量（Total Ionizing Dose、TID）：</strong>部品位置で電子・陽子と二次光子が与える吸収線量を Gy(Si) などで比較し、部品耐量と照合します。 <a id="cite-6b" href="#source-6" aria-label="出典 6b">[6b]</a></li>
+        <li><strong>変位損傷（Displacement Damage、DD）：</strong>通過した粒子のスペクトルから対象材料の変位損傷を評価し、受光素子等の劣化要求と照合します。太陽電池のカバーガラスに関する JERG-2-143A の記述はパネル構造が対象で、電子部品全般への処方ではありません。 <a id="cite-7" href="#source-7" aria-label="出典 7">[7]</a></li>
+        <li><strong>シングルイベント効果（Single Event Effects、SEE）：</strong>高エネルギー粒子や局所で生じる二次粒子が残ります。JERG-2-143A §2.5.5 は、シールド厚を増しても発生率の低下は期待できないと注意しています。厚さだけで合格とせず、<a href="/guide/see-testing/#cross-section">部品の試験断面積</a>と部品選定、<a href="/guide/see-mitigation/">回路・システム対策</a>で扱います。 <a id="cite-8" href="#source-8" aria-label="出典 8">[8]</a></li>
+      </ul>
+      <p><a href="/guide/introduction/#internal-charging">内部帯電</a>では、遮蔽で入射電子を減らすことと、導体の接地や材料の導電性で蓄積電荷を逃がすことを分けて検討します。TID が下がったことだけでは放電リスクを判定できません。 <a id="cite-9" href="#source-9" aria-label="出典 9">[9]</a></p>
+      <h2 id="shielding-verification">解析と試験で候補を絞る</h2>
+      <p>同じ軌道・期間・入射スペクトルと方向分布、同じ対象部品の感応位置と材質で各案を比べます。配置を変えた案は同じ部品の移動後の位置で評価します。材料・厚さ・開口・基板を入力し、解析コードと版、二次粒子の扱い、形状の近似を記録します。結果は一次電子・陽子、制動放射による線量などに分け、二次中性子や破砕片を評価していない場合も明記します。JERG-2-141 §9.3.5–6、§9.4.1–4、§9.5 は軌道に応じた環境と二次放射線、導出量を扱い、JERG-2-143A §2.3.5 は質量分布、実装位置、部品耐量から TID の設計へつなぎます。 <a id="cite-1c" href="#source-1" aria-label="出典 1c">[1c]</a> <a id="cite-6c" href="#source-6" aria-label="出典 6c">[6c]</a></p>
+      <p>例えば、設計余裕込みの上限を 50 Gy(Si) とします。次の値は判定手順を示すために置いた架空の値で、輸送計算結果でも実測値でもありません。方向分布や隣接機器の質量を変えた感度評価で、対策なしが 54–70 Gy(Si)、局所板が 36–52 Gy(Si)、配置変更が 33–47 Gy(Si) だったとします。対策なしは除外し、局所板は上限をまたぐため保留、配置変更は TID の候補に残します。局所板の上端 52 Gy(Si) の内訳が電子・陽子 38、二次光子 14 Gy(Si) なら、光子を除いて合格とは判定しません。配置変更案も温度・荷重の要求と、別に評価する DD・SEE・内部帯電を満たすまでは採用を決めません。</p>
+      <p>解析の差が小さい場合は、代表的な材料・層順・入射角の試験片を用い、部品位置に相当する場所の線量を測って輸送計算と照合します。単一ビームの試験はその粒子種とエネルギーでの照合であり、軌道環境全体の再現ではありません。また、遮蔽の測定と<a href="/guide/tid-testing/">部品の TID 耐量試験</a>は目的が異なります。部品試験では通電条件、温度、線量率、測定時期もそろえ、解析との差や未評価の二次成分を残存リスクとして記録します。 <a id="cite-6d" href="#source-6" aria-label="出典 6d">[6d]</a></p>
     </section>
     <p><a href="/guide/">技術解説の目次に戻る</a></p>
     <section class="citations" aria-labelledby="sources">
       <h2 id="sources">出典</h2>
       <ol>
-        <li id="source-1">出典：<a href="https://sma.jaxa.jp/techdoc.html">JAXA JERG-2-141（宇宙環境標準、2010年制定・NOTICE-1）</a> §9.4.2・図9-12、<a href="https://sma.jaxa.jp/techdoc.html">JAXA JERG-2-143A（耐放射線設計標準、2023年A改定）</a> §2.3.2・図2.3-2。 <a href="#cite-1" aria-label="出典 1 の引用箇所へ戻る">引用箇所へ戻る</a></li>
-        <li id="source-2">出典：JAXA JERG-2-143A §2.3.1、NASA JPL <a href="https://parts.jpl.nasa.gov/mmic/contents.htm">Radiation Effects in MMIC Devices</a> §C、NASA NTRS <a href="https://ntrs.nasa.gov/citations/20140002469">Mitigating the Effects of the Space Radiation Environment</a>（Graded-Z Shielding）、<a href="https://doi.org/10.1016/j.nimb.2006.08.019">Polyethylene as a radiation shielding standard in simulated cosmic-ray environments</a>（2006年、図2）。 <a href="#cite-2" aria-label="出典 2 の引用箇所へ戻る">引用箇所へ戻る</a></li>
+        <li id="source-1"><a href="https://sma.jaxa.jp/techdoc.html">JAXA JERG-2-141 宇宙環境標準</a>（2010年制定・NOTICE-1）、§9.1.2.5–6、§9.3.5–6、§9.4.1–4・図9-12、§9.5。 引用箇所へ戻る：<a href="#cite-1a" aria-label="出典 1a の引用箇所へ戻る">a</a>、<a href="#cite-1b" aria-label="出典 1b の引用箇所へ戻る">b</a>、<a href="#cite-1c" aria-label="出典 1c の引用箇所へ戻る">c</a></li>
+        <li id="source-2">NIST, X-Ray Mass Attenuation Coefficients, <a href="https://physics.nist.gov/PhysRefData/XrayMassCoef/tab1.html">Table 1（Al）</a>、<a href="https://physics.nist.gov/PhysRefData/XrayMassCoef/tab2.html">Table 2（Polyethylene）</a>の密度欄（2026年12月20日確認）。 <a href="#cite-2">引用箇所へ戻る</a></li>
+        <li id="source-3"><a href="https://sma.jaxa.jp/techdoc.html">JAXA JERG-2-143A 耐放射線設計標準</a>（2023年 A 改定）、§2.3.1–2（電子の制動放射、トータルドーズ予測）。 引用箇所へ戻る：<a href="#cite-3a" aria-label="出典 3a の引用箇所へ戻る">a</a>、<a href="#cite-3b" aria-label="出典 3b の引用箇所へ戻る">b</a></li>
+        <li id="source-4">NASA NTRS <a href="https://ntrs.nasa.gov/citations/20140002469">Mitigating the Effects of the Space Radiation Environment: A Novel Approach of Using Graded-Z Materials</a>（文書 ID 20140002469）、節 II（積層と蛍光 X 線、2026年12月20日確認）。 <a href="#cite-4">引用箇所へ戻る</a></li>
+        <li id="source-5">C. Zeitlin ほか、<a href="https://doi.org/10.1016/j.nimb.2006.08.019">Polyethylene as a radiation shielding standard in simulated cosmic-ray environments</a>、Nuclear Instruments and Methods B（2006年）、実験配置・結果・モンテカルロ計算の各節。 <a href="#cite-5">引用箇所へ戻る</a></li>
+        <li id="source-6">JAXA JERG-2-143A §2.3.5・図2.3-5（設計手順、質量分布と遮蔽厚、部品・材料の耐量との比較）。 引用箇所へ戻る：<a href="#cite-6a" aria-label="出典 6a の引用箇所へ戻る">a</a>、<a href="#cite-6b" aria-label="出典 6b の引用箇所へ戻る">b</a>、<a href="#cite-6c" aria-label="出典 6c の引用箇所へ戻る">c</a>、<a href="#cite-6d" aria-label="出典 6d の引用箇所へ戻る">d</a></li>
+        <li id="source-7">JAXA JERG-2-143A §2.4.3（太陽電池パネルの遮蔽）、§2.6.1–3（変位損傷の評価とデバイス耐性）。 <a href="#cite-7">引用箇所へ戻る</a></li>
+        <li id="source-8">JAXA JERG-2-143A §2.5.5（機器としてのシングルイベント対策、遮蔽厚の注意）。 <a href="#cite-8">引用箇所へ戻る</a></li>
+        <li id="source-9"><a href="https://sma.jaxa.jp/techdoc.html">JAXA JERG-2-211B 帯電・放電設計標準</a>（2022年 B 改定）、§5.6.1–2・付録Ⅰ.6（深誘電体帯電と接地）。 <a href="#cite-9">引用箇所へ戻る</a></li>
       </ol>
     </section>
   </main>
