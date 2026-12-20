@@ -24,23 +24,24 @@
     <p class="intro">地磁気による入射の選別と、機体の材料で起こる減速・反応は別の過程です。天頂を向く平板の片面に条件をそろえ、軌道ごとに Al 厚だけを変えます。</p>
     <section>
       <h2>図の読み方</h2>
-      <p>400 km の低軌道（Low Earth Orbit、LEO）、800 km の太陽同期軌道（Sun-Synchronous Orbit、SSO）、静止軌道（Geostationary Earth Orbit、GEO）、磁気圏外を比べます。<a href="/guide/radiation-belts/">放射線帯</a>の捕捉成分は等方入射を仮定し、片面量を全方向量の1/4とします。<a href="/guide/galactic-cosmic-rays/">GCR</a>と<a href="/guide/solar-energetic-particles/">SEP</a>は地磁気の透過を方向別に計算します。GCR の太陽活動の時期と、地磁気の計算に使う2023年の共通軌道標本は別設定です。</p>
-      <p>Al の厚さは 0、1、2.54、10 mm。密度を2.70 g/cm³とし、斜入射では面密度を入射角の余弦で割ります。Geant4 11.5.0、QGSP_BIC_EMZ、G4EMLOW 9.0 の阻止能を使い、全阻止能の逆数を積分して飛程を求めます。陽子と重イオンは非弾性反応の生存率を掛け、通過した一次粒子のみを描きます。電子の減速には制動放射によるエネルギー損失を含みますが、発生した光子は曲線に含みません。</p>
+      <p>400 km の低軌道（Low Earth Orbit、LEO）、800 km の太陽同期軌道（Sun-Synchronous Orbit、SSO）、静止軌道（Geostationary Earth Orbit、GEO）、磁気圏外を比べます。400 km は ISS に近い有人低軌道、800 km は極域にも達する太陽同期軌道、GEO は赤道上の高高度軌道の例です。磁気圏外は地磁気のカットオフを掛けない 1 au の比較基準で、月面や火星の環境を表しません。<a href="/guide/radiation-belts/">放射線帯</a>の捕捉成分は等方入射を仮定し、片面量を全方向量の1/4とします。<a href="/guide/galactic-cosmic-rays/">GCR</a>と<a href="/guide/solar-energetic-particles/">SEP</a>は地磁気の透過を方向別に計算します。GCR の太陽活動の時期と、地磁気の計算に使う2023年の共通軌道標本は別設定です。</p>
+      <p>Al の厚さは 0、1、2.54、10 mm。密度を2.70 g/cm³とし、斜入射では面密度を入射角の余弦で割ります。Geant4 11.5.0、QGSP_BIC_EMZ、G4EMLOW 9.0 の阻止能<a id="cite-1" href="#source-1" aria-label="出典 1">[1]</a>を使い、全阻止能の逆数を積分して飛程を求めます。陽子と重イオンは非弾性反応の生存率を掛け、通過した一次粒子のみを描きます。電子の減速には制動放射によるエネルギー損失を含みますが、発生した光子は曲線に含みません<a id="cite-2a" href="#source-2" aria-label="出典 2a">[2a]</a>。</p>
       <p>Si に入るときの LET は電子的阻止能から求めます。GCR の入射エネルギーは10 MeV/核子以上ですが、Al を通過して10 MeV/核子未満になる粒子も Si の表の範囲内なら含みます。遮蔽で一次粒子が減る一方、減速により LET が上がる区間もあります。重イオンの低エネルギー側には Geant4 の阻止能モデルの切替による不連続があり、高 LET 側の曲線と NSRL の Fe 参照線は同じ上限を表しません。</p>
-      <p>たとえば磁気圏外・太陽活動極小期では、出口が10 MeV/核子未満で Si の表で評価できた GCR 一次粒子の片面フラックスは、Al 0 mm で0、2.54 mm で約29 cm⁻² day⁻¹でした。2.54 mm ではこのほかに約208 cm⁻² day⁻¹の入射粒子が、Al 内で停止するか阻止能表の下限未満になるかを区別できない範囲に入りました。この値は出口フラックスではありません。</p>
+      <p>たとえば磁気圏外・太陽活動極小期では、出口が10 MeV/核子未満で Si の表で評価できた GCR 一次粒子の片面フラックスは、Al 0 mm で0、2.54 mm で約29 cm⁻² day⁻¹でした。2.54 mm ではこのほかに約208 cm⁻² day⁻¹の入射粒子が、Al 内で停止するか阻止能表の下限未満になるかを区別できない範囲に入りました。この値は出口フラックスではありません<a id="cite-2b" href="#source-2" aria-label="出典 2b">[2b]</a>。</p>
     </section>
     <section>
       <h2>Al 厚の比較</h2>
+      <p>捕捉電子では、Al を通った後のエネルギーごとに計算点を集計します。1 mm 以上は入射エネルギーと角度の刻みを細かくし、出口のビン幅を広げました。0.01 MeV 未満は計算点が疎なため描かず、入射モデルが未定義の区間も補間しません。どちらもフラックスがゼロという意味ではありません。</p>
       <figure class="guide-diagram">
-        <img src="/spectra-shield-iss.drawio.svg" width="420" height="1231" alt="400 km LEO の一次粒子について、Al 0、1、2.54、10 mm のスペクトルを比較。">
+        <img src="/spectra-shield-iss.drawio.svg" width="420" height="1269" alt="400 km LEO の一次粒子について、Al 0、1、2.54、10 mm のスペクトルを比較。">
         <figcaption>400 km LEO。捕捉成分は年平均です。 同じ種類のパネルの縦軸・横軸は4図で共通です。</figcaption>
       </figure>
       <figure class="guide-diagram">
-        <img src="/spectra-shield-sso-800.drawio.svg" width="420" height="1231" alt="800 km SSO の一次粒子について、Al 0、1、2.54、10 mm のスペクトルを比較。">
+        <img src="/spectra-shield-sso-800.drawio.svg" width="420" height="1269" alt="800 km SSO の一次粒子について、Al 0、1、2.54、10 mm のスペクトルを比較。">
         <figcaption>800 km SSO。捕捉成分は代表4日平均です。 同じ種類のパネルの縦軸・横軸は4図で共通です。</figcaption>
       </figure>
       <figure class="guide-diagram">
-        <img src="/spectra-shield-geo.drawio.svg" width="420" height="1231" alt="GEO の一次粒子について、Al 0、1、2.54、10 mm のスペクトルを比較。">
+        <img src="/spectra-shield-geo.drawio.svg" width="420" height="1269" alt="GEO の一次粒子について、Al 0、1、2.54、10 mm のスペクトルを比較。">
         <figcaption>GEO。捕捉成分は年平均です。 同じ種類のパネルの縦軸・横軸は4図で共通です。</figcaption>
       </figure>
       <figure class="guide-diagram">
@@ -50,14 +51,15 @@
     </section>
     <section>
       <h2>設計に使うときにそろえる条件</h2>
-      <p>平板には機体の多層構造・開口部・向きの変化がありません。散乱、破砕、反跳核や中性子などの二次粒子、阻止能表の下限未満の通過は計算に含めていません。したがって曲線は全粒子の上限でも下限でもありません。<a href="https://sma.jaxa.jp/techdoc.html">JAXA JERG-2-143A §2.5.5</a>の機器レベルの対策を検討する場合も、遮蔽厚さだけで SEE の改善を判断せず、部品位置・材料・応答断面積、陽子の核反応と重イオンの直接電離の違いを確認します。</p>
+      <p>平板には機体の多層構造・開口部・向きの変化がありません。散乱、破砕、反跳核や中性子などの二次粒子、阻止能表の下限未満の通過は計算に含めていません。したがって曲線は全粒子の上限でも下限でもありません。JAXA JERG-2-143A §2.5.5「機器としてのシングルイベント対策」は「シールド厚を大きくすることによる発生率の低下は期待できない」と注意しています<a id="cite-3" href="#source-3" aria-label="出典 3">[3]</a>。遮蔽厚さだけで SEE の改善を判断せず、部品位置・材料・応答断面積、陽子の核反応と重イオンの直接電離の違いを確認します。</p>
     </section>
-    <p class="source">計算と解説の出典：<a id="cite-1" href="#source-1" aria-label="出典 1">[1]</a></p>
     <p><a href="/guide/">技術解説の目次に戻る</a></p>
     <section class="citations" aria-labelledby="sources">
       <h2 id="sources">出典</h2>
       <ol>
-        <li id="source-1"><a href="https://sma.jaxa.jp/techdoc.html">JAXA JERG-2-143A（2023年A改定）</a> §2.5.5、<a href="https://gitlab.cern.ch/geant4/geant4/-/releases/v11.5.0">Geant4 11.5.0</a>。<a href="https://github.com/uist1idrju3i/radiation/blob/main/analysis/model-plots/README-spectra-validation.md">計算の再現手順</a>。 <a href="#cite-1" aria-label="出典 1 の引用箇所へ戻る">引用箇所へ戻る</a></li>
+        <li id="source-1"><a href="https://gitlab.cern.ch/geant4/geant4/-/releases/v11.5.0">Geant4 11.5.0</a> 電磁相互作用・ハドロン相互作用の物理モデル。 <a href="#cite-1" aria-label="出典 1 の引用箇所へ戻る">引用箇所へ戻る</a></li>
+        <li id="source-2"><a href="https://github.com/uist1idrju3i/radiation/blob/main/analysis/model-plots/README-spectra-validation.md">スペクトル計算の検証記録</a> Al 平板の一次粒子輸送と低エネルギー出口の集計。 <a href="#cite-2a" aria-label="出典 2a の引用箇所へ戻る">引用箇所 aへ戻る</a> <a href="#cite-2b" aria-label="出典 2b の引用箇所へ戻る">引用箇所 bへ戻る</a></li>
+        <li id="source-3"><a href="https://sma.jaxa.jp/techdoc.html">JAXA JERG-2-143A（耐放射線設計標準、2023年A改定）</a> §2.5.5「機器としてのシングルイベント対策」。 <a href="#cite-3" aria-label="出典 3 の引用箇所へ戻る">引用箇所へ戻る</a></li>
       </ol>
     </section>
   </main>

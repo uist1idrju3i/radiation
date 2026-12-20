@@ -5,12 +5,22 @@ import math
 from pathlib import Path
 
 from belt_plots import ORBITS, SUPERSCRIPT, positive_runs
+from belt_shielding import MIN_SHIELDED_ELECTRON_MEV
 from plots import COLORS, DASHES, INK, WIDTH, Drawing, export
 from shielded_let import THICKNESSES
 
 
 ORBITS = ORBITS | {"outside": "磁気圏外"}
 ORBIT_STYLES = tuple(zip((*COLORS, "#176446"), (*DASHES, "8 3 2 3"), strict=True))
+ION_STYLES = ORBIT_STYLES + (("#8b2346", "10 3"), ("#435a18", "3 2 1 2"))
+GCR_IONS = {
+    label: tuple(f"z{z}_flux_per_cm2_day" for z in range(first, last + 1))
+    for label, first, last in (
+        ("H", 1, 1), ("He", 2, 2), ("Li〜O", 3, 8),
+        ("F〜S", 9, 16), ("Cl〜Ca", 17, 20), ("Sc〜Ni", 21, 28),
+    )
+}
+SEP_IONS = {ion: (f"{ion}_flux_per_cm2_day",) for ion in ("H", "He", "O")}
 LET = "LET_Si_MeV_cm2_mg"
 INTENSITY = "total_flux_per_cm2_day"
 ENERGY = "energy_MeV"
@@ -34,6 +44,21 @@ def read_curves(path, keys, x_column, y_column):
     return dict(curves)
 
 
+def read_ions(path, groups, *, by_period):
+    panels = defaultdict(lambda: [[] for _ in groups])
+    with path.open(newline="") as source:
+        for row in csv.DictReader(source):
+            if row["orbit"] != "outside":
+                continue
+            curves = panels[row["period"] if by_period else None]
+            for curve, columns in zip(curves, groups.values(), strict=True):
+                values = [float(row[column]) for column in columns]
+                if any(not math.isfinite(value) or value < 0 for value in values):
+                    raise ValueError(f"{path}: invalid ion fluxes")
+                curve.append((float(row[LET]), math.fsum(values)))
+    return dict(panels)
+
+
 def limits(curves):
     xs = [x for curve in curves for x, _ in curve]
     ys = [y for curve in curves for _, y in curve if y is not None and y > 0]
@@ -48,7 +73,7 @@ def legend(plot, labels):
         plot.text(left + 19, 51, 78, label, 12)
 
 
-def panel(plot, top, title, xlabel, ylabel, curves, bounds, *, fe=False):
+def panel(plot, top, title, xlabel, ylabel, curves, bounds, *, fe=False, styles=ORBIT_STYLES):
     xmin, xmax, ymin, ymax = bounds
     ymax = max(ymin + 1, ymax)
     left, right, ceiling, floor = 68, 394, top + 50, top + 170
@@ -74,7 +99,7 @@ def panel(plot, top, title, xlabel, ylabel, curves, bounds, *, fe=False):
         reference = x(29.4)
         plot.line([(reference, ceiling), (reference, floor)], "#64748b", 1, "3 3")
         plot.text(reference - 90, ceiling - 20, 86, "Fe 参照 29.4", 12, "right")
-    for curve, (color, dash) in zip(curves, ORBIT_STYLES, strict=True):
+    for curve, (color, dash) in zip(curves, styles, strict=True):
         for run in positive_runs(curve):
             points = [(x(a), y(math.log10(b))) for a, b in run]
             if len(points) > 1:
@@ -85,15 +110,27 @@ def panel(plot, top, title, xlabel, ylabel, curves, bounds, *, fe=False):
     plot.text(left, floor + 22, right - left, xlabel, 13, "center")
 
 
-def let_drawing(title, groups, notes):
-    plot = Drawing(title, WIDTH, 90 + 215 * len(groups) + 19 * len(notes))
+def let_drawing(title, groups, notes, *, ion_labels, ion_groups):
+    ion_top = 78 + 215 * len(groups)
+    notes_top = ion_top + 36 + 215 * len(ion_groups)
+    plot = Drawing(title, WIDTH, notes_top + 12 + 19 * len(notes))
     plot.text(18, 7, 380, title, 20, bold=True)
     plot.text(18, 32, 380, "天頂向き平板の片面・追加遮蔽なし", 14)
     legend(plot, tuple(ORBITS.values()))
     for i, (name, curves, fe) in enumerate(groups):
         panel(plot, 78 + 215 * i, name, X_LET, Y_LET, curves, limits(curves), fe=fe)
+    plot.text(18, ion_top, 384, "磁気圏外の元素別寄与（追加遮蔽なし）", 16, bold=True)
+    styles = ION_STYLES[:len(ion_labels)]
+    for i, (label, (color, dash)) in enumerate(zip(ion_labels, styles, strict=True)):
+        left = 18 + 65 * i
+        plot.line([(left, ion_top + 28), (left + 13, ion_top + 28)], color, 2, dash)
+        plot.text(left + 16, ion_top + 17, 49, label, 12)
+    ion_bounds = limits([curve for _, curves, _ in ion_groups for curve in curves])
+    for i, (name, curves, fe) in enumerate(ion_groups):
+        panel(plot, ion_top + 36 + 215 * i, name, X_LET, Y_LET, curves,
+              ion_bounds, fe=fe, styles=styles)
     for i, note in enumerate(notes):
-        plot.text(18, 80 + 215 * len(groups) + 19 * i, 384, note, 13)
+        plot.text(18, notes_top + 2 + 19 * i, 384, note, 13)
     return plot
 
 
@@ -108,7 +145,17 @@ def shield_drawing(orbit, belt, gcr, sep):
         ("GCR・太陽活動極小", X_LET, Y_LET, gcr, orbit, "solar-min", True),
         ("SEP・2003年10月28日事象", X_LET, Y_LET, sep, orbit, None, False),
     ])
-    plot = Drawing(title, WIDTH, 156 + 215 * len(groups))
+    notes = [
+        "出口の未評価範囲・二次粒子は描かない。",
+        "Fe 参照は粒子全体の LET 上限ではない。",
+        "SEP は O の停止ピークより高い LET を未評価。",
+    ]
+    if orbit != "outside":
+        notes[:0] = [
+            "捕捉成分の入射は等方と仮定（片面は全方向量の 1/4）。",
+            "遮蔽後の電子は 0.01 MeV 未満の点が疎なため省略。",
+        ]
+    plot = Drawing(title, WIDTH, 99 + 215 * len(groups) + 19 * len(notes))
     plot.text(18, 7, 380, title, 20, bold=True)
     basis = {"outside": "捕捉成分は適用外", "sso-800": "捕捉成分：代表4日平均"}.get(orbit, "捕捉成分：年平均")
     plot.text(18, 32, 380, f"一次粒子のみ・{basis}", 14)
@@ -118,11 +165,7 @@ def shield_drawing(orbit, belt, gcr, sep):
                   for thickness in THICKNESSES]
         common = [curve for key, curve in data.items() if len(key) == 2 or key[-1] == series]
         panel(plot, 78 + 215 * i, name, xlabel, ylabel, curves, limits(common), fe=fe)
-    for i, note in enumerate((
-        "捕捉成分の入射は等方と仮定（片面は全方向量の 1/4）。",
-        "出口の未評価範囲・二次粒子は描かない。",
-        "Fe 参照は粒子全体の LET 上限ではない。",
-    )):
+    for i, note in enumerate(notes):
         plot.text(18, 82 + 215 * len(groups) + 19 * i, 384, note, 13)
     return plot
 
@@ -134,9 +177,14 @@ def main():
     args = parser.parse_args()
     gcr = read_curves(args.gcr, ("orbit", "period"), LET, INTENSITY)
     sep = read_curves(args.sep, ("orbit",), LET, INTENSITY)
+    gcr_ions = read_ions(args.gcr, GCR_IONS, by_period=True)
+    sep_ions = read_ions(args.sep, SEP_IONS, by_period=False)
     gcr_shield = read_curves(args.gcr_shield, ("orbit", "al_mm", "period"), LET, INTENSITY)
     sep_shield = read_curves(args.sep_shield, ("orbit", "al_mm"), LET, INTENSITY)
     belt = read_curves(args.belt_shield, ("orbit", "al_mm", "model"), ENERGY, DIFFERENTIAL)
+    for key, curve in belt.items():
+        if key[1] > 0 and key[2] == "AE8 MAX":
+            belt[key] = [(e, j if e >= MIN_SHIELDED_ELECTRON_MEV else None) for e, j in curve]
     for orbit in ORBITS:
         export(shield_drawing(orbit, belt, gcr_shield, sep_shield), args.drawio, args.work,
                args.out / f"spectra-shield-{orbit}.drawio.svg")
@@ -147,12 +195,18 @@ def main():
         "曲線の終端はゼロを意味しない。",
         "ACE/CRIS に対する入射微分フラックスの差：",
         "極大 O +91〜110%、Fe +70〜124%",
-        "極小 O −32〜−26%、Fe −22〜−14%")), args.drawio, args.work,
+        "極小 O −32〜−26%、Fe −22〜−14%"), ion_labels=GCR_IONS, ion_groups=[
+        ("太陽活動極大（2000年）", gcr_ions["solar-max"], True),
+        ("太陽活動極小（2009年）", gcr_ions["solar-min"], True),
+    ]), args.drawio, args.work,
            args.out / "spectra-gcr-let.drawio.svg")
     export(let_drawing("太陽高エネルギー粒子の Si 中 LET", [
         ("2003年10月28日事象（33時間平均）", [sep[(orbit,)] for orbit in ORBITS], False),
     ], ("H・He・O のみ。酸素の平均電荷数は 6.8。",
-        "Fe やさらに重い元素は計算に含まない。")), args.drawio, args.work,
+        "Fe などは計算に含まない。",
+        "O の停止ピークより高い LET は未評価。"), ion_labels=SEP_IONS, ion_groups=[
+        ("2003年10月28日事象（33時間平均）", sep_ions[None], False),
+    ]), args.drawio, args.work,
            args.out / "spectra-sep-let.drawio.svg")
 
 

@@ -31,6 +31,23 @@ with patch.object(sys, "path", [str(MODULE.parent), *sys.path]):
 
 
 class ModelPlotsTests(unittest.TestCase):
+    def test_let_plot_groups_keep_every_gcr_ion_and_outside_only(self):
+        columns = [f"z{z}_flux_per_cm2_day" for z in range(1, 29)]
+        self.assertEqual([col for group in spectra_plots.GCR_IONS.values() for col in group],
+                         columns)
+        csv_data = (
+            f"orbit,period,{spectra_plots.LET}," + ",".join(columns) + "\n" +
+            "iss,solar-max,1," + ",".join(["0"] * 28) + "\n" +
+            "outside,solar-min,2," + ",".join(map(str, range(1, 29))) + "\n"
+        )
+        with patch.object(Path, "open", return_value=io.StringIO(csv_data)):
+            panels = spectra_plots.read_ions(Path("gcr.csv"), spectra_plots.GCR_IONS, by_period=True)
+        self.assertEqual(panels, {"solar-min": [[(2., j)] for j in (1., 2., 33., 100., 74., 196.)]})
+
+    def test_shielded_electron_binning_keeps_domain_and_display_boundary(self):
+        edges = [.001, .003, .009, .04, .1, 1.]
+        self.assertEqual(belt_shielding.electron_exit_edges(edges), [.001, .009, .01, .1, 1.])
+
     def test_shielding_plot_uses_four_thicknesses_and_no_outside_belts(self):
         curve = [(0.01, 1.), (100., .1)]
         gcr = {("outside", t, period): curve for t in shielded_let.THICKNESSES

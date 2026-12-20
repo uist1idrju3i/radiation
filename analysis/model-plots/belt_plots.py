@@ -39,7 +39,7 @@ def positive_runs(pairs):
             yield list(run)
 
 
-def drawing(data):
+def drawing(data, proton_peak):
     title = "地球放射線帯の捕捉粒子"
     plot = Drawing(title, WIDTH, 574)
     plot.text(18, 7, 380, title, 21, bold=True)
@@ -53,6 +53,8 @@ def drawing(data):
         plot.text(18, top, 380, f"{name}（{model}）", 16, bold=True)
         plot.text(18, top + 22, 380, "全方向微分フラックス（cm⁻² s⁻¹ MeV⁻¹）", 13)
         energies = [math.log10(e) for _, m, e in data if m == model]
+        if name == "捕捉陽子":
+            energies.append(math.floor(math.log10(proton_peak[0])))
         fluxes = [math.log10(v) for (_, m, _), v in data.items()
                   if m == model and v is not None and v > 0]
         xmin, xmax = min(energies), max(energies)
@@ -75,6 +77,11 @@ def drawing(data):
             plot.line([(left, axis), (right, axis)], "#dce3eb")
             plot.text(8, axis - 11, 53, "10" + str(exp).translate(SUPERSCRIPT), 13, "right")
         plot.line([(left, ceiling), (left, floor), (right, floor)], INK, 1.5)
+        if name == "捕捉陽子":
+            peak_energy, peak_let = proton_peak
+            ref = x(peak_energy)
+            plot.line([(ref, ceiling), (ref, floor)], "#64748b", 1, "3 3")
+            plot.text(right - 235, top + 2, 235, f"Si 中の陽子 LET ピーク：{peak_let:.2f} MeV·cm²/mg", 11, "right")
         for j, orbit in enumerate(ORBITS):
             values = sorted((e, v) for (o, m, e), v in data.items() if (o, m) == (orbit, model))
             for run in positive_runs(values):
@@ -93,11 +100,15 @@ def drawing(data):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("csv", type=Path, nargs="+")
+    parser.add_argument("--proton-si", type=Path, required=True)
     parser.add_argument("--work", type=Path, required=True)
     parser.add_argument("--drawio", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
-    export(drawing(spectra(args.csv)), args.drawio, args.work, args.out)
+    with args.proton_si.open(newline="") as source:
+        proton_peak = max(((float(row["energy_MeV_per_nucleon"]), float(row["LET_Si_MeV_cm2_mg"]))
+                           for row in csv.DictReader(source)), key=lambda point: point[1])
+    export(drawing(spectra(args.csv), proton_peak), args.drawio, args.work, args.out)
 
 
 if __name__ == "__main__":

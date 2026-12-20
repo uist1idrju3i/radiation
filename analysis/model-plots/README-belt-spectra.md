@@ -16,6 +16,12 @@
 
 800 km の条件は、[線量–深さ曲線](README-dose.md)の 600 km SSO とは異なる。実機の地方時を再現する計算ではない。
 
+## 陽子の LET 参照線
+
+陽子パネルの横軸は運動エネルギーのままとし、[GCR/SEP 計算の Si 表](README-spectra-validation.md)の `si-z1.csv` から電子的 LET が最大となる格子点に破線を引く。Geant4 11.5.0／QGSP_BIC_EMZ では約0.057 MeV、0.55 MeV·cm²/mg。AP8 MIN の入射エネルギー下端（0.1 MeV）より低い。一次陽子の直接電離の参照線であり、捕捉粒子のフラックスや核反応で生じる二次粒子の LET の上限ではない。
+
+作図は `python3 analysis/model-plots/belt_plots.py analysis/model-plots/results/legacy-spectra.csv "$work/belt-sso-representative-60.csv" --proton-si "$work/gcr-si/si-z1.csv" --work "$work" --drawio "$drawio" --out "$work/spectra-belt.drawio.svg"`。
+
 ## 再現手順
 
 IRBEM の取得とビルドは [線量–深さ曲線の再現手順](README-dose.md#再現手順)に従う。ライブラリのパスを `lib`、既存の作業ディレクトリのパスを `work` に設定し、リポジトリ直下から実行する。

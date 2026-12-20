@@ -10,6 +10,9 @@ from belt_spectra import MODELS
 from shielded_let import THICKNESSES, energy_cells
 
 
+MIN_SHIELDED_ELECTRON_MEV = .01
+
+
 def transport(spectrum, slab, thickness, angles, subdivisions, edges):
     bins = [0.] * (len(edges) - 1)
     unresolved = 0.
@@ -31,6 +34,10 @@ def transport(spectrum, slab, thickness, angles, subdivisions, edges):
     return bins, unresolved
 
 
+def electron_exit_edges(edges):
+    return sorted(set(edges[::2]) | {edges[-1], MIN_SHIELDED_ELECTRON_MEV})
+
+
 def rows(data, slabs, angles, subdivisions):
     for model in MODELS:
         energies = {e for _, m, e in data if m == model}
@@ -42,13 +49,17 @@ def rows(data, slabs, angles, subdivisions):
             covered = [(a, b) for (a, j0), (b, j1) in zip(spectrum, spectrum[1:])
                        if j0 is not None and j1 is not None]
             for thickness in THICKNESSES:
+                electron_shielded = model == "AE8 MAX" and thickness > 0
+                exit_edges = electron_exit_edges(edges) if electron_shielded else edges
+                refinement = 4 if electron_shielded else 1
                 results = [transport([(a, data[orbit, model, a]), (b, data[orbit, model, b])],
-                                     slabs[model], thickness, angles, subdivisions, edges)
+                                     slabs[model], thickness, angles * refinement,
+                                     subdivisions * refinement, exit_edges)
                            for a, b in covered]
                 bins = (map(math.fsum, zip(*(values for values, _ in results)))
-                        if results else [0.] * (len(edges) - 1))
+                        if results else [0.] * (len(exit_edges) - 1))
                 unresolved = math.fsum(value for _, value in results)
-                for lo, hi, count in zip(edges[:-1], edges[1:], bins, strict=True):
+                for lo, hi, count in zip(exit_edges[:-1], exit_edges[1:], bins, strict=True):
                     flux = count / (hi - lo)
                     if thickness == 0 and not any(a <= lo <= hi <= b for a, b in covered):
                         flux = ""
