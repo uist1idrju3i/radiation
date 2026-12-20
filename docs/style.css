@@ -97,8 +97,8 @@ a:focus-visible {
 }
 
 .footer-disclaimer {
-  flex-basis: 100%;
-  margin: 0 0 0.5rem;
+  flex: 1 1 28rem;
+  margin: 0;
   font-size: 0.9rem;
 }
 

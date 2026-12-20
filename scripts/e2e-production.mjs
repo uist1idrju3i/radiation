@@ -128,8 +128,11 @@ try {
     assert(await page.title() === `${title} | ${siteName}`, 'unexpected page title');
     assert(await page.locator('header .brand').textContent() === siteName, 'incorrect header site name');
     const footer = page.getByRole('contentinfo');
-    assert(await footer.getByText(siteName, { exact: true }).count() === 1, 'incorrect footer site name');
-    assert(await footer.getByText(footerDisclaimer, { exact: true }).isVisible(), 'footer disclaimer is missing');
+    assert(await footer.getByText(siteName, { exact: true }).count() === 0, 'site name still appears in the footer');
+    const disclaimer = footer.getByText(footerDisclaimer, { exact: true });
+    assert(await disclaimer.isVisible(), 'footer disclaimer is missing');
+    assert(await disclaimer.evaluate((notice) => notice.nextElementSibling?.matches('nav')),
+      'footer disclaimer does not precede the project links');
   };
   const pageImage = () => page.locator('main img').evaluate((img) => ({
     source: img.currentSrc ? new URL(img.currentSrc).pathname : null,
