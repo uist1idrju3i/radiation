@@ -25,6 +25,7 @@ with patch.object(sys, "path", [str(MODULE.parent), *sys.path]):
     import plots
     import sep_cutoff
     import sep_let
+    import sep_shielding
     import sep_spectra
     import shielded_let
     import spectra_plots
@@ -224,6 +225,30 @@ class ModelPlotsTests(unittest.TestCase):
         stopping = {z: [(1, 2), (2, 2)] for z in (1, 2, 8)}
         self.assertEqual(list(sep_let.spectra(source, stopping, [2])),
                          [("geo", 2, 1, 1, 1, 3)])
+
+    def test_sep_zero_shielding_matches_unshielded_let_integral(self):
+        incident = {z: [(1., 2.), (3., 6.)] for z in sep_cutoff.MASS}
+        source = [{"Z": z, "energy_MeV_per_nucleon": e,
+                   "mean_flux_per_cm2_sr_day_MeV_per_nucleon": j}
+                  for z, points in incident.items() for e, j in points]
+        stopping = {z: [(1., 1.), (1.2, 3.), (3., 1.)] for z in incident}
+        samples = [(0., .25, .25), (.1, .75, .75)]
+        with patch.object(sep_cutoff, "ORBITS", {"geo": None}), \
+                patch.object(sep_cutoff, "directions", return_value=samples), \
+                patch.object(sep_shielding, "directions", return_value=samples), \
+                patch.object(sep_shielding, "THICKNESSES", (0.,)):
+            projected = [dict(zip(("orbit", "Z", "charge", "energy_MeV_per_nucleon",
+                                   "transmission", "mean_flux_per_cm2_day_MeV_per_nucleon"), row))
+                         for row in sep_cutoff.spectra(source, 60, 2, 6.8, 0., projected=True)
+                         if row[0] == "geo"]
+            thresholds = [2.75]
+            expected = list(sep_let.spectra(projected, stopping, thresholds))
+            self.assertGreater(expected[0][-1], 0.)
+            for subdivisions in (1, 4):
+                actual = list(sep_shielding.spectra(incident, {}, stopping, "geo", 60, 2,
+                                                    6.8, thresholds, subdivisions))
+                self.assertEqual(actual, [(o, 0., let, total, 0., h, he, ox)
+                                          for o, let, h, he, ox, total in expected])
 
     def test_al_slab_range_and_attenuation(self):
         rows = [{"energy_MeV": e, "electronic_MeV_cm2_g": 3,

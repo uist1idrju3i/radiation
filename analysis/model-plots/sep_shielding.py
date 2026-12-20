@@ -6,24 +6,31 @@ from pathlib import Path
 from al_slab import Slab
 from belt_spectra import ORBITS
 from sep_cutoff import MASS, directions, rigidity
-from sep_let import stopping_table
+from sep_let import integral, stopping_table
 from shielded_let import THICKNESSES, energy_cells, exit_let, projected_weights
 
 
 def spectra(incident, slabs, stopping, orbit, step, angles, oxygen_charge,
             thresholds, subdivisions):
-    cells = {}
+    nodes, cells = {}, {}
     for z, spectrum in incident.items():
         charge = oxygen_charge if z == 8 else z
+        nodes[z] = [(energy, rigidity(z, charge, energy), flux)
+                    for energy, flux in spectrum]
         cells[z] = [(energy, rigidity(z, charge, energy), flux * math.pi)
                     for energy, flux in energy_cells(spectrum, subdivisions)]
     weights = projected_weights(
         directions(orbit, step, angles, projected=True),
-        [r for species in cells.values() for _, r, _ in species], angles,
+        [r for grid in (nodes, cells) for species in grid.values() for _, r, _ in species], angles,
     )
     for thickness in THICKNESSES:
-        curves = [exit_let(cells[z], weights, mass, slabs[z], thickness,
-                           stopping[z], thresholds) for z, mass in MASS.items()]
+        if thickness == 0:
+            curves = [(integral([(e, flux * min(1., math.fsum(weights[r])) * math.pi)
+                                 for e, r, flux in nodes[z]], stopping[z], thresholds), 0., 0.)
+                      for z in MASS]
+        else:
+            curves = [exit_let(cells[z], weights, mass, slabs[z], thickness,
+                               stopping[z], thresholds) for z, mass in MASS.items()]
         unresolved = math.fsum(value for _, _, value in curves)
         for i, threshold in enumerate(thresholds):
             species = tuple(curve[i] for curve, _, _ in curves)
