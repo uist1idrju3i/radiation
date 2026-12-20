@@ -1,4 +1,6 @@
 import importlib.util
+import io
+import math
 import sys
 import unittest
 from pathlib import Path
@@ -13,11 +15,109 @@ DOSE_SPEC = importlib.util.spec_from_file_location("legacy_dose", MODULE.with_na
 legacy_dose = importlib.util.module_from_spec(DOSE_SPEC)
 DOSE_SPEC.loader.exec_module(legacy_dose)
 with patch.object(sys, "path", [str(MODULE.parent), *sys.path]):
+    import belt_plots
+    import belt_shielding
+    import al_slab
+    import belt_spectra
     import dose_plots
+    import gcr_iso
+    import gcr_let
     import plots
+    import sep_cutoff
+    import sep_let
+    import sep_shielding
+    import sep_spectra
+    import shielded_let
+    import spectra_plots
 
 
 class ModelPlotsTests(unittest.TestCase):
+    def test_let_plot_groups_keep_every_gcr_ion_and_outside_only(self):
+        columns = [f"z{z}_flux_per_cm2_day" for z in range(1, 29)]
+        self.assertEqual([col for group in spectra_plots.GCR_IONS.values() for col in group],
+                         columns)
+        csv_data = (
+            f"orbit,period,{spectra_plots.LET}," + ",".join(columns) + "\n" +
+            "iss,solar-max,1," + ",".join(["0"] * 28) + "\n" +
+            "outside,solar-min,2," + ",".join(map(str, range(1, 29))) + "\n"
+        )
+        with patch.object(Path, "open", return_value=io.StringIO(csv_data)):
+            panels = spectra_plots.read_ions(Path("gcr.csv"), spectra_plots.GCR_IONS, by_period=True)
+        self.assertEqual(panels, {"solar-min": [[(2., j)] for j in (1., 2., 33., 100., 74., 196.)]})
+
+    def test_shielded_electron_binning_keeps_domain_and_display_boundary(self):
+        edges = [.001, .003, .009, .04, .1, 1.]
+        self.assertEqual(belt_shielding.electron_exit_edges(edges), [.001, .009, .01, .1, 1.])
+
+    def test_shielding_plot_uses_four_thicknesses_and_no_outside_belts(self):
+        curve = [(0.01, 1.), (100., .1)]
+        gcr = {("outside", t, period): curve for t in shielded_let.THICKNESSES
+               for period in gcr_iso.EPOCHS}
+        sep = {("outside", t): curve for t in shielded_let.THICKNESSES}
+        plot = spectra_plots.shield_drawing("outside", {}, gcr, sep)
+        labels = [cell.get("value") for cell in plot.root]
+        self.assertIn("一次粒子のみ・捕捉成分は適用外", labels)
+        self.assertEqual(labels.count("Fe 参照 29.4"), 2)
+        for thickness in shielded_let.THICKNESSES:
+            self.assertIn(f"{thickness:g} mm", labels)
+
+    def test_belt_shielding_conserves_covered_plane_flux(self):
+        slab = al_slab.Slab([(0., 1., 0.), (4., 1., 0.)])
+        for thickness in (0., 1.):
+            bins, unresolved = belt_shielding.transport(
+                [(2., 8.), (4., 8.)], slab, thickness, 2, 2, [0., 2., 4.])
+            self.assertAlmostEqual(sum(bins), 4.)
+            self.assertEqual(unresolved, 0.)
+            self.assertEqual(bins[0] == 0., thickness == 0.)
+
+    def test_shielded_let_keeps_exit_below_incident_energy_limit(self):
+        slab = al_slab.Slab([(0., 4., 0.), (30., 4., 0.)])
+        stopping = [(1., 2.), (10., 1.), (30., .5)]
+        cells = [(15., 1., 2.)]
+        weights = shielded_let.projected_weights([(1., .5, 1.)], [1.], 1)
+        self.assertEqual(shielded_let.exit_let(cells, weights, 1., slab, 0., stopping, [1.]),
+                         ([0.], 0., 0.))
+        self.assertEqual(shielded_let.exit_let(cells, weights, 1., slab, 4., stopping, [1., 2.]),
+                         ([2., 0.], 2., 0.))
+        finite = al_slab.Slab([(1., 4., 0.), (30., 4., 0.)])
+        self.assertEqual(shielded_let.exit_let(cells, weights, 1., finite, 10., stopping, [1.]),
+                         ([0.], 0., 2.))
+
+    def test_gcr_centered_window_and_linear_interpolation(self):
+        monthly = dict.fromkeys(range(30), 0.)
+        monthly[6] = 120.
+        activity = gcr_iso.SolarActivity(monthly)
+        self.assertEqual(activity.at(12.5), 5.)
+        self.assertEqual(activity.at(13.), 2.5)
+        self.assertEqual(activity.at(13., nearest=True), 0.)
+
+    def test_gcr_ncei_months_skips_negative_sentinels_and_blanks(self):
+        self.assertEqual(gcr_iso.ncei_months(["2000 07 170.1", "", "2000 08 -1"]),
+                         {gcr_iso.month(2000, 7): 170.1})
+
+    def test_gcr_differential_rigidity_and_energy_jacobian(self):
+        modulation = type("ConstantModulation", (), {
+            "field": 0., "potential": staticmethod(lambda _: .5),
+        })
+        z = 8
+        mass, c = 16., 100.
+        energy = 939. * (1.25 - 1)
+        rigidity, flux = gcr_iso.differential(z, (mass, c, 2., 1.), energy, modulation)
+        expected_rigidity = 2 * .939 * .75
+        self.assertAlmostEqual(rigidity, expected_rigidity)
+        self.assertAlmostEqual(flux, c / expected_rigidity**2 * (
+            expected_rigidity / (expected_rigidity + .5))**5.5 * 2e-3)
+
+    def test_gcr_projected_cutoff_at_rigidity_boundary(self):
+        with patch.object(gcr_let, "directions", return_value=[
+            (1., .25, .25), (2., .75, .75),
+        ]) as directions:
+            result = gcr_let.transmission("geo", [2., .9, 1., 1.5], 3600, 4)
+            self.assertEqual(result, {.9: 0., 1.: .25, 1.5: .25, 2.: 1.})
+            self.assertTrue(directions.call_args.kwargs["projected"])
+        self.assertEqual(gcr_let.transmission("outside", [.5, 2.], 3600, 4),
+                         {.5: 1., 2.: 1.})
+
     def test_range_uses_total_mass_stopping_power(self):
         grid = [
             {"energy_MeV": x, "electronic_MeV_cm2_g": 3, "nuclear_MeV_cm2_g": 1}
@@ -49,6 +149,150 @@ class ModelPlotsTests(unittest.TestCase):
         self.assertEqual((geo[0][:2], geo[-1][:2]), ((1, 0), (365, 0)))
         self.assertEqual(geo[0][2], geo[-1][2])
         self.assertAlmostEqual(geo[0][2][2], 0)
+
+    def test_belt_spectrum_preserves_zero_negative_and_undefined_counts(self):
+        class Lib:
+            @staticmethod
+            def fly_in_nasa_aeap1_(*args):
+                output = args[-1]
+                output[0:4] = [8.0, 0.0, -4.0, -1e31]
+
+        samples = list(legacy_dose.points("geo", 365 * 86400 // 4))
+        baseline = legacy_dose.flux_chunk(Lib(), 2, 1, [1.0], samples)
+        detailed = legacy_dose.flux_chunk(Lib(), 2, 1, [1.0], samples, count_zeros=True)
+        self.assertEqual(baseline, [(8.0, 2, 1, 4.0)])
+        self.assertEqual(detailed, [(8.0, 2, 1, 4.0, 1)])
+
+    def test_sso_belt_rows_use_new_orbit_and_report_undefined_counts(self):
+        with patch.object(belt_spectra, "spectrum",
+                          return_value=[(1., 2., 10, 3, 4., 20, 2)]) as compute:
+            first, *_ = belt_spectra.rows(None, "sso-800", half_step=True)
+        self.assertEqual(first, ("sso-800", "AE8 MAX", 1., 2., 10, 3, 4., 20, 2, 7))
+        compute.assert_any_call(None, "sso-800", "AE8 MAX", 30,
+                                elements=(800, 98.6, 78.693634017), count_zeros=True)
+        base, = legacy_dose.points("sso", 365 * 86400)
+        revised, = legacy_dose.points("sso-800", 365 * 86400,
+                                      elements=belt_spectra.SSO_ELEMENTS)
+        self.assertAlmostEqual(sum(x*x for x in revised[2])**0.5 * legacy_dose.RE_KM, 7171.2)
+        self.assertNotEqual(base[2], revised[2])
+
+    def test_belt_spectrum_selects_days_without_restarting_orbit(self):
+        points = [(1, 0, (1, 0, 0)), (106, 0, (2, 0, 0)), (197, 0, (3, 0, 0))]
+        with patch.object(legacy_dose, "points", return_value=points), patch.object(
+                legacy_dose, "flux_chunk", return_value=[(6., 2, 0, 0.)] * 41) as compute:
+            result = legacy_dose.spectrum(None, "iss", "AE8 MAX", 60, days={106, 197})
+        self.assertEqual(compute.call_args.args[4], points[1:])
+        self.assertEqual(result[0][1:], (3., 2, 0, 0., 2))
+
+    def test_belt_plot_does_not_bridge_zeros_or_missing_values(self):
+        self.assertEqual(list(belt_plots.positive_runs(
+            [(1, 3), (2, 4), (3, 0), (4, 5), (5, None), (6, 7)])),
+            [[(1, 3), (2, 4)], [(4, 5)], [(6, 7)]])
+
+    def test_sep_fit_clips_each_species_and_keeps_directional_units(self):
+        measurements = io.StringIO(
+            "October 28 2003\nZ E Fluence\n1 1 3\n1 3 3\n"
+            "2 2 3\n2 3 3\n8 1 3\n8 2 3\n")
+        fit = io.StringIO("October 28 2003\nE\tHfit\t\tHeFit\t\tOFIT\n"
+                          "1\t11\t22\t33\n2\t11\t22\t33\n3\t11\t22\t\n4\n")
+        rows = list(sep_spectra.spectrum(fit, sep_spectra.measured_limits(measurements)))
+        self.assertEqual(rows, [(1, 1, 11, 8), (8, 1, 33, 24), (1, 2, 11, 8),
+                                (2, 2, 22, 16), (8, 2, 33, 24), (1, 3, 11, 8), (2, 3, 22, 16)])
+
+    def test_sep_directional_cutoff_and_earth_shadow(self):
+        self.assertEqual(sep_cutoff.cutoff(64, 1, 1, 0), 16)
+        self.assertGreater(sep_cutoff.cutoff(64, 1, 1, 1),
+                           sep_cutoff.cutoff(64, 1, 1, -1))
+        self.assertGreater(sep_cutoff.rigidity(8, 7, 20), sep_cutoff.rigidity(8, 8, 20))
+        with patch.object(sep_cutoff, "points", return_value=[(1, 0, (2, 0, 0))]):
+            grid = sep_cutoff.cutoff_samples("geo", sep_spectra.EVENT_SECONDS, 4)
+            below, above = sep_cutoff.transmission(grid, [-1, 1000])
+            plane = sep_cutoff.cutoff_samples("geo", sep_spectra.EVENT_SECONDS, 4, projected=True)
+            self.assertAlmostEqual(sep_cutoff.transmission(plane, [1000])[0], 1)
+        self.assertEqual(below, 0)
+        self.assertAlmostEqual(above, (1 + 3**.5 / 2) / 2)
+
+    def test_sep_let_integrates_both_sides_of_stopping_peak(self):
+        self.assertEqual(sep_let.integral([(1, 2), (3, 6)], [(1, 1), (2, 3), (3, 1)],
+                                          [1, 2, 3, 4]), [8, 4, 0, 0])
+        with self.assertRaisesRegex(ValueError, "outside tabulation"):
+            sep_let.integral([(1, 2), (4, 6)], [(1, 1), (2, 3), (3, 1)], [1])
+
+    def test_sep_let_accepts_mean_charge(self):
+        source = [{"orbit": "geo", "Z": z, "charge": q, "energy_MeV_per_nucleon": e,
+                   "mean_flux_per_cm2_day_MeV_per_nucleon": 1}
+                  for z, q in ((1, 1), (2, 2), (8, "6.8")) for e in (1, 2)]
+        stopping = {z: [(1, 2), (2, 2)] for z in (1, 2, 8)}
+        self.assertEqual(list(sep_let.spectra(source, stopping, [2])),
+                         [("geo", 2, 1, 1, 1, 3)])
+
+    def test_sep_zero_shielding_matches_unshielded_let_integral(self):
+        incident = {z: [(1., 2.), (3., 6.)] for z in sep_cutoff.MASS}
+        source = [{"Z": z, "energy_MeV_per_nucleon": e,
+                   "mean_flux_per_cm2_sr_day_MeV_per_nucleon": j}
+                  for z, points in incident.items() for e, j in points]
+        stopping = {z: [(1., 1.), (1.2, 3.), (3., 1.)] for z in incident}
+        samples = [(0., .25, .25), (.1, .75, .75)]
+        with patch.object(sep_cutoff, "ORBITS", {"geo": None}), \
+                patch.object(sep_cutoff, "directions", return_value=samples), \
+                patch.object(sep_shielding, "directions", return_value=samples), \
+                patch.object(sep_shielding, "THICKNESSES", (0.,)):
+            projected = [dict(zip(("orbit", "Z", "charge", "energy_MeV_per_nucleon",
+                                   "transmission", "mean_flux_per_cm2_day_MeV_per_nucleon"), row))
+                         for row in sep_cutoff.spectra(source, 60, 2, 6.8, 0., projected=True)
+                         if row[0] == "geo"]
+            thresholds = [2.75]
+            expected = list(sep_let.spectra(projected, stopping, thresholds))
+            flux = "mean_flux_per_cm2_day_MeV_per_nucleon"
+            expected_total = sum(row[flux] for row in projected)  # 2 MeV-wide trapezoids
+            self.assertGreater(expected[0][-1], 0.)
+            for subdivisions in (1, 4):
+                actual = list(sep_shielding.spectra(incident, {}, stopping, "geo", 60, 2,
+                                                    6.8, thresholds, subdivisions))
+                self.assertEqual([row[:-1] for row in actual],
+                                 [(o, 0., let, total, 0., h, he, ox)
+                                  for o, let, h, he, ox, total in expected])
+                self.assertAlmostEqual(actual[0][-1], expected_total)
+
+    def test_sep_shielding_conserves_projected_input_and_keeps_let_migration(self):
+        incident = {z: [(8., float(z == 1)), (10., float(z == 1))] for z in sep_cutoff.MASS}
+        stopping = {z: [(1., 3.), (8., 1.), (10., .5)] for z in incident}
+        slabs = {z: al_slab.Slab([(0., 4., .1), (160., 4., .1)]) for z in incident}
+        cutoff = sep_cutoff.rigidity(1, 1, 8.1)
+        with patch.object(sep_shielding, "directions", return_value=[(cutoff, .5, 1.)]):
+            for subdivisions in (1, 4):
+                rows = list(sep_shielding.spectra(incident, slabs, stopping, "geo", 60, 1,
+                                                  6.8, [.001, 1.1], subdivisions))
+                low, high = rows[::2], rows[1::2]
+                incident_total = math.pi
+                self.assertAlmostEqual(low[0][-1], incident_total)
+                self.assertAlmostEqual(low[1][-1], incident_total * math.exp(-.054))
+                self.assertEqual([row[-1] for row in low], [row[-1] for row in high])
+                self.assertEqual([row[-1] for row in low], sorted((row[-1] for row in low), reverse=True))
+                self.assertEqual(high[0][3], 0.)
+                self.assertGreater(high[1][3], 0.)
+
+    def test_transmitted_primary_total_counts_exits_below_si_table(self):
+        slab = al_slab.Slab([(0., 4., 0.), (10., 4., 0.)])
+        curve, _, unresolved, surviving = shielded_let.transport_let(
+            [(4., (2.,))], 1., slab, 1., [(2., 3.), (10., .5)], [.001])
+        self.assertEqual((curve, unresolved, surviving), ([0.], 2., 2.))
+
+    def test_al_slab_range_and_attenuation(self):
+        rows = [{"energy_MeV": e, "electronic_MeV_cm2_g": 3,
+                 "nuclear_MeV_cm2_g": 1, "inelastic_cm2_g": .5}
+                for e in (0, 8, 16)]
+        slab = al_slab.Slab.from_stopping_rows(rows, hadronic=True)
+        self.assertEqual(slab.transmit(8, 0, .5), (8, 1))
+        energy, survival = slab.transmit(8, 2.54, .5)
+        path = .254 * 2.70 / .5
+        self.assertAlmostEqual(energy, 8 - path * 4)
+        self.assertAlmostEqual(survival, math.exp(-path * .5))
+        self.assertEqual(slab.transmit(8, 10, 1), (0., 0.))
+        with self.assertRaisesRegex(ValueError, "Outside slab tabulation"):
+            slab.transmit(17, 1, 1)
+        with self.assertRaisesRegex(ValueError, "Expected energy from zero"):
+            al_slab.Slab([(1, 4, .5), (8, 4, .5)]).transmit(8, 10, 1)
 
     def test_bragg_plot_uses_bin_centers_without_extrapolation(self):
         rows = [{"mode": "base", "bin_mid_mm": mid, "bin_width_mm": "1",

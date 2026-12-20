@@ -21,21 +21,50 @@
   </header>
   <main id="main" class="shell prose" tabindex="-1">
     <h1>粒子が物質に与えるエネルギー</h1>
-    <p class="intro">粒子は物質中でどれだけエネルギーを失い、どこまで進むのでしょうか。<a href="/guide/terms-units/#particles">粒子種と放射線源</a>から読み進められます。</p>
+    <p class="intro">同じエネルギーで入射した粒子でも、なぜ止まる深さや材料への影響が違うのでしょうか。<a href="/guide/terms-units/#particles">粒子種</a>と<a href="/guide/terms-units/#absorbed-dose">吸収線量</a>を前提に、試験の粒子が部品の感応領域まで届くかを考えます。</p>
     <section>
       <h2 id="stopping-power">阻止能（Stopping Power）</h2>
       <p>粒子が物質中を進むとき、単位経路長あたりに失うエネルギーです。物質の密度で割った質量阻止能は MeV·cm²/g などで表します。全阻止能と、電子との相互作用など特定の過程の寄与を区別し、粒子、エネルギー、通過する材料を確認します。</p>
+      <h3>何にエネルギーを渡すか</h3>
+      <p>陽子やヘリウムイオンでは、物質中の電子を励起・電離する寄与（電子的阻止能）と、原子核との弾性衝突で原子をはじき出す寄与（核的阻止能）を分けます。これに対し、電子の阻止能表では、物質との衝突による損失と、制動放射で光子に渡す損失を分けます。どの成分を「全阻止能」に含めているかは、使う表の定義を確認します。</p>
+      <p>均質な材料では、質量阻止能に密度を掛ければ経路長あたりの阻止能になります。たとえばアルミニウム（密度を 2.70 g/cm³ とする）中で、ある粒子・エネルギーに対する質量阻止能を仮に 10 MeV·cm²/g とすると、10 × 2.70 = 27.0 MeV/cm です。これは単位換算の例で、粒子のエネルギーが変わっても同じ割合で減速するという意味ではありません。</p>
+      <h3>速さが変わると、なぜ阻止能も変わるか</h3>
+      <p>高速の重い荷電粒子が電子にエネルギーを渡す過程は、Bethe の阻止能式で説明できます。電荷が大きい粒子ほど電子に及ぼす力が強く、単位経路長あたりに電子と相互作用する機会は材料の電子密度に依存します。式には速さの逆二乗に比例する因子と、電子に移せるエネルギーと材料の平均励起エネルギーに関係する対数項があります。そのため、一定の速度域では減速するほど電子的阻止能が増えますが、低速まで逆二乗だけで外挿はできません。NIST の PSTAR／ASTAR は高エネルギー側で Bethe の式を、低エネルギー側で実験値に基づく当てはめを使います。切り替えの目安は陽子で 0.2～0.5 MeV、ヘリウムイオンで 1～2 MeV ですが、材料によって異なります。これは計算法の切り替えで、電子的阻止能と核的阻止能の大小が入れ替わる境界ではありません。<a id="cite-2-a" href="#source-2" aria-label="出典 2、引用箇所 a">[2a]</a></p>
+      <p>NIST の Si の表では、10 MeV の陽子で電子的阻止能は 34.58、核的阻止能は 0.01798 MeV·cm²/g です。20 MeV の α 粒子でも、電子的阻止能は 232.5、核的阻止能は 0.1414 MeV·cm²/g です。この二例では核的寄与は全体の 0.1% 未満です。遅いイオンでは原子核への弾性散乱の寄与を無視できなくなる領域がありますが、あるエネルギーを境にすべての粒子と材料で支配的になるわけではありません。層を通る間に減速する試験では、入口での値だけでなく、減速後のエネルギー域まで表を確認します。<a id="cite-2-b" href="#source-2" aria-label="出典 2、引用箇所 b">[2b]</a></p>
       <p class="source"><a id="cite-1" href="#source-1" aria-label="出典 1">[1]</a></p>
       <h2 id="range">飛程（Range）</h2>
       <p>飛程は、粒子が物質中で止まるまでにどれだけ進むかを表します。連続減速近似（Continuous-Slowing-Down Approximation、CSDA）飛程は、エネルギー損失のばらつきを無視し、全阻止能で連続的に減速すると仮定して求めた平均経路長の近似です。一方、射影飛程（Projected Range）は、入射方向に投影した停止位置までの平均深さです。</p>
       <p>NIST の表は飛程を面密度（g/cm²）で表します。一様な材料では、密度（g/cm³）で割ると長さ（cm）になります。電子の経路は散乱で曲がるため、ESTAR の CSDA 飛程を直進した場合の到達深さとみなすことはできません。</p>
-      <p class="source"><a id="cite-2" href="#source-2" aria-label="出典 2">[2]</a></p>
+      <table class="effects-table">
+        <caption>NIST の陽子・α 粒子の Si 中の飛程（計算値）</caption>
+        <thead><tr><th scope="col">粒子と運動エネルギー</th><th scope="col">CSDA 飛程<br>g/cm²</th><th scope="col">射影飛程<br>g/cm²</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">陽子 10 MeV</th><td>0.1665</td><td>0.1657</td></tr>
+          <tr><th scope="row">陽子 30 MeV</th><td>1.150</td><td>1.145</td></tr>
+          <tr><th scope="row">α 粒子 20 MeV</th><td>0.05095</td><td>0.05080</td></tr>
+          <tr><th scope="row">α 粒子 40 MeV</th><td>0.1672</td><td>0.1669</td></tr>
+        </tbody>
+      </table>
+      <p>Si の密度を 2.33 g/cm³ とすると、20 MeV の α 粒子の射影飛程は 0.05080 ÷ 2.33 × 10 ≈ 0.218 mm です。10 MeV の陽子は同じ換算で約 0.711 mm。ここではエネルギーが高い方が遠くまで届くとは言えません。粒子種が違うと、電荷や速さが異なり、阻止能も変わるからです。表のエネルギーは核子あたりではなく粒子1個あたりです。</p>
+      <figure class="guide-diagram">
+        <img src="/particle-range.drawio.svg" width="360" height="228" alt="曲がった軌跡の全長に対し、入射方向に沿って測った停止点までの深さは短くなります。">
+        <figcaption>経路長と射影深さの違いを示す模式図。表の二つの飛程は、個々の軌跡の値ではなくモデルによる平均の目安です。</figcaption>
+      </figure>
+      <h3>感応領域まで届くか</h3>
+      <p>飛程は平均の目安であり、個々の粒子が必ず到達する深さではありません。損失や散乱が粒子ごとに異なるため、停止する深さや横方向の位置にばらつきが生じます。窓材、空気、部品の表面層を通る試験では、加速器で指定したエネルギーではなく、各層を通った後のエネルギーと残りの飛程を確認します。光子の透過は荷電粒子の飛程表では評価しません。</p>
+      <p>同じ条件で入射しても、個々の衝突で失うエネルギーは異なります。これがエネルギー損失のストラグリングで、停止まで追えば飛程のばらつきにもつながります。入射方向からの横ずれには散乱が関係します。たとえば目標が表面から 0.20 mm の Si 内にある場合、前の 0.218 mm は平均射影飛程です。これだけでは全粒子が届くとは判定できません。上層を含む輸送計算や透過後のビーム計測で、評価位置でのエネルギー分布と到達割合を確認します。光子の場合は停止点の平均ではなく、透過に伴う強度の減弱を扱います。</p>
+      <p class="source"><a id="cite-2" href="#source-2" aria-label="出典 2、引用箇所 c">[2c]</a></p>
       <h2 id="let">線エネルギー付与（Linear Energy Transfer、LET）</h2>
       <p>荷電粒子の経路に沿った局所的なエネルギー付与の尺度です。経路長あたりなら MeV/μm、密度で規格化した値なら MeV·cm²/mg のように表します。同じ粒子でもエネルギーや通過する材料に依存するため、「シリコン中の LET（MeV·cm²/mg）」のように材料を併記します。阻止能と比較するときは、二次粒子が持ち去るエネルギーをどう扱う定義かも確認します。</p>
+      <p>たとえば電離で生じた二次電子が評価する領域の外まで飛べば、入射粒子が失ったエネルギーのすべてが、その領域に残るわけではありません。部品全体の吸収線量と、微小な領域を通る粒子の LET は、どちらもエネルギーに関係しますが、割る量も評価対象も異なります。</p>
+      <p>制限付き LET は、指定のエネルギーを超える二次電子が持ち去る運動エネルギーを数えません。その制限を外した非制限 LET は衝突阻止能に対応します。ただし、制限エネルギーは試料の境界そのものではなく、指定した微小体積に実際に残るエネルギーを知るには、その体積を出入りする二次粒子も扱います。試験データを比較するときは、材料、単位、制限の定義をそろえます。</p>
+      <p>たとえば NIST の 10 MeV 陽子の Si 中の電子的阻止能 34.58 MeV·cm²/g は、0.03458 MeV·cm²/mg、または密度 2.33 g/cm³ で約 8.06 keV/μm に相当します。1 μm を通る間に阻止能がほぼ一定なら、約 8.06 keV はその区間で電子に渡す平均エネルギーの目安です。微小体積に残る実測エネルギーや、素子が集める電荷ではありません。<a id="cite-2-d" href="#source-2" aria-label="出典 2、引用箇所 d">[2d]</a></p>
       <p class="source"><a id="cite-3" href="#source-3" aria-label="出典 3">[3]</a></p>
       <h2 id="bragg-peak">ブラッグピーク（Bragg Peak）</h2>
       <p>陽子や重イオンなどの重い荷電粒子を、そろえたエネルギーで物質に入射させると、粒子が止まる深さの手前で、単位長さあたりのエネルギー付与が最大になる深さがあります。このピークをブラッグピークと呼びます。入射エネルギーや材料が変われば、ピークの深さも変わります。</p>
       <p>阻止能は粒子が失うエネルギーを表し、LET は経路近くへの付与を扱う尺度です。二次粒子が運び去るエネルギーの扱いが異なるため、阻止能と LET を常に同じ値とはみなしません。遮蔽を通過して減速した粒子では LET が増える場合があります。SEE の評価では部品位置での LET の分布などを確認し、遮蔽を厚くすれば発生率が下がるとは限らない点に注意します。</p>
+      <p>SEE 試験で必要なのは入口の大きな LET ではなく、感応領域まで届いた粒子の LET です。たとえば、20 MeV の α 粒子は 40 MeV の α 粒子より、Si 中の入口の電子的阻止能が大きくなります（232.5 対 137.7 MeV·cm²/g）。一方、前表の平均射影飛程はそれぞれ約 0.218 mm と 0.716 mm です。Si の中の深さ 0.30 mm を狙う仮の試験では、入口の阻止能の大きさだけで 20 MeV を選ぶと到達性を見誤ります。逆に飛程が長ければ所定の LET を満たすとも限りません。深さによる LET の変化を見積もり、照射面から感応領域までの積層と試験時の入射角を記録します。<a id="cite-2-e" href="#source-2" aria-label="出典 2、引用箇所 e">[2e]</a></p>
+      <p>停止位置にばらつきがあるため、ビームの深さごとの付与曲線は 1 粒子の阻止能をそのまま描いたものではありません。飛程が NIST の値と一致しても、ピークの高さや幅まで実測と一致したことにはなりません。</p>
       <figure class="guide-diagram">
         <img src="/bragg-curve.drawio.svg" width="369" height="327" alt="重い荷電粒子をそろえたエネルギーで入射させると、深さとともにエネルギー付与が変わり、止まる深さの手前で最大になります。">
         <figcaption>単一エネルギーの粒子を一様な物質に入射させたときの模式図。位置や曲線の形は設計値ではありません。</figcaption>
@@ -43,14 +72,22 @@
       <p class="source"><a id="cite-4" href="#source-4" aria-label="出典 4">[4]</a></p>
       <h2 id="niel">非イオン化エネルギー損失（Non-Ionizing Energy Loss、NIEL）</h2>
       <p>粒子が電離以外の相互作用で失うエネルギーのうち、変位損傷の評価に使う量です。質量で規格化した値は MeV·cm²/g などで示します。入射粒子の種類とエネルギー、対象材料をそろえて参照します。NIEL は照射された粒子の総量ではありません。</p>
+      <p>単一エネルギーでは、質量で規格化した NIEL（MeV·cm²/g）にフルエンス（cm⁻²）を掛けると、変位損傷線量（Displacement Damage Dose、DDD、MeV/g）になります。複数のエネルギーを含むときは、エネルギーごとの微分フルエンスと NIEL の積を積分します。DDD は損傷を比較するための計算量で、部品の特性変化そのものではありません。JERG-2-143A の CCD の例では、電荷輸送効率の変化と結び付ける係数を過去のデータまたは陽子照射試験で求めます。</p>
+      <p>格子原子は十分なエネルギーを受けると元の位置からはじき出されますが、反跳に渡ったエネルギーの全部が変位に使われるわけではありません。変位に必要なエネルギーのしきい値や、反跳のエネルギーが電離と変位にどう配分されるかは材料とモデルに依存します。粒子によって反跳へのエネルギー移行や反応の確率が異なり、同じ粒子でもエネルギーを変えると NIEL は変わります。したがって、上の核的阻止能の列を NIEL として使わず、材料・粒子種・変位しきい値をそろえた損傷関数を選びます。</p>
+      <p>JERG-2-141 §9.4.7 の積算を2区間で考えます。たとえば Si で、区間積算の陽子フルエンスをそれぞれ 2.0 × 10⁸、3.0 × 10⁸ cm⁻²、区間内の質量 NIEL を一定としてそれぞれ 0.010、0.0040 MeV·cm²/g と置くと、DDD は 2.0 × 10⁶ + 1.2 × 10⁶ = 3.2 × 10⁶ MeV/g です。これは掛け算を示す仮の入力で、実在するエネルギーに対応する表値ではありません。微分フルエンスを入力するなら、各項に区間幅（MeV）も掛けます。基準の陽子フルエンスに換算する場合は、得た DDD を同じ材料・モデルの基準エネルギーの NIEL で割ります。10 MeV 陽子等価フルエンス、DDD、電離吸収線量は、それぞれ異なる量です。</p>
       <p class="source"><a id="cite-5" href="#source-5" aria-label="出典 5">[5]</a></p>
+    </section>
+    <section>
+      <h2>試験や線量評価で使う量を選ぶ</h2>
+      <p>粒子が感応領域に届くかは飛程で、局所の電離で起きる事象をどう測るかは<a href="/guide/see-testing/">SEE 試験</a>で確認します。部品位置で長期に積み上がる電離線量を求めるときは、入射粒子のスペクトルと遮蔽を使って<a href="/guide/shielding-dose/">遮蔽と線量の見積もり</a>に進みます。</p>
+      <p>試験計画では、たとえば Si の射影飛程 0.711 mm という値を見つけても、それをそのままパッケージを含む最大厚さにせず、粒子種・入口エネルギー、上層の材料と厚さ、感応領域で必要な LET を一組として記録します。電離線量は Gy(Si) などで照射条件と照合し、合否の判断は<a href="/guide/tid-testing/">TID 試験</a>の条件と分けて記録します。変位損傷を予測するときは、DDD の計算条件に加え、対象部品で測定した特性と照射後の測定条件も残します。</p>
     </section>
     <p><a href="/guide/">技術解説の目次に戻る</a></p>
     <section class="citations" aria-labelledby="sources">
       <h2 id="sources">出典</h2>
       <ol>
         <li id="source-1">出典：<a href="https://sma.jaxa.jp/techdoc.html">JAXA JERG-2-141（宇宙環境標準、2010年制定・NOTICE-1）</a> §3.1.14・図9-2、<a href="https://physics.nist.gov/PhysRefData/Star/Text/intro.html">NIST ESTAR／PSTAR／ASTAR（粒子別の阻止能・飛程データ）</a>（2026年12月20日確認）。 <a href="#cite-1" aria-label="出典 1 の引用箇所へ戻る">引用箇所へ戻る</a></li>
-        <li id="source-2">出典：NIST Standard Reference Database 124、<a href="https://physics.nist.gov/PhysRefData/Star/Text/appendix.html">用語集「CSDA range」「Projected range」「Detour factor」</a>、<a href="https://physics.nist.gov/PhysRefData/Star/Text/method.html">ESTAR §2.1</a>、<a href="https://physics.nist.gov/PhysRefData/Star/Text/programs.html">PSTAR／ASTAR §3.5.4</a>（2026年12月20日確認）。 <a href="#cite-2" aria-label="出典 2 の引用箇所へ戻る">引用箇所へ戻る</a></li>
+        <li id="source-2">出典：NIST Standard Reference Database 124、<a href="https://physics.nist.gov/PhysRefData/Star/Text/appendix.html">用語集</a>、<a href="https://physics.nist.gov/PhysRefData/Star/Text/method.html">ESTAR §2.1</a>、<a href="https://physics.nist.gov/PhysRefData/Star/Text/programs.html">PSTAR／ASTAR の計算法</a>、<a href="https://physics.nist.gov/PhysRefData/Star/Text/PSTAR.html">PSTAR</a>・<a href="https://physics.nist.gov/PhysRefData/Star/Text/ASTAR.html">ASTAR</a>の「Silicon」出力。密度は <a href="https://physics.nist.gov/cgi-bin/Star/compos.pl?matno=014">NIST の Si 組成表</a>（2026年12月20日確認）。 <a href="#cite-2-a" aria-label="出典 2 の引用箇所 a へ戻る">↩a</a> <a href="#cite-2-b" aria-label="出典 2 の引用箇所 b へ戻る">↩b</a> <a href="#cite-2" aria-label="出典 2 の引用箇所 c へ戻る">↩c</a> <a href="#cite-2-d" aria-label="出典 2 の引用箇所 d へ戻る">↩d</a> <a href="#cite-2-e" aria-label="出典 2 の引用箇所 e へ戻る">↩e</a></li>
         <li id="source-3">出典：<a href="https://sma.jaxa.jp/techdoc.html">JAXA JERG-2-141（宇宙環境標準、2010年制定・NOTICE-1）</a> §3.1.14、<a href="https://sma.jaxa.jp/techdoc.html">JAXA JERG-2-143A（耐放射線設計標準、2023年A改定）</a> §1.4.1 (16)・§2.5.3。 <a href="#cite-3" aria-label="出典 3 の引用箇所へ戻る">引用箇所へ戻る</a></li>
         <li id="source-4">出典：Mohan・Grosshans、<a href="https://doi.org/10.1016/j.addr.2016.11.006">Proton Therapy – Present and Future</a>（2017年）§2・図1（2026年12月20日確認）、<a href="https://sma.jaxa.jp/techdoc.html">JAXA JERG-2-141（宇宙環境標準、2010年制定・NOTICE-1）</a> §3.1.14・§9.4.4、<a href="https://sma.jaxa.jp/techdoc.html">JAXA JERG-2-143A（耐放射線設計標準、2023年A改定）</a> §2.5.2–2.5.3・§2.5.5。 <a href="#cite-4" aria-label="出典 4 の引用箇所へ戻る">引用箇所へ戻る</a></li>
         <li id="source-5">出典：<a href="https://sma.jaxa.jp/techdoc.html">JAXA JERG-2-141（宇宙環境標準、2010年制定・NOTICE-1）</a> §9.4.7・図9-14、<a href="https://sma.jaxa.jp/techdoc.html">JAXA JERG-2-143A（耐放射線設計標準、2023年A改定）</a> §1.4.1 (20)・§2.6.2。 <a href="#cite-5" aria-label="出典 5 の引用箇所へ戻る">引用箇所へ戻る</a></li>
