@@ -32,7 +32,7 @@
 
 ### 配置と初期化
 
-- upstream は `https://github.com/nanaism/yomiyasu`、submodule は `vendor/yomiyasu`、固定バージョンは v3.4.1（commit `3979c750b5e1fe9892bd47bb354f0fb51d534ff2`）です。`.gitmodules` に `shallow = true` を記録しています。
+- upstream は `https://github.com/nanaism/yomiyasu`、submodule は `vendor/yomiyasu`、固定バージョンは v3.6.0（commit `d0cb703cbca12320bbd800bd7a3ec3fd35a03288`）です。`.gitmodules` に `shallow = true` を記録しています。
 - clone 直後や symlink が壊れている場合は、エージェントで作業する前に次を実行します。
 
   ```sh

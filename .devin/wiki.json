@@ -25,7 +25,7 @@
       "content": "GitHub Actions は公開物のビルドではなく、workflow の静的検査、静的 security invariant、CodeQL、Dependency Review、OpenSSF Scorecard、Dependabot で監視できない固定版の更新確認、本番 deployment smoke と browser E2E を実行します。外部 action は full length SHA に固定し、workflow と job の permissions を必要最小限にする設計です。CI 成功をサイトの表示確認や本番公開済みの証拠に読み替えないでください。"
     },
     {
-      "content": "依存関係は vendor/yomiyasu の git submodule、GitHub Actions、本番 browser E2E 用の npm 依存です。Dependabot は月曜日の Asia/Tokyo 09:00 に submodule、09:30 に actions、10:00 に npm を週次確認し、7 日の cooldown があります。yomiyasu は v3.4.1 の commit 3979c750b5e1fe9892bd47bb354f0fb51d534ff2 に固定されています。"
+      "content": "依存関係は vendor/yomiyasu の git submodule、GitHub Actions、本番 browser E2E 用の npm 依存です。Dependabot は月曜日の Asia/Tokyo 09:00 に submodule、09:30 に actions、10:00 に npm を週次確認し、7 日の cooldown があります。yomiyasu は v3.6.0 の commit d0cb703cbca12320bbd800bd7a3ec3fd35a03288 に固定されています。"
     },
     {
       "content": "確認済みの事実、運用ルール、将来の方針、未確認事項を分けて書いてください。現在のサイトにある JavaScript は docs/app.js と docs/sw.js だけです。画像はリンク共有用の JPEG、保管用の元画像 PNG、トップページ表示用の WebP と PNG です。トップページの配色とレイアウトは docs/style.css で設定します。ビルド生成物はありません。テスト基盤は本番 browser E2E 用で、公開コンテンツには使いません。存在しないものをあるものとして説明したり、計画を実装済みの機能として書いたりしないでください。"
@@ -498,7 +498,7 @@
           "content": "根拠は .gitmodules、README.md の AIエージェント用の yomiyasu スキル、AGENTS.md の yomiyasu スキル運用、vendor/yomiyasu の LICENSE と UNICODE-LICENSE.txt です。"
         },
         {
-          "content": "yomiyasu は日本語推敲スキルで、upstream は nanaism/yomiyasu、v3.4.1（commit 3979c750b5e1fe9892bd47bb354f0fb51d534ff2）に固定された shallow submodule です。vendor 内を直接編集しません。"
+          "content": "yomiyasu は日本語推敲スキルで、upstream は nanaism/yomiyasu、v3.6.0（commit d0cb703cbca12320bbd800bd7a3ec3fd35a03288）に固定された shallow submodule です。vendor 内を直接編集しません。"
         },
         {
           "content": "ライセンスは MIT License、同梱の Unicode 由来データは Unicode License V3 です。更新は upstream の CHANGELOG とリリースノートを確認し、tag 単位で gitlink を更新します。最新ブランチへ自動追従させないでください。"
