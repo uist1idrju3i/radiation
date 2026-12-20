@@ -350,6 +350,21 @@ try {
       assert(await page.locator('main a[href="/guide/"]').count() === 0, 'tools page repeats the guide navigation link');
     }
   }
+  await page.goto(`${base}/guide/tid-testing/`);
+  const tidDestinations = await page.locator('main a[href]').evaluateAll((anchors) => [...new Set(anchors
+    .filter((a) => a.origin === location.origin && a.pathname !== location.pathname)
+    .map((a) => a.href))]);
+  for (const href of tidDestinations) {
+    const target = new URL(href);
+    const fragment = target.hash.slice(1);
+    target.hash = '';
+    const response = await page.goto(target.href);
+    assert(response?.status() === 200, `TID article has an unavailable internal link: ${href}`);
+    if (fragment) {
+      assert(await page.evaluate((id) => !!document.getElementById(id), decodeURIComponent(fragment)),
+        `TID article has a missing internal link fragment: ${href}`);
+    }
+  }
   await page.goto(`${base}/guide/references/`, { waitUntil: 'load' });
   assert(await globalNav.locator('[aria-current="location"][href="/guide/"]').count() === 1, 'reference materials did not show the parent section');
   assert(await page.getByRole('heading', { name: '何を根拠にするか', exact: true }).count() === 0, 'reference materials still show editorial guidance');
