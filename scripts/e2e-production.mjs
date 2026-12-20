@@ -17,7 +17,7 @@ const expectedPrecache = [...assetManifest.precache].sort();
 const runtimeSeedCount = cacheLimit + 10;
 const obsoleteCacheName = `${cachePrefix}obsolete-e2e`;
 const siteName = 'radiation.moe';
-const footerDisclaimer = '解説とツールは現状のまま（AS IS）提供し、内容を保証しません。利用の際は原典を確認してください。';
+const footerDisclaimer = '当サイトは現状有姿で提供し、いかなる保証もしません。';
 const sitePages = [
   { route: '/guide/', heading: '技術解説の目次', nav: '技術解説' },
   { route: '/tools/', heading: 'ツール', nav: 'ツール' },

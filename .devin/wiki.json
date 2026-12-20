@@ -1,7 +1,7 @@
 {
   "repo_notes": [
     {
-      "content": "radiation.moe は Cloudflare Pages プロジェクト radiation-moe から公開する静的 HTML サイトです。公開コンテンツにビルドシステムはなく、docs/ 配下をそのまま配信します。npm は本番 browser E2E 専用です。トップページから技術解説とツールへ移動できます。技術解説の目次から導入と参考資料へ移動できます。装飾画像は案内の後に置き、GitHub・DeepWiki へのリンクはフッターにまとめます。404 を含む全ページのフッターには、解説とツールを現状のまま（AS IS）提供し、内容は保証しないことと、利用時の原典確認を伝える免責文があります。"
+      "content": "radiation.moe は Cloudflare Pages プロジェクト radiation-moe から公開する静的 HTML サイトです。公開コンテンツにビルドシステムはなく、docs/ 配下をそのまま配信します。npm は本番 browser E2E 専用です。トップページから技術解説とツールへ移動できます。技術解説の目次から導入と参考資料へ移動できます。装飾画像は案内の後に置き、GitHub・DeepWiki へのリンクはフッターにまとめます。404 を含む全ページのフッターには、サイトを現状有姿で提供し、いかなる保証もしないことを伝える免責文があります。"
     },
     {
       "content": "Wiki の本文と見出しは日本語で書いてください。引用するコードやコメントなどは原文のままとし、翻訳しません。コマンド、ファイル名、HTTP ヘッダ名、workflow 名、job 名、GitHub Actions の識別子もそのままにします。説明の近くに、その説明を裏付けるファイルや行へのソースリンクを付けてください。"
@@ -124,7 +124,7 @@
           "content": "根拠は docs/app.js、docs/sw.js、docs/index.html、docs/_headers、README.md、AGENTS.md です。"
         },
         {
-          "content": "docs/app.js は serviceWorker 対応 browser で load 後に /sw.js を登録し、失敗時は console.warn に記録します。docs/sw.js は install 時に docs/asset-manifest.json の precache 一覧を読み、manifest version と assetManifestVersion の一致を確認して radiation-static-v16 cache へ入れます。トップ、技術解説の目次、導入、参考資料、ツール、404 と共通の CSS・JS、表示用画像を precache し、オフライン時の表示に使います。activate 時に radiation-static- prefix の古い cache だけを消して clients.claim() します。"
+          "content": "docs/app.js は serviceWorker 対応 browser で load 後に /sw.js を登録し、失敗時は console.warn に記録します。docs/sw.js は install 時に docs/asset-manifest.json の precache 一覧を読み、manifest version と assetManifestVersion の一致を確認して radiation-static-v17 cache へ入れます。トップ、技術解説の目次、導入、参考資料、ツール、404 と共通の CSS・JS、表示用画像を precache し、オフライン時の表示に使います。activate 時に radiation-static- prefix の古い cache だけを消して clients.claim() します。"
         },
         {
           "content": "fetch は同一 origin の GET だけを network-first で扱い、HTTP error status を含む response はそのまま返します。response.ok で query のない URL だけを cache へ保存し、件数に上限を付けます。cache 書き込みに失敗しても network response は返します。fetch が例外で失敗した場合だけ cache.match(request) を試します。ページ遷移ではクエリを除いた URL と、末尾が / のディレクトリ URL を順に探します。見つからなければ保存済み /404.html を返し、それもなければ元の error を再送出します。"
