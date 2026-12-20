@@ -3,7 +3,7 @@
 [![Ask DeepWiki](https://deepwiki.com/badge.svg)](https://deepwiki.com/uist1idrju3i/radiation)
 [![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/uist1idrju3i/radiation/badge)](https://securityscorecards.dev/viewer/?uri=github.com/uist1idrju3i/radiation)
 
-宇宙空間の放射線が半導体に与える影響を扱う技術サイトです。[技術解説](https://radiation.moe/guide/)では影響の種類や設計・試験での確かめ方を紹介します。技術解説の[参考資料](https://radiation.moe/guide/references/)では用途別に資料を探せます。ツールの公開状況は [ツールページ](https://radiation.moe/tools/) をご覧ください。
+宇宙空間の放射線が半導体に与える影響を扱う技術サイトです。[技術解説の目次](https://radiation.moe/guide/)から、影響の種類や設計・試験での確かめ方を紹介する導入と、規格や試験報告を用途別に探せる参考資料へ進めます。ツールの公開状況は [ツールページ](https://radiation.moe/tools/) をご覧ください。
 
 ## 公開環境
 

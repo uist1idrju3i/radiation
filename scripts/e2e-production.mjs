@@ -17,8 +17,9 @@ const expectedPrecache = [...assetManifest.precache].sort();
 const runtimeSeedCount = cacheLimit + 10;
 const obsoleteCacheName = `${cachePrefix}obsolete-e2e`;
 const sitePages = [
-  { route: '/guide/', heading: '宇宙放射線の影響を知る', nav: '技術解説' },
+  { route: '/guide/', heading: '技術解説の目次', nav: '技術解説' },
   { route: '/tools/', heading: 'ツール', nav: 'ツール' },
+  { route: '/guide/introduction/', heading: '宇宙放射線の影響を知る' },
   { route: '/guide/references/', heading: '参考資料' },
 ];
 
@@ -292,10 +293,17 @@ try {
   await page.goto(`${base}/guide/references/`, { waitUntil: 'load' });
   assert(await globalNav.locator('[aria-current="location"][href="/guide/"]').count() === 1, 'reference materials did not show the parent section');
   assert(await page.getByRole('heading', { name: '何を根拠にするか', exact: true }).count() === 0, 'reference materials still show editorial guidance');
-  await page.getByRole('link', { name: '技術解説に戻る', exact: true }).click();
+  await page.getByRole('link', { name: '技術解説の目次に戻る', exact: true }).click();
   assert(page.url() === `${base}/guide/`, 'reference materials did not lead back to the guide');
   await page.getByRole('link', { name: '参考資料', exact: true }).click();
   assert(page.url() === `${base}/guide/references/`, 'guide did not lead to reference materials');
+  await page.getByRole('link', { name: '技術解説の目次に戻る', exact: true }).click();
+  await page.getByRole('link', { name: '導入：宇宙放射線の影響を知る', exact: true }).click();
+  assert(page.url() === `${base}/guide/introduction/` && await hasHeading('宇宙放射線の影響を知る') === 1,
+    'guide table of contents did not lead to the introduction offline');
+  assert(await globalNav.locator('[aria-current="location"][href="/guide/"]').count() === 1, 'introduction did not show the parent section');
+  await page.getByRole('link', { name: '技術解説の目次に戻る', exact: true }).click();
+  assert(page.url() === `${base}/guide/`, 'introduction did not lead back to the guide table of contents');
 
   results.checks.offlineAliases = {};
   for (const { route, heading } of sitePages) {
