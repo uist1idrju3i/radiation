@@ -68,6 +68,9 @@
           "content": "遮蔽と線量の見積もりでは、数値のない模式図と、IRBEM の捕捉粒子モデルと SHIELDOSE-2 による3軌道の計算例を区別してください。計算の条件と再現手順は analysis/model-plots/README-dose.md を参照し、計算例が部品の設計値ではないことを示してください。"
         },
         {
+          "content": "遮蔽による対策とその限界では、一定面密度と一定厚さ、電子の制動放射と積層順、陽子・GCR の核反応を区別します。shielding-layout.drawio.svg で局所板と配置変更を示し、質量と線量の架空例で候補を絞ります。TID、変位損傷、SEE、内部帯電は別に判定し、JERG-2-143A §2.5.5 の遮蔽厚に関する注意を示してください。"
+        },
+        {
           "content": "用語と単位は定義と単位を示し、詳説へ案内します。阻止能・飛程・ブラッグピークは energy-loss、線量–深さ曲線は shielding-dose、試験条件は tid-testing と see-testing、材料比較は shielding、SEL 保護や可用性は see-mitigation に掲載します。参考資料ページを除き、技術解説の出典はページ末尾の番号付き一覧から確認できます。"
         },
         {

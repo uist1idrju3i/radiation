@@ -24,7 +24,7 @@ const guideDiagrams = {
   '/guide/energy-loss/': ['/bragg-curve.drawio.svg'],
   '/guide/shielding-dose/': ['/dose-depth-curve.drawio.svg', '/irbem-dose-depth.drawio.svg'],
   '/guide/see-testing/': ['/let-cross-section.drawio.svg', '/proton-cross-section.drawio.svg'],
-  '/guide/shielding/': ['/shielding-areal-density.drawio.svg'],
+  '/guide/shielding/': ['/shielding-areal-density.drawio.svg', '/shielding-layout.drawio.svg'],
   '/guide/see-mitigation/': ['/availability-series-parallel.drawio.svg'],
   '/guide/radiation-detectors/': ['/gas-detector-regions.drawio.svg', '/beam-measurement.drawio.svg'],
 };
@@ -331,9 +331,13 @@ try {
     if (route.startsWith('/guide/') && route !== '/guide/references/') {
       const notes = await page.locator('#sources + ol > li').evaluateAll((items) => items.map((item, i) => {
         const n = i + 1;
-        const citation = document.getElementById(`cite-${n}`);
-        return item.id === `source-${n}` && citation?.getAttribute('href') === `#source-${n}` &&
-          !!item.querySelector(`a[href="#cite-${n}"]`);
+        const citations = [...document.querySelectorAll(`main a[href="#source-${n}"]`)];
+        const returns = [...item.querySelectorAll('a[href^="#cite-"]')];
+        return item.id === `source-${n}` && citations.length > 0 && returns.length === citations.length &&
+          citations.every((citation, j) => {
+            const id = `cite-${n}${citations.length > 1 ? String.fromCharCode(97 + j) : ''}`;
+            return citation.id === id && returns[j].hash === `#${id}`;
+          });
       }));
       assert(notes.length > 0 && notes.every(Boolean), `${route} has missing or out-of-order source links`);
     }
@@ -438,6 +442,23 @@ try {
     const href = `/guide/${route}/#${target}`;
     await page.locator(`main a[href="${href}"]`).click();
     assert(await page.locator(`#${target}:target`).count() === 1, `article target is missing: ${href}`);
+  }
+  await page.goto(`${base}/guide/shielding/`);
+  for (const id of ['graded-z', 'spot-shielding', 'shielding-verification']) {
+    assert(await page.locator(`h2#${id}`).count() === 1, `shielding section is missing: ${id}`);
+  }
+  await page.setViewportSize({ width: 320, height: originalViewport.height });
+  assert(await page.evaluate(() => document.documentElement.scrollWidth === document.documentElement.clientWidth),
+    'shielding article overflowed on mobile');
+  await page.setViewportSize(originalViewport);
+  const shieldingLinks = await page.locator('main a[href^="/"]').evaluateAll((links) =>
+    [...new Set(links.map((link) => link.href))]);
+  for (const href of shieldingLinks) {
+    const response = await page.goto(href);
+    assert(response?.status() === 200, `shielding article has an unavailable link: ${href}`);
+    if (new URL(href).hash) {
+      assert(await page.locator('main :target').count() === 1, `shielding article has an unavailable fragment: ${href}`);
+    }
   }
   await page.goto(`${base}${termsRoute}`);
   const citation = page.getByRole('link', { name: '出典 1', exact: true });

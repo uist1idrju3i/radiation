@@ -1,5 +1,5 @@
 {
-  "version": 34,
+  "version": 39,
   "precache": [
     "/asset-manifest.json",
     "/",
@@ -29,6 +29,7 @@
     "/die-coat.drawio.svg",
     "/energy-spectrum.drawio.svg",
     "/shielding-areal-density.drawio.svg",
+    "/shielding-layout.drawio.svg",
     "/bragg-curve.drawio.svg",
     "/dose-depth-curve.drawio.svg",
     "/irbem-dose-depth.drawio.svg",
