@@ -369,6 +369,8 @@ try {
   const tidDestinations = await page.locator('main a[href]').evaluateAll((anchors) => [...new Set(anchors
     .filter((a) => a.origin === location.origin && a.pathname !== location.pathname)
     .map((a) => a.href))]);
+  assert(tidDestinations.includes(`${base}/guide/parts-selection/#evidence`),
+    'TID article does not link to the parts-selection evidence section');
   for (const href of tidDestinations) {
     const target = new URL(href);
     const fragment = target.hash.slice(1);
