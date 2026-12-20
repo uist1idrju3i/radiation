@@ -19,6 +19,8 @@ with patch.object(sys, "path", [str(MODULE.parent), *sys.path]):
     import al_slab
     import belt_spectra
     import dose_plots
+    import gcr_iso
+    import gcr_let
     import plots
     import sep_cutoff
     import sep_let
@@ -26,6 +28,41 @@ with patch.object(sys, "path", [str(MODULE.parent), *sys.path]):
 
 
 class ModelPlotsTests(unittest.TestCase):
+    def test_gcr_centered_window_and_linear_interpolation(self):
+        monthly = dict.fromkeys(range(30), 0.)
+        monthly[6] = 120.
+        activity = gcr_iso.SolarActivity(monthly)
+        self.assertEqual(activity.at(12.5), 5.)
+        self.assertEqual(activity.at(13.), 2.5)
+        self.assertEqual(activity.at(13., nearest=True), 0.)
+
+    def test_gcr_ncei_months_skips_negative_sentinels_and_blanks(self):
+        self.assertEqual(gcr_iso.ncei_months(["2000 07 170.1", "", "2000 08 -1"]),
+                         {gcr_iso.month(2000, 7): 170.1})
+
+    def test_gcr_differential_rigidity_and_energy_jacobian(self):
+        modulation = type("ConstantModulation", (), {
+            "field": 0., "potential": staticmethod(lambda _: .5),
+        })
+        z = 8
+        mass, c = 16., 100.
+        energy = 939. * (1.25 - 1)
+        rigidity, flux = gcr_iso.differential(z, (mass, c, 2., 1.), energy, modulation)
+        expected_rigidity = 2 * .939 * .75
+        self.assertAlmostEqual(rigidity, expected_rigidity)
+        self.assertAlmostEqual(flux, c / expected_rigidity**2 * (
+            expected_rigidity / (expected_rigidity + .5))**5.5 * 2e-3)
+
+    def test_gcr_projected_cutoff_at_rigidity_boundary(self):
+        with patch.object(gcr_let, "directions", return_value=[
+            (1., .25, .25), (2., .75, .75),
+        ]) as directions:
+            result = gcr_let.transmission("geo", [2., .9, 1., 1.5], 3600, 4)
+            self.assertEqual(result, {.9: 0., 1.: .25, 1.5: .25, 2.: 1.})
+            self.assertTrue(directions.call_args.kwargs["projected"])
+        self.assertEqual(gcr_let.transmission("outside", [.5, 2.], 3600, 4),
+                         {.5: 1., 2.: 1.})
+
     def test_range_uses_total_mass_stopping_power(self):
         grid = [
             {"energy_MeV": x, "electronic_MeV_cm2_g": 3, "nuclear_MeV_cm2_g": 1}
@@ -83,6 +120,14 @@ class ModelPlotsTests(unittest.TestCase):
                                       elements=belt_spectra.SSO_ELEMENTS)
         self.assertAlmostEqual(sum(x*x for x in revised[2])**0.5 * legacy_dose.RE_KM, 7171.2)
         self.assertNotEqual(base[2], revised[2])
+
+    def test_belt_spectrum_selects_days_without_restarting_orbit(self):
+        points = [(1, 0, (1, 0, 0)), (106, 0, (2, 0, 0)), (197, 0, (3, 0, 0))]
+        with patch.object(legacy_dose, "points", return_value=points), patch.object(
+                legacy_dose, "flux_chunk", return_value=[(6., 2, 0, 0.)] * 41) as compute:
+            result = legacy_dose.spectrum(None, "iss", "AE8 MAX", 60, days={106, 197})
+        self.assertEqual(compute.call_args.args[4], points[1:])
+        self.assertEqual(result[0][1:], (3., 2, 0, 0., 2))
 
     def test_belt_plot_does_not_bridge_zeros_or_missing_values(self):
         self.assertEqual(list(belt_plots.positive_runs(

@@ -16,20 +16,26 @@ MASS = {1: 1, 2: 4, 8: 16}
 RADIUS = 6371.2
 
 
-def dipole():
-    year_start = datetime(2003, 1, 1, tzinfo=timezone.utc)
-    next_year = datetime(2004, 1, 1, tzinfo=timezone.utc)
-    year = 2003 + (START - year_start) / (next_year - year_start)
-    fraction = (year - 2000) / 5
+def dipole(start=START):
+    year_start = datetime(start.year, 1, 1, tzinfo=timezone.utc)
+    next_year = datetime(start.year + 1, 1, 1, tzinfo=timezone.utc)
+    year = start.year + (start - year_start) / (next_year - year_start)
+    epochs = {
+        2000: (-1728.2, 5186.1, -29619.4),
+        2005: (-1669.05, 5077.99, -29554.63),
+        2020: (-1451.37, 4653.35, -29403.41),
+        2025: (-1410.3, 4545.5, -29350.0),
+    }
+    lower = 5 * (int(year) // 5)
+    fraction = (year - lower) / 5
     moment = tuple(a + (b - a) * fraction
-                   for a, b in zip((-1728.2, 5186.1, -29619.4),
-                                   (-1669.05, 5077.99, -29554.63)))
+                   for a, b in zip(epochs[lower], epochs[lower + 5], strict=True))
     strength = math.hypot(*moment)
     return tuple(-x / strength for x in moment), strength * 1e-9 * RADIUS * 1000 * 0.299792458
 
 
-def earth_fixed(position, elapsed):
-    days = ((START - J2000).total_seconds() + elapsed) / 86400
+def earth_fixed(position, elapsed, start=START):
+    days = ((start - J2000).total_seconds() + elapsed) / 86400
     sidereal = math.radians((280.46061837 + 360.98564736629 * days) % 360)
     x, y, z = position
     return (math.cos(sidereal) * x + math.sin(sidereal) * y,
@@ -41,29 +47,43 @@ def cutoff(scale_gv, radius, cos_latitude, east):
         1 + math.sqrt(max(0., 1 - cos_latitude**3 * east)))**2
 
 
-def cutoff_samples(orbit, step, angles, phase=0, *, projected=False):
-    axis, scale = dipole()
+def directions(orbit, step, angles, phase=0, *, projected=False,
+               start=START, duration=EVENT_SECONDS):
+    if orbit == "outside":
+        if not projected:
+            yield 0., 1., 1.
+            return
+        for i in range(angles):
+            mu = (i + .5) / angles
+            yield 0., mu, 2 * mu / angles
+        return
+    axis, scale = dipole(start)
     _, elements = ORBITS[orbit]
     mu_grid = [(i + .5) / angles for i in range(angles)]
     east_grid = [math.cos(2 * math.pi * (i + .5) / (2 * angles))
                  for i in range(2 * angles)]
     for day, ut, position in points(orbit, step, elements=elements,
-                                    duration=EVENT_SECONDS, phase_deg=phase):
+                                    duration=duration, phase_deg=phase):
         elapsed = (day - 1) * 86400 + ut
         if orbit != "geo":
-            position = earth_fixed(position, elapsed)
+            position = earth_fixed(position, elapsed, start)
         radius = math.hypot(*position)
         sin_latitude = sum(x * y for x, y in zip(position, axis)) / radius
         cos_latitude = math.sqrt(max(0., 1 - sin_latitude**2))
         minimum_mu = 0. if projected else -math.sqrt(1 - (RADIUS / RE_KM / radius)**2)
         weight = (1 - minimum_mu) / (2 * len(mu_grid) * len(east_grid))
-        weight *= min(step, EVENT_SECONDS - elapsed) / EVENT_SECONDS
+        weight *= min(step, duration - elapsed) / duration
         for t in mu_grid:
             mu = minimum_mu + t * (1 - minimum_mu)
             tangent = math.sqrt(1 - mu**2)
             for east in east_grid:
-                yield (cutoff(scale, radius * RE_KM / RADIUS, cos_latitude, tangent * east),
+                yield (cutoff(scale, radius * RE_KM / RADIUS, cos_latitude, tangent * east), mu,
                        weight * 4 * mu if projected else weight)
+
+
+def cutoff_samples(orbit, step, angles, phase=0, *, projected=False):
+    for edge, _, weight in directions(orbit, step, angles, phase, projected=projected):
+        yield edge, weight
 
 
 def transmission(samples, rigidities):

@@ -43,11 +43,12 @@ def points(orbit, step, *, elements=None, duration=SECONDS, phase_deg=0):
                             radius * (sr * cu + cr * su * ci), radius * su * si)
 
 
-def spectrum(lib, orbit, model, step, *, elements=None, count_zeros=False):
+def spectrum(lib, orbit, model, step, *, elements=None, count_zeros=False, days=None):
     which, lo, hi = MODELS[model]
     energy = [lo * (hi / lo)**(i / 40) for i in range(41)]
     energy[-1] = hi
-    samples = list(points(orbit, step, elements=elements))
+    samples = [point for point in points(orbit, step, elements=elements)
+               if days is None or point[0] in days]
     chunks = [samples[i:i + NTIME] for i in range(0, len(samples), NTIME)]
     coordinate_system = 1 if orbit == "geo" else 5
     partial = [flux_chunk(lib, which, coordinate_system, energy, chunk, count_zeros=count_zeros)
