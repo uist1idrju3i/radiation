@@ -1,7 +1,7 @@
 {
   "repo_notes": [
     {
-      "content": "radiation は Cloudflare Pages プロジェクト radiation-moe から公開する静的 HTML サイトです。公開コンテンツにビルドシステムはなく、docs/ 配下をそのまま配信します。npm は本番 browser E2E 専用です。トップページから解説・参照資料・ツールへ移動できます。装飾画像は案内の後に置き、GitHub・DeepWiki へのリンクはフッターにまとめます。"
+      "content": "radiation は Cloudflare Pages プロジェクト radiation-moe から公開する静的 HTML サイトです。公開コンテンツにビルドシステムはなく、docs/ 配下をそのまま配信します。npm は本番 browser E2E 専用です。トップページから技術解説とツールへ移動できます。参考資料は技術解説の一部です。装飾画像は案内の後に置き、GitHub・DeepWiki へのリンクはフッターにまとめます。"
     },
     {
       "content": "Wiki の本文と見出しは日本語で書いてください。引用するコードやコメントなどは原文のままとし、翻訳しません。コマンド、ファイル名、HTTP ヘッダ名、workflow 名、job 名、GitHub Actions の識別子もそのままにします。説明の近くに、その説明を裏付けるファイルや行へのソースリンクを付けてください。"
@@ -41,7 +41,7 @@
           "content": "根拠は README.md、AGENTS.md、docs/index.html、docs/app.js、docs/sw.js、docs/_headers、SECURITY.md です。DeepWiki badge と OpenSSF Scorecard badge も README.md にあります。"
         },
         {
-          "content": "このサイトは宇宙空間の放射線が半導体に与える影響を扱います。技術解説の書き方、図解、出典について AGENTS.md が定めている方針は、現在の公開状態と分けて説明してください。参照資料の選び方は docs/references/index.html、ツールの公開状況は docs/tools/index.html を確認してください。"
+          "content": "このサイトは宇宙空間の放射線が半導体に与える影響を扱います。技術解説の書き方、図解、出典について AGENTS.md が定めている方針は、現在の公開状態と分けて説明してください。参照資料の選び方は AGENTS.md、読者向けの参考資料は docs/guide/references/index.html、ツールの公開状況は docs/tools/index.html を確認してください。"
         },
         {
           "content": "Cloudflare Pages で公開する静的サイトであり、ビルド工程なしで docs/ をそのまま配信することを最初に示してください。本番 URL は https://radiation.moe/、Cloudflare Pages の本番ドメインは https://radiation-moe.pages.dev/ です。"
@@ -63,7 +63,7 @@
           "content": "docs/ に置くものは公開されるファイルだけです。HTML、CSS、JavaScript、画像、音声、_headers、将来の _redirects をここに置くルールを説明し、内部文書や検査記録を置く場所ではないことを示してください。"
         },
         {
-          "content": "docs/ のページは index.html、guide/index.html、references/index.html、tools/index.html、404.html です。その他のファイルは _headers、app.js、sw.js、asset-manifest.json、style.css、social-preview-jpegli.jpg、social-preview-source.png、social-preview-cwebp.webp、social-preview-zopflipng.png です。_headers は配信時のレスポンスヘッダを設定します。共有用の social-preview-jpegli.jpg と保管用の social-preview-source.png はページに表示せず、precache にも含めません。AI 生成を示す C2PA メタデータは保管用の元画像だけに残しています。"
+          "content": "docs/ のページは index.html、guide/index.html、guide/references/index.html、references/index.html、tools/index.html、404.html です。references/index.html は旧 URL から技術解説の参考資料へ案内します。その他のファイルは _headers、app.js、sw.js、asset-manifest.json、style.css、social-preview-jpegli.jpg、social-preview-source.png、social-preview-cwebp.webp、social-preview-zopflipng.png です。_headers は配信時のレスポンスヘッダを設定します。共有用の social-preview-jpegli.jpg と保管用の social-preview-source.png はページに表示せず、precache にも含めません。AI 生成を示す C2PA メタデータは保管用の元画像だけに残しています。"
         }
       ]
     },
@@ -76,7 +76,7 @@
           "content": "根拠は docs/index.html と AGENTS.md の「ローカル検証」「PR のプレビュー確認」です。"
         },
         {
-          "content": "本文にはサイトの紹介、解説・参照資料へのリンク、装飾画像があります。GitHub・DeepWiki へのリンクはフッターにあります。picture 要素は social-preview-cwebp.webp を優先し、非対応のブラウザでは social-preview-zopflipng.png を使います。表示用画像は元画像に計算したブラッグピークの曲線を重ねたものです。style.css は画像の幅を制限し、利用者の配色設定に合わせてライトとダークを切り替えます。Open Graph の画像は同じ合成画像を共有用に切り抜いた https://radiation.moe/social-preview-jpegli.jpg で、X 向けには summary_large_image を指定しています。favicon 指定と app.js の読み込みは、ソースどおりに説明してください。"
+          "content": "本文にはサイトの紹介、技術解説へのリンク、装飾画像があります。GitHub・DeepWiki へのリンクはフッターにあります。picture 要素は social-preview-cwebp.webp を優先し、非対応のブラウザでは social-preview-zopflipng.png を使います。表示用画像は元画像に計算したブラッグピークの曲線を重ねたものです。style.css は画像の幅を制限し、利用者の配色設定に合わせてライトとダークを切り替えます。Open Graph の画像は同じ合成画像を共有用に切り抜いた https://radiation.moe/social-preview-jpegli.jpg で、X 向けには summary_large_image を指定しています。favicon 指定と app.js の読み込みは、ソースどおりに説明してください。"
         },
         {
           "content": "index.html を変更した場合はローカル静的サーバーで HTTP 200 を確認し、ブラウザで表示を見て、Cloudflare Pages プレビューで最新コミットの表示を確認する流れを説明してください。"
@@ -124,7 +124,7 @@
           "content": "根拠は docs/app.js、docs/sw.js、docs/index.html、docs/_headers、README.md、AGENTS.md です。"
         },
         {
-          "content": "docs/app.js は serviceWorker 対応 browser で load 後に /sw.js を登録し、失敗時は console.warn に記録します。docs/sw.js は install 時に docs/asset-manifest.json の precache 一覧を読み、manifest version と assetManifestVersion の一致を確認して radiation-static-v8 cache へ入れます。トップ、解説、参照資料、ツール、404 と共通の CSS・JS、表示用画像を precache し、オフライン時の表示に使います。activate 時に radiation-static- prefix の古い cache だけを消して clients.claim() します。"
+          "content": "docs/app.js は serviceWorker 対応 browser で load 後に /sw.js を登録し、失敗時は console.warn に記録します。docs/sw.js は install 時に docs/asset-manifest.json の precache 一覧を読み、manifest version と assetManifestVersion の一致を確認して radiation-static-v9 cache へ入れます。トップ、技術解説、参考資料、旧 URL の案内、ツール、404 と共通の CSS・JS、表示用画像を precache し、オフライン時の表示に使います。activate 時に radiation-static- prefix の古い cache だけを消して clients.claim() します。"
         },
         {
           "content": "fetch は同一 origin の GET だけを network-first で扱い、HTTP error status を含む response はそのまま返します。response.ok で query のない URL だけを cache へ保存し、件数に上限を付けます。cache 書き込みに失敗しても network response は返します。fetch が例外で失敗した場合だけ cache.match(request) を試します。ページ遷移ではクエリを除いた URL と、末尾が / のディレクトリ URL を順に探します。見つからなければ保存済み /404.html を返し、それもなければ元の error を再送出します。"
