@@ -1,5 +1,5 @@
 {
-  "version": 34,
+  "version": 42,
   "precache": [
     "/asset-manifest.json",
     "/",
@@ -13,6 +13,7 @@
     "/guide/see-testing/",
     "/guide/shielding/",
     "/guide/see-mitigation/",
+    "/guide/parts-selection/",
     "/guide/radiation-detectors/",
     "/guide/references/",
     "/tools/",
@@ -35,6 +36,8 @@
     "/let-cross-section.drawio.svg",
     "/availability-series-parallel.drawio.svg",
     "/proton-cross-section.drawio.svg",
+    "/flash-slc-mlc.drawio.svg",
+    "/flash-failure-paths.drawio.svg",
     "/social-preview-cwebp.webp",
     "/social-preview-zopflipng.png"
   ]

@@ -26,6 +26,7 @@ const guideDiagrams = {
   '/guide/see-testing/': ['/let-cross-section.drawio.svg', '/proton-cross-section.drawio.svg'],
   '/guide/shielding/': ['/shielding-areal-density.drawio.svg'],
   '/guide/see-mitigation/': ['/availability-series-parallel.drawio.svg'],
+  '/guide/parts-selection/': ['/flash-slc-mlc.drawio.svg', '/flash-failure-paths.drawio.svg'],
   '/guide/radiation-detectors/': ['/gas-detector-regions.drawio.svg', '/beam-measurement.drawio.svg'],
 };
 const sitePages = [
@@ -42,6 +43,7 @@ const sitePages = [
     ['see-testing', 'SEE 試験（重イオン・陽子）'],
     ['shielding', '遮蔽による対策とその限界'],
     ['see-mitigation', '回路とシステムでの SEE 対策'],
+    ['parts-selection', '部品選定と耐放射線保証'],
   ].map(([slug, heading]) => ({ route: `/guide/${slug}/`, heading, title: `${heading} | 技術解説` })),
 ];
 
@@ -331,9 +333,13 @@ try {
     if (route.startsWith('/guide/') && route !== '/guide/references/') {
       const notes = await page.locator('#sources + ol > li').evaluateAll((items) => items.map((item, i) => {
         const n = i + 1;
-        const citation = document.getElementById(`cite-${n}`);
-        return item.id === `source-${n}` && citation?.getAttribute('href') === `#source-${n}` &&
-          !!item.querySelector(`a[href="#cite-${n}"]`);
+        const citations = [...document.querySelectorAll(`main a[href="#source-${n}"]`)];
+        const returns = [...item.querySelectorAll('a[href^="#cite-"]')];
+        return item.id === `source-${n}` && citations.length > 0 && returns.length === citations.length &&
+          citations.every((citation, j) => {
+            const id = `cite-${n}${citations.length > 1 ? String.fromCharCode(97 + j) : ''}`;
+            return citation.id === id && returns[j].getAttribute('href') === `#${id}`;
+          });
       }));
       assert(notes.length > 0 && notes.every(Boolean), `${route} has missing or out-of-order source links`);
     }
@@ -347,6 +353,40 @@ try {
       assert(await page.locator('main a[href="/guide/"]').count() === 0, 'tools page repeats the guide navigation link');
     }
   }
+  await page.goto(`${base}/guide/parts-selection/`);
+  for (const id of ['mission-rha', 'evidence', 'device-comparison', 'system-assurance',
+    'slc-tid', 'peripherals', 'flash-see']) {
+    assert(await page.locator(`h3#${id}`).count() === 1, `parts selection is missing section ${id}`);
+  }
+  const desktop = page.viewportSize();
+  await page.setViewportSize({ width: 320, height: desktop.height });
+  const assertNoOverflow = () => page.evaluate(() => document.documentElement.scrollWidth === document.documentElement.clientWidth);
+  assert(await assertNoOverflow(), 'parts selection overflowed on mobile');
+  assert(await page.locator('main a[href^="https://"]').count() === await page.locator('.citations a[href^="https://"]').count(),
+    'parts selection has external links outside its citations');
+  const selectionLinks = await page.locator('main a[href^="/"]').evaluateAll((links) =>
+    [...new Set(links.map((link) => link.href))]);
+  for (const href of selectionLinks) {
+    const target = new URL(href);
+    const fragment = target.hash.slice(1);
+    target.hash = '';
+    const response = await page.goto(target.href);
+    assert(response?.status() === 200, `parts selection has an unavailable link: ${href}`);
+    if (fragment) {
+      assert(await page.evaluate((id) => !!document.getElementById(id), fragment),
+        `parts selection has an unavailable fragment: ${href}`);
+    }
+  }
+  await page.goto(`${base}/guide/parts-selection/`);
+  await page.getByRole('link', { name: '用語と単位「部品とメモリの種類」', exact: true }).click();
+  assert(await page.locator('h2#parts-and-memory:target').count() === 1, 'parts selection did not reach the glossary section');
+  assert(await assertNoOverflow(), 'memory glossary overflowed on mobile');
+  const glossary = page.locator('section', { has: page.locator('h2#parts-and-memory') });
+  for (const id of ['radhard', 'radtolerant', 'cots', 'nand', 'nor', 'slc-mlc', 'mram', 'feram', 'reram',
+    'pcram', 'cbram', 'nram', 'fefet', 'dram', 'sram', 'magnetic-core-memory', 'vacuum-tube', 'parasitic-thyristor']) {
+    assert(await glossary.locator(`h3#${id}`).count() === 1, `memory glossary is missing ${id}`);
+  }
+  await page.setViewportSize(desktop);
   await page.goto(`${base}/guide/references/`, { waitUntil: 'load' });
   assert(await globalNav.locator('[aria-current="location"][href="/guide/"]').count() === 1, 'reference materials did not show the parent section');
   assert(await page.getByRole('heading', { name: '何を根拠にするか', exact: true }).count() === 0, 'reference materials still show editorial guidance');
@@ -378,11 +418,11 @@ try {
     'guide chapter navigation does not match its sections');
   const guideEntries = guideSections.locator('dl > div');
   const plannedEntries = guideEntries.filter({ hasText: '準備中' });
-  assert(await plannedEntries.count() === 20 && await plannedEntries.locator('dt a').count() === 0,
+  assert(await plannedEntries.count() === 19 && await plannedEntries.locator('dt a').count() === 0,
     'unpublished guide topics must be marked and must not link to an article');
   assert(await guideEntries.locator('dd .source a[href^="#source-"]').count() === await guideEntries.count(),
     'guide topics are missing source information');
-  for (const { route, heading } of sitePages.slice(-6)) {
+  for (const { route, heading } of sitePages.slice(-7)) {
     assert(await guideEntries.getByRole('link', { name: heading, exact: true }).getAttribute('href') === route,
       `guide is missing a link to ${route}`);
   }
