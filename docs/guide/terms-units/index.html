@@ -43,8 +43,11 @@
         <li>相互作用と遮蔽
           <ul>
             <li><a href="#stopping-power">阻止能</a></li>
+            <li><a href="#range">飛程</a></li>
             <li><a href="#let">線エネルギー付与</a></li>
+            <li><a href="#bragg-peak">ブラッグピーク</a></li>
             <li><a href="#shielding-thickness">遮蔽厚と面密度</a></li>
+            <li><a href="#dose-depth-curve">線量–深さ曲線</a></li>
           </ul>
         </li>
         <li>線量と累積影響
@@ -98,8 +101,16 @@
       <h3 id="fluence">フルエンス（Fluence）</h3>
       <p>フラックスを指定した期間で積分した量です。その間に受けた単位面積あたりの粒子数を表し、単位には時間の逆数が付きません。照射試験では、照射期間のフルエンスと照射中のフラックスを区別します。</p>
       <p class="source">出典：<a href="https://sma.jaxa.jp/TechDoc/Docs/JAXA-JERG-2-141_N1.pdf">JAXA JERG-2-141（宇宙環境標準、2010年制定・NOTICE-1）</a> §3.1.27、<a href="https://sma.jaxa.jp/TechDoc/Docs/JAXA-JERG-2-143A.pdf">JAXA JERG-2-143A（耐放射線設計標準、2023年A改定）</a> §1.4.1 (4)。</p>
+      <figure class="guide-diagram">
+        <img src="/flux-fluence.drawio.svg" width="369" height="290" alt="横軸が時間、縦軸がフラックスのグラフ。開始から終了までのグラフ下の面積がその期間のフルエンスです。">
+        <figcaption>粒子種・エネルギー範囲・方向の条件をそろえたときの模式図。出典は直前の定義と同じです。</figcaption>
+      </figure>
       <h3 id="spectra">エネルギー微分と積分</h3>
       <p>スペクトル（Spectrum）がエネルギーごとにどれだけ粒子がいるかを示すとき、エネルギー微分量には MeV⁻¹ が付きます。指定範囲、たとえばあるしきい値以上でエネルギーについて積分すると、MeV⁻¹ は付きません。さらに方向について微分した量には sr⁻¹（立体角あたり）が付きます。積分した軸を見分けるため、単位と積分範囲をセットで確認します。</p>
+      <figure class="guide-diagram">
+        <img src="/energy-spectrum.drawio.svg" width="369" height="344" alt="しきい値 E₀ 以上の微分フルエンスをエネルギーで積分すると、塗った面積に相当するフルエンスが得られます。積分後の単位に MeV⁻¹ は付きません。">
+        <figcaption>微分フルエンスをエネルギーについて積分する模式図。出典は単位表の末尾に示します。</figcaption>
+      </figure>
       <table class="effects-table">
         <caption>エネルギー積分量とエネルギー微分量の単位例</caption>
         <thead>
@@ -129,12 +140,37 @@
       <h3 id="stopping-power">阻止能（Stopping Power）</h3>
       <p>粒子が物質中を進むとき、単位経路長あたりに失うエネルギーです。物質の密度で割った質量阻止能は MeV·cm²/g などで表します。全阻止能と、電子との相互作用など特定の過程の寄与を区別し、粒子、エネルギー、通過する材料を確認します。</p>
       <p class="source">出典：<a href="https://sma.jaxa.jp/TechDoc/Docs/JAXA-JERG-2-141_N1.pdf">JAXA JERG-2-141（宇宙環境標準、2010年制定・NOTICE-1）</a> §3.1.14・図9-2、<a href="https://physics.nist.gov/PhysRefData/Star/Text/intro.html">NIST ESTAR／PSTAR／ASTAR（粒子別の阻止能・飛程データ）</a>（2026年12月20日確認）。</p>
+      <h3 id="range">飛程（Range）</h3>
+      <p>飛程は、粒子が物質中で止まるまでにどれだけ進むかを表します。連続減速近似（Continuous-Slowing-Down Approximation、CSDA）飛程は、エネルギー損失のばらつきを無視し、全阻止能で連続的に減速すると仮定して求めた平均経路長の近似です。一方、射影飛程（Projected Range）は、入射方向に投影した停止位置までの平均深さです。</p>
+      <p>NIST の表は飛程を面密度（g/cm²）で表します。一様な材料では、密度（g/cm³）で割ると長さ（cm）になります。電子の経路は散乱で曲がるため、ESTAR の CSDA 飛程を直進した場合の到達深さとみなすことはできません。</p>
+      <p class="source">出典：NIST Standard Reference Database 124、<a href="https://physics.nist.gov/PhysRefData/Star/Text/appendix.html">用語集「CSDA range」「Projected range」「Detour factor」</a>、<a href="https://physics.nist.gov/PhysRefData/Star/Text/method.html">ESTAR §2.1</a>、<a href="https://physics.nist.gov/PhysRefData/Star/Text/programs.html">PSTAR／ASTAR §3.5.4</a>（2026年12月20日確認）。</p>
       <h3 id="let">線エネルギー付与（Linear Energy Transfer、LET）</h3>
       <p>荷電粒子の経路に沿った局所的なエネルギー付与の尺度です。経路長あたりなら MeV/μm、密度で規格化した値なら MeV·cm²/mg のように表します。同じ粒子でもエネルギーや通過する材料に依存するため、「シリコン中の LET（MeV·cm²/mg）」のように材料を併記します。阻止能と比較するときは、二次粒子が持ち去るエネルギーをどう扱う定義かも確認します。</p>
       <p class="source">出典：<a href="https://sma.jaxa.jp/TechDoc/Docs/JAXA-JERG-2-141_N1.pdf">JAXA JERG-2-141（宇宙環境標準、2010年制定・NOTICE-1）</a> §3.1.14、<a href="https://sma.jaxa.jp/TechDoc/Docs/JAXA-JERG-2-143A.pdf">JAXA JERG-2-143A（耐放射線設計標準、2023年A改定）</a> §1.4.1 (16)・§2.5.3。</p>
+      <h3 id="bragg-peak">ブラッグピーク（Bragg Peak）</h3>
+      <p>陽子や重イオンなどの重い荷電粒子を、そろえたエネルギーで物質に入射させると、粒子が止まる深さの手前で、単位長さあたりのエネルギー付与が最大になる深さがあります。このピークをブラッグピークと呼びます。入射エネルギーや材料が変われば、ピークの深さも変わります。</p>
+      <p>阻止能は粒子が失うエネルギーを表し、LET は経路近くへの付与を扱う尺度です。二次粒子が運び去るエネルギーの扱いが異なるため、阻止能と LET を常に同じ値とはみなしません。遮蔽を通過して減速した粒子では LET が増える場合があります。SEE の評価では部品位置での LET の分布などを確認し、遮蔽を厚くすれば発生率が下がるとは限らない点に注意します。</p>
+      <figure class="guide-diagram">
+        <img src="/bragg-curve.drawio.svg" width="369" height="327" alt="重い荷電粒子をそろえたエネルギーで入射させると、深さとともにエネルギー付与が変わり、止まる深さの手前で最大になります。">
+        <figcaption>単一エネルギーの粒子を一様な物質に入射させたときの模式図。位置や曲線の形は設計値ではありません。</figcaption>
+      </figure>
+      <p class="source">出典：Mohan・Grosshans、<a href="https://doi.org/10.1016/j.addr.2016.11.006">Proton Therapy – Present and Future</a>（2017年）§2・図1（2026年12月20日確認）、<a href="https://sma.jaxa.jp/TechDoc/Docs/JAXA-JERG-2-141_N1.pdf">JAXA JERG-2-141（宇宙環境標準、2010年制定・NOTICE-1）</a> §3.1.14・§9.4.4、<a href="https://sma.jaxa.jp/TechDoc/Docs/JAXA-JERG-2-143A.pdf">JAXA JERG-2-143A（耐放射線設計標準、2023年A改定）</a> §2.5.2–2.5.3・§2.5.5。</p>
       <h3 id="shielding-thickness">遮蔽厚と面密度（Shield Thickness and Areal Density）</h3>
       <p>mm Al はアルミニウムの厚さ、g/cm² は単位面積あたりの質量（面密度）を表します。一様な材料を直角に通る場合、面密度は材料の密度と厚さの積です。アルミニウム換算厚で示した見積もりでは、実際の材料や形状も確認します。面密度が同じでも、異なる材料や形状で常に同じ線量になるとは限りません。</p>
       <p class="source">出典：<a href="https://sma.jaxa.jp/TechDoc/Docs/JAXA-JERG-2-141_N1.pdf">JAXA JERG-2-141（宇宙環境標準、2010年制定・NOTICE-1）</a> §9.4.2・図9-12、<a href="https://sma.jaxa.jp/TechDoc/Docs/JAXA-JERG-2-143A.pdf">JAXA JERG-2-143A（耐放射線設計標準、2023年A改定）</a> §2.3.2・図2.3-2。</p>
+      <figure class="guide-diagram">
+        <img src="/shielding-areal-density.drawio.svg" width="369" height="327" alt="一様な材料を直角に通るとき、密度と厚さの積が面密度です。同じ面密度でも材料や形状が異なれば線量は同じとは限りません。">
+        <figcaption>一様な遮蔽材の厚さと面密度の関係を示す模式図。出典は直前の説明と同じです。</figcaption>
+      </figure>
+      <h3 id="dose-depth-curve">線量–深さ曲線（Dose-Depth Curve、デプスカーブ）</h3>
+      <p>放射線が入射する環境と遮蔽の材料・形状を決め、遮蔽厚と、その内側の評価点での吸収線量の関係を示す曲線です。横軸には面密度（g/cm²）やアルミニウム厚（mm Al）を使います。縦軸の線量には、遮蔽材とは別に、どの材料が線量を受けたかを明記します。たとえば JERG-2-141 の図9-12は rad(Si)、JERG-2-143A の図2.3-2は rad(Al) です。この二つは単位換算だけでは比較できません。</p>
+      <p>JERG-2-141 の2010年制定版は、電離線量の計算に SHIELDOSE-2 または同モデルで妥当性を確認した方法を使えるとし、線量–深さ曲線の標準形状を均質なアルミニウム球と定めています。球殻、半無限媒質、有限厚の平板では、同じ厚さでも曲線は異なります。捕捉電子の直接の寄与、陽子の寄与、電子が生む制動放射の割合は厚さによって変わります。厚い遮蔽では制動放射が支配的になる場合があります。</p>
+      <figure class="guide-diagram">
+        <img src="/dose-depth-curve.drawio.svg" width="369" height="345" alt="遮蔽が厚くなると、捕捉電子の直接の寄与が減り、制動放射と陽子が相対的に目立つ場合の模式図です。曲線には各成分と合計を示しています。">
+        <figcaption>入射環境と遮蔽条件を固定した場合の模式図。数値や曲線が交わる厚さを示す図ではありません。</figcaption>
+      </figure>
+      <p>部品の位置から見た遮蔽厚を基に電離線量を見積もり、安全率を考慮して部品の耐性や許容劣化と比較します。これは入射環境全体について遮蔽厚を変えたときの評価点の線量であり、粒子が物質中のどの深さでエネルギーを与えるかを示す<a href="#bragg-peak">ブラッグピークの曲線</a>とは別です。</p>
+      <p class="source">出典：<a href="https://sma.jaxa.jp/TechDoc/Docs/JAXA-JERG-2-141_N1.pdf">JAXA JERG-2-141（宇宙環境標準、2010年制定・NOTICE-1）</a> §9.4.2・図9-12、<a href="https://sma.jaxa.jp/TechDoc/Docs/JAXA-JERG-2-143A.pdf">JAXA JERG-2-143A（耐放射線設計標準、2023年A改定）</a> §2.3.1–2.3.2・図2.3-2・§2.3.5・図2.3-5。</p>
     </section>
     <section>
       <h2>線量と累積影響</h2>

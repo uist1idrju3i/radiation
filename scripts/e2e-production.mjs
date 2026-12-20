@@ -18,6 +18,10 @@ const runtimeSeedCount = cacheLimit + 10;
 const obsoleteCacheName = `${cachePrefix}obsolete-e2e`;
 const siteName = 'radiation.moe';
 const footerDisclaimer = '当サイトは現状有姿で提供し、いかなる保証も行いません。';
+const guideDiagrams = {
+  '/guide/introduction/': ['/radiation-design-flow.drawio.svg', '/semiconductor-effects.drawio.svg'],
+  '/guide/terms-units/': ['/flux-fluence.drawio.svg', '/energy-spectrum.drawio.svg', '/shielding-areal-density.drawio.svg', '/bragg-curve.drawio.svg', '/dose-depth-curve.drawio.svg'],
+};
 const sitePages = [
   { route: '/guide/', heading: '技術解説の目次', nav: '技術解説' },
   { route: '/tools/', heading: 'ツール', nav: 'ツール' },
@@ -30,6 +34,14 @@ fs.rmSync(outDir, { recursive: true, force: true });
 fs.mkdirSync(outDir, { recursive: true });
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+async function assertGuideDiagram(page, route) {
+  for (const src of guideDiagrams[route] ?? []) {
+    const diagram = page.locator(`figure img[src="${src}"]`);
+    assert(await diagram.count() === 1, `${route} is missing ${src}`);
+    assert(await diagram.evaluate((img) => img.complete && img.naturalWidth > 0 && img.alt.trim().length > 0),
+      `${src} did not load on ${route} or lacks alternative text`);
+  }
+}
 function chromeExecutable() {
   if (process.env.CHROME_PATH) {
     return process.env.CHROME_PATH;
@@ -300,6 +312,7 @@ try {
     results.checks.offlinePages[route] = { status: response?.status(), fromServiceWorker: response?.fromServiceWorker() };
     assert(response?.status() === 200 && response.fromServiceWorker(), `first visit to ${route} did not work offline`);
     assert(await hasHeading(heading) === 1, `${route} heading is missing offline`);
+    await assertGuideDiagram(page, route);
     await assertSiteIdentity(title);
     assert(JSON.stringify(await navLinks()) === expectedNav, `${route} site navigation is incorrect`);
     if (nav) {
@@ -374,6 +387,10 @@ try {
   const termIds = await terms.evaluateAll((headings) => headings.map((heading) => `#${heading.id}`));
   assert(termIds.length > 0 && new Set(termIds).size === termIds.length && termTargets.join(',') === termIds.join(','),
     'glossary index did not link to every term');
+  for (const [name, id] of [['飛程', 'range'], ['ブラッグピーク', 'bragg-peak'], ['線量–深さ曲線', 'dose-depth-curve']]) {
+    await termsIndex.getByRole('link', { name, exact: true }).click();
+    assert(await page.locator(`#${id}:target`).count() === 1, `glossary index did not reach ${id}`);
+  }
   await termsIndex.getByRole('link', { name: '吸収線量', exact: true }).click();
   assert(await page.locator('#absorbed-dose:target').count() === 1, 'glossary index did not reach absorbed dose');
   const originalViewport = page.viewportSize();
@@ -435,6 +452,7 @@ try {
     const response = await page.goto(`${base}${route}`, { waitUntil: 'load' });
     assert(response?.status() === 200 && page.url() === `${base}${route}`, `${route} is not served at its expected URL`);
     assert(await hasHeading(heading) === 1, `${route} heading is missing online`);
+    await assertGuideDiagram(page, route);
     await assertSiteIdentity(title);
   }
   await page.evaluate(async ({ runId: seedRunId, cacheName, seedCount }) => {

@@ -1,5 +1,5 @@
 {
-  "version": 18,
+  "version": 24,
   "precache": [
     "/asset-manifest.json",
     "/",
@@ -12,6 +12,13 @@
     "/404.html",
     "/app.js",
     "/style.css",
+    "/radiation-design-flow.drawio.svg",
+    "/flux-fluence.drawio.svg",
+    "/semiconductor-effects.drawio.svg",
+    "/energy-spectrum.drawio.svg",
+    "/shielding-areal-density.drawio.svg",
+    "/bragg-curve.drawio.svg",
+    "/dose-depth-curve.drawio.svg",
     "/social-preview-cwebp.webp",
     "/social-preview-zopflipng.png"
   ]
