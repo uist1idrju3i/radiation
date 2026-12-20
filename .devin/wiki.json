@@ -124,7 +124,7 @@
           "content": "根拠は docs/app.js、docs/sw.js、docs/index.html、docs/_headers、README.md、AGENTS.md です。"
         },
         {
-          "content": "docs/app.js は serviceWorker 対応 browser で load 後に /sw.js を登録し、失敗時は console.warn に記録します。docs/sw.js は install 時に docs/asset-manifest.json の precache 一覧を読み、manifest version と assetManifestVersion の一致を確認して radiation-static-v11 cache へ入れます。トップ、技術解説の目次、導入、参考資料、ツール、404 と共通の CSS・JS、表示用画像を precache し、オフライン時の表示に使います。activate 時に radiation-static- prefix の古い cache だけを消して clients.claim() します。"
+          "content": "docs/app.js は serviceWorker 対応 browser で load 後に /sw.js を登録し、失敗時は console.warn に記録します。docs/sw.js は install 時に docs/asset-manifest.json の precache 一覧を読み、manifest version と assetManifestVersion の一致を確認して radiation-static-v12 cache へ入れます。トップ、技術解説の目次、導入、参考資料、ツール、404 と共通の CSS・JS、表示用画像を precache し、オフライン時の表示に使います。activate 時に radiation-static- prefix の古い cache だけを消して clients.claim() します。"
         },
         {
           "content": "fetch は同一 origin の GET だけを network-first で扱い、HTTP error status を含む response はそのまま返します。response.ok で query のない URL だけを cache へ保存し、件数に上限を付けます。cache 書き込みに失敗しても network response は返します。fetch が例外で失敗した場合だけ cache.match(request) を試します。ページ遷移ではクエリを除いた URL と、末尾が / のディレクトリ URL を順に探します。見つからなければ保存済み /404.html を返し、それもなければ元の error を再送出します。"

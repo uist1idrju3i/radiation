@@ -294,6 +294,16 @@ try {
   await page.goto(`${base}/guide/references/`, { waitUntil: 'load' });
   assert(await globalNav.locator('[aria-current="location"][href="/guide/"]').count() === 1, 'reference materials did not show the parent section');
   assert(await page.getByRole('heading', { name: '何を根拠にするか', exact: true }).count() === 0, 'reference materials still show editorial guidance');
+  const referenceLists = page.locator('main dl.reference-list');
+  assert(await referenceLists.count() > 0 && await page.locator('main time[datetime]').count() === 1,
+    'reference materials are missing the entries or shared review date offline');
+  const referenceEntries = await referenceLists.locator(':scope > div').evaluateAll((entries) => entries.map((entry) => ({
+    links: entry.querySelectorAll('dt a[href^="https://"]').length,
+    description: entry.querySelector('dd p')?.textContent.trim(),
+    metadata: entry.querySelector('dd .source')?.textContent.trim(),
+  })));
+  assert(referenceEntries.length > 0 && referenceEntries.every(({ links, description, metadata }) => links === 1 && description && metadata),
+    'each reference must include its official link, description, and publication details offline');
   const sources = await page.locator('main a[href^="https://"]').evaluateAll((anchors) => anchors.map((anchor) => anchor.href));
   assert(sources.length === new Set(sources).size, 'reference materials repeat an external destination');
   await page.getByRole('link', { name: '技術解説の目次に戻る', exact: true }).click();
