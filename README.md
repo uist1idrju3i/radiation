@@ -35,7 +35,7 @@
 
 ## AIエージェント用の yomiyasu スキル
 
-このリポジトリでは、AIが生成した日本語を推敲するスキル [yomiyasu](https://github.com/nanaism/yomiyasu) を git submodule として導入しています。submodule は v3.4.1（commit `3979c750b5e1fe9892bd47bb354f0fb51d534ff2`）に固定し、`.gitmodules` で shallow clone を指定しています。
+このリポジトリでは、AIが生成した日本語を推敲するスキル [yomiyasu](https://github.com/nanaism/yomiyasu) を git submodule として導入しています。submodule は v3.6.0（commit `d0cb703cbca12320bbd800bd7a3ec3fd35a03288`）に固定し、`.gitmodules` で shallow clone を指定しています。
 
 clone 直後はスキルを使う前に次を実行してください。
 
