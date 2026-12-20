@@ -1,5 +1,5 @@
 {
-  "version": 28,
+  "version": 29,
   "precache": [
     "/asset-manifest.json",
     "/",
@@ -15,6 +15,8 @@
     "/radiation-design-flow.drawio.svg",
     "/flux-fluence.drawio.svg",
     "/semiconductor-effects.drawio.svg",
+    "/internal-charging.drawio.svg",
+    "/die-coat.drawio.svg",
     "/energy-spectrum.drawio.svg",
     "/shielding-areal-density.drawio.svg",
     "/bragg-curve.drawio.svg",
