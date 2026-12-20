@@ -32,11 +32,25 @@
 - 数値を公開する前に、原典の値、単位、対象物質、適用条件、不確かさや有効桁を照合します。換算や計算をした場合は出典と式、入力、単位を示し、値を代入し直して計算結果と丸めを検算します。
 - 公開ページでは出典表示のために外部リソースを読み込まないでください。現行の静的検査が許可しない外部 URL は記載せず、書誌情報や文書番号で出典を示します。外部リンクを追加する場合は、利用者が選んだときだけ遷移するリンクと能動的な読み込みを区別し、必要な範囲だけ静的検査を見直します。
 
+#### 参照先の選び方
+
+- 要求・試験法・用語は、適用する規格の発行元が公開する原典を優先します。原理や数値は、公的機関のデータ、原著の査読論文、条件が明記された一次試験報告から、主張と条件が合う資料を選びます。資料の版やモデルのバージョンを記録し、正誤表や公開後の訂正も確認します。概要しか読めない規格から、条項やしきい値を断定しません。
+- メーカーのデータシートや試験報告は、該当する部品の仕様や実測値の根拠に使えます。型番、品種・ロット、試験条件などを確認し、別の製品に一般化しません。査読論文でも条件の違いは明記します。講習資料は理解の補助に使い、Wikipedia、出典をたどれないブログ、生成 AI の出力は技術的な主張の出典にしません。
+- 環境モデルの計算値にはモデル名とバージョンを添えます。軌道、期間、粒子種、エネルギー範囲、遮蔽、統計条件のうち、結果に関わる入力も記載します。モデルの出力、実測値、規格で要求される値は別々に示します。
+
+| 用途 | 参照先の例 |
+| --- | --- |
+| 設計要求・耐放射線保証 | JERG のほか、[JAXA 共通技術文書の JMR-012](https://sma.jaxa.jp/techdoc.html)、[ECSS の現行規格一覧](https://ecss.nl/standards/active-standards/)（E-ST-10-04: 宇宙環境、E-ST-10-12: 放射線影響の計算と設計マージン、Q-ST-60-15: 耐放射線保証、Q-ST-60: EEE 部品）。 |
+| 放射線試験法 | [ESCC 発行一覧](https://escies.org/specification/listpubspecs?family=1&pubcode=1)（22900: 定常照射トータルドーズ、25100: SEE、22500: 変位損傷）、JEDEC の [JESD57A](https://www.jedec.org/standards-documents/docs/jesd-57)（重イオン SEE）と [JESD234](https://www.jedec.org/standards-documents/docs/jesd234)（陽子 SEE）、[DLA の MIL-STD-883](https://quicksearch.dla.mil/qsDocDetails.aspx?ident_number=283310)（Method 1019: トータルドーズ）。[JESD89B](https://www.jedec.org/standards-documents/docs/jesd-89a) は地上のソフトエラー率を扱います。 |
+| 宇宙放射線環境・モデル | [JAXA SEES](https://sees.tksc.jaxa.jp/fw_e/dfw/SEES/English/WhatsSEES/whats_sees_e.shtml)、[ESA SPENVIS](https://www.spenvis.eu/models.php)、[AFRL IRENE（AE9/AP9/SPM）](https://www.vdl.afrl.af.mil/programs/ae9ap9/)、[Vanderbilt University の CREME96 / CREME-MC](https://creme.isde.vanderbilt.edu/)。モデルを使うときは対象粒子・用途・適用範囲を確認します。 |
+| 物理量・単位・用語 | [NIST ESTAR/PSTAR/ASTAR](https://physics.nist.gov/PhysRefData/Star/Text/intro.html)（電子・陽子・ヘリウムイオンの阻止能・飛程）、[BIPM SI 文書](https://www.bipm.org/en/si-brochure-9)（単位）、[IEC Electropedia 395](https://electropedia.org/iev/iev.nsf/index?openform=&part=395)（原子力計測の用語）。半導体試験に固有の用語は該当する試験規格で確認します。 |
+| 試験データ・技術文献 | [NASA GSFC Radiation Database](https://www.nasa.gov/goddard/etd/resources/goddard-radiation-database/)、[NASA NEPP](https://nepp.nasa.gov/)、[IEEE Transactions on Nuclear Science](https://ieeexplore.ieee.org/xpl/RecentIssue.jsp?punumber=23)、[NSREC](https://www.nsrec.com/archive/2026/publications/index.html)、[RADECS](https://radecs.eu/conferences)。個々の主張には一覧ページではなく、確認した論文や試験報告を引用します。 |
+
 ### 図解
 
-- Mermaid や draw.io（`.drawio.svg`）で図解します。編集用の Mermaid ソースと編集データ入りの `.drawio.svg` は `docs/` の外に置きます。GitHub の Markdown 上で Mermaid を表示する機能は、公開サイトでは使いません。
-- Mermaid の図は固定バージョンの描画ツールで事前に静的 SVG にします。draw.io の図は編集データを含めずに静的 SVG に書き出します。配信用ファイルだけを `docs/` に置き、同一 origin の画像として読み込みます。公開サイトに描画用 JavaScript やビルド工程を追加せず、使用したツールや素材のライセンスと帰属表示の要件を確認します。
-- SVG にスクリプト、イベントハンドラ、外部参照、外部フォントを入れず、ラベルは `foreignObject` に頼らない SVG のテキストなどで表示します。図の要点は代替テキストや本文でも伝えます。静的検査とブラウザで表示を確認し、SVG の名前空間などに検査の対応が必要な場合でも CSP を緩めず、検査の例外は必要な構文に限定します。
+- 図は draw.io で作成します。以下の条件を満たせば、編集データを含む `.drawio.svg` をそのまま `docs/` に置けます。ページでは同一 origin の画像を `<img>` で読み込み、図の要点を代替テキストや本文でも伝えます。描画用 JavaScript やビルド工程を公開サイトに追加せず、素材のライセンスと帰属表示の要件を確認します。
+- ラベルは draw.io で SVG のテキストに変換し、`foreignObject` や `Text is not SVG` の代替表示に頼りません。外部フォント・外部画像・スクリプト・イベントハンドラ・外部参照は入れません。埋め込みの編集データも公開されるため、表示されないページや素材も含めて公開してよい内容か確認します。
+- 公開前に `python3 scripts/check-security.py` を実行します。プレビューをブラウザで開き、ラベルや画像が正しく表示され、外部リソースを読み込まないことを確認します。現行の検査は SVG の名前空間 URI も外部 origin として検出するため、書き出しただけでは検査を通らない場合があります。失敗したファイルは公開せず、対応が必要な場合も CSP は緩めません。検査を変更するときは、読み込みを伴わないと確認した構文に例外を限ります。
 - オフラインで初回から読めるようにするページと図は、組にして precache に含めます。precache の既存の版更新手順に従い、プレビューで外部読み込みがなく、オフラインでも説明と図を読めることを確認します。
 
 ## GitHub Actions の実行時間
