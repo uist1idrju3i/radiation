@@ -74,6 +74,8 @@
             <li><a href="#cross-section">発生断面積</a></li>
             <li><a href="#saturation-cross-section">飽和断面積</a></li>
             <li><a href="#let-threshold">LET しきい値</a></li>
+            <li><a href="#maximum-test-let">最大試験 LET で事象が0件の場合</a></li>
+            <li><a href="#proton-see-plot">陽子照射試験の断面積</a></li>
           </ul>
         </li>
       </ul>
@@ -239,10 +241,34 @@
       <h3 id="let-threshold">LET しきい値（LET Threshold、LET<sub>th</sub>）</h3>
       <p>LET に対する発生断面積の立ち上がりを表す指標です。JERG-2-143A には試験データへのワイブル関数のフィットと、飽和反転断面積を基準とする簡易的な求め方があります。定義と試験条件を確かめ、観測されなかった LET 範囲を、事象が絶対に起こらない範囲とはみなしません。</p>
       <figure class="guide-diagram">
-        <img src="/let-cross-section.drawio.svg" width="369" height="329" alt="横軸はシリコン中の LET、縦軸は部品あたりの SEE 発生断面積です。曲線は LET しきい値で立ち上がり、LET が大きくなると飽和断面積に近づきます。">
-        <figcaption>重イオン照射試験で得る発生断面積と LET の関係を、フィット曲線の例で示します。LET<sub>th</sub> は立ち上がりの位置、σ<sub>sat</sub> は曲線が近づく上限です。実測値や設計値は示していません。</figcaption>
+        <img src="/let-cross-section.drawio.svg" width="420" height="426" alt="横軸はシリコン中の LET、縦軸は部品あたりの SEE 発生断面積。縦の誤差棒付きの模式点と、しきい値で立ち上がって飽和断面積に近づくフィット曲線を示します。下向き矢印は事象0件の場合の上限です。実測値は示していません。">
+        <figcaption>重イオン照射試験の模式図です。点は測定値、縦の誤差棒は事象数をポアソン分布とみなした場合の信頼区間の模式です。実測値や設計値は示していません。事象が0件だった条件では、断面積をゼロと断定せず、上限を下向き矢印で示します。この図の LET<sub>th</sub> はフィット曲線が立ち上がる位置、σ<sub>sat</sub> は曲線が近づく上限です。</figcaption>
       </figure>
       <p class="source">出典：<a href="https://sma.jaxa.jp/TechDoc/Docs/JAXA-JERG-2-141_N1.pdf">JAXA JERG-2-141（宇宙環境標準、2010年制定・NOTICE-1）</a> §9.4.4、<a href="https://sma.jaxa.jp/TechDoc/Docs/JAXA-JERG-2-143A.pdf">JAXA JERG-2-143A（耐放射線設計標準、2023年A改定）</a> §2.5.3。</p>
+    </section>
+    <section>
+      <h2 id="see-test-plot">SEE 試験データの作図</h2>
+      <ol>
+        <li>条件ごとに観測した事象数 <var>N</var> を積算フルエンス <var>Φ</var>（cm⁻²）で割り、断面積 <var>σ</var> = <var>N</var>/<var>Φ</var>（cm²/device）を求めます。粒子種、積算した照射条件、部品の動作条件を明記します。ビットあたりなら評価したビット数でも割ります。</li>
+        <li>フルエンスを既知とした場合、事象数のポアソン信頼区間の両端を <var>Φ</var> で割り、断面積の縦の誤差棒にします。少数事象では区間が非対称です。0件は上限で示し、信頼水準と区間の計算法、フルエンスの不確かさの扱いを記載します。ESCC 25100 は95%を標準の信頼水準とし、附属書に区間の計算例を示しています。</li>
+        <li>重イオンでは素子の活性面での LET <var>L</var> を横軸にします。ビーム経路にある材料や基板でのエネルギー損失を考慮して求めます。立ち上がりと飽和を表す近似の一つが、<var>L</var> &gt; <var>L</var><sub>0</sub> では <var>σ</var>(<var>L</var>) = <var>σ</var><sub>sat</sub>{1 − exp[−((<var>L</var> − <var>L</var><sub>0</sub>)/<var>W</var>)<sup><var>s</var></sup>]}、それ以下では0とするワイブル関数です。<var>L</var><sub>0</sub> は起点、<var>W</var> は立ち上がりの幅、<var>s</var> は形状の指数、<var>σ</var><sub>sat</sub> は飽和値です。<var>s</var> &gt; 1 なら S 字形になり、0 &lt; <var>s</var> ≤ 1 なら起点の直後から増加率が下がります。JERG-2-143A §2.5.3 が示す簡易法では、飽和反転断面積の1/100になる LET をしきい値とします。これはフィットの起点とは別の定義です。</li>
+      </ol>
+      <p class="source">出典：<a href="https://escies.org/escc-specs/published/25100.pdf">ESA ESCC 25100（Issue 2、2014年）</a> §4.2.7・Appendix A、<a href="https://creme.isde.vanderbilt.edu/CREME-MC/help/weibull">Vanderbilt University、CREME-MC マニュアル「Weibull」</a>、<a href="https://sma.jaxa.jp/TechDoc/Docs/JAXA-JERG-2-143A.pdf">JAXA JERG-2-143A（2023年A改定）</a> §2.5.3（2026年12月20日確認）。</p>
+      <h3 id="maximum-test-let">加速器で試験できる最大 LET でも事象が0件の場合</h3>
+      <p>まず、最大試験 LET とフルエンスを添えて「確認範囲で未発生」と記録します。立ち上がりが観測されなかった範囲の上端は示せますが、有限の照射で0件だっただけでは、真の LET<sub>th</sub> がその値より大きいと確定できません。</p>
+      <p><a href="https://sma.jaxa.jp/TechDoc/Docs/JAXA-JERG-2-143A.pdf">JERG-2-143A</a> §2.5.3 は、素子の LET<sub>th</sub> が同書の示すウランの最大 LET（119 MeV·cm²/mg）を超える場合、SEE が発生しない素子として取り扱うことができるとしています。破壊モードで断面積–LET 曲線を取得できず、所定の LET での非発生の確認までにとどまる場合、同節は、破壊が観測されなかった最大 LET で1件の破壊を仮定し、最大発生断面積から発生率を見積もる方法を示しています。これは試験で破壊を観測したという意味でも、統計的な信頼上限でもありません。</p>
+      <h3 id="proton-see-plot">陽子照射試験の断面積</h3>
+      <p>陽子でも測定点や誤差棒を同じ方法で描けます。横軸は LET ではなく、素子の活性面での陽子エネルギー（MeV）です。事象と発生の仕組みで曲線の読み方が変わります。</p>
+      <ol>
+        <li><strong>非破壊 SEE：</strong>核反応で生じた二次粒子による SEU などでは、エネルギーごとの断面積を測ります。実測値をそのまま使うほか、立ち上がりと飽和が見られれば、データに合う範囲で2パラメータの Bendel 法やワイブル関数で近似できます。</li>
+        <li><strong>破壊的 SEE：</strong>破壊に至る SEL や SEB・SEGR などは非破壊の事象と分けます。陽子で確認する場合、試験計画で定めたエネルギー（高エネルギー側を含む）・フルエンスで破壊の有無を調べます。0件の条件は上限で示し、曲線が測れたとはみなしません。</li>
+        <li><strong>低エネルギー陽子の直接電離：</strong>LET しきい値が低い素子では、陽子自身の電離で SEU が生じ、低エネルギー側で断面積が増えることがあります。低エネルギービームや減速材を使い、<a href="#bragg-peak">ブラッグピーク</a>近くのエネルギー付与が感応領域で起きるよう調べる試験例があります。減速材を使う場合は、上層材料でのエネルギー損失と感応領域に届くエネルギーの広がりも確認します。</li>
+      </ol>
+      <figure class="guide-diagram">
+        <img src="/proton-cross-section.drawio.svg" width="420" height="962" alt="陽子エネルギーに対する SEE 発生断面積の模式図。非破壊 SEE の例は高エネルギー側で飽和し、破壊が観測されない例は上限だけを示します。直接電離の例は低エネルギー側で断面積が増加します。実測値や設計値ではありません。">
+        <figcaption>陽子照射試験で得られる結果の模式例です。点・誤差棒・上限の意味は重イオンの図と同じです。パネル間で軸の範囲は共通ではなく、断面積の大小を比較する図ではありません。</figcaption>
+      </figure>
+      <p class="source">出典：<a href="https://sma.jaxa.jp/TechDoc/Docs/JAXA-JERG-2-141_N1.pdf">JAXA JERG-2-141（2010年制定・NOTICE-1）</a> §9.4.4・RD9.28、<a href="https://sma.jaxa.jp/TechDoc/Docs/JAXA-JERG-2-143A.pdf">JAXA JERG-2-143A（2023年A改定）</a> §2.5.3、<a href="https://creme.isde.vanderbilt.edu/CREME-MC/help/pup-proton-induced-see-rate-calculation">CREME-MC マニュアル「PUP」</a>、<a href="https://escies.org/escc-specs/published/25100.pdf">ESA ESCC 25100（Issue 2、2014年）</a> §3.1.3・§4.2.6–4.2.7、<a href="https://doi.org/10.1109/tns.2008.2005499">Heidel ほか（2008年）</a>、<a href="https://ntrs.nasa.gov/citations/20150000377">Pellish ほか（NASA NTRS 20150000377）</a> 図5–6（2026年12月20日確認）。</p>
     </section>
     <section>
       <h2>表記と出典について</h2>
