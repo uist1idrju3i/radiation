@@ -17,7 +17,7 @@ MODELS = {"AE8 MAX": (2, .05, 7.), "AP8 MIN": (3, .1, 250.)}
 COMPONENTS = ("solar_proton", "trapped_proton", "electron", "bremsstrahlung", "total")
 
 
-def points(orbit, step):
+def points(orbit, step, *, elements=None):
     if orbit == "geo":
         radius, longitude = 42164 / RE_KM, math.radians(140)
         position = (radius * math.cos(longitude), radius * math.sin(longitude), 0.)
@@ -25,7 +25,7 @@ def points(orbit, step):
             day, ut = divmod(elapsed, 86400)
             yield day + 1, ut, position
         return
-    altitude, angle, raan = ORBITS[orbit]
+    altitude, angle, raan = ORBITS[orbit] if elements is None else elements
     radius, inclination = (RE_KM + altitude) / RE_KM, math.radians(angle)
     ra0 = math.radians(raan)
     motion = math.sqrt(398600.4418 / (radius * RE_KM)**3)
@@ -42,23 +42,25 @@ def points(orbit, step):
                             radius * (sr * cu + cr * su * ci), radius * su * si)
 
 
-def spectrum(lib, orbit, model, step):
+def spectrum(lib, orbit, model, step, *, elements=None, count_zeros=False):
     which, lo, hi = MODELS[model]
     energy = [lo * (hi / lo)**(i / 40) for i in range(41)]
     energy[-1] = hi
-    samples = list(points(orbit, step))
+    samples = list(points(orbit, step, elements=elements))
     chunks = [samples[i:i + NTIME] for i in range(0, len(samples), NTIME)]
     coordinate_system = 1 if orbit == "geo" else 5
-    partial = [flux_chunk(lib, which, coordinate_system, energy, chunk) for chunk in chunks]
+    partial = [flux_chunk(lib, which, coordinate_system, energy, chunk, count_zeros=count_zeros)
+               for chunk in chunks]
     rows = []
     for e, band in zip(energy, zip(*partial), strict=True):
-        sums, counts, negatives, removed = zip(*band)
+        sums, counts, negatives, removed, *zeros = zip(*band)
         rows.append((e, math.fsum(sums) / len(samples), sum(counts), sum(negatives),
-                     math.fsum(removed) / len(samples), len(samples)))
+                     math.fsum(removed) / len(samples), len(samples),
+                     *(sum(group) for group in zeros)))
     return rows
 
 
-def flux_chunk(lib, which, coordinate_system, energy, samples):
+def flux_chunk(lib, which, coordinate_system, energy, samples, *, count_zeros=False):
     n = len(samples)
     idoy, seconds, xyz = zip(*samples)
     integers, doubles = c.c_int * NTIME, c.c_double * NTIME
@@ -78,7 +80,8 @@ def flux_chunk(lib, which, coordinate_system, energy, samples):
                 raise ValueError(f"Unexpected IRBEM flux for model {which}")
             valid = [v for v in values if v >= 0]
             negative = [v for v in values if v < 0 and v != -1e31]
-            flux.append((math.fsum(valid), len(valid), len(negative), -math.fsum(negative)))
+            flux.append((math.fsum(valid), len(valid), len(negative), -math.fsum(negative),
+                         *((valid.count(0),) if count_zeros else ())))
     return flux
 
 
@@ -123,14 +126,20 @@ def dose(lib, electron, proton, depths=DEPTHS):
     return hemispherical
 
 
-def calculate(library, destination, half_step):
+def load_irbem(library):
     lib = c.CDLL(str(library.resolve()))
-    lib.fly_in_nasa_aeap1_.restype = lib.shieldose2_.restype = None
+    lib.fly_in_nasa_aeap1_.restype = None
     lib.get_irbem_ntime_max1_.restype = None
     capacity = c.c_int()
     lib.get_irbem_ntime_max1_(c.byref(capacity))
     if capacity.value != NTIME:
         raise ValueError(f"Expected IRBEM_NTIME_MAX={NTIME}, got {capacity.value}")
+    return lib
+
+
+def calculate(library, destination, half_step):
+    lib = load_irbem(library)
+    lib.shieldose2_.restype = None
     with (destination / "legacy-spectra.csv").open("w", newline="") as spectra, (
             destination / "legacy-depth.csv").open("w", newline="") as curves:
         flux, depth = csv.writer(spectra), csv.writer(curves)

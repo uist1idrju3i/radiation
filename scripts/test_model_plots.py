@@ -1,4 +1,5 @@
 import importlib.util
+import io
 import sys
 import unittest
 from pathlib import Path
@@ -13,8 +14,11 @@ DOSE_SPEC = importlib.util.spec_from_file_location("legacy_dose", MODULE.with_na
 legacy_dose = importlib.util.module_from_spec(DOSE_SPEC)
 DOSE_SPEC.loader.exec_module(legacy_dose)
 with patch.object(sys, "path", [str(MODULE.parent), *sys.path]):
+    import belt_plots
+    import belt_spectra
     import dose_plots
     import plots
+    import sep_spectra
 
 
 class ModelPlotsTests(unittest.TestCase):
@@ -49,6 +53,47 @@ class ModelPlotsTests(unittest.TestCase):
         self.assertEqual((geo[0][:2], geo[-1][:2]), ((1, 0), (365, 0)))
         self.assertEqual(geo[0][2], geo[-1][2])
         self.assertAlmostEqual(geo[0][2][2], 0)
+
+    def test_belt_spectrum_preserves_zero_negative_and_undefined_counts(self):
+        class Lib:
+            @staticmethod
+            def fly_in_nasa_aeap1_(*args):
+                output = args[-1]
+                output[0:4] = [8.0, 0.0, -4.0, -1e31]
+
+        samples = list(legacy_dose.points("geo", 365 * 86400 // 4))
+        baseline = legacy_dose.flux_chunk(Lib(), 2, 1, [1.0], samples)
+        detailed = legacy_dose.flux_chunk(Lib(), 2, 1, [1.0], samples, count_zeros=True)
+        self.assertEqual(baseline, [(8.0, 2, 1, 4.0)])
+        self.assertEqual(detailed, [(8.0, 2, 1, 4.0, 1)])
+
+    def test_sso_belt_rows_use_new_orbit_and_report_undefined_counts(self):
+        with patch.object(belt_spectra, "spectrum",
+                          return_value=[(1., 2., 10, 3, 4., 20, 2)]) as compute:
+            first, *_ = belt_spectra.rows(None, "sso-800", half_step=True)
+        self.assertEqual(first, ("sso-800", "AE8 MAX", 1., 2., 10, 3, 4., 20, 2, 7))
+        compute.assert_any_call(None, "sso-800", "AE8 MAX", 30,
+                                elements=(800, 98.6, 78.693634017), count_zeros=True)
+        base, = legacy_dose.points("sso", 365 * 86400)
+        revised, = legacy_dose.points("sso-800", 365 * 86400,
+                                      elements=belt_spectra.SSO_ELEMENTS)
+        self.assertAlmostEqual(sum(x*x for x in revised[2])**0.5 * legacy_dose.RE_KM, 7171.2)
+        self.assertNotEqual(base[2], revised[2])
+
+    def test_belt_plot_does_not_bridge_zeros_or_missing_values(self):
+        self.assertEqual(list(belt_plots.positive_runs(
+            [(1, 3), (2, 4), (3, 0), (4, 5), (5, None), (6, 7)])),
+            [[(1, 3), (2, 4)], [(4, 5)], [(6, 7)]])
+
+    def test_sep_fit_clips_each_species_and_keeps_directional_units(self):
+        measurements = io.StringIO(
+            "October 28 2003\nZ E Fluence\n1 1 3\n1 3 3\n"
+            "2 2 3\n2 3 3\n8 1 3\n8 2 3\n")
+        fit = io.StringIO("October 28 2003\nE\tHfit\t\tHeFit\t\tOFIT\n"
+                          "1\t11\t22\t33\n2\t11\t22\t33\n3\t11\t22\t\n4\n")
+        rows = list(sep_spectra.spectrum(fit, sep_spectra.measured_limits(measurements)))
+        self.assertEqual(rows, [(1, 1, 11, 8), (8, 1, 33, 24), (1, 2, 11, 8),
+                                (2, 2, 22, 16), (8, 2, 33, 24), (1, 3, 11, 8), (2, 3, 22, 16)])
 
     def test_bragg_plot_uses_bin_centers_without_extrapolation(self):
         rows = [{"mode": "base", "bin_mid_mm": mid, "bin_width_mm": "1",

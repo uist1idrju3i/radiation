@@ -3,6 +3,7 @@
 #include "G4EmParameters.hh"
 #include "G4Event.hh"
 #include "G4GeometryTolerance.hh"
+#include "G4IonTable.hh"
 #include "G4IonisParamMat.hh"
 #include "G4NistManager.hh"
 #include "G4PVPlacement.hh"
@@ -30,6 +31,7 @@
 #include <fstream>
 #include <iomanip>
 #include <iostream>
+#include <regex>
 #include <stdexcept>
 #include <vector>
 
@@ -185,6 +187,10 @@ int main(int argc, char** argv) {
     run.SetUserInitialization(physics);
     run.Initialize();
     auto* particle = G4ParticleTable::GetParticleTable()->FindParticle(argv[3]);
+    std::cmatch ion;
+    if (!particle && histories == 0 && std::regex_match(argv[3], ion, std::regex("ion:([1-9][0-9]?):([1-9][0-9]{0,2})"))) {
+      particle = G4IonTable::GetIonTable()->GetIon(std::stoi(ion[1]), std::stoi(ion[2]), 0.);
+    }
     if (!particle) throw std::runtime_error("unknown particle");
     std::cout << std::setprecision(17) << G4Version << " physics=" << argv[1]
               << " density_g_cm3=" << slab->material->GetDensity() / (gram / cm3)
