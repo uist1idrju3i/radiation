@@ -41,10 +41,10 @@
           "content": "根拠は README.md、AGENTS.md、docs/index.html、docs/app.js、docs/sw.js、docs/_headers、SECURITY.md です。DeepWiki badge と OpenSSF Scorecard badge も README.md にあります。"
         },
         {
-          "content": "用語と単位の LET しきい値の節にある let-cross-section.drawio.svg は、重イオン照射試験での LET と SEE 発生断面積の関係を示す模式図です。LET しきい値と飽和断面積の違いを説明し、実測値や設計値を示す図としては扱わないでください。"
+          "content": "SEE 試験の LET しきい値の節にある let-cross-section.drawio.svg は、重イオン照射試験での LET と SEE 発生断面積の関係を示す模式図です。LET しきい値と飽和断面積の違いを説明し、実測値や設計値を示す図としては扱わないでください。"
         },
         {
-          "content": "用語と単位の SEE 試験データの作図では、断面積の算出、事象数のポアソン信頼区間、重イオンのワイブル近似を説明してください。陽子では横軸がエネルギーになり、非破壊 SEE、破壊が観測されない場合の上限、破壊が観測された SEB の断面積、低エネルギー陽子による直接電離を区別してください。proton-cross-section.drawio.svg は模式図です。"
+          "content": "SEE 試験データの作図では、断面積の算出、事象数のポアソン信頼区間、重イオンのワイブル近似を説明してください。陽子では横軸がエネルギーになり、非破壊 SEE、破壊が観測されない場合の上限、破壊が観測された SEB の断面積、低エネルギー陽子による直接電離を区別してください。proton-cross-section.drawio.svg は模式図です。"
         },
         {
           "content": "このサイトは宇宙空間の放射線が半導体に与える影響を扱います。技術解説の書き方、図解、出典について AGENTS.md が定めている方針は、現在の公開状態と分けて説明してください。技術解説の目次は docs/guide/index.html を参照し、公開済みの導入・用語と単位・参考資料と準備中の項目を区別してください。導入は docs/guide/introduction/index.html を参照し、放射線の発生源、半導体に起こる現象の比較、環境の見積もりから設計判断までの流れ、目的別の読み進め方を説明してください。用語と単位は docs/guide/terms-units/index.html を参照し、粒子スペクトルの微分・積分、CSDA 飛程と射影飛程、ブラッグピークと線量–深さ曲線、線量の対象材料、照射試験の指標を区別してください。参照資料の選び方は AGENTS.md、参考資料は docs/guide/references/index.html、ツールの公開状況は docs/tools/index.html を確認してください。"
@@ -59,13 +59,16 @@
           "content": "放射線の検出とビーム計測（docs/guide/radiation-detectors/index.html）は、検出方式と照射試験での計測を一つのページで説明しています。個人線量計の値と部品の吸収線量は別物です。電流とフラックスの換算には電荷状態、面積、一様性が必要で、pnA は面積あたりの値ではありません。docs/gas-detector-regions.drawio.svg と docs/beam-measurement.drawio.svg は実測図ではなく模式図です。"
         },
         {
-          "content": "用語と単位では、遮蔽材の比較と放射化を解説し、放射能の性質・強さ（Bq）・放射線を区別します。TID の温度・バイアス・アニールと SEE の電圧・温度では、規格と実測例を区別します。TID は非通電でも劣化し、SEE も非通電中の記憶誤りがあり得ます。SEL は保持条件を下回るまで電源レールを放電して解除し、過電流保護で見逃しや潜在損傷があり得ることを示しています。"
+          "content": "用語と単位では放射化を解説し、放射能の性質・強さ（Bq）・放射線を区別します。TID の温度・バイアス・アニールと SEE の電圧・温度では、規格と実測例を区別します。TID は非通電でも劣化し、SEE も非通電中の記憶誤りがあり得ます。SEL は保持条件を下回るまで電源レールを放電して解除し、過電流保護で見逃しや潜在損傷があり得ることを示しています。"
         },
         {
-          "content": "用語と単位の可用性では、独立に故障・復旧する直列系と並列系の計算例を availability-series-parallel.drawio.svg で示し、共通原因故障、切り替え、SEL 遮断や再起動による停止を説明します。定期再起動は SEE の発生防止ではなく、一部の事象からの復旧手段です。TID で劣化した RAM の対策は、SEU の蓄積、DRAM の保持時間の短縮、固着ビットを区別します。"
+          "content": "回路とシステムでの SEE 対策では、独立に故障・復旧する直列系と並列系の計算例を availability-series-parallel.drawio.svg で示し、共通原因故障、切り替え、SEL 遮断や再起動による停止を説明します。定期再起動は SEE の発生防止ではなく、一部の事象からの復旧手段です。TID で劣化した RAM の対策は、SEU の蓄積、DRAM の保持時間の短縮、固着ビットを区別します。"
         },
         {
-          "content": "用語と単位の線量–深さ曲線では、数値のない模式図と、IRBEM の捕捉粒子モデルと SHIELDOSE-2 による3軌道の計算例を区別してください。計算の条件と再現手順は analysis/model-plots/README-dose.md を参照し、計算例が部品の設計値ではないことを示してください。"
+          "content": "遮蔽と線量の見積もりでは、数値のない模式図と、IRBEM の捕捉粒子モデルと SHIELDOSE-2 による3軌道の計算例を区別してください。計算の条件と再現手順は analysis/model-plots/README-dose.md を参照し、計算例が部品の設計値ではないことを示してください。"
+        },
+        {
+          "content": "用語と単位は定義と単位を示し、詳説へ案内します。阻止能・飛程・ブラッグピークは energy-loss、線量–深さ曲線は shielding-dose、試験条件は tid-testing と see-testing、材料比較は shielding、SEL 保護や可用性は see-mitigation に掲載します。参考資料ページを除き、技術解説の出典はページ末尾の番号付き一覧から確認できます。"
         },
         {
           "content": "Cloudflare Pages で公開する静的サイトであり、ビルド工程なしで docs/ をそのまま配信することを最初に示してください。本番 URL は https://radiation.moe/、Cloudflare Pages の本番ドメインは https://radiation-moe.pages.dev/ です。"
@@ -87,7 +90,7 @@
           "content": "docs/ に置くものは公開されるファイルだけです。HTML、CSS、JavaScript、画像、音声、_headers、将来の _redirects をここに置くルールを説明し、内部文書や検査記録を置く場所ではないことを示してください。"
         },
         {
-          "content": "docs/ のページは index.html、guide/index.html、guide/introduction/index.html、guide/terms-units/index.html、guide/references/index.html、tools/index.html、404.html です。その他のファイルは _headers、app.js、sw.js、asset-manifest.json、style.css、技術解説の編集可能な図解（*.drawio.svg）、social-preview-jpegli.jpg、social-preview-source.png、social-preview-cwebp.webp、social-preview-zopflipng.png です。_headers は配信時のレスポンスヘッダを設定します。共有用の social-preview-jpegli.jpg と保管用の social-preview-source.png はページに表示せず、precache にも含めません。AI 生成を示す C2PA メタデータは保管用の元画像だけに残しています。"
+          "content": "docs/ のページは index.html、guide/index.html、guide/introduction/index.html、guide/terms-units/index.html、guide/radiation-detectors/index.html、guide/energy-loss/index.html、guide/shielding-dose/index.html、guide/tid-testing/index.html、guide/see-testing/index.html、guide/shielding/index.html、guide/see-mitigation/index.html、guide/references/index.html、tools/index.html、404.html です。その他のファイルは _headers、app.js、sw.js、asset-manifest.json、style.css、技術解説の編集可能な図解（*.drawio.svg）、social-preview-jpegli.jpg、social-preview-source.png、social-preview-cwebp.webp、social-preview-zopflipng.png です。_headers は配信時のレスポンスヘッダを設定します。共有用の social-preview-jpegli.jpg と保管用の social-preview-source.png はページに表示せず、precache にも含めません。AI 生成を示す C2PA メタデータは保管用の元画像だけに残しています。"
         }
       ]
     },

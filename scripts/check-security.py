@@ -7,7 +7,7 @@ import json
 from pathlib import Path
 import re
 import sys
-from urllib.parse import urlsplit
+from urllib.parse import unquote, urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
 errors = []
@@ -39,6 +39,17 @@ if not sw_match or "connect-src 'self'" not in sw_match.group(0):
 if "connect-src 'self'" in (page_csp.group(1) if page_csp else ''):
     fail('ページ本体の CSP が connect-src \'self\' を許可しています')
 
+pdf_link_exceptions = {
+    'https://nepp.nasa.gov/files/19493/T031206_MT29F2G08B.pdf',
+    'https://nepp.nasa.gov/files/19773/06_301_Task%2014%20-%20Charge%20Generation%20and%20Collection%20from%20Heavy%20Ions%20and%20Protons%20-%20102197.3.14.4%20Johnston.pdf',
+    'https://rstein.web.cern.ch/sites/test-static-05.web.cern.ch/files/Presentations/2014-01-XX_ASAP14_accelerator_school/ASAP14_BeamInstrumentation_1.pdf',
+}
+
+
+def is_pdf_path(url):
+    return unquote(re.split(r'[?#]', url, maxsplit=1)[0]).lower().endswith('.pdf')
+
+
 class HtmlNavigation(HTMLParser):
     anchor = re.compile(
         r'<a href="(?P<url>https://[^\s"\'<>\\]+)"'
@@ -54,6 +65,7 @@ class HtmlNavigation(HTMLParser):
         self.text_tag = None
         self.has_ping = False
         self.has_base = False
+        self.unapproved_pdf_links = set()
         self.feed(text)
         self.close()
 
@@ -68,6 +80,9 @@ class HtmlNavigation(HTMLParser):
             self.has_base = True
         if tag != 'a':
             return
+        for name, value in attrs:
+            if name == 'href' and value and is_pdf_path(value) and value not in pdf_link_exceptions:
+                self.unapproved_pdf_links.add(value)
         if any(name == 'ping' for name, _ in attrs):
             self.has_ping = True
         if self.foreign_tags:
@@ -128,6 +143,8 @@ for path in (ROOT / 'docs').rglob('*'):
             fail(f'<a ping> は使用できません: {path.relative_to(ROOT)}')
         if navigation.has_base:
             fail(f'<base> は使用できません: {path.relative_to(ROOT)}')
+        for url in sorted(navigation.unapproved_pdf_links):
+            fail(f'例外一覧にない PDF への直接リンク: {path.relative_to(ROOT)} -> {url}')
         navigation_offsets = navigation.url_offsets
     for match in re.finditer(r'https?://[^\s"\'<>)]+', text, re.IGNORECASE):
         if match.start() in navigation_offsets or (namespace and match.start() == namespace.start('url')):

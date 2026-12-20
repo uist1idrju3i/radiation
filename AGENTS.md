@@ -30,6 +30,12 @@
 | `/guide/introduction/` | `docs/guide/introduction/index.html` | 宇宙放射線と半導体の導入 |
 | `/guide/radiation-detectors/` | `docs/guide/radiation-detectors/index.html` | 放射線の検出とビーム計測 |
 | `/guide/terms-units/` | `docs/guide/terms-units/index.html` | 技術解説で使う用語と単位 |
+| `/guide/energy-loss/` | `docs/guide/energy-loss/index.html` | 粒子の阻止能と飛程 |
+| `/guide/shielding-dose/` | `docs/guide/shielding-dose/index.html` | 線量–深さ曲線と計算例 |
+| `/guide/tid-testing/` | `docs/guide/tid-testing/index.html` | TID の照射条件とアニール |
+| `/guide/see-testing/` | `docs/guide/see-testing/index.html` | SEE の試験条件と断面積の作図 |
+| `/guide/shielding/` | `docs/guide/shielding/index.html` | 遮蔽厚・面密度と材料の比較 |
+| `/guide/see-mitigation/` | `docs/guide/see-mitigation/index.html` | SEL 保護、メモリ対策、可用性 |
 | `/guide/references/` | `docs/guide/references/index.html` | 技術解説の参考資料 |
 | `/tools/` | `docs/tools/index.html` | ツールの公開状況と案内 |
 | 存在しない URL | `docs/404.html` | HTTP 404 とサイト内への案内 |
@@ -60,8 +66,9 @@
 
 - 技術的な主張には信頼できる出典を付けます。規格・機関の技術文書は発行元の原典を、測定結果は原著論文や試験報告を確認します。用語の定義と訳語は該当する JERG や JIS（[JIS Z 4001 原子力用語](https://webdesk.jsa.or.jp/books/W11M0090/index/?bunsyo_id=JIS+Z+4001%3A1999)、[JIS Z 8000-10 量及び単位](https://webdesk.jsa.or.jp/books/W11M0090/index/?bunsyo_id=JIS+Z+8000-10%3A2022) など）で確認し、サイト内で統一します。各ページの初出で英語の正式名を示し、略語があれば併記します。
 - 憶測や推測は書きません。原理が未解明でも、信頼できる測定や技術資料で確かめられた事実・経験則は扱ってかまいません。「実測」「経験則」など根拠の種類を示し、確かめられた条件と適用範囲、分かっていないことを区別します。規格の要求、実測値、モデルによる計算値を混同しません。
-- 出典は主張や数値の近くに示します。読者が原典の該当箇所を探せるよう、資料名、発行元または著者、文書番号や DOI、版・発行年、節・図表番号などを記載します。Web 資料とデータセットの書誌情報には確認日も含めます。
-- JAXA の [JERG-2-141 宇宙環境標準](https://sma.jaxa.jp/TechDoc/Docs/JAXA-JERG-2-141_N1.pdf) と [JERG-2-143A 耐宇宙環境設計標準（耐放射線設計標準）](https://sma.jaxa.jp/TechDoc/Docs/JAXA-JERG-2-143A.pdf) などを参照します。発行元の一覧で最新版を確認したうえで、設計や試験に実際に適用した版と区別します。別の軌道・部品・試験条件や地上の基準をそのまま宇宙機に当てはめません。
+- 主張や数値の近くに番号注を置き、ページ末尾の「出典」一覧へリンクします。一覧には資料名、発行元または著者、文書番号や DOI、版・発行年、節・図表番号などを記載し、本文の引用箇所へ戻るリンクを付けます。Web 資料とデータセットの書誌情報には確認日も含めます。参考資料ページでは、資料ごとに書誌情報を示します。
+- 出典へのリンクは DOI、資料の紹介ページ、発行元の資料一覧の順に優先します。いずれも見つからない場合に限り、PDF に直接リンクできます。公開 HTML の例外は `scripts/check-security.py` の `pdf_link_exceptions` で管理します。
+- JAXA の [JERG-2-141 宇宙環境標準](https://sma.jaxa.jp/techdoc.html) と [JERG-2-143A 耐宇宙環境設計標準（耐放射線設計標準）](https://sma.jaxa.jp/techdoc.html) などを参照します。発行元の一覧で最新版を確認したうえで、設計や試験に実際に適用した版と区別します。別の軌道・部品・試験条件や地上の基準をそのまま宇宙機に当てはめません。
 - 数値を公開する前に、原典の値、単位、対象物質、適用条件、不確かさや有効桁を照合します。換算や計算をした場合は出典と式、入力、単位を示し、値を代入し直して計算結果と丸めを検算します。
 - 公開 HTML の外部出典リンクは、利用者が選んだときだけ遷移する `<a href="https://example.org/">` に限ります。別タブで開く必要がある場合は、`href` に続けて `target="_blank" rel="noopener noreferrer"` を指定します。`ping`、HTTP リンク、外部リソースの読み込みは認めません。CSP は緩めません。
 

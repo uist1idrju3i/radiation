@@ -104,3 +104,13 @@ class StaticSecurityTest(unittest.TestCase):
         result = self.check(f'<base target="_blank"><a href="{URL}">出典</a>')
         self.assertEqual(result.returncode, 1, result.stdout)
         self.assertIn('<base> は使用できません', result.stderr)
+
+    def test_pdf_links_require_an_exception(self):
+        for url in ('https://example.org/reference.pdf', '/reference%2ePDF?edition=2#page=3'):
+            with self.subTest(url=url):
+                result = self.check(f'<a href="{url}">出典</a>')
+                self.assertEqual(result.returncode, 1, result.stdout)
+                self.assertIn('例外一覧にない PDF への直接リンク', result.stderr)
+        url = 'https://nepp.nasa.gov/files/19493/T031206_MT29F2G08B.pdf'
+        result = self.check(f'<a href="{url}">出典</a>')
+        self.assertEqual(result.returncode, 0, result.stderr)

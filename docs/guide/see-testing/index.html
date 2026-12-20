@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SEE 試験（重イオン・陽子） | 技術解説 | radiation.moe</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">本文へ移動</a>
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a class="brand" href="/">radiation.moe</a>
+      <nav aria-label="サイト内">
+        <a href="/guide/" aria-current="location">技術解説</a>
+        <a href="/tools/">ツール</a>
+      </nav>
+    </div>
+  </header>
+  <main id="main" class="shell prose" tabindex="-1">
+    <h1>SEE 試験（重イオン・陽子）</h1>
+    <p class="intro">重イオンや陽子の照射ではどの条件を確かめ、結果をどう図に示すのでしょうか。<a href="/guide/terms-units/#see">シングルイベント効果（SEE）</a>と<a href="/guide/terms-units/#fluence">フルエンス</a>が前提です。<a href="/guide/radiation-detectors/#current">ビームの測り方</a>も参照できます。</p>
+    <section>
+      <h2 id="unpowered">非通電時の SEE</h2>
+      <p>電源・信号線などから電圧や電流が供給されなければ、持続する SEL は起こりません。パワー MOSFET の SEB や SEGR も端子間のバイアスに依存するため、電源スイッチの状態ではなく、素子に実際にかかる電圧で評価します。一方で、非通電ならあらゆる SEE を防げるわけではありません。NASA GSFC の NAND フラッシュメモリ MT29F2G08B の試験では、データを書き込んだ後にバイアスを外して重イオンを照射し、通電し直した後の読み出しでビット誤りが観測されました。</p>
+      <p class="source"><a id="cite-1" href="#source-1" aria-label="出典 1">[1]</a></p>
+      <h2 id="test-conditions">SEE 試験で厳しい電圧・温度は現象によって異なる</h2>
+      <ul>
+        <li><strong>SEL：</strong>高い電源電圧と高い素子温度が厳しい側になりやすい現象です。NASA GSFC の試験報告では、高温・電源電圧の上限側で適格性を確認しています。</li>
+        <li><strong>SEB・SEGR：</strong>パワー MOSFET の阻止状態では、高いドレイン–ソース間電圧が厳しい側になる場合があります。SEGR はゲート–ソース間の逆バイアスにも注意します。温度の向きは SEL と同じではありません。n チャネル型パワー MOSFET の SEB では、高温より低温で起きやすかった実測例があります。</li>
+        <li><strong>SEU：</strong>低い電源電圧のほうが厳しい場合があります。NASA GSFC の同報告では、SEU・SET の適格性を高温・電源電圧の下限側で確認しています。これは試験条件の例で、高温ほど全ての SEU が増えるという意味ではありません。</li>
+      </ul>
+      <p class="source"><a id="cite-2" href="#source-2" aria-label="出典 2">[2]</a></p>
+      <h2 id="cross-section">発生断面積（Event Cross Section）</h2>
+      <p>照射試験で観測した事象数を入射フルエンスで割って、事象の起こりやすさを面積の次元で表す量です。部品あたりの cm²/device か、評価対象ビット数で規格化した cm²/bit かで値の意味が異なります。事象の種類、部品の動作条件、ビットなどの分母が同じか確認します。</p>
+      <p class="source"><a id="cite-3" href="#source-3" aria-label="出典 3">[3]</a></p>
+      <h2 id="saturation-cross-section">飽和断面積（Saturation Cross Section）</h2>
+      <p>断面積と LET の関係で、LET を上げても断面積がほぼ増えなくなる領域の値、またはフィット曲線の上限値です。観測した飽和域か、外挿による推定かを確認します。</p>
+      <p class="source"><a id="cite-4" href="#source-4" aria-label="出典 4">[4]</a></p>
+      <h2 id="let-threshold">LET しきい値（LET Threshold、LET<sub>th</sub>）</h2>
+      <p>LET に対する発生断面積の立ち上がりを表す指標です。JERG-2-143A には試験データへのワイブル関数のフィットと、飽和反転断面積を基準とする簡易的な求め方があります。定義と試験条件を確かめ、観測されなかった LET 範囲を、事象が絶対に起こらない範囲とはみなしません。</p>
+      <figure class="guide-diagram">
+        <img src="/let-cross-section.drawio.svg" width="420" height="426" alt="横軸はシリコン中の LET、縦軸は部品あたりの SEE 発生断面積。縦の誤差棒付きの模式点と、しきい値で立ち上がって飽和断面積に近づくフィット曲線を示します。下向き矢印は事象0件の場合の上限です。実測値は示していません。">
+        <figcaption>重イオン照射試験の模式図です。点は測定値、縦の誤差棒は事象数をポアソン分布とみなした場合の信頼区間の模式です。実測値や設計値は示していません。事象が0件だった条件では、断面積をゼロと断定せず、上限を下向き矢印で示します。この図の LET<sub>th</sub> はフィット曲線が立ち上がる位置、σ<sub>sat</sub> は曲線が近づく上限です。</figcaption>
+      </figure>
+      <p class="source"><a id="cite-5" href="#source-5" aria-label="出典 5">[5]</a></p>
+      <h2 id="see-test-plot">SEE 試験データの作図</h2>
+      <ol>
+        <li>条件ごとに観測した事象数 <var>N</var> を積算フルエンス <var>Φ</var>（cm⁻²）で割り、断面積 <var>σ</var> = <var>N</var>/<var>Φ</var>（cm²/device）を求めます。粒子種、積算した照射条件、部品の動作条件を明記します。ビットあたりなら評価したビット数でも割ります。</li>
+        <li>フルエンスを既知とした場合、事象数のポアソン信頼区間の両端を <var>Φ</var> で割り、断面積の縦の誤差棒にします。少数事象では区間が非対称です。0件は上限で示し、信頼水準と区間の計算法、フルエンスの不確かさの扱いを記載します。ESCC 25100 は95%を標準の信頼水準とし、附属書に区間の計算例を示しています。</li>
+        <li>重イオンでは素子の活性面での LET <var>L</var> を横軸にします。ビーム経路にある材料や基板でのエネルギー損失を考慮して求めます。立ち上がりと飽和を表す近似の一つが、<var>L</var> &gt; <var>L</var><sub>0</sub> では <var>σ</var>(<var>L</var>) = <var>σ</var><sub>sat</sub>{1 − exp[−((<var>L</var> − <var>L</var><sub>0</sub>)/<var>W</var>)<sup><var>s</var></sup>]}、それ以下では0とするワイブル関数です。<var>L</var><sub>0</sub> は起点、<var>W</var> は立ち上がりの幅、<var>s</var> は形状の指数、<var>σ</var><sub>sat</sub> は飽和値です。<var>s</var> &gt; 1 なら S 字形になり、0 &lt; <var>s</var> ≤ 1 なら起点の直後から増加率が下がります。JERG-2-143A §2.5.3 が示す簡易法では、飽和反転断面積の1/100になる LET をしきい値とします。これはフィットの起点とは別の定義です。</li>
+      </ol>
+      <p class="source"><a id="cite-6" href="#source-6" aria-label="出典 6">[6]</a></p>
+      <h2 id="maximum-test-let">加速器で試験できる最大 LET でも事象が0件の場合</h2>
+      <p>まず、最大試験 LET とフルエンスを添えて「確認範囲で未発生」と記録します。立ち上がりが観測されなかった範囲の上端は示せますが、有限の照射で0件だっただけでは、真の LET<sub>th</sub> がその値より大きいと確定できません。</p>
+      <p>JERG-2-143A §2.5.3 は、素子の LET<sub>th</sub> が同書の示すウランの最大 LET（119 MeV·cm²/mg）を超える場合、SEE が発生しない素子として取り扱うことができるとしています。破壊モードで断面積–LET 曲線を取得できず、所定の LET での非発生の確認までにとどまる場合、同節は、破壊が観測されなかった最大 LET で1件の破壊を仮定し、最大発生断面積から発生率を見積もる方法を示しています。これは試験で破壊を観測したという意味でも、統計的な信頼上限でもありません。 <a id="cite-7" href="#source-7" aria-label="出典 7">[7]</a></p>
+      <h2 id="proton-see-plot">陽子照射試験の断面積</h2>
+      <p>陽子でも測定点や誤差棒を同じ方法で描けます。横軸は LET ではなく、素子の活性面での陽子エネルギー（MeV）です。事象と発生の仕組みで曲線の読み方が変わります。</p>
+      <ol>
+        <li><strong>非破壊 SEE：</strong>核反応で生じた二次粒子による SEU などでは、エネルギーごとの断面積を測ります。実測値をそのまま使うほか、立ち上がりと飽和が見られれば、データに合う範囲で2パラメータの Bendel 法やワイブル関数で近似できます。</li>
+        <li><strong>破壊的 SEE：</strong>破壊に至る SEL や SEB・SEGR などは非破壊の事象と分けます。陽子で確認する場合、試験計画で定めたエネルギー（高エネルギー側を含む）・フルエンスで破壊の有無を調べます。0件の条件は上限で示し、曲線が測れたとはみなしません。</li>
+        <li><strong>低エネルギー陽子の直接電離：</strong>LET しきい値が低い素子では、陽子自身の電離で SEU が生じることがあります。低エネルギービームや減速材を使い、<a href="/guide/energy-loss/#bragg-peak">ブラッグピーク</a>近くのエネルギー付与が感応領域で起きるよう調べる試験例があります。Pellish ほかの32 nm SOI SRAM の試験（図5）では、感応領域での平均陽子エネルギーが約1 MeV で断面積が最大になり、そこからエネルギーを下げると断面積も下がりました。著者らは、感応領域まで届く陽子が減るためと説明しています。模式図の高エネルギー側では、直接電離による増加が小さくなり、核反応による寄与の水準に近づきます。ピークの位置や形は素子、上層材料、ビームのエネルギー分布に依存し、1 MeV は一般的なしきい値ではありません。</li>
+      </ol>
+      <figure class="guide-diagram">
+        <img src="/proton-cross-section.drawio.svg" width="420" height="1206" alt="陽子エネルギーに対する SEE 発生断面積の模式図。非破壊 SEE の例は高エネルギー側で飽和します。破壊が観測されない例は上限だけを示し、破壊が観測される SEB の例は、エネルギーとともに断面積が増える点を誤差棒付きで示します。直接電離の例は低エネルギー側に山があり、さらに低い側では下がり、高エネルギー側では核反応による寄与の水準に近づきます。実測値や設計値ではありません。">
+        <figcaption>陽子照射試験で得られる結果の模式例です。点は断面積、縦の誤差棒はその不確かさ、下向き矢印は事象0件の場合の上限を表します。パネル間で軸の範囲は共通ではなく、断面積の大小を比較する図ではありません。</figcaption>
+      </figure>
+      <p><strong>破壊が観測された試験例：</strong>Niskanen ほかは、ドレイン電圧を一定にした SiC パワー MOSFET の陽子照射で SEB を観測しました。複数の供試体を使い、それぞれが破壊するまでに受けたフルエンスを記録し、破壊の割合とフルエンスの関係から断面積を推定しました。同論文の図2では、陽子エネルギーが高い条件ほど断面積の推定値が大きくなっています。上の模式図はその傾向だけを示し、測定点を結ぶ曲線は引いていません。</p>
+      <p class="source"><a id="cite-8" href="#source-8" aria-label="出典 8">[8]</a></p>
+      <p class="source"><a id="cite-9" href="#source-9" aria-label="出典 9">[9]</a></p>
+    </section>
+    <p><a href="/guide/">技術解説の目次に戻る</a></p>
+    <section class="citations" aria-labelledby="sources">
+      <h2 id="sources">出典</h2>
+      <ol>
+        <li id="source-1">出典：JAXA JERG-2-143A §2.5.4、<a href="https://nepp.nasa.gov/files/19493/T031206_MT29F2G08B.pdf">NASA GSFC Heavy Ion SEE Test Report for the MT29F2G08B NAND Flash Memory</a>（Test Methods・図2）。 <a href="#cite-1" aria-label="出典 1 の引用箇所へ戻る">引用箇所へ戻る</a></li>
+        <li id="source-2">出典：JAXA JERG-2-143A §2.5.4 (2)、NASA GSFC <a href="https://ntrs.nasa.gov/citations/20160013225">Compendium of Single Event Effect Results</a>（2016年、Test Method）、Johnson ほか <a href="https://doi.org/10.1109/23.211342">Temperature dependence of single-event burnout in n-channel power MOSFETs</a>（1992年、公開抄録）、<a href="https://escies.org/specification/listpubspecs?family=1&amp;pubcode=1">ESCC 25100</a>（Issue 2、2014年、§3.2.3・§4.2.5）。追加資料は2026年12月20日確認。 <a href="#cite-2" aria-label="出典 2 の引用箇所へ戻る">引用箇所へ戻る</a></li>
+        <li id="source-3">出典：<a href="https://sma.jaxa.jp/techdoc.html">JAXA JERG-2-141（宇宙環境標準、2010年制定・NOTICE-1）</a> §9.4.4、<a href="https://sma.jaxa.jp/techdoc.html">JAXA JERG-2-143A（耐放射線設計標準、2023年A改定）</a> §2.5.3–2.5.4。 <a href="#cite-3" aria-label="出典 3 の引用箇所へ戻る">引用箇所へ戻る</a></li>
+        <li id="source-4">出典：<a href="https://sma.jaxa.jp/techdoc.html">JAXA JERG-2-141（宇宙環境標準、2010年制定・NOTICE-1）</a> §9.4.4、<a href="https://sma.jaxa.jp/techdoc.html">JAXA JERG-2-143A（耐放射線設計標準、2023年A改定）</a> §2.5.3。 <a href="#cite-4" aria-label="出典 4 の引用箇所へ戻る">引用箇所へ戻る</a></li>
+        <li id="source-5">出典：<a href="https://sma.jaxa.jp/techdoc.html">JAXA JERG-2-141（宇宙環境標準、2010年制定・NOTICE-1）</a> §9.4.4、<a href="https://sma.jaxa.jp/techdoc.html">JAXA JERG-2-143A（耐放射線設計標準、2023年A改定）</a> §2.5.3。 <a href="#cite-5" aria-label="出典 5 の引用箇所へ戻る">引用箇所へ戻る</a></li>
+        <li id="source-6">出典：<a href="https://escies.org/specification/listpubspecs?family=1&amp;pubcode=1">ESA ESCC 25100（Issue 2、2014年）</a> §4.2.7・Appendix A、<a href="https://creme.isde.vanderbilt.edu/CREME-MC/help/weibull">Vanderbilt University、CREME-MC マニュアル「Weibull」</a>、<a href="https://sma.jaxa.jp/techdoc.html">JAXA JERG-2-143A（2023年A改定）</a> §2.5.3（2026年12月20日確認）。 <a href="#cite-6" aria-label="出典 6 の引用箇所へ戻る">引用箇所へ戻る</a></li>
+        <li id="source-7"><a href="https://sma.jaxa.jp/techdoc.html">JAXA JERG-2-143A（耐放射線設計標準、2023年A改定）</a> §2.5.3。 <a href="#cite-7" aria-label="出典 7 の引用箇所へ戻る">引用箇所へ戻る</a></li>
+        <li id="source-8">破壊の観測例：Niskanen ほか、<a href="https://doi.org/10.1109/TNS.2025.3550609">Proton Energy Dependence of SiC Power MOSFET Single-Event Burnout Sensitivity</a>（IEEE Transactions on Nuclear Science、2025年）§II・§III-A、図1–2（2026年12月20日確認）。 <a href="#cite-8" aria-label="出典 8 の引用箇所へ戻る">引用箇所へ戻る</a></li>
+        <li id="source-9">出典：<a href="https://sma.jaxa.jp/techdoc.html">JAXA JERG-2-141（2010年制定・NOTICE-1）</a> §9.4.4・RD9.28、<a href="https://sma.jaxa.jp/techdoc.html">JAXA JERG-2-143A（2023年A改定）</a> §2.5.3、<a href="https://creme.isde.vanderbilt.edu/CREME-MC/help/pup-proton-induced-see-rate-calculation">CREME-MC マニュアル「PUP」</a>、<a href="https://escies.org/specification/listpubspecs?family=1&amp;pubcode=1">ESA ESCC 25100（Issue 2、2014年）</a> §3.1.3・§4.2.6–4.2.7、<a href="https://doi.org/10.1109/tns.2008.2005499">Heidel ほか（2008年）</a>、<a href="https://ntrs.nasa.gov/citations/20150000377">Pellish ほか（NASA NTRS 20150000377）</a> 図5–6（2026年12月20日確認）。 <a href="#cite-9" aria-label="出典 9 の引用箇所へ戻る">引用箇所へ戻る</a></li>
+      </ol>
+    </section>
+  </main>
+  <footer class="site-footer">
+    <div class="shell footer-inner">
+      <p class="footer-disclaimer">当サイトは現状有姿で提供し、いかなる保証も行いません。</p>
+      <nav aria-label="プロジェクト情報">
+        <a href="https://github.com/uist1idrju3i/radiation">GitHub</a>
+        <a href="https://deepwiki.com/uist1idrju3i/radiation">DeepWiki</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>
