@@ -20,7 +20,7 @@ const siteName = 'radiation.moe';
 const footerDisclaimer = '当サイトは現状有姿で提供し、いかなる保証も行いません。';
 const guideDiagrams = {
   '/guide/introduction/': ['/radiation-design-flow.drawio.svg', '/semiconductor-effects.drawio.svg', '/internal-charging.drawio.svg', '/die-coat.drawio.svg'],
-  '/guide/terms-units/': ['/particle-species.drawio.svg', '/flux-fluence.drawio.svg', '/energy-spectrum.drawio.svg', '/shielding-areal-density.drawio.svg', '/bragg-curve.drawio.svg', '/dose-depth-curve.drawio.svg', '/irbem-dose-depth.drawio.svg', '/let-cross-section.drawio.svg', '/proton-cross-section.drawio.svg'],
+  '/guide/terms-units/': ['/particle-species.drawio.svg', '/flux-fluence.drawio.svg', '/energy-spectrum.drawio.svg', '/shielding-areal-density.drawio.svg', '/bragg-curve.drawio.svg', '/dose-depth-curve.drawio.svg', '/irbem-dose-depth.drawio.svg', '/let-cross-section.drawio.svg', '/proton-cross-section.drawio.svg', '/availability-series-parallel.drawio.svg'],
   '/guide/radiation-detectors/': ['/gas-detector-regions.drawio.svg', '/beam-measurement.drawio.svg'],
 };
 const sitePages = [
@@ -389,7 +389,7 @@ try {
   const termIds = await terms.evaluateAll((headings) => headings.map((heading) => `#${heading.id}`));
   assert(termIds.length > 0 && new Set(termIds).size === termIds.length && termTargets.join(',') === termIds.join(','),
     'glossary index did not link to every term');
-  for (const [name, id] of [['飛程', 'range'], ['ブラッグピーク', 'bragg-peak'], ['線量–深さ曲線', 'dose-depth-curve']]) {
+  for (const [name, id] of [['飛程', 'range'], ['ブラッグピーク', 'bragg-peak'], ['放射化', 'activation'], ['線量–深さ曲線', 'dose-depth-curve'], ['可用性', 'availability']]) {
     await termsIndex.getByRole('link', { name, exact: true }).click();
     assert(await page.locator(`#${id}:target`).count() === 1, `glossary index did not reach ${id}`);
   }
