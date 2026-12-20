@@ -332,6 +332,18 @@ try {
   assert(sources.length === new Set(sources).size, 'reference materials repeat an external destination');
   await page.getByRole('link', { name: '技術解説の目次に戻る', exact: true }).click();
   assert(page.url() === `${base}/guide/`, 'reference materials did not lead back to the guide');
+  const guideSections = page.locator('main > section');
+  const chapterTargets = await page.getByRole('navigation', { name: '章の一覧' }).getByRole('link').evaluateAll((links) =>
+    links.map((link) => link.getAttribute('href')));
+  assert(chapterTargets.length === 8 && chapterTargets.join(',') ===
+    (await guideSections.evaluateAll((sections) => sections.map((section) => `#${section.id}`))).join(','),
+    'guide chapter navigation does not match its sections');
+  const guideEntries = guideSections.locator('dl > div');
+  const plannedEntries = guideEntries.filter({ hasText: '準備中' });
+  assert(await plannedEntries.count() === 27 && await plannedEntries.locator('dt a').count() === 0,
+    'unpublished guide topics must be marked and must not link to an article');
+  assert(await guideEntries.locator('dd .source').count() === await guideEntries.count(),
+    'guide topics are missing source information');
   await page.getByRole('link', { name: '参考資料', exact: true }).click();
   assert(page.url() === `${base}/guide/references/`, 'guide did not lead to reference materials');
   await page.getByRole('link', { name: '技術解説の目次に戻る', exact: true }).click();
