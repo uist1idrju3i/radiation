@@ -19,6 +19,10 @@ const obsoleteCacheName = `${cachePrefix}obsolete-e2e`;
 const siteName = 'radiation.moe';
 const footerDisclaimer = '当サイトは現状有姿で提供し、いかなる保証も行いません。';
 const guideDiagrams = {
+  '/guide/radiation-belts/': ['/spectra-belt.drawio.svg'],
+  '/guide/solar-energetic-particles/': ['/spectra-sep-let.drawio.svg'],
+  '/guide/galactic-cosmic-rays/': ['/spectra-gcr-let.drawio.svg'],
+  '/guide/orbit-environments/': ['/spectra-shield-iss.drawio.svg', '/spectra-shield-sso-800.drawio.svg', '/spectra-shield-geo.drawio.svg', '/spectra-shield-outside.drawio.svg'],
   '/guide/introduction/': ['/radiation-design-flow.drawio.svg', '/semiconductor-effects.drawio.svg', '/internal-charging.drawio.svg', '/die-coat.drawio.svg'],
   '/guide/terms-units/': ['/particle-species.drawio.svg', '/flux-fluence.drawio.svg', '/energy-spectrum.drawio.svg'],
   '/guide/energy-loss/': ['/bragg-curve.drawio.svg', '/particle-range.drawio.svg'],
@@ -36,6 +40,10 @@ const sitePages = [
   { route: '/guide/radiation-detectors/', heading: '放射線の検出とビーム計測', title: '放射線の検出とビーム計測 | 技術解説' },
   { route: '/guide/references/', heading: '参考資料', title: '参考資料 | 技術解説' },
   ...[
+    ['radiation-belts', '放射線帯と南大西洋異常'],
+    ['solar-energetic-particles', '太陽高エネルギー粒子'],
+    ['galactic-cosmic-rays', '銀河宇宙線'],
+    ['orbit-environments', '軌道ごとの放射線環境'],
     ['energy-loss', '粒子が物質に与えるエネルギー'],
     ['shielding-dose', '遮蔽と線量の見積もり'],
     ['tid-testing', 'TID 試験'],
@@ -334,7 +342,9 @@ try {
         const source = `source-${n}`;
         const citations = Array.from(document.querySelectorAll(`a[href="#${source}"]`), (link) => link.id);
         const returns = Array.from(item.querySelectorAll('a[href^="#cite-"]'), (link) => link.hash.slice(1));
-        return item.id === source && citations.includes(`cite-${n}`) &&
+        const allSuffixed = citations.length > 1 && citations.every((id, j) =>
+          id === `cite-${n}${String.fromCharCode(97 + j)}` && returns[j] === id);
+        return item.id === source && (citations.includes(`cite-${n}`) || allSuffixed) &&
           citations.length === returns.length && new Set(citations).size === citations.length &&
           new Set(returns).size === returns.length && citations.every((id) => id && returns.includes(id));
       }));
@@ -381,11 +391,11 @@ try {
     'guide chapter navigation does not match its sections');
   const guideEntries = guideSections.locator('dl > div');
   const plannedEntries = guideEntries.filter({ hasText: '準備中' });
-  assert(await plannedEntries.count() === 20 && await plannedEntries.locator('dt a').count() === 0,
+  assert(await plannedEntries.count() === 16 && await plannedEntries.locator('dt a').count() === 0,
     'unpublished guide topics must be marked and must not link to an article');
   assert(await guideEntries.locator('dd .source a[href^="#source-"]').count() === await guideEntries.count(),
     'guide topics are missing source information');
-  for (const { route, heading } of sitePages.slice(-6)) {
+  for (const { route, heading } of sitePages.slice(6)) {
     assert(await guideEntries.getByRole('link', { name: heading, exact: true }).getAttribute('href') === route,
       `guide is missing a link to ${route}`);
   }

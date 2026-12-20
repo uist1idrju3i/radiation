@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>銀河宇宙線 | 技術解説 | radiation.moe</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">本文へ移動</a>
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a class="brand" href="/">radiation.moe</a>
+      <nav aria-label="サイト内">
+        <a href="/guide/" aria-current="location">技術解説</a>
+        <a href="/tools/">ツール</a>
+      </nav>
+    </div>
+  </header>
+  <main id="main" class="shell prose" tabindex="-1">
+    <h1>銀河宇宙線</h1>
+    <p class="intro">銀河宇宙線（Galactic Cosmic Rays、GCR）の重イオンは、粒子数が少なくてもシリコン（Si）へ大きなエネルギーを付与することがあります。ここでは太陽活動と地磁気の影響を分けて比べます。</p>
+    <section>
+      <h2>どの粒子がどの軌道に届くか</h2>
+      <p>ISO 15390:2004<a id="cite-1a" href="#source-1" aria-label="出典 1a">[1a]</a> の公開表1にある H〜Ni（原子番号 Z=1〜28）の入射スペクトルを用いました。太陽活動が強い時期には、太陽風と太陽圏磁場による変調で、とくに低エネルギーの GCR が減ります。地球軌道では、さらに地磁気によって、運動量を電荷で割った磁気硬度の低い粒子が入射しにくくなります。図は各軌道の天頂を向く平板の片面を横切るフラックスで、4π方向の合計ではありません。</p>
+      <figure class="guide-diagram">
+        <img src="/spectra-gcr-let.drawio.svg" width="420" height="1081" alt="太陽活動の極大期と極小期について、4軌道のシリコン中 LET 積分フラックスを比較。下段は磁気圏外での6元素群の寄与。破線は Fe の参照値 29.4。">
+        <figcaption>横軸の LET 以上の一次イオンを合計した計算例。極大は2000年7月29日〜8月24日、極小は2009年1月1〜27日に対応する代表時刻です<a id="cite-2a" href="#source-2" aria-label="出典 2a">[2a]</a>。機体の Al を加えた比較は「軌道ごとの放射線環境」に掲載しています。</figcaption>
+      </figure>
+      <p>下段の元素群別の曲線も同じく、横軸の LET 以上の積分フラックスです。磁気圏外で LET しきい値を 0.01、0.1、1 MeV·cm²/mg に変えると、積分フラックスの最大成分はそれぞれ He（約62〜65%）、O（約44〜46%）、Fe（約59〜65%）になります。この割合はしきい値以上の累積値に対する比で、狭い LET 区間の組成ではありません<a id="cite-3a" href="#source-3" aria-label="出典 3a">[3a]</a>。</p>
+    </section>
+    <section>
+      <h2>鉄の肩と低エネルギーの計算範囲</h2>
+      <p>積分曲線では、しきい値が Si 中での Fe の停止ピークを超えると Fe の寄与がなくなります。鉄族付近に元素合成のピークがあることは核子当たりの結合エネルギーと関係しますが、GCR の組成は加速や伝播にも左右されます。SuperTIGER の実測（表1）<a id="cite-4" href="#source-4" aria-label="出典 4">[4]</a>では、大気上端換算で Ni は Fe の約5.3%、Zn は約0.062%でした。これは元素の個数比で、LET フラックス比ではありません。Co と Ni は図に含みますが、Cu 以上（Z≥29）は計算範囲外です。</p>
+      <p>図中の <strong>29.4 MeV·cm²/mg</strong> は Brookhaven NSRL の ⁵⁶Fe の参照値<a id="cite-5" href="#source-5" aria-label="出典 5">[5]</a>です。ISO の公開プレビュー §1<a id="cite-1b" href="#source-1" aria-label="出典 1b">[1b]</a> の適用範囲は 10¹〜10⁵ MeV、§4.3.1〜4.3.2 の核のスペクトルは核子当たりのエネルギーで定義されています。この計算は 10〜100,000 MeV/核子を入射範囲としたため、遮蔽なしでは約1.5 MeV/核子の Fe 停止ピークに達する低速粒子を含みません。磁気圏外の Fe で LET ≥10 MeV·cm²/mg のうち、入射 10〜20 MeV/核子の寄与は極大期51.3%、極小期52.9%です。これは計算範囲内で下端付近が占める割合で、10 MeV/核子未満の寄与を推定した値ではありません。曲線の終端は実環境でのゼロや LET の上限を示しません<a id="cite-3b" href="#source-3" aria-label="出典 3b">[3b]</a>。</p>
+    </section>
+    <section>
+      <h2>黒点数の扱いと観測との差</h2>
+      <p>図の入力は SILSO 原典（V2.0）の月平均を NOAA SWPC 経由で取得<a id="cite-6" href="#source-6" aria-label="出典 6">[6]</a>（2026年12月20日 UTC）し、旧尺度へ0.6倍した値です。Clette・Lefèvre（2016）<a id="cite-7" href="#source-7" aria-label="出典 7">[7]</a>が説明するように、尺度を合わせても再較正前の V1.0 には戻りません。計算上の仮定は、要求時刻を中心とする12か月窓、月間の線形補間、規格式 (6) の処理で要求時刻側の周期を使うことの三つです。比較した O・Fe のエネルギー点でこれらを一つずつ変えたときの最大変化は、それぞれ1.63%、0.88%、1.00%でした<a id="cite-3c" href="#source-3" aria-label="出典 3c">[3c]</a>。</p>
+      <p>検証専用の NOAA NCEI 旧系列<a id="cite-8" href="#source-8" aria-label="出典 8">[8]</a>に入力だけを替えると、入射微分フラックスは 10、100、1,000、10,000 MeV/核子で、極大期にそれぞれ約21〜25%、15〜20%、7〜11%、1〜3%減少しました。極小期の差の絶対値は同じ順に0.109%、0.083%、0.035%、0.007%以下です。いずれも H〜Ni の元素ごとの比較で、観測との差ではありません。旧系列での O・Fe は両時期とも Mrigakshi ら（2012）の CREME2009、図2<a id="cite-2b" href="#source-2" aria-label="出典 2b">[2b]</a> に対し、各7点が ±15% 以内でした。</p>
+      <p>作図用入力での微分フラックスは、ACE/CRIS Level 2<a id="cite-9" href="#source-9" aria-label="出典 9">[9]</a>の同期間・同エネルギービンの実測に対し、極大期で O が +90.6〜+110.1%、Fe が +70.4〜+124.1%、極小期で O が −32.3〜−25.6%、Fe が −21.8〜−14.1%でした。この差を曲線の調整や全元素の誤差上限には使っていません。入力と検算の詳細は計算の検証記録<a id="cite-3d" href="#source-3" aria-label="出典 3d">[3d]</a>を参照してください。</p>
+    </section>
+    <p><a href="/guide/">技術解説の目次に戻る</a></p>
+    <section class="citations" aria-labelledby="sources">
+      <h2 id="sources">出典</h2>
+      <ol>
+        <li id="source-1"><a href="https://www.iso.org/standard/37095.html">ISO 15390:2004 §1、§3、§4.3.1–4.3.2、表1</a>。 <a href="#cite-1a" aria-label="出典 1a の引用箇所へ戻る">引用箇所 aへ戻る</a> <a href="#cite-1b" aria-label="出典 1b の引用箇所へ戻る">引用箇所 bへ戻る</a></li>
+        <li id="source-2"><a href="https://doi.org/10.1029/2012JA017611">Mrigakshi ら（2012）表2、CREME2009 の図2</a>。 <a href="#cite-2a" aria-label="出典 2a の引用箇所へ戻る">引用箇所 aへ戻る</a> <a href="#cite-2b" aria-label="出典 2b の引用箇所へ戻る">引用箇所 bへ戻る</a></li>
+        <li id="source-3"><a href="https://github.com/uist1idrju3i/radiation/blob/main/analysis/model-plots/README-spectra-validation.md">スペクトルの検証記録：元素別 LET、入射範囲、入力感度</a>。 <a href="#cite-3a" aria-label="出典 3a の引用箇所へ戻る">引用箇所 aへ戻る</a> <a href="#cite-3b" aria-label="出典 3b の引用箇所へ戻る">引用箇所 bへ戻る</a> <a href="#cite-3c" aria-label="出典 3c の引用箇所へ戻る">引用箇所 cへ戻る</a> <a href="#cite-3d" aria-label="出典 3d の引用箇所へ戻る">引用箇所 dへ戻る</a></li>
+        <li id="source-4"><a href="https://doi.org/10.3847/0004-637X/831/2/148">SuperTIGER の元素組成観測、表1</a>。 <a href="#cite-4" aria-label="出典 4 の引用箇所へ戻る">引用箇所へ戻る</a></li>
+        <li id="source-5"><a href="https://wpw.bnl.gov/nsrl/beam/ion-species-and-energies/">Brookhaven NSRL のイオン種・エネルギー表、⁵⁶Fe</a>。 <a href="#cite-5" aria-label="出典 5 の引用箇所へ戻る">引用箇所へ戻る</a></li>
+        <li id="source-6"><a href="https://services.swpc.noaa.gov/json/solar-cycle/observed-solar-cycle-indices.json">SILSO 原典（V2.0）を NOAA SWPC 経由で取得（2026年12月20日 UTC）</a>。 <a href="#cite-6" aria-label="出典 6 の引用箇所へ戻る">引用箇所へ戻る</a></li>
+        <li id="source-7"><a href="https://doi.org/10.1007/s11207-016-1014-y">Clette・Lefèvre（2016）§2.1、V2.0 の尺度</a>。 <a href="#cite-7" aria-label="出典 7 の引用箇所へ戻る">引用箇所へ戻る</a></li>
+        <li id="source-8"><a href="https://www.ncei.noaa.gov/products/space-weather/legacy-data/solar-photosphere">NOAA NCEI の旧月平均黒点数系列（2026年12月20日取得）</a>。 <a href="#cite-8" aria-label="出典 8 の引用箇所へ戻る">引用箇所へ戻る</a></li>
+        <li id="source-9"><a href="https://izw1.caltech.edu/ACE/ASC/level2/lvl2DATA_CRIS.html">ACE/CRIS Level 2 日次データ（2026年12月20日取得）</a>。 <a href="#cite-9" aria-label="出典 9 の引用箇所へ戻る">引用箇所へ戻る</a></li>
+      </ol>
+    </section>
+  </main>
+  <footer class="site-footer">
+    <div class="shell footer-inner">
+      <p class="footer-disclaimer">当サイトは現状有姿で提供し、いかなる保証も行いません。</p>
+      <nav aria-label="プロジェクト情報">
+        <a href="https://github.com/uist1idrju3i/radiation">GitHub</a>
+        <a href="https://deepwiki.com/uist1idrju3i/radiation">DeepWiki</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>
