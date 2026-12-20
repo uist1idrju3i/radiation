@@ -294,6 +294,12 @@ try {
   await page.goto(`${base}/guide/references/`, { waitUntil: 'load' });
   assert(await globalNav.locator('[aria-current="location"][href="/guide/"]').count() === 1, 'reference materials did not show the parent section');
   assert(await page.getByRole('heading', { name: '何を根拠にするか', exact: true }).count() === 0, 'reference materials still show editorial guidance');
+  const reportsHeading = '試験報告・会議録';
+  assert(await page.getByRole('link', { name: reportsHeading, exact: true }).getAttribute('href') === '#reports'
+    && await page.locator('#reports').getByRole('heading', { name: reportsHeading, exact: true }).count() === 1,
+    'reference materials contents do not match the reports section');
+  assert(await page.getByRole('heading', { name: '照射施設', exact: true }).count() === 0,
+    'reference materials still show the irradiation facility section');
   const referenceLists = page.locator('main dl.reference-list');
   assert(await referenceLists.count() > 0 && await page.locator('main time[datetime]').count() === 1,
     'reference materials are missing the entries or shared review date offline');
