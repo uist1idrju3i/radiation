@@ -351,6 +351,23 @@ try {
   assert(page.url() === `${base}/guide/introduction/` && await hasHeading('宇宙放射線の影響を知る') === 1,
     'guide table of contents did not lead to the introduction offline');
   assert(await globalNav.locator('[aria-current="location"][href="/guide/"]').count() === 1, 'introduction did not show the parent section');
+  const introductionHeadings = await page.getByRole('heading', { level: 2 }).allTextContents();
+  assert(introductionHeadings.join('|') === [
+    '宇宙で放射線が問題になる理由', '放射線はどこから来るか', '半導体に何が起こるか',
+    '環境から判断までの流れ', '見落としやすい点', '読み進め方', '参考資料',
+  ].join('|'), 'introduction sections did not match the reading order');
+  const effectsTable = page.getByRole('table', { name: '半導体で起こる放射線影響の比較' });
+  assert((await effectsTable.getByRole('columnheader').allTextContents()).join(',') === '比較項目,TID 効果,変位損傷,SEE',
+    'introduction comparison table did not distinguish the three radiation effects');
+  const readingSection = page.locator('section').filter({ has: page.getByRole('heading', { name: '読み進め方', exact: true }) });
+  const readingLinks = await readingSection.getByRole('link').evaluateAll((links) => links.map((link) => link.getAttribute('href')));
+  assert([...new Set(readingLinks)].sort().join(',') ===
+    ['/guide/#assessment', '/guide/#effects', '/guide/#environment', '/guide/#mitigation', '/guide/#testing'].join(','),
+    'introduction did not route readers to the expected guide chapters');
+  await readingSection.getByRole('link', { name: '宇宙放射線環境', exact: true }).click();
+  assert(page.url() === `${base}/guide/#environment` && await page.locator('#environment:target').count() === 1,
+    'introduction did not reach the environment chapter offline');
+  await page.goBack({ waitUntil: 'load' });
   await page.getByRole('link', { name: '技術解説の目次に戻る', exact: true }).click();
   assert(page.url() === `${base}/guide/`, 'introduction did not lead back to the guide table of contents');
 

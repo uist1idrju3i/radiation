@@ -41,7 +41,7 @@
           "content": "根拠は README.md、AGENTS.md、docs/index.html、docs/app.js、docs/sw.js、docs/_headers、SECURITY.md です。DeepWiki badge と OpenSSF Scorecard badge も README.md にあります。"
         },
         {
-          "content": "このサイトは宇宙空間の放射線が半導体に与える影響を扱います。技術解説の書き方、図解、出典について AGENTS.md が定めている方針は、現在の公開状態と分けて説明してください。技術解説の目次は docs/guide/index.html を参照し、章の構成と、公開済みの導入・参考資料と準備中の項目の違いを説明してください。参照資料の選び方は AGENTS.md、導入は docs/guide/introduction/index.html、参考資料は docs/guide/references/index.html、ツールの公開状況は docs/tools/index.html を確認してください。"
+          "content": "このサイトは宇宙空間の放射線が半導体に与える影響を扱います。技術解説の書き方、図解、出典について AGENTS.md が定めている方針は、現在の公開状態と分けて説明してください。技術解説の目次は docs/guide/index.html を参照し、公開済みの導入・参考資料と準備中の項目を区別してください。導入は docs/guide/introduction/index.html を参照し、放射線の発生源、半導体に起こる現象の比較、環境の見積もりから設計判断までの流れ、目的別の読み進め方を説明してください。参照資料の選び方は AGENTS.md、参考資料は docs/guide/references/index.html、ツールの公開状況は docs/tools/index.html を確認してください。"
         },
         {
           "content": "Cloudflare Pages で公開する静的サイトであり、ビルド工程なしで docs/ をそのまま配信することを最初に示してください。本番 URL は https://radiation.moe/、Cloudflare Pages の本番ドメインは https://radiation-moe.pages.dev/ です。"
