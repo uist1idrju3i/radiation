@@ -21,25 +21,151 @@
   </header>
   <main id="main" class="shell prose" tabindex="-1">
     <h1>宇宙放射線の影響を知る</h1>
-    <p class="intro">宇宙空間を飛び交う粒子、半導体に起きる変化、設計と試験での確かめ方の順に見ていきます。</p>
+    <p class="intro">宇宙機の回路や部品を設計する技術者、小型衛星などで民生部品を検討する方、半導体の基礎を学んだ学生に向けた導入です。宇宙放射線の専門知識は前提にしません。</p>
+    <ul>
+      <li>どんな粒子が機器に届くか</li>
+      <li>半導体にどんな変化が起こるか</li>
+      <li>部品の採用や対策を決めるまでに何を確かめるか</li>
+    </ul>
     <section>
-      <h2>1. どんな粒子が届くか</h2>
-      <p>地球の磁場に捕捉された粒子、太陽からの高エネルギー粒子、銀河宇宙線が、宇宙空間の放射線環境をつくります。通る軌道や運用期間によって受ける放射線は異なり、機器に届く粒子は遮蔽の影響も受けます。</p>
-      <p class="source">出典：<a href="https://sma.jaxa.jp/TechDoc/Docs/JAXA-JERG-2-141_N1.pdf">JAXA JERG-2-141 宇宙環境標準</a>、第9章（2026年12月20日確認）。</p>
+      <h2>宇宙で放射線が問題になる理由</h2>
+      <p>地磁気は一部の荷電粒子を遮る一方で、電子や陽子を捕捉して放射線帯をつくります。機体を通り抜けて電子部品に達する粒子もあります。JAXA の宇宙環境標準は、軌道を選ぶ予備設計の段階から、宇宙放射線の環境とその影響を考慮するよう求めています。</p>
+      <p class="source">出典：<a href="https://sma.jaxa.jp/TechDoc/Docs/JAXA-JERG-2-141_N1.pdf">JAXA JERG-2-141 宇宙環境標準（2010年制定、NOTICE-1）</a> §9.1.1–9.1.3。</p>
     </section>
     <section>
-      <h2>2. 半導体にどんな影響があるか</h2>
+      <h2>放射線はどこから来るか</h2>
+      <dl class="reference-list">
+        <div>
+          <dt>捕捉放射線帯（Trapped Radiation Belts）</dt>
+          <dd>
+            <p>地磁気に捕捉された電子や陽子が分布する領域です。南大西洋付近では放射線帯の内帯が低い軌道にもかかります。</p>
+            <p class="source">出典：<a href="https://sma.jaxa.jp/TechDoc/Docs/JAXA-JERG-2-141_N1.pdf">JAXA JERG-2-141 宇宙環境標準（2010年制定、NOTICE-1）</a> §9.1.2.1・§9.3.1。</p>
+          </dd>
+        </div>
+        <div>
+          <dt>太陽高エネルギー粒子（Solar Energetic Particles、SEP）</dt>
+          <dd>
+            <p>太陽活動に伴って放出され、地球近傍や惑星間空間に届く粒子です。現象が起きたときの強さと、運用期間を通して受ける量を分けて考えます。</p>
+            <p class="source">出典：<a href="https://sma.jaxa.jp/TechDoc/Docs/JAXA-JERG-2-141_N1.pdf">JAXA JERG-2-141 宇宙環境標準（2010年制定、NOTICE-1）</a> §9.1.2.2・§9.3.2。</p>
+          </dd>
+        </div>
+        <div>
+          <dt>銀河宇宙線（Galactic Cosmic Rays、GCR）</dt>
+          <dd>
+            <p>太陽系の外から継続して届く粒子で、陽子や重イオンなどを含みます。強度は太陽活動に応じて変わります。</p>
+            <p class="source">出典：<a href="https://sma.jaxa.jp/TechDoc/Docs/JAXA-JERG-2-141_N1.pdf">JAXA JERG-2-141 宇宙環境標準（2010年制定、NOTICE-1）</a> §9.1.2.3・§9.3.3.1。</p>
+          </dd>
+        </div>
+        <div>
+          <dt>二次放射線（Secondary Radiation）</dt>
+          <dd>
+            <p>入射した粒子が機体の材料などと相互作用して生じる放射線です。たとえば、電子が材料中で減速すると制動放射が生じます。</p>
+            <p class="source">出典：<a href="https://sma.jaxa.jp/TechDoc/Docs/JAXA-JERG-2-141_N1.pdf">JAXA JERG-2-141 宇宙環境標準（2010年制定、NOTICE-1）</a> §9.1.2.5・§9.3.5。</p>
+          </dd>
+        </div>
+      </dl>
+      <p>どの粒子が問題になるかは軌道で異なり、受ける量は運用期間や太陽活動にも左右されます。</p>
+      <p class="source">出典：<a href="https://sma.jaxa.jp/TechDoc/Docs/JAXA-JERG-2-141_N1.pdf">JAXA JERG-2-141 宇宙環境標準（2010年制定、NOTICE-1）</a> §9.3.2–9.3.3・§9.5。</p>
+    </section>
+    <section>
+      <h2>半導体に何が起こるか</h2>
+      <p>トータルドーズ効果（Total Ionizing Dose Effects、TID 効果）と変位損傷（Displacement Damage）は、照射の影響が積み重なる現象です。シングルイベント効果（Single Event Effects、SEE）は単一の粒子の入射で生じ、記憶データの反転から素子の破損まで起こり得ます。</p>
+      <p class="source">出典：<a href="https://sma.jaxa.jp/TechDoc/Docs/JAXA-JERG-2-143A.pdf">JAXA JERG-2-143A 耐宇宙環境設計標準（耐放射線設計標準、2023年A改定）</a> §2.1.1・§2.5.1・§2.6.1。</p>
+      <p>吸収線量（Absorbed Dose）は放射線が物質に与えた単位質量あたりのエネルギー、フルエンス（Fluence）は単位面積あたりの粒子数です。線エネルギー付与（Linear Energy Transfer、LET）は荷電粒子が単位長さあたりに失うエネルギーで、物質の密度で規格化することもあります。非イオン化エネルギー損失（Non-Ionizing Energy Loss、NIEL）は電離以外の相互作用に伴うエネルギー損失の尺度です。発生断面積（Cross Section）は、照射に対する事象の起こりやすさを表します。</p>
+      <p class="source">出典：<a href="https://sma.jaxa.jp/TechDoc/Docs/JAXA-JERG-2-143A.pdf">JAXA JERG-2-143A 耐宇宙環境設計標準（耐放射線設計標準、2023年A改定）</a> §1.4.1・§2.5.3・§2.6.2、<a href="https://sma.jaxa.jp/TechDoc/Docs/JAXA-JERG-2-141_N1.pdf">JAXA JERG-2-141 宇宙環境標準（2010年制定、NOTICE-1）</a> §3.1.14・§9.4.4。</p>
+      <table class="effects-table">
+        <caption>半導体で起こる放射線影響の比較</caption>
+        <thead>
+          <tr>
+            <th scope="col">比較項目</th>
+            <th scope="col">TID 効果</th>
+            <th scope="col">変位損傷</th>
+            <th scope="col">SEE</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">原因</th>
+            <td>電離の影響が蓄積する</td>
+            <td>結晶の原子が位置を外れ、欠陥が残る</td>
+            <td>粒子が素子の敏感な領域にエネルギーを与える</td>
+          </tr>
+          <tr>
+            <th scope="row">変わる特性や状態</th>
+            <td>漏れ電流、信号の遅延</td>
+            <td>暗電流、電荷の転送効率</td>
+            <td>記憶データ、素子の動作状態</td>
+          </tr>
+          <tr>
+            <th scope="row">部品の例</th>
+            <td>リニア・バイポーラ素子、CMOS 回路</td>
+            <td>撮像素子、フォトトランジスタ</td>
+            <td>半導体メモリ、パワー MOSFET</td>
+          </tr>
+          <tr>
+            <th scope="row">評価に使う量</th>
+            <td>累積吸収線量</td>
+            <td>粒子のフルエンスと NIEL</td>
+            <td>重イオンの LET や陽子のエネルギーの分布、発生断面積</td>
+          </tr>
+        </tbody>
+      </table>
+      <p class="source">出典：<a href="https://sma.jaxa.jp/TechDoc/Docs/JAXA-JERG-2-143A.pdf">JAXA JERG-2-143A 耐宇宙環境設計標準（耐放射線設計標準、2023年A改定）</a> §2.1.1・§2.3.3・§2.5.1–2.5.3・§2.6、<a href="https://sma.jaxa.jp/TechDoc/Docs/JAXA-JERG-2-141_N1.pdf">JAXA JERG-2-141 宇宙環境標準（2010年制定、NOTICE-1）</a> 表9-1。</p>
+    </section>
+    <section>
+      <h2>環境から判断までの流れ</h2>
+      <ol>
+        <li><strong>環境を見積もる。</strong> 軌道と運用期間をもとに、太陽活動も考慮して、届く粒子の種類や量を見積もります。</li>
+        <li><strong>遮蔽を分けて考える。</strong> 地磁気が粒子の到来を制限することと、機体の材料が粒子を減速させたり二次放射線を生じさせたりすることを区別します。</li>
+        <li><strong>部品の位置で評価する。</strong> 筐体や周囲の構造を考慮し、対象となる現象に必要な線量や粒子の分布を求めます。</li>
+        <li><strong>部品の応答を確かめる。</strong> 照射試験のデータが対象部品と使用条件に合うかを確認し、必要なデータがなければ試験します。</li>
+        <li><strong>余裕を見込んで判定する。</strong> 環境や部品の耐性を見積もる際の不確かさを考慮し、ミッション要求を満たすかを確かめます。</li>
+        <li><strong>要求を満たさなければ対策する。</strong> 部品変更、回路での対策、遮蔽の見直しなどを検討し、対策後の条件で評価し直します。</li>
+      </ol>
+      <p class="source">出典：<a href="https://sma.jaxa.jp/TechDoc/Docs/JAXA-JERG-2-141_N1.pdf">JAXA JERG-2-141 宇宙環境標準（2010年制定、NOTICE-1）</a> §9.2・§9.3.4–9.3.5・§9.6、<a href="https://sma.jaxa.jp/TechDoc/Docs/JAXA-JERG-2-143A.pdf">JAXA JERG-2-143A 耐宇宙環境設計標準（耐放射線設計標準、2023年A改定）</a> §2.1・§2.3.5・§2.5.2。</p>
+    </section>
+    <section>
+      <h2>見落としやすい点</h2>
+      <dl class="reference-list">
+        <div>
+          <dt>遮蔽を厚くするだけで SEE が減るとは限らない</dt>
+          <dd>
+            <p>高エネルギー粒子による SEE の発生率低下を、遮蔽を厚くすることだけに期待せず、部品や回路での対策も検討します。</p>
+            <p class="source">出典：<a href="https://sma.jaxa.jp/TechDoc/Docs/JAXA-JERG-2-143A.pdf">JAXA JERG-2-143A 耐宇宙環境設計標準（耐放射線設計標準、2023年A改定）</a> §2.5.5。</p>
+          </dd>
+        </div>
+        <div>
+          <dt>同じ型番でも製造ロットを確かめる</dt>
+          <dd>
+            <p>製造ロットによって放射線耐性が異なる場合があります。試験報告では型番だけでなく製造ロットや照射中の動作条件を確認します。</p>
+            <p class="source">出典：<a href="https://sma.jaxa.jp/TechDoc/Docs/JAXA-JERG-2-143A.pdf">JAXA JERG-2-143A 耐宇宙環境設計標準（耐放射線設計標準、2023年A改定）</a> §2.3.3・§2.3.5。</p>
+          </dd>
+        </div>
+        <div>
+          <dt>線量率によって劣化が異なる場合がある</dt>
+          <dd>
+            <p>線量率（Dose Rate）は単位時間あたりの線量です。一部のリニア・バイポーラ素子では、線量率が低い方が劣化が大きいことが地上照射試験で示されています。これは低線量率増速劣化（Enhanced Low Dose Rate Sensitivity、ELDRS）と呼ばれます。</p>
+            <p class="source">出典：<a href="https://sma.jaxa.jp/TechDoc/Docs/JAXA-JERG-2-143A.pdf">JAXA JERG-2-143A 耐宇宙環境設計標準（耐放射線設計標準、2023年A改定）</a> §1.4.1・§2.3.3。</p>
+          </dd>
+        </div>
+        <div>
+          <dt>モデルの計算値と試験の実測値を区別する</dt>
+          <dd>
+            <p>軌道上で部品が受けると予測した線量と、照射試験で測った部品の応答は別の情報です。試験条件を確認したうえで、両方を使って要求を満たすかを判断します。</p>
+            <p class="source">出典：<a href="https://sma.jaxa.jp/TechDoc/Docs/JAXA-JERG-2-143A.pdf">JAXA JERG-2-143A 耐宇宙環境設計標準（耐放射線設計標準、2023年A改定）</a> §2.1.1・§2.3.5。</p>
+          </dd>
+        </div>
+      </dl>
+    </section>
+    <section>
+      <h2>読み進め方</h2>
+      <p>知りたいことに合わせて、目次の章を選んでください。個別の記事がまだない項目は「準備中」と表示しています。</p>
       <ul>
-        <li>全電離線量（Total Ionizing Dose、TID）：電離による影響が積み重なり、部品の電気特性が変わることがあります。</li>
-        <li>変位損傷（Displacement Damage）：粒子との相互作用で結晶の原子が元の位置から外れ、素子の特性が変わることがあります。</li>
-        <li>シングルイベント効果（Single Event Effects、SEE）：一つの粒子による事象です。記憶した値が反転することもあれば、部品が壊れることもあります。</li>
+        <li>軌道ごとの環境を知りたい：<a href="/guide/#environment">宇宙放射線環境</a></li>
+        <li>部品選定で何を確かめるか知りたい：<a href="/guide/#effects">半導体と材料で起こる現象</a>、<a href="/guide/#testing">照射試験と結果の読み方</a>、<a href="/guide/#mitigation">設計と運用での対策</a></li>
+        <li>手元の試験報告を読みたい：<a href="/guide/#testing">照射試験と結果の読み方</a></li>
+        <li>発生率や劣化を見積もりたい：<a href="/guide/#assessment">評価と予測</a></li>
       </ul>
-      <p class="source">出典：<a href="https://ntrs.nasa.gov/citations/20220002512">NASA NEPP, Radiation Effects Testing Primer</a>（2022年、2026年12月20日確認）。</p>
-    </section>
-    <section>
-      <h2>3. 設計と試験で何を確かめるか</h2>
-      <p>軌道と遮蔽をもとに部品が受ける放射線を見積もり、対象の部品でどの影響を評価すべきかを決めます。照射試験の報告を読むときは、型番だけでなく動作状態や照射条件も照合します。モデルから得た見積もりと、照射試験で測った部品の応答は区別します。</p>
-      <p class="source">出典：<a href="https://sma.jaxa.jp/TechDoc/Docs/JAXA-JERG-2-143A.pdf">JAXA JERG-2-143A 耐宇宙環境設計標準（耐放射線設計標準）</a>、2.2–2.5節（2026年12月20日確認）。</p>
     </section>
     <section>
       <h2>参考資料</h2>

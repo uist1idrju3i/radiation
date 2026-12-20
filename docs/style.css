@@ -207,6 +207,30 @@ li + li {
   margin-block-start: 2.25rem;
 }
 
+.effects-table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+.effects-table caption {
+  text-align: start;
+  font-weight: 700;
+  margin-block: 0.75rem 0.5rem;
+}
+
+.effects-table th, .effects-table td {
+  padding: clamp(0.25rem, 1vw, 0.65rem);
+  border: 1px solid var(--line);
+  text-align: start;
+  vertical-align: top;
+}
+
+.effects-table th {
+  background: var(--surface);
+}
+
 .source, .caption {
   color: var(--muted);
 }
