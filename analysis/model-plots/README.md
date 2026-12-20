@@ -42,7 +42,7 @@ cmake -S geant4-v11.5.0 -B g4-build-11.5.0 -G Ninja -DCMAKE_BUILD_TYPE=Release \
   -DCMAKE_INSTALL_PREFIX="$PWD/g4-install-11.5.0"
 ninja -C g4-build-11.5.0 -j2
 cmake --install g4-build-11.5.0
-find g4-build-11.5.0 -type f -name '*.tar.gz' -print0 | xargs -0 sha256sum | sed -E 's@  .*/@  @' | sort -k2 | diff - "$repo/analysis/model-plots/geant4-datasets.sha256"
+find g4-build-11.5.0 -type f -name '*.tar.gz' -print0 | xargs -0 sha256sum | sed -E 's@  .*/@  @' | LC_ALL=C sort -k2 | diff - "$repo/analysis/model-plots/geant4-datasets.sha256"
 source g4-install-11.5.0/bin/geant4.sh
 cmake -S "$repo/analysis/model-plots" -B a-transport-build -G Ninja \
   -DGeant4_DIR="$PWD/g4-install-11.5.0/lib/cmake/Geant4" -DCMAKE_BUILD_TYPE=Release
