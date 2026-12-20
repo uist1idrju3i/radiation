@@ -65,6 +65,9 @@
           "content": "回路とシステムでの SEE 対策では、独立に故障・復旧する直列系と並列系の計算例を availability-series-parallel.drawio.svg で示し、共通原因故障、切り替え、SEL 遮断や再起動による停止を説明します。定期再起動は SEE の発生防止ではなく、一部の事象からの復旧手段です。TID で劣化した RAM の対策は、SEU の蓄積、DRAM の保持時間の短縮、固着ビットを区別します。"
         },
         {
+          "content": "耐放射線化技術（RHBP／RHBD）では、ノードの新旧で耐性を順位付けせず、TID、SEU・MCU、SEL、SEB・SEGR、変位損傷を構造と試験条件ごとに比べます。基板と分離、レイアウト、DICE、TMR、誤り訂正の作用点・限界を説明します。hardening-*.drawio.svg の3枚は模式図です。"
+        },
+        {
           "content": "遮蔽と線量の見積もりでは、数値のない模式図と、IRBEM の捕捉粒子モデルと SHIELDOSE-2 による3軌道の計算例を区別してください。計算の条件と再現手順は analysis/model-plots/README-dose.md を参照し、計算例が部品の設計値ではないことを示してください。"
         },
         {
@@ -90,7 +93,7 @@
           "content": "docs/ に置くものは公開されるファイルだけです。HTML、CSS、JavaScript、画像、音声、_headers、将来の _redirects をここに置くルールを説明し、内部文書や検査記録を置く場所ではないことを示してください。"
         },
         {
-          "content": "docs/ のページは index.html、guide/index.html、guide/introduction/index.html、guide/terms-units/index.html、guide/radiation-detectors/index.html、guide/energy-loss/index.html、guide/shielding-dose/index.html、guide/tid-testing/index.html、guide/see-testing/index.html、guide/shielding/index.html、guide/see-mitigation/index.html、guide/references/index.html、tools/index.html、404.html です。その他のファイルは _headers、app.js、sw.js、asset-manifest.json、style.css、技術解説の編集可能な図解（*.drawio.svg）、social-preview-jpegli.jpg、social-preview-source.png、social-preview-cwebp.webp、social-preview-zopflipng.png です。_headers は配信時のレスポンスヘッダを設定します。共有用の social-preview-jpegli.jpg と保管用の social-preview-source.png はページに表示せず、precache にも含めません。AI 生成を示す C2PA メタデータは保管用の元画像だけに残しています。"
+          "content": "docs/ のページは index.html、guide/index.html、guide/introduction/index.html、guide/terms-units/index.html、guide/radiation-detectors/index.html、guide/energy-loss/index.html、guide/shielding-dose/index.html、guide/tid-testing/index.html、guide/see-testing/index.html、guide/shielding/index.html、guide/see-mitigation/index.html、guide/hardening/index.html、guide/references/index.html、tools/index.html、404.html です。その他のファイルは _headers、app.js、sw.js、asset-manifest.json、style.css、技術解説の編集可能な図解（*.drawio.svg）、social-preview-jpegli.jpg、social-preview-source.png、social-preview-cwebp.webp、social-preview-zopflipng.png です。_headers は配信時のレスポンスヘッダを設定します。共有用の social-preview-jpegli.jpg と保管用の social-preview-source.png はページに表示せず、precache にも含めません。AI 生成を示す C2PA メタデータは保管用の元画像だけに残しています。"
         }
       ]
     },

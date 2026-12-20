@@ -26,6 +26,7 @@ const guideDiagrams = {
   '/guide/see-testing/': ['/let-cross-section.drawio.svg', '/proton-cross-section.drawio.svg'],
   '/guide/shielding/': ['/shielding-areal-density.drawio.svg'],
   '/guide/see-mitigation/': ['/availability-series-parallel.drawio.svg'],
+  '/guide/hardening/': ['/hardening-substrates.drawio.svg', '/hardening-layout.drawio.svg', '/hardening-dice-tmr.drawio.svg'],
   '/guide/radiation-detectors/': ['/gas-detector-regions.drawio.svg', '/beam-measurement.drawio.svg'],
 };
 const sitePages = [
@@ -42,6 +43,7 @@ const sitePages = [
     ['see-testing', 'SEE 試験（重イオン・陽子）'],
     ['shielding', '遮蔽による対策とその限界'],
     ['see-mitigation', '回路とシステムでの SEE 対策'],
+    ['hardening', '耐放射線化技術（RHBP／RHBD）'],
   ].map(([slug, heading]) => ({ route: `/guide/${slug}/`, heading, title: `${heading} | 技術解説` })),
 ];
 
@@ -331,9 +333,13 @@ try {
     if (route.startsWith('/guide/') && route !== '/guide/references/') {
       const notes = await page.locator('#sources + ol > li').evaluateAll((items) => items.map((item, i) => {
         const n = i + 1;
-        const citation = document.getElementById(`cite-${n}`);
-        return item.id === `source-${n}` && citation?.getAttribute('href') === `#source-${n}` &&
-          !!item.querySelector(`a[href="#cite-${n}"]`);
+        const citations = [...document.querySelectorAll(`main a[href="#source-${n}"]`)];
+        const returns = [...item.querySelectorAll('a[href^="#cite-"]')];
+        return item.id === `source-${n}` && citations.length > 0 && returns.length === citations.length &&
+          citations.every((citation, j) => {
+            const id = `cite-${n}${citations.length > 1 ? String.fromCharCode(97 + j) : ''}`;
+            return citation.id === id && returns[j].getAttribute('href') === `#${id}`;
+          });
       }));
       assert(notes.length > 0 && notes.every(Boolean), `${route} has missing or out-of-order source links`);
     }
@@ -345,6 +351,31 @@ try {
     if (route === '/tools/') {
       assert((await bodyText()).includes('Coming soon'), 'tools page did not show its release status');
       assert(await page.locator('main a[href="/guide/"]').count() === 0, 'tools page repeats the guide navigation link');
+    }
+  }
+  await page.goto(`${base}/guide/hardening/`);
+  for (const id of ['rhbp-rhbd', 'process', 'layout', 'circuit', 'architecture', 'system']) {
+    assert(await page.locator(`h2#${id}`).count() === 1, `hardening is missing section ${id}`);
+  }
+  assert(await page.locator('h3#process-node').count() === 1, 'hardening is missing the process-node comparison');
+  const desktop = page.viewportSize();
+  await page.setViewportSize({ width: 320, height: desktop.height });
+  assert(await page.evaluate(() => document.documentElement.scrollWidth === document.documentElement.clientWidth),
+    'hardening overflowed on mobile');
+  await page.setViewportSize(desktop);
+  assert(await page.locator('main a[href^="https://"]').count() === await page.locator('.citations a[href^="https://"]').count(),
+    'hardening has external links outside its citations');
+  const hardeningLinks = await page.locator('main a[href^="/"]').evaluateAll((links) =>
+    [...new Set(links.map((link) => link.href))]);
+  for (const href of hardeningLinks) {
+    const target = new URL(href);
+    const fragment = target.hash.slice(1);
+    target.hash = '';
+    const response = await page.goto(target.href);
+    assert(response?.status() === 200, `hardening has an unavailable link: ${href}`);
+    if (fragment) {
+      assert(await page.evaluate((id) => !!document.getElementById(id), fragment),
+        `hardening has an unavailable fragment: ${href}`);
     }
   }
   await page.goto(`${base}/guide/references/`, { waitUntil: 'load' });
@@ -382,7 +413,7 @@ try {
     'unpublished guide topics must be marked and must not link to an article');
   assert(await guideEntries.locator('dd .source a[href^="#source-"]').count() === await guideEntries.count(),
     'guide topics are missing source information');
-  for (const { route, heading } of sitePages.slice(-6)) {
+  for (const { route, heading } of sitePages.slice(-7)) {
     assert(await guideEntries.getByRole('link', { name: heading, exact: true }).getAttribute('href') === route,
       `guide is missing a link to ${route}`);
   }

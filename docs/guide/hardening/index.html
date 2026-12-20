@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>耐放射線化技術（RHBP／RHBD） | 技術解説 | radiation.moe</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">本文へ移動</a>
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a class="brand" href="/">radiation.moe</a>
+      <nav aria-label="サイト内">
+        <a href="/guide/" aria-current="location">技術解説</a>
+        <a href="/tools/">ツール</a>
+      </nav>
+    </div>
+  </header>
+  <main id="main" class="shell prose" tabindex="-1">
+    <h1>耐放射線化技術（RHBP／RHBD）</h1>
+    <p class="intro">粒子が入ってから回路が誤動作するまでのどこで対策できるのでしょうか。半導体の工程、物理配置、回路、システムに分けて考えます。前提は<a href="/guide/introduction/">宇宙放射線の影響</a>と<a href="/guide/energy-loss/#stopping-power">粒子のエネルギー損失</a>です。</p>
+    <section>
+      <h2 id="rhbp-rhbd">RHBP と RHBD の境界</h2>
+      <p><strong>プロセスによる耐放射線化（Radiation Hardening by Process、RHBP）</strong>は、製造工程、材料、素子構造を変えて放射線への応答を変える方法です。例えば絶縁層で素子を分け、電荷が集まる経路を変えます。<strong>設計による耐放射線化（Radiation Hardening by Design、RHBD）</strong>は、同じ工程で作る場合でも、レイアウト、回路、論理、アーキテクチャを工夫する方法です。例えばウェルへの接点を増やしたり、誤りを訂正する回路を加えたりします。ウェル構造を工程で選び、その中の接点を配置する場合は両方を使っています。いずれの名称も、対象部品が特定の条件で耐えることの保証ではありません。 <a id="cite-1a" href="#source-1" aria-label="出典 1a">[1a]</a></p>
+      <table class="effects-table">
+        <caption>作用点から選ぶ耐放射線化の例</caption>
+        <thead><tr><th scope="col">方法・作用点</th><th scope="col">対象、限界、代償と確認条件</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">絶縁基板<br>収集・寄生経路</th><td>基板からの電荷収集やバルク型のラッチアップ経路を抑えます。絶縁膜の線量劣化は残るため、工程の選択と併せて線量・重イオン試験を行います。</td></tr>
+          <tr><th scope="row">ELT・リング<br>端・接点の配置</th><td>端部のリークや電位変動を抑えます。膜そのものの劣化は残り、面積・容量も増え得ます。照射中と照射後の電流、電圧条件を比べます。</td></tr>
+          <tr><th scope="row">DICE・遅延フィルタ<br>状態・入力</th><td>単一ノードの反転や短い過渡に対処します。同時に複数箇所が乱れると残る誤りがあり、遅延や電力も確認します。パルス幅・位置と照射中の動作を変えて検証します。</td></tr>
+          <tr><th scope="row">TMR・ECC<br>出力・データ</th><td>一部の誤りを隠したり訂正したりします。共通原因、訂正範囲外、素子破壊は残ります。面積・電力・帯域を見積もり、複数誤りや復帰も試験します。</td></tr>
+        </tbody>
+      </table>
+    </section>
+    <section>
+      <h2 id="process">プロセス・材料（RHBP）</h2>
+      <h3 id="process-node">「古いプロセスほど強い」とは言えない</h3>
+      <p><strong>プロセスルール（ノード）の公称値だけでは、耐放射線性は決まりません。</strong>ノード名から、ゲート膜や分離膜の厚さ、電源電圧、バルクか絶縁基板か、エピ層・ウェル、セル配置、訂正回路、製造ロットまでは分かりません。比較するなら同じ用途の部品で、照射条件と動作条件、指標の単位をそろえます。成熟工程の部品に試験データや飛行実績が多い場合、それは採用判断に使える証拠の量です。工程の古さが耐性を生む証拠ではなく、実績も部品・構造・条件が対応する範囲で使います。 <a id="cite-2a" href="#source-2" aria-label="出典 2a">[2a]</a></p>
+      <ul>
+        <li><strong><a href="/guide/terms-units/#tid">全電離線量（Total Ionizing Dose、TID）</a>：</strong>Barnaby は、微細化で従来の電離の影響の一部が小さくなったと整理しています。Schwank らの総説では、厚い酸化膜ほど電荷捕獲による変動が大きくなり得る一方、薄いゲート酸化膜で変動が小さくなっても、素子分離の酸化膜や SOI の埋め込み酸化膜、界面の劣化が残ることを示しています。Menouni らは 65 nm バルク CMOS のコア MOSFET を 10 keV X 線で 25 °C と −15 °C で照射し、小寸法の素子で駆動特性の劣化を報告しました。室温での試験上限は 10 MGy(SiO₂)（1 Grad(SiO₂)）で、加速器向けの実測条件であり、宇宙機部品の設計値ではありません。 <a id="cite-3" href="#source-3" aria-label="出典 3">[3]</a> <a id="cite-4a" href="#source-4" aria-label="出典 4a">[4a]</a> <a id="cite-5" href="#source-5" aria-label="出典 5">[5]</a></li>
+        <li><strong><a href="/guide/terms-units/#seu">シングルイベントアップセット（Single-Event Upset、SEU）</a>／<a href="/guide/terms-units/#mcu">マルチセルアップセット（Multiple Cell Upset、MCU）</a>：</strong>古い回路でノード容量と電圧の振れ幅が大きければ、状態を変える臨界電荷が大きい場合があります。一方、微細化で電荷を集める体積やセル間の電荷共有も変わるため、臨界電荷だけでは LET しきい値や発生断面積の変化の向きは決まりません。Chatterjee らは 28・40・65 nm SRAM の重イオン照射で、二重・三重ウェルとセル配置による違いを測定し、素子シミュレーションは機構の検討に使っています。別の 90・65 nm SRAM の重イオン実測でも、MCU はセル面積とウェル構造に依存しました。低エネルギー陽子の直接電離は別の機構で、65 nm SOI SRAM の試験では 1 MeV 未満で断面積が急増し、著者らは直接電離による反転と解釈しました。これらは単一のノード順位を与えません。 <a id="cite-6" href="#source-6" aria-label="出典 6">[6]</a> <a id="cite-7" href="#source-7" aria-label="出典 7">[7]</a> <a id="cite-8" href="#source-8" aria-label="出典 8">[8]</a></li>
+        <li><strong><a href="/guide/terms-units/#sel">シングルイベント・ラッチアップ（Single-Event Latch-up、SEL）</a>：</strong>寄生経路を作る基板・ウェル、接点、電源電圧と温度を比べます。Harris HM6516 の 16 Kbit CMOS SRAM の試験では、Kr・Xe イオンを使い、25–100 °C で同じ型のエピ層厚を 5–12 µm の範囲で変えると、薄いエピ層、低い温度で耐性が上がりました。これはバルクと SOI を世代だけで比べる根拠にはなりません。 <a id="cite-9" href="#source-9" aria-label="出典 9">[9]</a></li>
+        <li><strong>シングルイベント焼損（Single-Event Burnout、SEB）・ゲート破壊（Single-Event Gate Rupture、SEGR）：</strong>縦型パワー素子ではドリフト層、ゲート酸化膜、材料、ドレイン・ゲート電圧で応答が変わります。OFF 状態の重イオン試験では LET だけでなく粒子種、エネルギー、飛程を確認します。ロジックのノードをパワー素子の順位には使えません。 <a id="cite-10" href="#source-10" aria-label="出典 10">[10]</a></li>
+        <li><strong><a href="/guide/terms-units/#ddd">変位損傷（Displacement Damage、DD）</a>：</strong>結晶中の欠陥による特性変化は、材料、粒子スペクトル、少数キャリア寿命などに依存する回路用途を考慮して評価します。ゲート膜を薄くして TID が改善しても、受光素子やバイポーラ素子の変位損傷耐性を示したことにはなりません。 <a id="cite-2b" href="#source-2" aria-label="出典 2b">[2b]</a> <a id="cite-11a" href="#source-11" aria-label="出典 11a">[11a]</a></li>
+      </ul>
+      <h3 id="substrate">基板・分離構造</h3>
+      <p>バルク CMOS では、接合とウェルで隣接素子を分けても、同じ Si 基板を通じて電荷が移動できます。高濃度基板の上に薄いエピタキシャル層を置くエピウェハ（Epitaxial Wafer）では、ウェル下の経路や電荷の収集を変えられます。深溝分離（Deep Trench Isolation）は横方向に絶縁境界を作りますが、溝の下や共通ウェルがあれば別の経路が残ります。ウェルを追加しても、条件によっては同じウェル内に電荷を閉じ込めます。重イオン照射で収集・同時反転・SEL を別々に調べます。 <a id="cite-1b" href="#source-1" aria-label="出典 1b">[1b]</a></p>
+      <figure class="guide-diagram">
+        <img src="/hardening-substrates.drawio.svg" width="420" height="359" alt="バルクでは活性領域の下に連続した Si 基板があり、電荷が移動する。SOI では活性 Si の下の埋め込み酸化膜が基板からの電荷収集経路を制限するが、酸化膜には電荷が捕獲され得る。">
+        <figcaption>バルクと SOI の断面の模式図。粒子は酸化膜を通り得ます。違いは遮蔽の厚さではなく、電荷の収集経路です。</figcaption>
+      </figure>
+      <p>絶縁体上の Si（Silicon On Insulator、SOI）やサファイア上の Si（Silicon On Sapphire、SOS）では、絶縁層と素子間分離でバルク型の寄生経路を切れます。SOI の埋め込み酸化膜（Buried Oxide、BOX）と界面には TID の影響が残ります。部分空乏 SOI では浮いたボディの電位が変わると電流が変化するため、ボディタイで電位を固定する設計もあります。別の重イオン実測では 22 nm 完全空乏 SOI の 128 Mbit SRAM 試験チップが、比較した 32・45 nm 部分空乏 SOI の世代より高い発生開始 LET と約1桁小さいビット当たり断面積を示しました。構造も変わっているため、ノード単独の効果とはいえません。 <a id="cite-4b" href="#source-4" aria-label="出典 4b">[4b]</a> <a id="cite-12" href="#source-12" aria-label="出典 12">[12]</a></p>
+      <h3 id="materials">酸化膜とワイドバンドギャップ材料</h3>
+      <p>酸化膜の形成工程を工夫して捕獲電荷を抑える場合も、ゲート酸化膜だけでなく素子分離と界面を測ります。高誘電率膜（High-k Dielectric）の例であるハフニウム酸化物では、膜と Si の間の層や作製条件も効きます。ゲートしきい値変動が小さい試験結果を、分離部の漏れ電流や酸化膜の破壊耐性に読み替えません。 <a id="cite-4c" href="#source-4" aria-label="出典 4c">[4c]</a></p>
+      <p>炭化ケイ素（SiC）、窒化ガリウム（GaN）、ダイヤモンドはワイドバンドギャップ材料です。ただし、バンドギャップの大きさはゲート膜、界面やバッファ層の品質、粒子で生じる電荷の収集、変位損傷後の特性を保証しません。NASA の重イオン試験には SiC パワー MOSFET とショットキーダイオードの劣化・破壊例があります。また別の NASA 報告では、Si MOSFET と組み合わせたカスコード型 GaN パワー素子で、LET(Si) 42 MeV·cm²/mg、ドレイン–ソース間 350 V で SEB が観測されました。この電圧を他の GaN 素子やダイヤモンドに適用できません。TID、変位損傷、破壊的 SEE は使用電圧・粒子条件・用途ごとに確かめます。 <a id="cite-13" href="#source-13" aria-label="出典 13">[13]</a> <a id="cite-14" href="#source-14" aria-label="出典 14">[14]</a></p>
+      <h3 id="antifuse">アンチヒューズ</h3>
+      <p>アンチヒューズ（Antifuse）は書き込み時に絶縁部を導通させ、不可逆に接続を作ります。SRAM 型の構成ビットのように、揮発性の状態反転で配線設定が変わる経路を避けられますが、再プログラムはできません。ユーザーのフリップフロップ（Flip-Flop、FF）や周辺回路は別に評価します。重イオンによる構成用絶縁膜の破壊の研究があり、JERG-2-143A もアンチヒューズ型 FPGA の TID 後の遅延・静止電流などの変化を挙げています。 <a id="cite-2c" href="#source-2" aria-label="出典 2c">[2c]</a> <a id="cite-15" href="#source-15" aria-label="出典 15">[15]</a></p>
+    </section>
+    <section>
+      <h2 id="layout">レイアウト（RHBD）</h2>
+      <h3 id="guard-ring-elt">ガードリングと閉じたゲート</h3>
+      <p>ガードリング（Guard Ring）や密なウェル・基板コンタクトは、キャリアを収集し、局所の電位変動と寄生経路の導通を抑えます。閉じたゲートを持つトランジスタ（Enclosed Layout Transistor、ELT）はゲートでドレインまたはソースを囲み、ゲート端の分離酸化膜に沿って両者をつなぐリーク経路をなくす配置です。これで全てのリークがなくなるわけではありません。Anelli らは照射前後の特性を測り、ELT とリングを使う回路で、素子の縦横比・雑音・面積なども比較しています。使える素子の種類と設計ルール、容量・速度への影響を確認します。 <a id="cite-16" href="#source-16" aria-label="出典 16">[16]</a></p>
+      <figure class="guide-diagram">
+        <img src="/hardening-layout.drawio.svg" width="420" height="402" alt="通常のゲートでは分離酸化膜との境界にソースとドレインを結ぶ端部経路がある。ELT ではゲートがドレインを囲う。外側のガードリングは別の構造で、電位を固定しキャリアを収集する。">
+        <figcaption>通常のゲート、ELT、ガードリングの平面の模式図。実際の配線、接点寸法、設計ルールは示していません。</figcaption>
+      </figure>
+      <h3 id="cell-spacing">インターリーブとノード間隔</h3>
+      <p>誤り訂正符号（Error-Correcting Code、ECC）で扱う1ワードを、物理的に離れたセルに分散する方法がインターリーブ（Interleaving）です。一つの粒子が隣接する複数セルを反転させても、別々のワードに分かれれば各ワードの訂正能力内に収まる場合があります。冗長な回路ノードを離す方法は、同じ粒子で両方が電荷を集めるのを抑えるためです。論理アドレス順が物理順とは限らず、井戸状の共通ウェルや斜入射の軌道でも反転の分布が変わります。実際の配置と照射時の反転位置を照合し、配線・面積・遅延の増分を確認します。 <a id="cite-2d" href="#source-2" aria-label="出典 2d">[2d]</a></p>
+    </section>
+    <section>
+      <h2 id="circuit">回路（RHBD）</h2>
+      <h3 id="dice">状態を保持する回路</h3>
+      <p>相互に状態を保持するセル（Dual Interlocked Storage Cell、DICE）は保持ノード同士を結び、一つのノードが一時的に反転しても、他のノードの状態から元の値へ戻す設計です。複数の感応ノードに同時に電荷が集まる場合や、訂正中の一時出力を後段が取り込む場合は保護の範囲外になり得ます。ノード離隔、書き込み余裕、回復時間、面積・電力を比較します。ノード容量や抵抗を追加する方法では、反転に必要な電荷やパルスへの応答を変えられる一方、正規の書き込みも遅くなり得ます。 <a id="cite-17" href="#source-17" aria-label="出典 17">[17]</a> <a id="cite-18" href="#source-18" aria-label="出典 18">[18]</a></p>
+      <h3 id="transients">過渡を検知・抑制する回路</h3>
+      <p>シングルイベント過渡（Single-Event Transient、SET）が後段に取り込まれる前に、信号を時間差のある経路で比較する方法があります。ガードゲート（Guard Gate）は、例えば二つの入力が一致したときに出力を更新し、一致しない間は前の値を保持します。短い片側のパルスには効いても、長いパルスや両入力に届く過渡には効かず、正常な出力の確定も遅れます。0.35 µm のラッチの研究では、複数のガードゲート構成を重イオンで実測し、LET によって構成ごとの応答が異なりました。説明に使ったシミュレーションと実測は別です。パルス幅・同時に乱れる経路・誤検知・クロックのタイミングを使用条件で確かめます。 <a id="cite-19" href="#source-19" aria-label="出典 19">[19]</a></p>
+    </section>
+    <section>
+      <h2 id="architecture">符号・アーキテクチャ（RHBD）</h2>
+      <h3 id="tmr">三重化と時間冗長</h3>
+      <p>三重モジュール冗長（Triple Modular Redundancy、TMR）は三つの出力の多数決で、1経路の誤りを後段へ伝えない方法です。出力の投票だけでは、誤った経路の内部状態は直りません。投票点を分散するか、投票結果を状態に戻すか、再同期や設定の再読み込みまで何回の誤りに耐えるかを決めます。投票器、電源、クロック、リセットが共通なら三重化しても共通の故障経路が残ります。時間冗長（Temporal Redundancy）では同じ処理を別時刻に行いますが、二回の処理にまたがる過渡や持続する誤りには効きません。監視タイマやロックステップ比較は異常の検知であり、復旧処理は別に必要です。 <a id="cite-20" href="#source-20" aria-label="出典 20">[20]</a></p>
+      <figure class="guide-diagram">
+        <img src="/hardening-dice-tmr.drawio.svg" width="420" height="382" alt="DICE は記憶セル内で一時的に誤った単一ノードを他の保持ノードから回復させる。TMR は三つの経路の出力を比較し、1経路の誤りを多数決で隠すが、その経路の状態を直すものではない。">
+        <figcaption>DICE と TMR が作用する場所の違い。セル内部の配線や実装時の投票点を示す図ではありません。</figcaption>
+      </figure>
+      <h3 id="ecc">EDAC、ECC、SECDED</h3>
+      <p>誤り検出・訂正（Error Detection and Correction、EDAC）は、ECC を使ってデータを検査し、必要に応じて書き戻す機構です。単一ビット訂正・二重ビット検出（Single-Error Correction, Double-Error Detection、SECDED）は能力の名前です。拡張ハミング符号は、ハミング符号に全体のパリティを加える一例で、1符号語内の1ビット誤りを訂正し、2ビット誤りを検出します。2ビットを訂正したり、3ビット以上の検出を保証したりするものではありません。 <a id="cite-21" href="#source-21" aria-label="出典 21">[21]</a></p>
+      <p>同じ符号語に複数ビット誤りが入る記憶装置では、訂正ビット数を増やした二元 BCH 符号（Bose–Chaudhuri–Hocquenghem Code）が候補です。データ伝送などで誤りがまとまる場合は、複数ビットを1シンボルとして訂正するリード–ソロモン符号（Reed–Solomon Code）も候補です。メモリ装置の Chipkill は、符号とデータの分散を組み合わせて一つの DRAM デバイスの故障に対処する設計で、特定の符号名ではありません。ビット・シンボル・デバイスの粒度を混同せず、訂正範囲、訂正不能時の通知、余分なメモリ容量、待ち時間、帯域を確認します。 <a id="cite-22" href="#source-22" aria-label="出典 22">[22]</a> <a id="cite-23" href="#source-23" aria-label="出典 23">[23]</a> <a id="cite-24" href="#source-24" aria-label="出典 24">[24]</a></p>
+    </section>
+    <section>
+      <h2 id="system">機器での対策と試験につなぐ</h2>
+      <p>JERG-2-141 は遮蔽後の線量、粒子によるアップセット率、非イオン化エネルギー損失などの評価入力を扱います。JERG-2-143A は部品の耐性と機器の対策を扱いますが、ここで挙げた全方式を要求しているわけではありません。工程名や方式名ではなく、部品の型番・ロット、放射線の種類とエネルギー、線量・フルエンス、電圧・温度・動作を確認します。<a href="/guide/tid-testing/">線量試験</a>や<a href="/guide/see-testing/">SEE 試験</a>で測った値、シミュレーション、設計上の要求を分けて記録します。 <a id="cite-11b" href="#source-11" aria-label="出典 11b">[11b]</a></p>
+      <p>IC 内で抑えられない破損や停止は、<a href="/guide/see-mitigation/#sel-protection">ラッチ式電流リミッタ（Latching Current Limiter、LCL）などによる遮断</a>、予備系（コールドスペア）への切り替えや復旧手順で対処します。線量が問題なら、<a href="/guide/shielding/">局所遮蔽や配置変更</a>も別の候補です。</p>
+    </section>
+    <p><a href="/guide/">技術解説の目次に戻る</a></p>
+    <section class="citations" aria-labelledby="sources">
+      <h2 id="sources">出典</h2>
+      <ol>
+        <li id="source-1">NASA JPL, ASIC Guide, <a href="https://parts.jpl.nasa.gov/asic/Sect.3.4.html">Section 3, Chapter 4</a>（工程、基板、セル設計、2026年12月20日確認）。 引用箇所へ戻る：<a href="#cite-1a" aria-label="出典 1a の引用箇所へ戻る">a</a>、<a href="#cite-1b" aria-label="出典 1b の引用箇所へ戻る">b</a></li>
+        <li id="source-2"><a href="https://sma.jaxa.jp/techdoc.html">JAXA JERG-2-143A 耐放射線設計標準</a>（2023年 A 改定）、§2.3.3、§2.5.1・§2.5.4–5、§2.6.3。 引用箇所へ戻る：<a href="#cite-2a" aria-label="出典 2a の引用箇所へ戻る">a</a>、<a href="#cite-2b" aria-label="出典 2b の引用箇所へ戻る">b</a>、<a href="#cite-2c" aria-label="出典 2c の引用箇所へ戻る">c</a>、<a href="#cite-2d" aria-label="出典 2d の引用箇所へ戻る">d</a></li>
+        <li id="source-3">H. J. Barnaby, <a href="https://doi.org/10.1109/TNS.2006.885952">Total-Ionizing-Dose Effects in Modern CMOS Technologies</a>（2006年、総説の公開抄録）。 <a href="#cite-3">引用箇所へ戻る</a></li>
+        <li id="source-4">J. R. Schwank ほか、<a href="https://doi.org/10.1109/TNS.2008.2001040">Radiation Effects in MOS Oxides</a>（2008年、総説のゲート・分離・SOI 酸化膜と代替誘電体の箇所）。 引用箇所へ戻る：<a href="#cite-4a" aria-label="出典 4a の引用箇所へ戻る">a</a>、<a href="#cite-4b" aria-label="出典 4b の引用箇所へ戻る">b</a>、<a href="#cite-4c" aria-label="出典 4c の引用箇所へ戻る">c</a></li>
+        <li id="source-5">M. Menouni ほか、<a href="https://doi.org/10.1088/1748-0221/10/05/C05009">1-Grad total dose evaluation of 65 nm CMOS technology for the HL-LHC upgrades</a>（2015年、§3–5）。 <a href="#cite-5">引用箇所へ戻る</a></li>
+        <li id="source-6">I. Chatterjee ほか、<a href="https://doi.org/10.1109/TNS.2014.2365546">Impact of Technology Scaling on SRAM Soft Error Rates</a>（2014年、公開抄録）。 <a href="#cite-6">引用箇所へ戻る</a></li>
+        <li id="source-7"><a href="https://doi.org/10.1109/TNS.2008.916063">Heavy Ion Testing and 3-D Simulations of Multiple Cell Upset in 65 nm Standard SRAMs</a>（IEEE Transactions on Nuclear Science、2008年、公開抄録）。 <a href="#cite-7">引用箇所へ戻る</a></li>
+        <li id="source-8"><a href="https://doi.org/10.1109/TNS.2008.2005499">Low Energy Proton Single-Event-Upset Test Results on 65 nm SOI SRAM</a>（IEEE Transactions on Nuclear Science、2008年、公開抄録）。 <a href="#cite-8">引用箇所へ戻る</a></li>
+        <li id="source-9"><a href="https://doi.org/10.1109/TNS.1987.4337558">Temperature and Epi Thickness Dependence of the Heavy Ion Induced Latchup Threshold for a CMOS/EPI 16K Static RAM</a>（IEEE Transactions on Nuclear Science、1987年、公開抄録）。 <a href="#cite-9">引用箇所へ戻る</a></li>
+        <li id="source-10">J.-M. Lauenstein ほか、<a href="https://ntrs.nasa.gov/citations/20110007877">Effects of Ion Atomic Number on Single-Event Gate Rupture (SEGR) Susceptibility of Power MOSFETs</a>（NASA NTRS 20110007877、Introduction・図1、2026年12月20日確認）。 <a href="#cite-10">引用箇所へ戻る</a></li>
+        <li id="source-11"><a href="https://sma.jaxa.jp/techdoc.html">JAXA JERG-2-141 宇宙環境標準</a>（2010年制定・NOTICE-1）、§9.1.3、§9.4.2、§9.4.4、§9.4.7。 引用箇所へ戻る：<a href="#cite-11a" aria-label="出典 11a の引用箇所へ戻る">a</a>、<a href="#cite-11b" aria-label="出典 11b の引用箇所へ戻る">b</a></li>
+        <li id="source-12"><a href="https://doi.org/10.1109/TNS.2021.3060365">Single-Event Response of 22-nm Fully Depleted Silicon-on-Insulator Static Random Access Memory</a>（IEEE Transactions on Nuclear Science、2021年、公開抄録）。 <a href="#cite-12">引用箇所へ戻る</a></li>
+        <li id="source-13">J.-M. Lauenstein ほか、<a href="https://ntrs.nasa.gov/citations/20150020905">Silicon Carbide Power Device Performance Under Heavy-Ion Irradiation</a>（NASA NTRS 20150020905、表III・IV、2026年12月20日確認）。 <a href="#cite-13">引用箇所へ戻る</a></li>
+        <li id="source-14">J.-M. Lauenstein ほか、<a href="https://ntrs.nasa.gov/citations/20205003510">Update on Wide Bandgap (WBG) Device Radiation Hardness Assurance</a>（NASA NTRS 20205003510、スライド4–6、2026年12月20日確認）。 <a href="#cite-14">引用箇所へ戻る</a></li>
+        <li id="source-15">R. Katz ほか、<a href="https://ntrs.nasa.gov/citations/19990108581">The Effects of Architecture and Process on the Hardness of Programmable Technologies</a>（NASA NTRS 19990108581、アンチヒューズの絶縁破壊、2026年12月20日確認）。 <a href="#cite-15">引用箇所へ戻る</a></li>
+        <li id="source-16">G. Anelli ほか、<a href="https://doi.org/10.1109/23.819140">Radiation tolerant VLSI circuits in standard deep submicron CMOS technologies for the LHC experiments: practical design aspects</a>（1999年、ELT とガードリング）。 <a href="#cite-16">引用箇所へ戻る</a></li>
+        <li id="source-17">T. Calin、M. Nicolaidis、R. Velazco、<a href="https://doi.org/10.1109/23.556880">Upset hardened memory design for submicron CMOS technology</a>（1996年）。 <a href="#cite-17">引用箇所へ戻る</a></li>
+        <li id="source-18"><a href="https://doi.org/10.1109/TNS.2013.2260357">Physics of Multiple-Node Charge Collection and Impacts on Single-Event Characterization and Soft Error Rate Prediction</a>（IEEE Transactions on Nuclear Science、2013年、公開抄録）。 <a href="#cite-18">引用箇所へ戻る</a></li>
+        <li id="source-19"><a href="https://doi.org/10.1109/TNS.2006.884968">The Effectiveness of TAG or Guard-Gates in SET Suppression Using Delay and Dual-Rail Configurations at 0.35 µm</a>（IEEE Transactions on Nuclear Science、2006年、公開抄録）。 <a href="#cite-19">引用箇所へ戻る</a></li>
+        <li id="source-20">M. Berg, <a href="https://ntrs.nasa.gov/citations/20180006778">FPGA Mitigation Strategies for Critical Space Applications</a>（NASA NTRS 20180006778、検知・復旧と冗長化、2026年12月20日確認）。 <a href="#cite-20">引用箇所へ戻る</a></li>
+        <li id="source-21">R. W. Hamming, <a href="https://doi.org/10.1002/j.1538-7305.1950.tb00463.x">Error Detecting and Error Correcting Codes</a>（1950年）。 <a href="#cite-21">引用箇所へ戻る</a></li>
+        <li id="source-22">R. C. Bose、D. K. Ray-Chaudhuri、<a href="https://doi.org/10.1016/S0019-9958(60)90287-4">On a class of error correcting binary group codes</a>（1960年）。 <a href="#cite-22">引用箇所へ戻る</a></li>
+        <li id="source-23">I. S. Reed、G. Solomon、<a href="https://doi.org/10.1137/0108018">Polynomial Codes Over Certain Finite Fields</a>（1960年）。 <a href="#cite-23">引用箇所へ戻る</a></li>
+        <li id="source-24">IBM, <a href="https://www.ibm.com/support/pages/troubleshooting-memory-issues">Troubleshooting Memory issues</a>（Chipkill とデータ配置、2026年12月20日確認）。 <a href="#cite-24">引用箇所へ戻る</a></li>
+      </ol>
+    </section>
+  </main>
+  <footer class="site-footer">
+    <div class="shell footer-inner">
+      <p class="footer-disclaimer">当サイトは現状有姿で提供し、いかなる保証も行いません。</p>
+      <nav aria-label="プロジェクト情報">
+        <a href="https://github.com/uist1idrju3i/radiation">GitHub</a>
+        <a href="https://deepwiki.com/uist1idrju3i/radiation">DeepWiki</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>
