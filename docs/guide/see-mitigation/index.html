@@ -21,33 +21,48 @@
   </header>
   <main id="main" class="shell prose" tabindex="-1">
     <h1>回路とシステムでの SEE 対策</h1>
-    <p class="intro">SEE が起きたときに、回路の損傷や機器の停止時間をどう抑えるのでしょうか。<a href="/guide/terms-units/#see">SEE の種類</a>と<a href="/guide/terms-units/#sel">SEL の定義</a>を参照できます。</p>
+    <p class="intro">粒子1個によるシングルイベント効果（Single-Event Effects、SEE）が起きたとき、何を検知し、どう復帰させるのでしょうか。回路の破損、データの損失、機器の停止は別々に考えます。<a href="/guide/terms-units/#see">SEE の種類</a>と<a href="/guide/see-testing/#test-conditions">試験条件の決め方</a>も参照できます。</p>
     <section>
       <h2 id="sel-protection">SEL の解除と保護</h2>
-      <p>ラッチアップが続いている間は、ソフトウェアをリセットするだけでは解除できません。電源を遮断し、寄生構造が導通を維持するために必要な電圧（保持電圧）や電流（保持電流）を下回るまで電源レールを放電させます。バイパスコンデンサの残留電荷や、別の電源・信号線からの回り込みで保持条件を満たしたままにならないようにします。必要なのは保持条件を下回ることで、電荷が厳密にゼロになることではありません。</p>
-      <p>保護回路の一例は、電源電流を監視し、過電流を検知したら直ちに遮断して、ラッチアップの解除後に再投入する方法です。通常動作の電流変動で誤検知せず、損傷する前に遮断できるよう、検知しきい値と応答時間を決めます。電流の増加が小さいマイクロラッチアップ（Micro-latch-up）は検知できない場合があります。また、機能が復帰しても内部配線に潜在損傷が残った例があり、再起動できたことだけでは健全性を確認できません。</p>
-      <p>電源を遮断すれば、保護できても対象機器の動作は中断し、保存していない状態は失われることがあります。電源を戻すだけでなく、設定と必要な状態をどう復元するか、どれだけ停止できるか、停止を許容できない機能を冗長系にどう切り替えるかも決めておきます。</p>
-      <p class="source"><a id="cite-1" href="#source-1" aria-label="出典 1">[1]</a></p>
+      <p><a href="/guide/terms-units/#sel">シングルイベント・ラッチアップ（Single-Event Latchup、SEL）</a>が続いている間は、ソフトウェアのリセットだけでは解除できません。電源を遮断し、寄生構造が導通を維持するために必要な電圧・電流の条件を外れるまで電源レールを放電します。遮断スイッチの上流ではなく、デバイスの端子で確認します。バイパスコンデンサの残留電荷や、別電源・信号線からの逆給電があると、遮断しても導通が続く場合があります。電荷を厳密にゼロにすることが目的ではありません。 <a id="cite-1a" href="#source-1" aria-label="出典 1a">[1a]</a></p>
+      <p>通常動作の電流範囲を温度、起動時の突入電流、総電離線量（Total Ionizing Dose、TID）を受けた後の静止電流まで含めて測り、保護しきい値と検知時間を決めます。突入電流を除外するために検知を遅らせると、異常電流を流す時間も延びます。電流増加が小さいマイクロラッチアップ（Micro-latch-up）は、しきい値だけでは見逃す場合があります。Becker らは SEL 後に機能した CMOS デバイスにも内部配線の潜在損傷を報告しています。機能だけでなく、電源電流や電気特性の変化も試験で確認します。 <a id="cite-2" href="#source-2" aria-label="出典 2">[2]</a> <a id="cite-3a" href="#source-3" aria-label="出典 3a">[3a]</a></p>
+      <figure class="guide-diagram">
+        <img src="/sel-protection-timing.drawio.svg" width="420" height="340" alt="過電流を検知して電源を遮断しても、残留電圧はすぐには下がらない。素子端子で保持条件を外れたことを確認した後に、再投入と機能確認へ進む。">
+        <figcaption>SEL 検知から再投入までの時系列の例。線は模式図で、しきい値、放電時間、再投入の待ち時間は部品と回路ごとに確認します。</figcaption>
+      </figure>
+      <p>電流を検知して遮断し、放電を確かめてから必要な場合だけ再投入します。電流と機能が正常に戻らない場合は復旧失敗として切り離し、再投入を続けません。遮断で保存前のデータや設定が失われるため、どこから状態を復元し、どの機能を冗長系へ切り替えるかも決めておきます。</p>
+      <h2 id="seb-segr-set">SEB・SEGR の破壊と SET の過渡を分ける</h2>
+      <p>シングルイベント焼損（Single-Event Burnout、SEB）とシングルイベントゲート破壊（Single-Event Gate Rupture、SEGR）は、再起動では直らない破壊です。パワー素子は、通常の電圧定格だけでなく放射線試験で確認した動作範囲に基づいて、使用電圧を下げるディレーティング（Derating）を行います。オフ時のドレイン・ゲート電圧、温度、粒子種、LET、飛程を使用条件と照合し、未試験の組み合わせを安全とはみなしません。破壊で出力を制御できなくなる場合に備え、別系統で故障部を切り離し、負荷を安全な状態へ移す手順を用意します。 <a id="cite-3b" href="#source-3" aria-label="出典 3b">[3b]</a></p>
+      <p>シングルイベント過渡（Single-Event Transient、SET）は信号や電源に現れる一時的な乱れです。偽パルスを除くフィルタは正しいパルスや応答時間にも影響します。試験で過渡の幅・振幅と回路が取り込む条件を測り、フィルタや遅延付き多数決を選びます。データ転送の異常なら検出して再試行する手段もありますが、機器を動かす指令などでは二重実行しないことを確認してから再試行します。 <a id="cite-3c" href="#source-3" aria-label="出典 3c">[3c]</a></p>
+      <p>JERG-2-141 §9.4.4・§9.6 は放射線環境と発生率評価の入力を扱います。JERG-2-143A §2.5.1・§2.5.3–5 は現象、部品の耐性評価、機器での対策を扱います。軌道条件と<a href="/guide/see-testing/#cross-section">試験断面積</a>から見積もる発生頻度と、装置が検知して復帰できる割合・時間を別に記録します。 <a id="cite-4" href="#source-4" aria-label="出典 4">[4]</a></p>
+    </section>
+    <section>
       <h2 id="restart">定期再起動で減らせるのは影響が続く時間</h2>
       <p>SEE は粒子の入射に伴って確率的に起こります。粒子の入射条件と素子の動作条件が同じなら、再起動したこと自体で動作中の発生率が下がるわけではありません。定期再起動は発生を防ぐ対策ではなく、復旧できる状態が次の再起動まで残り続けるのを防ぐ手段です。</p>
       <ul>
         <li>見つからなかったレジスタの SEU は、そのレジスタを初期化すれば解消できる場合があります。FPGA の設定メモリなど、初期化だけでは書き直されない領域は、正しい設定を再読み込みする必要があります。</li>
-        <li>検知しきい値に届かないマイクロラッチアップでも、電源を遮断して保持条件を下回れば解除できる場合があります。ソフトウェアの再起動だけでは解除できず、破壊を防ぐための即時遮断の代わりにもなりません。</li>
+        <li>Swift が報告した Xilinx 28 nm 7-Series FPGA の Vaux 電流段差は、利用者回路のリセットや再設定では消えず、電源再投入で元に戻りました。同報告は直列抵抗を伴うラッチアップを仮説としており、すべての小電流事象の機構や解除法を確かめたわけではありません。定期再投入は、破壊を防ぐ即時遮断の代わりにはなりません。 <a id="cite-1b" href="#source-1" aria-label="出典 1b">[1b]</a></li>
         <li>ハングやシングルイベント機能中断（Single-Event Functional Interrupt、SEFI）は、機器によってリセット、再設定、電源の再投入などで復旧できます。</li>
       </ul>
-      <p>定期再起動では異常がなくても動作を止めます。メモリ誤りの検出・訂正（Error Detection and Correction、EDAC）や定期的な読み直し・訂正（Scrubbing）、ハングを検知する監視タイマ（Watchdog Timer）、過電流の監視と比較し、観測できる異常と許容停止時間に合わせて使い分けます。</p>
-      <p class="source"><a id="cite-2" href="#source-2" aria-label="出典 2">[2]</a></p>
+      <p>定期再起動では異常がなくても動作を止めます。再起動で確実に消える異常なら、残留時間の上限は次の再起動までの間隔と復帰時間の和です。一方、監視タイマ（Watchdog Timer）などで異常を検知してから復帰する方式では、正常時の計画停止は不要ですが、検知できない異常は残ります。設定の読込み、データ欠落、外部機器との同期まで含めて両方式の中断を比較します。 <a id="cite-5" href="#source-5" aria-label="出典 5">[5]</a></p>
       <h2 id="scrubbing">TID で劣化した RAM のスクラビング</h2>
-      <p>SRAM の中には、TID の蓄積後に SEU の発生断面積が増えた実測例があります。どの SRAM でも増えるわけではなく、照射時のバイアスや書き込んだデータのパターンにも依存します。運用条件で SEU が増えるなら、メモリを読み、誤り訂正符号（Error-Correcting Code、ECC）で訂正し、書き戻す間隔を短くする方法が有効です。同じ ECC ワードに別々の SEU が重なる前に訂正できる機会が増え、訂正できない誤りの発生率を抑えられます。一つの粒子で同じワード内に訂正能力を超える誤りが同時に起きる場合は、周期を短くしても防げません。</p>
+      <p>誤り検出・訂正（Error Detection and Correction、EDAC）は、誤り訂正符号（Error-Correcting Code、ECC）で読み出し値の誤りを検出し、能力の範囲で訂正します。正しい値を処理側に返すだけではメモリ上の誤りが残ります。スクラビング（Scrubbing）では読み出し、訂正、書き戻しまで行い、通常のアクセスで使われないワードも順に巡回します。</p>
+      <p>Schwank らは市販 SRAM 6社品の試験（陽子 8–500 MeV、総線量 0–1,000 Gy(Si)〔0–100 krad(Si)〕）で、一部の SRAM のシングルイベントアップセット（Single-Event Upset、SEU）断面積が TID 後に増えることを報告しました。増え方は照射中のバイアスに依存し、同じグループの別報ではデータパターンによる違いも示されています。照射後の運用条件で別々の SEU が同一 ECC ワードに蓄積する場合、訂正・書き戻しを早めると、訂正能力を超える前に誤りを除ける機会が増えます。 <a id="cite-6" href="#source-6" aria-label="出典 6">[6]</a> <a id="cite-7" href="#source-7" aria-label="出典 7">[7]</a></p>
+      <p>1事象で複数の物理セルが反転するマルチセルアップセット（Multiple-Cell Upset、MCU）のうち、同じ論理ワード内に複数の誤りが入るものがマルチビットアップセット（Multiple-Bit Upset、MBU）です。一度に訂正能力を超えると、巡回間隔を短くしても訂正できません。物理的に近いセルを異なる ECC ワードに割り当てるインターリーブ（Interleaving）を使う場合は、実際のセル配置と事象の広がりに対して分散が効くかを確かめます。 <a id="cite-3d" href="#source-3" aria-label="出典 3d">[3d]</a></p>
       <p>書き換えても直らない固着ビットは、スクラビングでは修復できません。1 ビット訂正の ECC では、固着が誤りとして現れているワードの別のビットに SEU が重なると訂正できません。より強い ECC を選ぶか、故障位置を識別して使わず、予備の領域に置き換えます。</p>
       <p>頻繁なスクラビングは電力を消費し、通常の読み書きに使えるメモリ帯域や処理時間を減らします。劣化後の誤り率と ECC の訂正能力を確かめ、読み書きの負荷と合わせて周期を選びます。</p>
-      <p class="source"><a id="cite-3" href="#source-3" aria-label="出典 3">[3]</a></p>
       <h2 id="refresh">DRAM のリフレッシュ周期を短くする場合</h2>
       <p>DRAM のセルは電荷で値を記憶します。TID の蓄積でセルの電荷が漏れやすくなり、データを保持できる時間が短くなった場合は、値を失う前に電荷を補うリフレッシュ（Refresh）の周期を短くすると有効です。リフレッシュは、すでに誤った値を正しい値に戻しません。ECC で誤りを訂正して書き戻すスクラビングとは役割が異なります。対象のバンクはリフレッシュ中に読み書きできないため、頻度を上げると使える帯域が減り、電力消費も増えます。</p>
-      <p>DDR4 SDRAM の例では、全セルを一巡する時間はケース温度 85 °C 以下で 64 ms、85 °C 超から 95 °C までは 32 ms です。8,192 回のコマンドで一巡する場合、平均コマンド間隔 <var>t</var><sub>REFI</sub> はそれぞれ約 7.8 µs、3.9 µs です。これは温度に対する規定の例で、耐放射線性を保証する設定ではありません。照射後の保持時間を使用温度で測り、メモリとコントローラが対応する設定で必要な周期を確保できるかを確認します。</p>
-      <p class="source"><a id="cite-4" href="#source-4" aria-label="出典 4">[4]</a></p>
+      <p>Lee らの実測では、Samsung のバーンイン前処理なしの 64 Mbit・3.3 V CMOS DRAM を室温でコバルト60のガンマ線により 0.10 Gy(Si)/s（10 rad(Si)/s）で動作させながら照射すると、累積線量が増すにつれて保持時間が短くなりました（図3）。これは当該部品の実測で、DDR4 の保持時間や照射後に使うべき周期を示すものではありません。 <a id="cite-8" href="#source-8" aria-label="出典 8">[8]</a></p>
+      <p>Micron の 8 Gbit DDR4 SDRAM（Rev. N）の通常の 1× リフレッシュでは、全行を一巡する時間はケース温度 0–85 °C で 64 ms、85 °C 超から 95 °C までで 32 ms です。8,192 回のコマンドで一巡するので、平均コマンド間隔 <var>t</var><sub>REFI</sub> はそれぞれ約 7.8 µs、3.9 µs です（時間窓 ÷ コマンド数）。これは温度に対するデータシートの指定で、耐放射線性を保証しません。照射後の保持時間を使用温度で測り、メモリとコントローラが対応する設定で必要な周期と帯域を確保できるかを確認します。 <a id="cite-9" href="#source-9" aria-label="出典 9">[9]</a></p>
+      <figure class="guide-diagram">
+        <img src="/memory-scrub-refresh.drawio.svg" width="420" height="275" alt="スクラビングは ECC で誤った値を訂正して書き戻す。DRAM のリフレッシュはまだ保持している値の電荷を補う。すでに誤った値を訂正することはできない。">
+        <figcaption>スクラビングと DRAM リフレッシュの違い。両方を行う場合も、それぞれの周期と帯域を別に見積もります。</figcaption>
+      </figure>
+    </section>
+    <section>
       <h2 id="availability">可用性（Availability）</h2>
-      <p>必要な機能を果たせる状態にある能力です。定常可用性 <var>A</var> は、長く運用したときの稼働時間の割合です。稼働と復旧を繰り返す単純なモデルでは、<strong><var>A</var> = MTBF / (MTBF + MTTR)</strong> です。ここで MTBF は故障から次の故障までのうち稼働した時間の平均（Mean Operating Time Between Failures）、MTTR は復旧にかかる時間の平均（Mean Time to Restoration）です。単位はそろえ、停止時間を MTBF に重ねて数えません。稼働区間ごとに運転を開始して次に故障するまでの平均時間を MTTF（Mean Operating Time to Failure）と置くモデルでは、分子と分母の MTBF を MTTF に置き換えます。修理も交換もしない部品の初回故障までの MTTF だけでは定常可用性は求まりません。</p>
+      <p>可用性は、必要な機能を果たせる状態にある能力です。稼働と復旧を繰り返し、それぞれの平均時間が定まる単純なモデルでは、定常可用性は <strong>平均稼働時間 ÷（平均稼働時間 ＋ 平均停止時間）</strong> です。IEC 60050-192 の MTBF（Mean Operating Time Between Failures）は故障間の稼働時間の平均、MTTF（Mean Operating Time to Failure）は故障までの稼働時間の平均、MTTR（Mean Time to Restoration）は復旧までの時間の平均です。資料によって MTTR を修理作業時間のみとする場合や、復旧後から次の故障までを MTTF と書く場合があります。略語だけで代入せず、同じ時間単位で稼働と停止を重複なく数えます。修理しない部品の初回故障までの MTTF だけでは定常可用性は求まりません。 <a id="cite-10" href="#source-10" aria-label="出典 10">[10]</a></p>
       <p>各要素が独立に故障・復旧し、切り替えの遅れや故障を無視できるとします。直列は全部が使えるときだけ稼働し、並列（1-out-of-n）は一つ以上が使えれば稼働します。<var>A</var><sub>i</sub> は各要素の可用性です。</p>
       <ul>
         <li><strong>直列：</strong><var>A</var><sub>s</sub> = ∏ <var>A</var><sub>i</sub>。どちらも 0.99 なら、0.99 × 0.99 = 0.9801（98.01%）。</li>
@@ -57,18 +72,25 @@
         <img src="/availability-series-parallel.drawio.svg" width="417" height="377" alt="直列・並列システムの模式図。各要素の可用性が独立に 0.99 なら、直列は両方の稼働が必要で 0.9801、並列は一方の稼働で十分なので 0.9999 です。">
         <figcaption>直列・並列システムの模式図。ブロックは必要な機能を表し、実際の配線や寸法は示していません。数値は独立を仮定した計算例で、実測値ではありません。</figcaption>
       </figure>
-      <p>SEE のうち機能を止める事象が増えると、停止間の平均稼働時間は短くなります。SEL の遮断から再投入・機能復帰まで、または SEFI から回復するまでの時間は MTTR に含めます。定期再起動の停止も、実際の運用での可用性を評価するときは加えます。共通の電源や放射線環境に起因する同時停止では独立の仮定が崩れます。また、共通の切り替え器が故障すると、予備系が正常でも使えません。こうした故障や切り替え時間を無視すると、並列系の可用性を高く見積もるおそれがあります。</p>
-      <p class="source"><a id="cite-5" href="#source-5" aria-label="出典 5">[5]</a></p>
+      <h2 id="recovery-verification">共通原因と許容停止時間を試験で確かめる</h2>
+      <p>両系統を止める共通電源・クロック・放射線事象、切り替え器の故障、待機中の予備系故障がある場合は、独立な並列の式をそのまま使えません。切り替えが毎回成功するとも限りません。修理・交換できない任務では定常値だけでなく、任務期間中に必要な機能を維持できる確率と、特定の運用区間で許容する中断を評価します。 <a id="cite-11" href="#source-11" aria-label="出典 11">[11]</a></p>
+      <p>機能ごとに、許せる連続停止時間、失ってよいデータ、復帰後の正常判定を先に決めます。照射試験や機器試験では検知から遮断・切り替え、状態の再読込み、外部との同期、正常な出力に戻るまでの時間を測り、切り替え成功数と試行数、復旧できなかった事象も記録します。SEE の発生頻度と復帰時間を別々の入力とし、定期再起動による計画停止は故障による停止と区別して運用評価に含めます。同じ平均可用性でも、長い停止が一度起きる案と短い停止が頻発する案では任務への影響が異なります。</p>
     </section>
     <p><a href="/guide/">技術解説の目次に戻る</a></p>
     <section class="citations" aria-labelledby="sources">
       <h2 id="sources">出典</h2>
       <ol>
-        <li id="source-1">出典：Swift <a href="https://indico.esa.int/event/59/contributions/2725/">Overview of the XRTC Single-Event Test Results on the Xilinx 7-Series FPGAs</a>（2014年、Latchup’s I-V Characteristics）、<a href="https://escies.org/specification/listpubspecs?family=1&amp;pubcode=1">ESCC 25100</a> §4.2.2、Burt ほか <a href="https://arxiv.org/abs/2608.27772">試験用過電流遮断回路の技術報告</a>（2026年、図2）、<a href="https://hal.science/hal-04308570">Single-Event Effects in advanced CMOS technologies</a>（Single-Event Latchup）、Becker ほか <a href="https://ntrs.nasa.gov/citations/20210001824">Latent damage in CMOS devices from single-event latchup</a>（2002年）。追加資料は2026年12月20日確認。 <a href="#cite-1" aria-label="出典 1 の引用箇所へ戻る">引用箇所へ戻る</a></li>
-        <li id="source-2">出典：Ladbury <a href="https://ntrs.nasa.gov/citations/20140010782">System-Level Radiation Hardening</a>（2014年、Mitigation Usually Focuses on Effects・Destructive SEE: SEL）、Mehlitz・Penix <a href="https://ntrs.nasa.gov/citations/20060015096">Expecting the Unexpected – Radiation Hardened Software</a>（図4）、NASA <a href="https://ntrs.nasa.gov/citations/20180006778">FPGA Mitigation Strategies for Critical Applications</a>（2018年、Scrubbing Definition・Warning!）、Swift（2014年、上記）。2026年12月20日確認。 <a href="#cite-2" aria-label="出典 2 の引用箇所へ戻る">引用箇所へ戻る</a></li>
-        <li id="source-3">出典：Schwank ほか <a href="https://doi.org/10.1109/tns.2004.839301">Issues for single-event proton testing of SRAMs</a>（2004年、公開抄録）、<a href="https://doi.org/10.1109/tns.2006.877896">Effects of Total Dose Irradiation on Single-Event Upset Hardness</a>（2006年、公開抄録）、Lee ほか <a href="https://doi.org/10.1109/REDW.1997.629805">Total Ionizing Dose Effects on 64Mb 3.3V DRAMs</a>（1997年、§II–III）、NASA JPL <a href="https://ipnpr.jpl.nasa.gov/progress_report/42-181/181A.html">Evaluation of Error-Correcting Codes for Radiation-Tolerant Memory</a>（Channel Model）、Mehlitz・Penix（上記）。2026年12月20日確認。 <a href="#cite-3" aria-label="出典 3 の引用箇所へ戻る">引用箇所へ戻る</a></li>
-        <li id="source-4">出典：Lee ほか（1997年、上記、§II–III）、<a href="https://www.jedec.org/standards-documents/docs/jesd79-4">JEDEC JESD79-4</a>（2012年、§4.9.2・表23）、Micron <a href="https://www.micron.com/products/memory/dram-components/ddr4-sdram/part-catalog/part-detail/mt40a1g8sa-062e-r">8Gb DDR4 SDRAM データシート</a>（Refresh）、Liu ほか <a href="https://doi.org/10.1109/ISCA.2012.6237001">RAIDR: Retention-Aware Intelligent DRAM Refresh</a>（2012年）。2026年12月20日確認。 <a href="#cite-4" aria-label="出典 4 の引用箇所へ戻る">引用箇所へ戻る</a></li>
-        <li id="source-5">出典：<a href="https://electropedia.org/iev/iev.nsf/index?openform&amp;part=192">IEC 60050-192</a> 192-01-23・192-05-11・192-05-13・192-07-23、NASA KSC <a href="https://extapps.ksc.nasa.gov/Reliability/index.html">Availability</a>（Availability – Types and Comparison）、NASA NTRS <a href="https://ntrs.nasa.gov/citations/20160005837">Common Cause Failures and Ultra Reliability</a>（2016年）、Ladbury（2014年、上記）。2026年12月20日確認。 <a href="#cite-5" aria-label="出典 5 の引用箇所へ戻る">引用箇所へ戻る</a></li>
+        <li id="source-1">G. M. Swift, <a href="https://indico.esa.int/event/59/contributions/2725/">Overview of the XRTC Single-Event Test Results on the Xilinx 7-Series FPGAs</a>（2014年）、Latchup’s I-V Characteristics・Observed Characteristics（2026年12月20日確認）。 引用箇所へ戻る：<a href="#cite-1a" aria-label="出典 1a の引用箇所へ戻る">a</a>、<a href="#cite-1b" aria-label="出典 1b の引用箇所へ戻る">b</a></li>
+        <li id="source-2">H. N. Becker ほか、<a href="https://ntrs.nasa.gov/citations/20210001824">Latent damage in CMOS devices from single-event latchup</a>（2002年、NASA NTRS 20210001824、2026年12月20日確認）。 <a href="#cite-2">引用箇所へ戻る</a></li>
+        <li id="source-3"><a href="https://sma.jaxa.jp/techdoc.html">JAXA JERG-2-143A 耐放射線設計標準</a>（2023年 A 改定）、§2.5.1、§2.5.3–5。 引用箇所へ戻る：<a href="#cite-3a" aria-label="出典 3a の引用箇所へ戻る">a</a>、<a href="#cite-3b" aria-label="出典 3b の引用箇所へ戻る">b</a>、<a href="#cite-3c" aria-label="出典 3c の引用箇所へ戻る">c</a>、<a href="#cite-3d" aria-label="出典 3d の引用箇所へ戻る">d</a></li>
+        <li id="source-4"><a href="https://sma.jaxa.jp/techdoc.html">JAXA JERG-2-141 宇宙環境標準</a>（2010年制定・NOTICE-1）、§9.4.4、§9.6。 <a href="#cite-4">引用箇所へ戻る</a></li>
+        <li id="source-5">R. Ladbury, <a href="https://ntrs.nasa.gov/citations/20140010782">System-Level Radiation Hardening</a>（2014年）、Mitigation Usually Focuses on Effects・Destructive SEE: SEL（2026年12月20日確認）。 <a href="#cite-5">引用箇所へ戻る</a></li>
+        <li id="source-6">J. R. Schwank ほか、<a href="https://doi.org/10.1109/tns.2004.839301">Issues for single-event proton testing of SRAMs</a>（2004年、公開抄録）。 <a href="#cite-6">引用箇所へ戻る</a></li>
+        <li id="source-7">J. R. Schwank ほか、<a href="https://doi.org/10.1109/tns.2006.877896">Effects of Total Dose Irradiation on Single-Event Upset Hardness</a>（2006年、公開抄録）。 <a href="#cite-7">引用箇所へ戻る</a></li>
+        <li id="source-8">C. I. Lee ほか、<a href="https://doi.org/10.1109/REDW.1997.629805">Total Ionizing Dose Effects on 64Mb 3.3V DRAMs</a>（1997年、<a href="https://ntrs.nasa.gov/citations/20060035405">NASA NTRS 20060035405</a>）、§II–III・図3。 <a href="#cite-8">引用箇所へ戻る</a></li>
+        <li id="source-9">Micron, <a href="https://www.micron.com/products/memory/dram-components/ddr4-sdram/part-catalog/part-detail/mt40a1g8sa-062e-r">8Gb: x4, x8, x16 DDR4 SDRAM</a>、Rev. N（2018年）、REFRESH・tREFI and tRFC Parameters（2026年12月20日確認）。 <a href="#cite-9">引用箇所へ戻る</a></li>
+        <li id="source-10"><a href="https://electropedia.org/iev/iev.nsf/index?openform&amp;part=192">IEC 60050-192</a> 192-01-23・192-05-11・192-05-13・192-07-23（2026年12月20日確認）。 <a href="#cite-10">引用箇所へ戻る</a></li>
+        <li id="source-11">NASA NTRS <a href="https://ntrs.nasa.gov/citations/20160005837">Common Cause Failures and Ultra Reliability</a>（2016年、2026年12月20日確認）。 <a href="#cite-11">引用箇所へ戻る</a></li>
       </ol>
     </section>
   </main>
