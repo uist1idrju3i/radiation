@@ -16,11 +16,13 @@ const cacheLimit = Number(swSource.match(/const cacheLimit = (\d+)/)?.[1]);
 const expectedPrecache = [...assetManifest.precache].sort();
 const runtimeSeedCount = cacheLimit + 10;
 const obsoleteCacheName = `${cachePrefix}obsolete-e2e`;
+const siteName = 'radiation.moe';
+const footerDisclaimer = '当サイトは現状有姿で提供し、いかなる保証もしません。';
 const sitePages = [
   { route: '/guide/', heading: '技術解説の目次', nav: '技術解説' },
   { route: '/tools/', heading: 'ツール', nav: 'ツール' },
-  { route: '/guide/introduction/', heading: '宇宙放射線の影響を知る' },
-  { route: '/guide/references/', heading: '参考資料' },
+  { route: '/guide/introduction/', heading: '宇宙放射線の影響を知る', title: '宇宙放射線の影響を知る | 技術解説' },
+  { route: '/guide/references/', heading: '参考資料', title: '参考資料 | 技術解説' },
 ];
 
 fs.rmSync(outDir, { recursive: true, force: true });
@@ -122,6 +124,16 @@ try {
 
   const bodyText = async () => (await page.locator('body').innerText()).trim();
   const hasHeading = (name) => page.getByRole('heading', { level: 1, name, exact: true }).count();
+  const assertSiteIdentity = async (title) => {
+    assert(await page.title() === `${title} | ${siteName}`, 'unexpected page title');
+    assert(await page.locator('header .brand').textContent() === siteName, 'incorrect header site name');
+    const footer = page.getByRole('contentinfo');
+    assert(await footer.getByText(siteName, { exact: true }).count() === 0, 'site name still appears in the footer');
+    const disclaimer = footer.getByText(footerDisclaimer, { exact: true });
+    assert(await disclaimer.isVisible(), 'footer disclaimer is missing');
+    assert(await disclaimer.evaluate((notice) => notice.nextElementSibling?.matches('nav')),
+      'footer disclaimer does not precede the project links');
+  };
   const pageImage = () => page.locator('main img').evaluate((img) => ({
     source: img.currentSrc ? new URL(img.currentSrc).pathname : null,
     width: img.naturalWidth,
@@ -200,6 +212,9 @@ try {
   assert(setupResponse?.status() === 200, 'initial page did not return HTTP 200');
   assert(results.checks.initial.language === 'ja', 'root document language was not Japanese');
   assert(await hasHeading('宇宙放射線と半導体') === 1, 'root heading is missing');
+  await assertSiteIdentity('宇宙放射線と半導体');
+  assert(await page.locator('meta[property="og:title"]').getAttribute('content') === await page.title(), 'incorrect Open Graph title');
+  assert(await page.locator('meta[property="og:site_name"]').getAttribute('content') === siteName, 'incorrect Open Graph site name');
   const onlineImage = results.checks.initial.image;
   assert(onlineImage.source === '/social-preview-cwebp.webp' && onlineImage.width === 1536 && onlineImage.height === 1024,
     'WebP image did not load on the online root');
@@ -233,6 +248,7 @@ try {
   };
   assert(online404Response?.status() === 404, 'online missing path did not return HTTP 404');
   assert(await hasHeading('ページが見つかりません') === 1, 'online missing path did not render the Japanese 404');
+  await assertSiteIdentity('ページが見つかりません');
 
   await context.setOffline(true);
   const offlineRootResponse = await page.goto(`${base}/`, { waitUntil: 'load' });
@@ -246,6 +262,7 @@ try {
   };
   assert(offlineRootResponse?.status() === 200, 'offline root did not return HTTP 200');
   assert(await hasHeading('宇宙放射線と半導体') === 1, 'offline root heading is missing');
+  await assertSiteIdentity('宇宙放射線と半導体');
   const globalNav = page.getByRole('navigation', { name: 'サイト内' });
   const navLinks = () => globalNav.getByRole('link').evaluateAll((anchors) =>
     anchors.map((anchor) => [new URL(anchor.href).pathname, anchor.textContent.trim()]));
@@ -277,11 +294,12 @@ try {
   assert(offlineQueryResponse?.status() === 200, 'offline query URL did not return HTTP 200');
 
   results.checks.offlinePages = {};
-  for (const { route, heading, nav } of sitePages) {
+  for (const { route, heading, title = heading, nav } of sitePages) {
     const response = await page.goto(`${base}${route}`, { waitUntil: 'load' });
     results.checks.offlinePages[route] = { status: response?.status(), fromServiceWorker: response?.fromServiceWorker() };
     assert(response?.status() === 200 && response.fromServiceWorker(), `first visit to ${route} did not work offline`);
     assert(await hasHeading(heading) === 1, `${route} heading is missing offline`);
+    await assertSiteIdentity(title);
     assert(JSON.stringify(await navLinks()) === expectedNav, `${route} site navigation is incorrect`);
     if (nav) {
       assert(await globalNav.locator(`[aria-current="page"][href="${route}"]`).count() === 1, `${route} is not marked as the current page`);
@@ -346,6 +364,7 @@ try {
   };
   assert(offline404Response?.status() === 404, 'offline missing path did not return HTTP 404');
   assert(await hasHeading('ページが見つかりません') === 1, 'offline missing path did not render the Japanese 404');
+  await assertSiteIdentity('ページが見つかりません');
   await page.getByRole('link', { name: 'トップへ戻る' }).click();
   assert(await hasHeading('宇宙放射線と半導体') === 1, 'home recovery link did not work offline');
 
@@ -356,10 +375,11 @@ try {
   await context.setOffline(false);
   const removedOnline = await page.goto(removedRoute, { waitUntil: 'load' });
   assert(removedOnline?.status() === 404, 'removed reference URL did not return HTTP 404 online');
-  for (const { route, heading } of sitePages) {
+  for (const { route, heading, title = heading } of sitePages) {
     const response = await page.goto(`${base}${route}`, { waitUntil: 'load' });
     assert(response?.status() === 200 && page.url() === `${base}${route}`, `${route} is not served at its expected URL`);
     assert(await hasHeading(heading) === 1, `${route} heading is missing online`);
+    await assertSiteIdentity(title);
   }
   await page.evaluate(async ({ runId: seedRunId, cacheName, seedCount }) => {
     const cache = await caches.open(cacheName);

@@ -96,6 +96,12 @@ a:focus-visible {
   padding-block: 0.4rem;
 }
 
+.footer-disclaimer {
+  flex: 1 1 28rem;
+  margin: 0;
+  font-size: 0.9rem;
+}
+
 .brand, .site-header nav a, .site-footer nav a, .actions a {
   display: inline-flex;
   align-items: center;
