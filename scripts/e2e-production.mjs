@@ -16,6 +16,11 @@ const cacheLimit = Number(swSource.match(/const cacheLimit = (\d+)/)?.[1]);
 const expectedPrecache = [...assetManifest.precache].sort();
 const runtimeSeedCount = cacheLimit + 10;
 const obsoleteCacheName = `${cachePrefix}obsolete-e2e`;
+const mainPages = [
+  { route: '/guide/', heading: '宇宙放射線の影響を知る' },
+  { route: '/references/', heading: '参照資料の選び方' },
+  { route: '/tools/', heading: 'ツール' },
+];
 
 fs.rmSync(outDir, { recursive: true, force: true });
 fs.mkdirSync(outDir, { recursive: true });
@@ -115,6 +120,7 @@ try {
   });
 
   const bodyText = async () => (await page.locator('body').innerText()).trim();
+  const hasHeading = (name) => page.getByRole('heading', { level: 1, name, exact: true }).count();
   const pageImage = () => page.locator('main img').evaluate((img) => ({
     source: img.currentSrc ? new URL(img.currentSrc).pathname : null,
     width: img.naturalWidth,
@@ -192,6 +198,7 @@ try {
   };
   assert(setupResponse?.status() === 200, 'initial page did not return HTTP 200');
   assert(results.checks.initial.language === 'ja', 'root document language was not Japanese');
+  assert(await hasHeading('宇宙放射線と半導体') === 1, 'root heading is missing');
   const onlineImage = results.checks.initial.image;
   assert(onlineImage.source === '/social-preview-cwebp.webp' && onlineImage.width === 1536 && onlineImage.height === 1024,
     'WebP image did not load on the online root');
@@ -224,6 +231,7 @@ try {
     screenshot: await screenshot('03-online-404.png'),
   };
   assert(online404Response?.status() === 404, 'online missing path did not return HTTP 404');
+  assert(await hasHeading('ページが見つかりません') === 1, 'online missing path did not render the Japanese 404');
 
   await context.setOffline(true);
   const offlineRootResponse = await page.goto(`${base}/`, { waitUntil: 'load' });
@@ -236,11 +244,13 @@ try {
     screenshot: await screenshot('04-offline-root.png'),
   };
   assert(offlineRootResponse?.status() === 200, 'offline root did not return HTTP 200');
-  assert(results.checks.offlineRoot.body.replace(/\s+/g, ' ') === 'GitHub DeepWiki', 'offline root body was not the production page');
-  assert(
-    results.checks.offlineRoot.links.join(',') === 'https://github.com/uist1idrju3i/radiation,https://deepwiki.com/uist1idrju3i/radiation',
-    'offline root links did not match the project links',
-  );
+  assert(await hasHeading('宇宙放射線と半導体') === 1, 'offline root heading is missing');
+  const globalNav = page.getByRole('navigation', { name: 'サイト内' });
+  const mainLinks = await globalNav.getByRole('link').evaluateAll((anchors) => anchors.map((anchor) => new URL(anchor.href).pathname));
+  assert(mainLinks.join(',') === mainPages.map(({ route }) => route).join(','), 'offline site navigation is incomplete');
+  for (const url of ['https://github.com/uist1idrju3i/radiation', 'https://deepwiki.com/uist1idrju3i/radiation']) {
+    assert(results.checks.offlineRoot.links.includes(url), `offline root is missing ${url}`);
+  }
   const { source, width, height } = results.checks.offlineRoot.image;
   assert(source === '/social-preview-cwebp.webp' && width === 1536 && height === 1024, 'WebP image did not load on the offline root');
   await page.locator('picture source').evaluate((source) => { source.media = 'not all'; });
@@ -263,7 +273,17 @@ try {
   };
   assert(offlineQueryResponse?.status() === 200, 'offline query URL did not return HTTP 200');
 
-  const missingOffline = `/missing-offline-${runId}`;
+  results.checks.offlinePages = {};
+  for (const { route, heading } of mainPages) {
+    const response = await page.goto(`${base}${route}`, { waitUntil: 'load' });
+    results.checks.offlinePages[route] = { status: response?.status(), fromServiceWorker: response?.fromServiceWorker() };
+    assert(response?.status() === 200 && response.fromServiceWorker(), `first visit to ${route} did not work offline`);
+    assert(await hasHeading(heading) === 1, `${route} heading is missing offline`);
+    assert(await globalNav.locator(`[aria-current="page"][href="${route}"]`).count() === 1, `${route} is not marked as the current page`);
+  }
+  assert((await bodyText()).includes('Coming soon'), 'tools page did not show its release status');
+
+  const missingOffline = `/missing-offline-${runId}/nested`;
   const offline404Response = await page.goto(`${base}${missingOffline}`, { waitUntil: 'load' });
   results.checks.offline404 = {
     path: missingOffline,
@@ -273,9 +293,16 @@ try {
     screenshot: await screenshot('06-offline-404.png'),
   };
   assert(offline404Response?.status() === 404, 'offline missing path did not return HTTP 404');
-  assert(results.checks.offline404.body.includes('404 Not Found'), 'offline missing path did not render the 404 page');
+  assert(await hasHeading('ページが見つかりません') === 1, 'offline missing path did not render the Japanese 404');
+  await page.getByRole('link', { name: 'トップへ戻る' }).click();
+  assert(await hasHeading('宇宙放射線と半導体') === 1, 'home recovery link did not work offline');
 
   await context.setOffline(false);
+  for (const { route, heading } of mainPages) {
+    const response = await page.goto(`${base}${route}`, { waitUntil: 'load' });
+    assert(response?.status() === 200 && page.url() === `${base}${route}`, `${route} is not served at its expected URL`);
+    assert(await hasHeading(heading) === 1, `${route} heading is missing online`);
+  }
   await page.evaluate(async ({ runId: seedRunId, cacheName, seedCount }) => {
     const cache = await caches.open(cacheName);
     for (let index = 0; index < seedCount; index += 1) {

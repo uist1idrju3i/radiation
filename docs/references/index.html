@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>参照資料の選び方 | radiation</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">本文へ移動</a>
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a class="brand" href="/">radiation</a>
+      <nav aria-label="サイト内">
+        <a href="/guide/">解説</a>
+        <a href="/references/" aria-current="page">参照資料</a>
+        <a href="/tools/">ツール</a>
+      </nav>
+    </div>
+  </header>
+  <main id="main" class="shell prose" tabindex="-1">
+    <h1>参照資料の選び方</h1>
+    <p class="intro">宇宙放射線と半導体について調べるときに、何を根拠にし、どの資料で条件を確かめるかをまとめています。</p>
+    <nav class="contents" aria-label="このページの目次">
+      <p><strong>このページの目次</strong></p>
+      <ul>
+        <li><a href="#evidence">何を根拠にするか</a></li>
+        <li><a href="#standards">設計・試験規格</a></li>
+        <li><a href="#environment">環境モデルと観測</a></li>
+        <li><a href="#transport">輸送・部品の応答</a></li>
+        <li><a href="#quantities">物理量・用語・阻止能</a></li>
+        <li><a href="#reports">試験報告・会議録・施設</a></li>
+      </ul>
+    </nav>
+    <section id="evidence">
+      <h2>何を根拠にするか</h2>
+      <ol>
+        <li>設計要求、試験法、用語は、適用する規格の発行元で確認します。規格の概要だけでは、条項やしきい値を判断できません。原理や数値は、条件の合う公的データ、査読済みの原著論文、一次試験報告で確かめます。</li>
+        <li>部品の仕様や実測値は、該当する型番、ロット、試験条件の資料を選びます。メーカー資料や論文の結果を別の製品や条件にそのまま当てはめず、資料の版と訂正も確認します。</li>
+        <li>実測値、規格の要求値、モデルの計算値は分けて読みます。計算では入射環境、地磁気遮蔽、材料内の輸送、部品の応答を分け、モデルの版と入力を確かめます。単位・粒子種・エネルギー範囲をそろえ、実測やベンチマークと照合します。</li>
+        <li>学会、公開リポジトリ、SNS は資料や更新を探すために使います。引用は目録ではなく、確認した規格、データセット、論文や試験原報から行います。観測日・試験日と資料の登録日は区別し、入手条件と再配布条件も確認します。</li>
+      </ol>
+    </section>
+    <section id="standards">
+      <h2>設計・試験規格</h2>
+      <h3>設計要求・耐放射線保証</h3>
+      <p class="caption">設計要求や保証の考え方を確認する資料です。</p>
+      <p><a href="https://sma.jaxa.jp/techdoc.html">JAXA の JERG</a> のほか、<a href="https://sma.jaxa.jp/techdoc.html">JAXA 共通技術文書の JMR-012</a>、<a href="https://ecss.nl/standards/active-standards/">ECSS の現行規格一覧</a>（E-ST-10-04: 宇宙環境、E-ST-10-12: 放射線影響の計算と設計マージン、Q-ST-60-15: 耐放射線保証、Q-ST-60: EEE 部品、Q-ST-60-13: 民生 EEE 部品の選定・管理・調達）。<a href="https://www.iso.org/standard/71848.html">ISO 21980</a> は低軌道衛星向けの市販部品（COTS）の放射線評価を扱います。適用する軌道、部品群、規格の版を確認します。</p>
+      <h3>放射線試験法</h3>
+      <p class="caption">照射方法や試験条件を決めるための規格です。</p>
+      <p><a href="https://escies.org/specification/listpubspecs?family=1&amp;pubcode=1">ESCC 発行一覧</a>（22900: 定常照射トータルドーズ、25100: SEE、22500: 変位損傷）、JEDEC の <a href="https://www.jedec.org/standards-documents/docs/jesd-57">JESD57A</a>（重イオン SEE）と <a href="https://www.jedec.org/standards-documents/docs/jesd234">JESD234</a>（陽子 SEE）、<a href="https://quicksearch.dla.mil/qsDocDetails.aspx?ident_number=283310">DLA の MIL-STD-883</a>（Method 1019: トータルドーズ）。中性子による変位損傷には <a href="https://store.astm.org/e0722-19r26.html">ASTM E722</a> と <a href="https://store.astm.org/e1854-26.html">ASTM E1854</a> も参照し、等価フルエンスを示すときは材料、換算に使った損傷関数、規格の版を記載します。<a href="https://www.jedec.org/standards-documents/docs/jesd-89a">JESD89B</a> は地上のソフトエラー率を扱います。</p>
+    </section>
+    <section id="environment">
+      <h2>環境モデルと観測</h2>
+      <h3>宇宙放射線環境・モデル</h3>
+      <p class="caption">宇宙放射線の分布を調べる入口です。</p>
+      <p><a href="https://sees.tksc.jaxa.jp/fw_e/dfw/SEES/English/WhatsSEES/whats_sees_e.shtml">JAXA SEES</a>、<a href="https://www.spenvis.eu/models.php">ESA SPENVIS</a>、<a href="https://www.vdl.afrl.af.mil/programs/ae9ap9/">AFRL IRENE（AE9/AP9/SPM）</a>、<a href="https://creme.isde.vanderbilt.edu/">Vanderbilt University の CREME96 / CREME-MC</a>。モデルを使うときは対象粒子・用途・適用範囲を確認します。</p>
+      <h3>太陽粒子・銀河宇宙線・地磁気遮蔽</h3>
+      <p class="caption">入射粒子と、地球の磁場による遮蔽を見積もる資料です。</p>
+      <p><a href="https://nom.esa.int/">ESA Network of Models</a> の <a href="https://nom.esa.int/models/sapphire-total-fluence">SAPPHIRE</a>（太陽高エネルギー粒子）、<a href="https://software.nasa.gov/software/MSC-26835-1">NASA BON2020</a>（銀河宇宙線）、<a href="https://www.ngdc.noaa.gov/IAGA/vmod/coeffs/igrf14coeffs.txt">IAGA IGRF-14</a>（内部磁場）、<a href="https://www.spenvis.oma.be/help/models/cutoff.html">SPENVIS の地磁気カットオフ解説</a>。ピークフラックスと積算フルエンスを区別し、内部磁場のモデルだけで粒子の透過を決めません。</p>
+      <h3>宇宙放射線の観測データ</h3>
+      <p class="caption">軌道上で測った粒子データを探す入口です。</p>
+      <p><a href="https://www.ncei.noaa.gov/products/goes-r-space-environment-in-situ">NOAA NCEI GOES-R SEISS</a>、<a href="https://himawari-seda.nict.go.jp/en/">NICT ひまわり SEDA</a>、<a href="https://cdaweb.gsfc.nasa.gov/cdaweb/misc/master_notes.html">NASA SPDF CDAWeb</a>、<a href="https://swe.ssa.esa.int/scd_arv">ESA 環境データの目録</a>。速報と校正済みデータを区別し、衛星、観測装置、観測期間、データの版、校正上の注意を記録します。ひまわり SEDA は発行元が校正上の制約を示しているため、定量評価に使う前に精度を確認します。</p>
+      <h3>モデルとの照合に使う観測データ</h3>
+      <p class="caption">計算した粒子スペクトルを実測と比べるときに使います。</p>
+      <p><a href="https://www.ncei.noaa.gov/products/poes-metop-space-environment-monitor">NOAA POES/MetOp SEM</a>、<a href="https://helio.data.nasa.gov/dataset/RBSP_A_ECT_REPT_L3_Sectors_Release03_PT4_2S">NASA SPDF の Van Allen Probes データ</a>、<a href="https://darts.isas.jaxa.jp/en/datasets/darts:sedaap-sdom-data/">JAXA DARTS の SEDA-AP SDOM データ</a>、<a href="https://lpsc.in2p3.fr/crdb/">宇宙線データベース CRDB</a>。観測機器、粒子種、観測期間、エネルギーまたは磁気剛性の範囲を照合し、データセットと原著を引用します。</p>
+    </section>
+    <section id="transport">
+      <h2>輸送・部品の応答</h2>
+      <h3>粒子輸送・遮蔽計算</h3>
+      <p class="caption">遮蔽を通過する粒子や付与される線量を計算する資料です。</p>
+      <p><a href="https://geant4.web.cern.ch/download/all.html">Geant4</a>、<a href="https://essr.esa.int/project/gras-geant4-radiation-analysis-for-space">ESA GRAS</a>・<a href="https://escies.org/webdocument/showArticle?groupid=6&amp;id=743">MULASSIS</a>、<a href="https://phits.jaea.go.jp/">JAEA PHITS</a>、<a href="https://nom.esa.int/models/sd2">SHIELDOSE-2</a>。簡易形状と詳細形状の計算を区別し、コードのバージョン、物理モデル、材料と形状、評価位置、統計条件を記録します。</p>
+      <h3>SEE 発生率・変位損傷</h3>
+      <p class="caption">部品の応答を見積もるための計算法や物理データです。</p>
+      <p>SEE 発生率には <a href="https://creme.isde.vanderbilt.edu/">CREME96 / CREME-MC</a> や <a href="https://spenvis.oma.be/help/models/longupset.html">SPENVIS の SEU 計算法</a>を参照し、部品の断面積を測った条件と近似の適用範囲を確認します。変位損傷には <a href="https://www.sr-niel.org/">SR-NIEL</a> も参照します。損傷関数、対象材料、しきいエネルギーを記録し、計算した変位損傷線量を部品の劣化の実測値と区別します。</p>
+    </section>
+    <section id="quantities">
+      <h2>物理量・用語・阻止能</h2>
+      <h3>物理量・単位・用語</h3>
+      <p class="caption">物理量の定義と表記を確かめる資料です。</p>
+      <p><a href="https://physics.nist.gov/PhysRefData/Star/Text/intro.html">NIST ESTAR/PSTAR/ASTAR</a>（電子・陽子・ヘリウムイオンの阻止能・飛程）、<a href="https://www.bipm.org/en/si-brochure-9">BIPM SI 文書</a>（単位）、<a href="https://electropedia.org/iev/iev.nsf/index?openform=&amp;part=395">IEC Electropedia 395</a>（原子力計測の用語）。半導体試験に固有の用語は該当する試験規格で確認します。</p>
+      <h3>阻止能の実測資料</h3>
+      <p class="caption">材料中で粒子が失うエネルギーの測定値を探す資料です。</p>
+      <p><a href="https://nds.iaea.org/stopping">IAEA Stopping Power Database</a> から、イオン、標的材料、エネルギーが合う測定原報を探します。</p>
+    </section>
+    <section id="reports">
+      <h2>試験報告・会議録・施設</h2>
+      <h3>試験データ・技術文献</h3>
+      <p class="caption">部品試験の原報や技術論文を探す入口です。</p>
+      <p><a href="https://www.nasa.gov/goddard/etd/resources/goddard-radiation-database/">NASA GSFC Radiation Database</a>、<a href="https://nepp.nasa.gov/">NASA NEPP</a>、<a href="https://ntrs.nasa.gov/">NASA NTRS</a>、<a href="https://esarad.esa.int/">ESA Radiation Reports</a>、<a href="https://www.jpl.nasa.gov/go/space-radiation/radiation-database/">JPL Radiation Effects Database</a>、<a href="https://zenodo.org/communities/radnext/records">Zenodo の RADNEXT 公開成果</a>、<a href="https://ieeexplore.ieee.org/xpl/RecentIssue.jsp?punumber=23">IEEE Transactions on Nuclear Science</a>、<a href="https://www.nsrec.com/">NSREC</a>、<a href="https://radecs.eu/conferences">RADECS</a>、<a href="https://www.seesocs.org/">SEE/SoCS（旧 SEE/MAPLD）</a>。個々の主張には一覧ページではなく、確認した論文や試験報告を引用します。</p>
+      <h3>照射試験の会議録</h3>
+      <p class="caption">部品別の照射試験を収めた会議録です。</p>
+      <p>NSREC に併設される <a href="https://ieeexplore.ieee.org/xpl/conhome/1000609/all-proceedings/popular">IEEE Radiation Effects Data Workshop（REDW）会議録</a> と <a href="https://radecs.eu/conferences">RADECS Data Workshop</a> では、年別の原報から部品の型番、ロット、試験条件を確認します。全文の入手条件は文献ごとに確認します。</p>
+      <h3>照射施設</h3>
+      <p class="caption">利用できる照射施設と試験条件を調べる資料です。</p>
+      <p><a href="https://ribf.riken.jp/sisetu-kyoyo/HIbeam/">理研 RIBF</a>、<a href="https://www.raris.tohoku.ac.jp/facility/aobayama/semiconductor/">東北大 RARiS</a>、<a href="https://www.qst.go.jp/site/taka-riyoukanri/2163.html">QST TIARA</a>、<a href="https://www.rcnp.osaka-u.ac.jp/Divisions/np1-a/RCF/RCNPCF-WNj.html">大阪大 RCNP</a>、<a href="https://radnext.web.cern.ch/transnational-access/">RADNEXT の施設利用案内</a>。利用できるビームや試験条件は各施設の運営元に確認します。施設案内は部品固有の試験結果の根拠にしません。</p>
+    </section>
+    <p><a href="/guide/">解説に戻る</a></p>
+  </main>
+  <footer class="site-footer">
+    <div class="shell footer-inner">
+      <span>radiation</span>
+      <nav aria-label="プロジェクト情報">
+        <a href="https://github.com/uist1idrju3i/radiation">GitHub</a>
+        <a href="https://deepwiki.com/uist1idrju3i/radiation">DeepWiki</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>
