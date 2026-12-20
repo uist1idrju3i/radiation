@@ -1,5 +1,5 @@
 {
-  "version": 22,
+  "version": 23,
   "precache": [
     "/asset-manifest.json",
     "/",
@@ -17,6 +17,7 @@
     "/semiconductor-effects.drawio.svg",
     "/energy-spectrum.drawio.svg",
     "/shielding-areal-density.drawio.svg",
+    "/bragg-curve.drawio.svg",
     "/social-preview-cwebp.webp",
     "/social-preview-zopflipng.png"
   ]

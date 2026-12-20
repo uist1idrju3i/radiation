@@ -43,7 +43,9 @@
         <li>相互作用と遮蔽
           <ul>
             <li><a href="#stopping-power">阻止能</a></li>
+            <li><a href="#range">飛程</a></li>
             <li><a href="#let">線エネルギー付与</a></li>
+            <li><a href="#bragg-peak">ブラッグピーク</a></li>
             <li><a href="#shielding-thickness">遮蔽厚と面密度</a></li>
           </ul>
         </li>
@@ -137,9 +139,21 @@
       <h3 id="stopping-power">阻止能（Stopping Power）</h3>
       <p>粒子が物質中を進むとき、単位経路長あたりに失うエネルギーです。物質の密度で割った質量阻止能は MeV·cm²/g などで表します。全阻止能と、電子との相互作用など特定の過程の寄与を区別し、粒子、エネルギー、通過する材料を確認します。</p>
       <p class="source">出典：<a href="https://sma.jaxa.jp/TechDoc/Docs/JAXA-JERG-2-141_N1.pdf">JAXA JERG-2-141（宇宙環境標準、2010年制定・NOTICE-1）</a> §3.1.14・図9-2、<a href="https://physics.nist.gov/PhysRefData/Star/Text/intro.html">NIST ESTAR／PSTAR／ASTAR（粒子別の阻止能・飛程データ）</a>（2026年12月20日確認）。</p>
+      <h3 id="range">飛程（Range）</h3>
+      <p>飛程は、粒子が物質中で止まるまでにどれだけ進むかを表します。連続減速近似（Continuous-Slowing-Down Approximation、CSDA）飛程は、エネルギー損失のばらつきを無視し、全阻止能で連続的に減速すると仮定して求めた平均経路長の近似です。一方、射影飛程（Projected Range）は、入射方向に投影した停止位置までの平均深さです。</p>
+      <p>NIST の表は飛程を面密度（g/cm²）で表します。一様な材料では、密度（g/cm³）で割ると長さ（cm）になります。電子の経路は散乱で曲がるため、ESTAR の CSDA 飛程を直進した場合の到達深さとみなすことはできません。</p>
+      <p class="source">出典：NIST Standard Reference Database 124、<a href="https://physics.nist.gov/PhysRefData/Star/Text/appendix.html">用語集「CSDA range」「Projected range」「Detour factor」</a>、<a href="https://physics.nist.gov/PhysRefData/Star/Text/method.html">ESTAR §2.1</a>、<a href="https://physics.nist.gov/PhysRefData/Star/Text/programs.html">PSTAR／ASTAR §3.5.4</a>（2026年12月20日確認）。</p>
       <h3 id="let">線エネルギー付与（Linear Energy Transfer、LET）</h3>
       <p>荷電粒子の経路に沿った局所的なエネルギー付与の尺度です。経路長あたりなら MeV/μm、密度で規格化した値なら MeV·cm²/mg のように表します。同じ粒子でもエネルギーや通過する材料に依存するため、「シリコン中の LET（MeV·cm²/mg）」のように材料を併記します。阻止能と比較するときは、二次粒子が持ち去るエネルギーをどう扱う定義かも確認します。</p>
       <p class="source">出典：<a href="https://sma.jaxa.jp/TechDoc/Docs/JAXA-JERG-2-141_N1.pdf">JAXA JERG-2-141（宇宙環境標準、2010年制定・NOTICE-1）</a> §3.1.14、<a href="https://sma.jaxa.jp/TechDoc/Docs/JAXA-JERG-2-143A.pdf">JAXA JERG-2-143A（耐放射線設計標準、2023年A改定）</a> §1.4.1 (16)・§2.5.3。</p>
+      <h3 id="bragg-peak">ブラッグピーク（Bragg Peak）</h3>
+      <p>陽子や重イオンなどの重い荷電粒子を、そろえたエネルギーで物質に入射させると、粒子が止まる深さの手前で、単位長さあたりのエネルギー付与が最大になる深さがあります。このピークをブラッグピークと呼びます。入射エネルギーや材料が変われば、ピークの深さも変わります。</p>
+      <p>阻止能は粒子が失うエネルギーを表し、LET は経路近くへの付与を扱う尺度です。二次粒子が運び去るエネルギーの扱いが異なるため、阻止能と LET を常に同じ値とはみなしません。遮蔽を通過して減速した粒子では LET が増える場合があります。SEE の評価では部品位置での LET の分布などを確認し、遮蔽を厚くすれば発生率が下がるとは限らない点に注意します。</p>
+      <figure class="guide-diagram">
+        <img src="/bragg-curve.drawio.svg" width="369" height="327" alt="重い荷電粒子をそろえたエネルギーで入射させると、深さとともにエネルギー付与が変わり、止まる深さの手前で最大になります。">
+        <figcaption>単一エネルギーの粒子を一様な物質に入射させたときの模式図。位置や曲線の形は設計値ではありません。</figcaption>
+      </figure>
+      <p class="source">出典：Mohan・Grosshans、<a href="https://doi.org/10.1016/j.addr.2016.11.006">Proton Therapy – Present and Future</a>（2017年）§2・図1（2026年12月20日確認）、<a href="https://sma.jaxa.jp/TechDoc/Docs/JAXA-JERG-2-141_N1.pdf">JAXA JERG-2-141（宇宙環境標準、2010年制定・NOTICE-1）</a> §3.1.14・§9.4.4、<a href="https://sma.jaxa.jp/TechDoc/Docs/JAXA-JERG-2-143A.pdf">JAXA JERG-2-143A（耐放射線設計標準、2023年A改定）</a> §2.5.2–2.5.3・§2.5.5。</p>
       <h3 id="shielding-thickness">遮蔽厚と面密度（Shield Thickness and Areal Density）</h3>
       <p>mm Al はアルミニウムの厚さ、g/cm² は単位面積あたりの質量（面密度）を表します。一様な材料を直角に通る場合、面密度は材料の密度と厚さの積です。アルミニウム換算厚で示した見積もりでは、実際の材料や形状も確認します。面密度が同じでも、異なる材料や形状で常に同じ線量になるとは限りません。</p>
       <p class="source">出典：<a href="https://sma.jaxa.jp/TechDoc/Docs/JAXA-JERG-2-141_N1.pdf">JAXA JERG-2-141（宇宙環境標準、2010年制定・NOTICE-1）</a> §9.4.2・図9-12、<a href="https://sma.jaxa.jp/TechDoc/Docs/JAXA-JERG-2-143A.pdf">JAXA JERG-2-143A（耐放射線設計標準、2023年A改定）</a> §2.3.2・図2.3-2。</p>
