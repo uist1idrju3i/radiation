@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>部品選定と耐放射線保証 | 技術解説 | radiation.moe</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">本文へ移動</a>
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a class="brand" href="/">radiation.moe</a>
+      <nav aria-label="サイト内">
+        <a href="/guide/" aria-current="location">技術解説</a>
+        <a href="/tools/">ツール</a>
+      </nav>
+    </div>
+  </header>
+  <main id="main" class="shell prose" tabindex="-1">
+    <h1>部品選定と耐放射線保証</h1>
+    <p class="intro">宇宙機に使う部品は、耐放射線品という表示や記憶セルの種類だけでは選べません。ミッションで使う型・ロット・実装に対し、必要な耐性をどの資料や試験で確かめるかを説明します。放射線影響の全体像は<a href="/guide/introduction/">導入</a>を参照してください。</p>
+    <section>
+      <h2 id="requirements">ミッション要求と部品の証拠</h2>
+      <h3 id="mission-rha">耐放射線保証の計画</h3>
+      <p>耐放射線保証（Radiation Hardness Assurance、RHA）は、環境を決め、部品・機器の応答を評価し、任務の要求を満たす根拠を記録する一連の作業です。軌道、設計寿命、部品位置の遮蔽、電圧・温度・動作モードを決めてから、評価量を現象ごとに分けます。JERG-2-141 は環境仕様と評価の入力、JERG-2-143A は部品耐性と機器設計を扱います。ECSS-Q-ST-60-15C Rev.1 は宇宙用電子部品等の保証要求を扱う別の規格です。案件で適用する版、変更する条項と理由（テーラリング）、承認者を記録します。 <a id="cite-1" href="#source-1" aria-label="出典 1">[1]</a> <a id="cite-2a" href="#source-2" aria-label="出典 2a">[2a]</a> <a id="cite-3" href="#source-3" aria-label="出典 3">[3]</a></p>
+      <ul>
+        <li><strong>全電離線量（Total Ionizing Dose、TID）：</strong><a href="/guide/shielding-dose/">部品位置の累積線量</a>に設計マージンを加え、同じ材料表示の耐量と比較します。電流、電圧、遅延などの限界値、線量率、通電条件、照射後の測定時期を決めます。</li>
+        <li><strong>変位損傷（Displacement Damage、DD）：</strong>材料と粒子スペクトルから変位損傷線量または等価フルエンスを評価し、受光感度や電流増幅率などの性能限界と照合します。</li>
+        <li><strong>シングルイベント効果（Single Event Effects、SEE）：</strong>モード別の断面積と環境から発生頻度を見積もり、訂正不能な誤り、許容停止時間、復帰できない故障を別々に判定します。過電流や破壊については、粒子条件と使用電圧で試験が何を実証したかを確認します。</li>
+      </ul>
+      <p>環境・設計の担当は要求とマージン、試験の担当は試料・条件・判定、調達の担当は納入品と試験品の対応と変更通知を管理します。放射線保証の責任者は根拠を照合し、未確認事項や例外を承認者に示します。 <a id="cite-4a" href="#source-4" aria-label="出典 4a">[4a]</a></p>
+      <h3 id="evidence">メーカーの表示・既存データ・追加試験</h3>
+      <p>耐放射線化品（Radiation-Hardened、RadHard）、耐放射線性をうたう品（Radiation-Tolerant、RadTolerant）、市販既製品（Commercial Off-The-Shelf、COTS）は、同じ試験や合否基準を意味しません。表示から候補は探せますが、採否は部品と条件を特定できるデータで判断します。カタログの典型値と、仕様書で保証する条件・限界を区別します。 <a id="cite-4b" href="#source-4" aria-label="出典 4b">[4b]</a></p>
+      <table class="effects-table">
+        <caption>候補部品表に設ける独立した記録欄</caption>
+        <thead><tr><th scope="col">記録欄</th><th scope="col">照合と判断</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">部品と構造</th><td>製造元、型・改版、ダイ・工程・製造拠点、ロット、パッケージを記録します。バルクか絶縁体上の Si（Silicon On Insulator、SOI）かなど、公開されていない項目は未確認とします。</td></tr>
+          <tr><th scope="row">累積影響</th><td>対象ロットの TID 耐量と変位損傷後の性能、単位の対象材料、線源、照射中のバイアス、測定・判定時期を記録します。手順は<a href="/guide/tid-testing/">TID 試験</a>を参照してください。</td></tr>
+          <tr><th scope="row">モード別 SEE</th><td>粒子とエネルギー、温度・電圧、読み出しや書き込みなどのモード別に、何を数えた断面積か記録します。手順は<a href="/guide/see-testing/">SEE 試験</a>を参照してください。</td></tr>
+          <tr><th scope="row">破壊事象</th><td>過電流・破壊を観測した条件と、観測しなかった場合の試験範囲を残します。非破壊事象の断面積を破壊耐性の代わりにしません。</td></tr>
+          <tr><th scope="row">採否と変更</th><td>報告番号と試料の対応、足りない条件、適用できる範囲を記録します。差が重要なら対象ロットで追加試験するか代替品を選びます。同じ型名でも製造変更後は影響を見直します。</td></tr>
+        </tbody>
+      </table>
+      <h3 id="device-comparison">ノード名ではなく部品と試験結果を比較する</h3>
+      <p>TID では酸化膜と界面、単一事象でのデータ反転（Single-Event Upset、SEU）では反転に要する電荷と集まる電荷、複数セルの反転（Multiple Cell Upset、MCU）ではセル間の電荷共有と配置が関係します。ラッチアップ（Single-Event Latch-up、SEL）では基板・ウェルの寄生経路、パワー素子の焼損（Single-Event Burnout、SEB）やゲート破壊（Single-Event Gate Rupture、SEGR）では素子構造とバイアスを比べます。公称ノードが同じでも、エピタキシャル層、ウェル、回路の耐放射線化、製造ロットは同じとは限りません。 <a id="cite-2b" href="#source-2" aria-label="出典 2b">[2b]</a> <a id="cite-5" href="#source-5" aria-label="出典 5">[5]</a> <a id="cite-6" href="#source-6" aria-label="出典 6">[6]</a> <a id="cite-7" href="#source-7" aria-label="出典 7">[7]</a></p>
+      <p>例えば、65 nm のコアトランジスタの X 線 TID 試験、28・40・65 nm の SRAM で異なるウェル構造を比較した重イオン試験、炭化ケイ素（SiC）のパワー素子を電圧別に試験した結果は、それぞれ比較すべき条件を示す例です。候補ロットの保証値にはなりません。飛行実績も、当時の部品構成、遮蔽、期間、動作、何を監視していたかが分かる範囲で使います。</p>
+      <h3 id="system-assurance">機器としての保証と記録</h3>
+      <p>メモリ単体で許容できる誤り数は、外付けコントローラ、電源、誤り訂正、冗長系、復帰動作と一緒に判断します。例えば片系停止から回復できても、両系が同じ電源を使うなら共通の過電流経路を別に確認します。<a href="/guide/see-mitigation/">回路とシステムでの対策</a>を組み込んだ構成で、データを復元できるか、失う範囲と停止時間は許容内かを検証します。受入時には試験した構成と納入品を照合し、例外と承認の理由、部品・実装・ファームウェアを変えたときの再評価を記録します。 <a id="cite-4c" href="#source-4" aria-label="出典 4c">[4c]</a></p>
+      <p><strong>架空の選定例：</strong>寿命末期の線量を 30 Gy(Si)、案件で決めた線量のマージン係数を2とすると、要求 TID 耐量は 30 Gy(Si) × 2 = 60 Gy(Si) です。同じ条件・対象ロットで 70 Gy(Si) まで合格していれば、この TID 要求は満たします。ただし、消去中の機能中断と復帰を調べた記録がなければ、TID に合格しても SEE の採否は保留します。</p>
+    </section>
+    <section>
+      <h2 id="flash">フラッシュメモリを選ぶ例</h2>
+      <h3 id="slc-tid">SLC と TID：読み出しの余裕</h3>
+      <p>フラッシュメモリでは、浮遊ゲート（Floating Gate）や電荷トラップ（Charge Trap）に蓄えた電荷が、セルのしきい電圧を変えます。1セル1ビット（Single-Level Cell、SLC）は2状態を1本の読み出し境界で区別します。1セル2ビットの多値セル（Multi-Level Cell、MLC）は4状態を3本の境界で区別します。同じしきい電圧範囲により多くの状態を置くなら、一般に状態間の余裕は狭くなります。照射・保持中に分布が移動したり広がったりし、一部が境界を越えると読み値が変わります。ずれる向きや大きさが全ての状態で同じとは限りません。 <a id="cite-8a" href="#source-8" aria-label="出典 8a">[8a]</a></p>
+      <figure class="guide-diagram">
+        <img src="/flash-slc-mlc.drawio.svg" width="420" height="455" alt="SLC の二つの分布を読み出し境界1本、2ビット MLC の四つの分布を3本で区別する。照射後を表す破線は分布の移動と広がりの例で、境界を越えると読み値が変わる。">
+        <figcaption>読み出し余裕の模式図。実測分布ではなく、横軸に数値は付けていません。破線の移動方向や広がりは測定値ではありません。</figcaption>
+      </figure>
+      <p>JPL の比較では、公称 25 nm の 32 Gbit SLC と 64 Gbit の2ビット MLC を、室温、コバルト60のガンマ線、静的バイアス 3.6 V、0.50 Gy(Si)/s（50 rad(Si)/s）で照射し、ビット誤りと消去・書き込みの機能を調べました。同じ公称世代でも容量や回路は同一ではありません。報告ではビット誤りを追う条件と、測定点ごとに消去・再書き込みする条件も分けています。本例を浮遊ゲート対電荷トラップ、専用 SLC 対多値セルを1ビットで使う疑似 SLC（Pseudo-SLC）の優劣には使えません。採用時は世代、温度、保存データ、照射条件、保持時間と書換履歴をそろえます。 <a id="cite-9" href="#source-9" aria-label="出典 9">[9]</a></p>
+      <h3 id="peripherals">セル・内蔵周辺回路・外付けコントローラ</h3>
+      <p>セルの保持誤りとは別に、内蔵の昇圧回路（Charge Pump）、センス増幅器（Sense Amplifier）、コマンドを進める内部状態機械（State Machine）にも故障経路があります。書き込み・消去に必要な内部電圧は昇圧回路が供給します。読み出しに成功しても、書き込み・消去が動くとは限りません。また、書き込みに失敗したという観測だけでは昇圧回路が原因とはいえません。 <a id="cite-8b" href="#source-8" aria-label="出典 8b">[8b]</a></p>
+      <figure class="guide-diagram">
+        <img src="/flash-failure-paths.drawio.svg" width="420" height="335" alt="外付けコントローラとフラッシュ内蔵の状態機械を分け、読み出しを担当するセンス増幅器と、書き込み・消去に電圧を供給する昇圧回路を示す。セル配列には保持誤りという別の故障経路がある。">
+        <figcaption>フラッシュの故障箇所を切り分けるための模式図。実際の回路図ではありません。</figcaption>
+      </figure>
+      <p>コマンドと完了状態、電流、誤りのアドレス分布、訂正前後の値を記録します。外付けコントローラやファームウェアの異常でも機能停止が起きるので、監視点を分けます。再設定や電源再投入で通信が戻っても、書きかけのページ、消去対象外のデータ、再投入後の保持まで確認する必要があります。 <a id="cite-10a" href="#source-10" aria-label="出典 10a">[10a]</a></p>
+      <h3 id="flash-see">保持・読み出し・書き込み・消去中の SEE</h3>
+      <table class="effects-table">
+        <caption>モード別に変える試験と判定の例</caption>
+        <thead><tr><th scope="col">照射中のモード</th><th scope="col">観測と判定</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">保持</th><td>事前に書いた複数パターンを使い、無通電と通電待機を分けます。照射後に再読出しし、残る誤りと時間経過後のデータ保持を確認します。</td></tr>
+          <tr><th scope="row">読み出し</th><td>同じアドレスを再読出しし、一時的な誤読、残留ビット誤り、応答停止を分けます。訂正済みデータだけではセル誤りを見落とします。</td></tr>
+          <tr><th scope="row">書き込み</th><td>書き込み完了・応答時間、書いたページ、対象外ページを確認します。エラー箇所だけの再書き込みと、連続書き込みを区別します。</td></tr>
+          <tr><th scope="row">消去</th><td>対象ブロックと隣接データ、消去後の書き込み可否を確かめます。消去と書き込みを繰り返す場合は、各動作の時間と回数を残します。</td></tr>
+        </tbody>
+      </table>
+      <p>データ化け、単一事象による機能中断（Single-Event Functional Interrupt、SEFI）、永久的な機能喪失を別々に数えます。断面積の分母に使うのは対象モードでのフルエンスです。動作時間やコマンド回数で割った値は別の指標で、フルエンスで割った値とは交換できません。同じ粒子・エネルギー、電圧、温度、データパターン、判定条件で比べます。 <a id="cite-10b" href="#source-10" aria-label="出典 10b">[10b]</a></p>
+      <p>実測では、Oldham らが 32 nm の16 Gbit SLC NAND を重イオンで照射し、無通電保持後のビット誤りを記録しました。別の4 Gbit NAND の試験では、動的な読み出し中にも機能中断が観測されました。 <a id="cite-11" href="#source-11" aria-label="出典 11">[11]</a> <a id="cite-12a" href="#source-12" aria-label="出典 12a">[12a]</a></p>
+      <p>同じ4 Gbit NAND の報告では、キセノンイオンを垂直入射した読み出し・消去・書き込みの試験で、70 ℃の照射例で機能中断と永久的な書き込み故障が起きました。消去は動作し、書き戻せなかったため記憶内容を失いました。25 ℃の照射例ではそのどちらも観測されませんでしたが、試料や過去の照射までそろえた温度比較ではありません。また、同じ部品型とビーム条件を用いた過電流の追試で、先行報告の短いパルスは再現されませんでした。消去・書き込み時の内部高電圧だけから、原因や最も弱いモードは決められません。採用品の動作で測り、累積劣化と単一事象を分けます。 <a id="cite-12b" href="#source-12" aria-label="出典 12b">[12b]</a> <a id="cite-13" href="#source-13" aria-label="出典 13">[13]</a></p>
+    </section>
+    <section>
+      <h2 id="memory-terms">部品とメモリの用語</h2>
+      <p>NAND と NOR はフラッシュ内のセルの接続方式、SLC と MLC は1セルに記録する状態数です。選定候補に出てくる他の記憶方式や部品の呼び方は、<a href="/guide/terms-units/#parts-and-memory">用語と単位「部品とメモリの種類」</a>にまとめています。</p>
+    </section>
+    <p><a href="/guide/">技術解説の目次に戻る</a></p>
+    <section class="citations" aria-labelledby="sources">
+      <h2 id="sources">出典</h2>
+      <ol>
+        <li id="source-1"><a href="https://sma.jaxa.jp/techdoc.html">JAXA JERG-2-141 宇宙環境標準</a>（2010年制定・NOTICE-1）、§9.4.2・§9.4.4・§9.4.7・§9.6。 <a href="#cite-1">引用箇所へ戻る</a></li>
+        <li id="source-2"><a href="https://sma.jaxa.jp/techdoc.html">JAXA JERG-2-143A 耐放射線設計標準</a>（2023年 A 改定）、§2.1.1–2・§2.3.3・§2.3.5・§2.5.2–5・§2.6.3。 引用箇所へ戻る：<a href="#cite-2a" aria-label="出典 2a の引用箇所へ戻る">a</a>、<a href="#cite-2b" aria-label="出典 2b の引用箇所へ戻る">b</a></li>
+        <li id="source-3">ECSS, <a href="https://ecss.nl/standard/ecss-q-st-60-15c-rev-1-radiation-hardness-assurance-20-march-2025/">ECSS-Q-ST-60-15C Rev.1, Radiation hardness assurance</a>（2025年3月20日）、§1・§5・Annex A–B。 <a href="#cite-3">引用箇所へ戻る</a></li>
+        <li id="source-4">NASA NESC, <a href="https://ntrs.nasa.gov/citations/20210018053">Avionics Radiation Hardness Assurance (RHA) Guidelines</a>（2021年、NTRS 20210018053）、§3.6 ほか。 引用箇所へ戻る：<a href="#cite-4a" aria-label="出典 4a の引用箇所へ戻る">a</a>、<a href="#cite-4b" aria-label="出典 4b の引用箇所へ戻る">b</a>、<a href="#cite-4c" aria-label="出典 4c の引用箇所へ戻る">c</a></li>
+        <li id="source-5">M. Menouni ほか、<a href="https://doi.org/10.1088/1748-0221/10/05/C05009">1-Grad total dose evaluation of 65 nm CMOS technology for the HL-LHC upgrades</a>（2015年）、§3–5。 <a href="#cite-5">引用箇所へ戻る</a></li>
+        <li id="source-6">I. Chatterjee ほか、<a href="https://doi.org/10.1109/TNS.2014.2365546">Impact of Technology Scaling on SRAM Soft Error Rates</a>（2014年、公開抄録）。 <a href="#cite-6">引用箇所へ戻る</a></li>
+        <li id="source-7">J.-M. Lauenstein ほか、<a href="https://ntrs.nasa.gov/citations/20150020905">Silicon Carbide Power Device Performance Under Heavy-Ion Irradiation</a>（2015年、NTRS 20150020905）、表 III–IV。 <a href="#cite-7">引用箇所へ戻る</a></li>
+        <li id="source-8">M. Bagatin、S. Gerardin、A. Paccagnella、<a href="https://doi.org/10.1088/1361-6641/32/3/033003">Space and terrestrial radiation effects in flash memories</a>（2017年、総説）、しきい電圧の分布と制御回路の節。 引用箇所へ戻る：<a href="#cite-8a" aria-label="出典 8a の引用箇所へ戻る">a</a>、<a href="#cite-8b" aria-label="出典 8b の引用箇所へ戻る">b</a></li>
+        <li id="source-9">F. Irom、G. R. Allen、<a href="https://ntrs.nasa.gov/citations/20140000667">Radiation Tests of Highly Scaled, High-Density, Commercial, Nonvolatile NAND Flash Memories – Update 2012</a>（JPL Publication 12-19、2012年）、表2.1-1・§2.2.2・§4.1–4.2。線量率の換算：50 rad(Si)/s ÷ 100 = 0.50 Gy(Si)/s。 <a href="#cite-9">引用箇所へ戻る</a></li>
+        <li id="source-10">E. P. Wilcox、<a href="https://ntrs.nasa.gov/citations/20240015622">Test and Assurance of Non-Volatile Memory Devices for Space</a>（2024年、NASA NTRS 20240015622）、試験・保証と故障モードの節。 引用箇所へ戻る：<a href="#cite-10a" aria-label="出典 10a の引用箇所へ戻る">a</a>、<a href="#cite-10b" aria-label="出典 10b の引用箇所へ戻る">b</a></li>
+        <li id="source-11">T. R. Oldham、E. P. Wilcox、M. R. Friendlich、<a href="https://doi.org/10.1109/REDW.2013.6658212">16 Gbit NAND フラッシュの重イオン試験</a>（2013年、IEEE REDW）、§II–IV・図2。 <a href="#cite-11">引用箇所へ戻る</a></li>
+        <li id="source-12">T. R. Oldham ほか、<a href="https://doi.org/10.1109/REDW.2009.5336305">MMS 用4 Gbit NAND フラッシュの TID・SEE 試験</a>（2009年、IEEE REDW）、§IV、図8–9。 引用箇所へ戻る：<a href="#cite-12a" aria-label="出典 12a の引用箇所へ戻る">a</a>、<a href="#cite-12b" aria-label="出典 12b の引用箇所へ戻る">b</a></li>
+        <li id="source-13">T. R. Oldham ほか、<a href="https://ntrs.nasa.gov/citations/20110015262">Investigation of current spike phenomena during heavy ion irradiation of NAND flash memories</a>（2011年、NTRS 20110015262）、試験モード・結果・結論。 <a href="#cite-13">引用箇所へ戻る</a></li>
+      </ol>
+      <p>公開資料は2026年12月20日に確認しました。</p>
+    </section>
+  </main>
+  <footer class="site-footer">
+    <div class="shell footer-inner">
+      <p class="footer-disclaimer">当サイトは現状有姿で提供し、いかなる保証も行いません。</p>
+      <nav aria-label="プロジェクト情報">
+        <a href="https://github.com/uist1idrju3i/radiation">GitHub</a>
+        <a href="https://deepwiki.com/uist1idrju3i/radiation">DeepWiki</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

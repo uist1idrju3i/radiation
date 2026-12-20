@@ -80,6 +80,28 @@
             <li><a href="#proton-see-plot">陽子照射試験の断面積</a></li>
           </ul>
         </li>
+        <li>部品とメモリの種類
+          <ul>
+            <li><a href="#radhard">RadHard</a></li>
+            <li><a href="#radtolerant">RadTolerant</a></li>
+            <li><a href="#cots">COTS</a></li>
+            <li><a href="#nand">NAND</a></li>
+            <li><a href="#nor">NOR</a></li>
+            <li><a href="#slc-mlc">SLC・MLC</a></li>
+            <li><a href="#mram">MRAM</a></li>
+            <li><a href="#feram">FeRAM</a></li>
+            <li><a href="#reram">ReRAM</a></li>
+            <li><a href="#pcram">PCRAM・PCM</a></li>
+            <li><a href="#cbram">CBRAM</a></li>
+            <li><a href="#nram">ナノチューブメモリ</a></li>
+            <li><a href="#fefet">FeFET</a></li>
+            <li><a href="#dram">DRAM</a></li>
+            <li><a href="#sram">SRAM</a></li>
+            <li><a href="#magnetic-core-memory">磁気コアメモリ</a></li>
+            <li><a href="#vacuum-tube">真空管</a></li>
+            <li><a href="#parasitic-thyristor">寄生サイリスタ</a></li>
+          </ul>
+        </li>
       </ul>
     </nav>
     <section>
@@ -264,6 +286,46 @@
       <p class="source"><a id="cite-31" href="#source-31" aria-label="出典 31">[31]</a></p>
       <p>さらに出典を探すには、<a href="/guide/references/#quantities">参考資料「物理量・用語・阻止能」</a>をご覧ください。</p>
     </section>
+    <section>
+      <h2 id="parts-and-memory">部品とメモリの種類</h2>
+      <p>部品の表示、記憶素子の原理、回路の構成は別の情報です。フラッシュを例にした照合の手順は、<a href="/guide/parts-selection/">部品選定と耐放射線保証</a>で説明します。</p>
+      <h3 id="radhard">RadHard（Radiation-Hardened、耐放射線化品）</h3>
+      <p>工程や設計で耐性を高めた部品の呼び方です。TID、変位損傷、SEE 全てを同じ条件で保証する表示ではありません。保証対象の現象、試験条件、ロットを確認します。 <a id="cite-32a" href="#source-32" aria-label="出典 32a">[32a]</a></p>
+      <h3 id="radtolerant">RadTolerant（Radiation-Tolerant、耐放射線性をうたう品）</h3>
+      <p>特定条件で耐性を示す部品に使われる呼び方です。表示だけで RadHard との普遍的な境界は引けません。試験で測った値か、仕様として保証する値かを確認します。 <a id="cite-32b" href="#source-32" aria-label="出典 32b">[32b]</a></p>
+      <h3 id="cots">COTS（Commercial Off-The-Shelf、市販既製品）</h3>
+      <p>一般に市販されている既製部品です。調達上の分類で、放射線への強弱を示す分類ではありません。製造変更やロットを把握し、使用条件に合う証拠を確認します。 <a id="cite-32c" href="#source-32" aria-label="出典 32c">[32c]</a></p>
+      <h3 id="nand">NAND フラッシュ</h3>
+      <p>セルを直列のストリングにした不揮発性メモリです。一般にページ単位で読み出し・書き込み、ブロック単位で消去します。セルの保持と、動作中の周辺回路の中断を分けます。 <a id="cite-33a" href="#source-33" aria-label="出典 33a">[33a]</a></p>
+      <h3 id="nor">NOR フラッシュ</h3>
+      <p>セルをビット線へ並列に接続し、細かい単位のランダム読み出しに適した不揮発性メモリです。NAND とは接続やアクセスの仕方が異なり、同じ照射結果を代用できません。 <a id="cite-33b" href="#source-33" aria-label="出典 33b">[33b]</a></p>
+      <h3 id="slc-mlc">SLC と MLC（Single-Level Cell / Multi-Level Cell）</h3>
+      <p>SLC は2状態で1ビットを記録します。多値セルのうち2ビット MLC は4状態を識別します。状態数は読み出しの余裕に関係しますが、周辺回路を含めた耐量ではありません。 <a id="cite-33c" href="#source-33" aria-label="出典 33c">[33c]</a></p>
+      <h3 id="mram">MRAM（Magnetoresistive Random Access Memory、磁気抵抗メモリ）</h3>
+      <p>磁気トンネル接合などの磁化の状態を電気抵抗として読み出します。記憶素子と、ラッチアップなどが起こり得る制御用 CMOS を別々に評価します。 <a id="cite-34a" href="#source-34" aria-label="出典 34a">[34a]</a> <a id="cite-35" href="#source-35" aria-label="出典 35">[35]</a></p>
+      <h3 id="feram">FeRAM／FRAM（Ferroelectric Random Access Memory、強誘電体メモリ）</h3>
+      <p>ここでは強誘電体キャパシタの分極で値を保持する方式を指します。FeFET とは読み出しの仕組みが異なります。分極の保持と選択・読み出し回路を区別して試験します。 <a id="cite-34b" href="#source-34" aria-label="出典 34b">[34b]</a> <a id="cite-36a" href="#source-36" aria-label="出典 36a">[36a]</a></p>
+      <h3 id="reram">ReRAM／RRAM（Resistive Random Access Memory、抵抗変化型メモリ）</h3>
+      <p>電圧で材料の抵抗を変えて記憶します。広義には CBRAM を含む抵抗変化方式の総称で、文献では酸化物型を CBRAM と区別して ReRAM と呼ぶこともあります。材料・形成機構を確かめ、セルとアクセス回路を分けます。 <a id="cite-34c" href="#source-34" aria-label="出典 34c">[34c]</a> <a id="cite-36b" href="#source-36" aria-label="出典 36b">[36b]</a></p>
+      <h3 id="pcram">PCRAM／PCM（Phase-Change Random Access Memory / Phase-Change Memory、相変化メモリ）</h3>
+      <p>加熱で記憶材料の結晶状態と非晶質状態を切り替え、抵抗差を読み出します。照射試験では保持抵抗だけでなく、書き込み電流を供給する回路も評価します。 <a id="cite-34d" href="#source-34" aria-label="出典 34d">[34d]</a> <a id="cite-36c" href="#source-36" aria-label="出典 36c">[36c]</a></p>
+      <h3 id="cbram">CBRAM（Conductive Bridging Random Access Memory、導電ブリッジ型メモリ）</h3>
+      <p>金属イオンの移動で導電フィラメントを作ったり消したりする抵抗変化型メモリです。酸化物型と同じ材料応答とは限らず、保持と書き換えを別に測ります。 <a id="cite-34e" href="#source-34" aria-label="出典 34e">[34e]</a> <a id="cite-36d" href="#source-36" aria-label="出典 36d">[36d]</a></p>
+      <h3 id="nram">カーボンナノチューブメモリ（Nanotube Random Access Memory、NRAM）</h3>
+      <p>カーボンナノチューブの接触などで変わる電気抵抗を利用します。試作セルのガンマ線試験例はありますが、その結果を制御回路付きの製品や重イオン耐性に読み替えません。 <a id="cite-37" href="#source-37" aria-label="出典 37">[37]</a> <a id="cite-38" href="#source-38" aria-label="出典 38">[38]</a></p>
+      <h3 id="fefet">FeFET（Ferroelectric Field-Effect Transistor、強誘電体電界効果トランジスタ）</h3>
+      <p>ゲートの強誘電体の分極でしきい電圧を変える記憶素子です。キャパシタ型 FeRAM と異なり、トランジスタ電流で状態を読みます。試作素子の照射結果と、配列・周辺回路を含む製品の耐性を分けます。 <a id="cite-34f" href="#source-34" aria-label="出典 34f">[34f]</a> <a id="cite-39" href="#source-39" aria-label="出典 39">[39]</a></p>
+      <h3 id="dram">DRAM（Dynamic Random Access Memory、動的メモリ）</h3>
+      <p>典型的なセルはキャパシタの電荷で値を保持し、漏れによる電荷の減少をリフレッシュで補います。照射後の保持時間短縮や粒子による反転を評価します。 <a id="cite-40" href="#source-40" aria-label="出典 40">[40]</a> <a id="cite-41a" href="#source-41" aria-label="出典 41a">[41a]</a></p>
+      <h3 id="sram">SRAM（Static Random Access Memory、静的メモリ）</h3>
+      <p>電源がある間は帰還回路で状態を保持し、DRAM のような周期リフレッシュを必要としません。粒子の電荷で状態が反転し得るため、同時反転とビット配置も調べます。 <a id="cite-41b" href="#source-41" aria-label="出典 41b">[41b]</a></p>
+      <h3 id="magnetic-core-memory">磁気コアメモリ（Magnetic Core Memory）</h3>
+      <p>磁性体の小さなリングの残留磁化で値を保持し、巻線で選択します。記憶は半導体の電荷保持と異なりますが、選択・検出回路を含む装置の耐放射線性とは別です。 <a id="cite-42" href="#source-42" aria-label="出典 42">[42]</a></p>
+      <h3 id="vacuum-tube">真空管（Vacuum Tube）</h3>
+      <p>真空中の電子の流れを電極で制御する素子で、メモリ方式ではありません。半導体メモリのセル反転の評価をそのまま当てはめず、真空管と電源などを含む装置の使用条件で確かめます。 <a id="cite-43" href="#source-43" aria-label="出典 43">[43]</a></p>
+      <h3 id="parasitic-thyristor">寄生サイリスタ（Parasitic Thyristor）</h3>
+      <p>バルク CMOS のウェルと基板に生じる寄生トランジスタの組み合わせです。粒子で導通し、両者の電流が互いを維持する場合は SEL になります。意図して組み込む機能部品やメモリ方式ではありません。 <a id="cite-44" href="#source-44" aria-label="出典 44">[44]</a></p>
+    </section>
     <p><a href="/guide/">技術解説の目次に戻る</a></p>
     <section class="citations" aria-labelledby="sources">
       <h2 id="sources">出典</h2>
@@ -299,7 +361,21 @@
         <li id="source-29">出典：<a href="https://sma.jaxa.jp/techdoc.html">JAXA JERG-2-141（宇宙環境標準、2010年制定・NOTICE-1）</a> §9.4.4、<a href="https://sma.jaxa.jp/techdoc.html">JAXA JERG-2-143A（耐放射線設計標準、2023年A改定）</a> §2.5.3–2.5.4。 <a href="#cite-29" aria-label="出典 29 の引用箇所へ戻る">引用箇所へ戻る</a></li>
         <li id="source-30">出典：<a href="https://sma.jaxa.jp/techdoc.html">JAXA JERG-2-141（宇宙環境標準、2010年制定・NOTICE-1）</a> §9.4.4、<a href="https://sma.jaxa.jp/techdoc.html">JAXA JERG-2-143A（耐放射線設計標準、2023年A改定）</a> §2.5.3。 <a href="#cite-30" aria-label="出典 30 の引用箇所へ戻る">引用箇所へ戻る</a></li>
         <li id="source-31">参考：<a href="https://webdesk.jsa.or.jp/books/W11M0090/index/?bunsyo_id=JIS+Z+4001%3A1999">JIS Z 4001:1999 原子力用語</a>、<a href="https://webdesk.jsa.or.jp/books/W11M0090/index/?bunsyo_id=JIS+Z+8000-10%3A2022">JIS Z 8000-10:2022 量及び単位―第10部：原子物理学及び核物理学</a>（2026年12月20日確認）。 <a href="#cite-31" aria-label="出典 31 の引用箇所へ戻る">引用箇所へ戻る</a></li>
+        <li id="source-32"><a href="https://ntrs.nasa.gov/citations/20210018053">NASA NESC, Avionics Radiation Hardness Assurance (RHA) Guidelines</a>（2021年、NTRS 20210018053）、§3.6。 引用箇所へ戻る：<a href="#cite-32a" aria-label="出典 32a の引用箇所へ戻る">a</a>、<a href="#cite-32b" aria-label="出典 32b の引用箇所へ戻る">b</a>、<a href="#cite-32c" aria-label="出典 32c の引用箇所へ戻る">c</a></li>
+        <li id="source-33"><a href="https://doi.org/10.1088/1361-6641/32/3/033003">M. Bagatin ほか、Space and terrestrial radiation effects in flash memories</a>（2017年）、アレイ構造としきい電圧の分布。 引用箇所へ戻る：<a href="#cite-33a" aria-label="出典 33a の引用箇所へ戻る">a</a>、<a href="#cite-33b" aria-label="出典 33b の引用箇所へ戻る">b</a>、<a href="#cite-33c" aria-label="出典 33c の引用箇所へ戻る">c</a></li>
+        <li id="source-34"><a href="https://doi.org/10.1109/TNS.2021.3074139">M. J. Marinella, Radiation Effects in Advanced and Emerging Nonvolatile Memories</a>（2021年、総説）、磁気、抵抗変化、相変化、強誘電体の各節。 引用箇所へ戻る：<a href="#cite-34a" aria-label="出典 34a の引用箇所へ戻る">a</a>、<a href="#cite-34b" aria-label="出典 34b の引用箇所へ戻る">b</a>、<a href="#cite-34c" aria-label="出典 34c の引用箇所へ戻る">c</a>、<a href="#cite-34d" aria-label="出典 34d の引用箇所へ戻る">d</a>、<a href="#cite-34e" aria-label="出典 34e の引用箇所へ戻る">e</a>、<a href="#cite-34f" aria-label="出典 34f の引用箇所へ戻る">f</a></li>
+        <li id="source-35"><a href="https://doi.org/10.1109/REDW.2010.5619499">J. Heidecker ほか、1 Mbit MRAM の SEL・TID 試験</a>（2010年、IEEE REDW）。 <a href="#cite-35" aria-label="出典 35 の引用箇所へ戻る">引用箇所へ戻る</a></li>
+        <li id="source-36"><a href="https://doi.org/10.1109/NSREC.2017.8115457">M. J. Gadlage ほか、Total Ionizing Dose Effects in Commercial Floating-Gate-Alternative Non-Volatile Memories</a>（2017年、公開抄録）。 引用箇所へ戻る：<a href="#cite-36a" aria-label="出典 36a の引用箇所へ戻る">a</a>、<a href="#cite-36b" aria-label="出典 36b の引用箇所へ戻る">b</a>、<a href="#cite-36c" aria-label="出典 36c の引用箇所へ戻る">c</a>、<a href="#cite-36d" aria-label="出典 36d の引用箇所へ戻る">d</a></li>
+        <li id="source-37"><a href="https://doi.org/10.1126/science.289.5476.94">T. Rueckes ほか、Carbon Nanotube-Based Nonvolatile Random Access Memory for Molecular Computing</a>（2000年）。 <a href="#cite-37" aria-label="出典 37 の引用箇所へ戻る">引用箇所へ戻る</a></li>
+        <li id="source-38"><a href="https://doi.org/10.1109/AERO.2004.1368024">M. N. Lovellette ほか、Nanotube memories for space applications</a>（2004年、公開抄録）。 <a href="#cite-38" aria-label="出典 38 の引用箇所へ戻る">引用箇所へ戻る</a></li>
+        <li id="source-39"><a href="https://doi.org/10.1109/IEDM45625.2022.10019566">K. A. Aabrar ほか、Total Ionizing Dose Effect in Tri-gate Silicon Ferroelectric Transistor Memory</a>（2022年、公開抄録）。 <a href="#cite-39" aria-label="出典 39 の引用箇所へ戻る">引用箇所へ戻る</a></li>
+        <li id="source-40"><a href="https://ntrs.nasa.gov/citations/20060035405">A. H. Johnston、C. I. Lee、Total Ionizing Dose Effects on 64Mb 3.3V DRAMs</a>（1997年、NTRS 20060035405）。 <a href="#cite-40" aria-label="出典 40 の引用箇所へ戻る">引用箇所へ戻る</a></li>
+        <li id="source-41"><a href="https://doi.org/10.1109/TNS.2003.813129">P. E. Dodd、L. W. Massengill、Basic mechanisms and modeling of single-event upset in digital microelectronics</a>（2003年、総説）。 引用箇所へ戻る：<a href="#cite-41a" aria-label="出典 41a の引用箇所へ戻る">a</a>、<a href="#cite-41b" aria-label="出典 41b の引用箇所へ戻る">b</a></li>
+        <li id="source-42"><a href="https://doi.org/10.1109/JRPROC.1952.274045">W. N. Papian, A Coincident-Current Magnetic Memory Cell for the Storage of Digital Information</a>（1952年、公開抄録）。 <a href="#cite-42" aria-label="出典 42 の引用箇所へ戻る">引用箇所へ戻る</a></li>
+        <li id="source-43"><a href="https://ntrs.nasa.gov/citations/19670019422">W. H. Kohl ほか、The requirements placed on electron tubes for space applications</a>（1967年、NASA TN D-3733）、環境条件の節。 <a href="#cite-43" aria-label="出典 43 の引用箇所へ戻る">引用箇所へ戻る</a></li>
+        <li id="source-44"><a href="https://doi.org/10.1109/23.101205">A. H. Johnston、B. W. Hughlock、Latchup in CMOS from single particles</a>（1990年、公開抄録）。 <a href="#cite-44" aria-label="出典 44 の引用箇所へ戻る">引用箇所へ戻る</a></li>
       </ol>
+      <p>部品とメモリの種類の公開資料（[32]〜[44]）は2026年12月20日に確認しました。</p>
     </section>
   </main>
   <footer class="site-footer">

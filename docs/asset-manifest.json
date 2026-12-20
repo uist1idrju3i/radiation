@@ -1,5 +1,5 @@
 {
-  "version": 42,
+  "version": 43,
   "precache": [
     "/asset-manifest.json",
     "/",
@@ -18,6 +18,7 @@
     "/guide/shielding/",
     "/guide/see-mitigation/",
     "/guide/hardening/",
+    "/guide/parts-selection/",
     "/guide/radiation-detectors/",
     "/guide/references/",
     "/tools/",
@@ -58,6 +59,8 @@
     "/spectra-shield-sso-800.drawio.svg",
     "/spectra-shield-geo.drawio.svg",
     "/spectra-shield-outside.drawio.svg",
+    "/flash-slc-mlc.drawio.svg",
+    "/flash-failure-paths.drawio.svg",
     "/social-preview-cwebp.webp",
     "/social-preview-zopflipng.png"
   ]
