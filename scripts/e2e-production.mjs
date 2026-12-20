@@ -358,6 +358,11 @@ try {
     assert(await page.locator(`h2#${id}`).count() === 1, `hardening is missing section ${id}`);
   }
   assert(await page.locator('h3#process-node').count() === 1, 'hardening is missing the process-node comparison');
+  const displacementDamageLink = page.getByRole('link', { name: '変位損傷（Displacement Damage、DD）', exact: true });
+  await displacementDamageLink.click();
+  assert(await page.locator('main :target').textContent() === '半導体に何が起こるか',
+    'hardening displacement damage did not link to the explanation of radiation effects');
+  await page.goBack();
   const desktop = page.viewportSize();
   await page.setViewportSize({ width: 320, height: desktop.height });
   assert(await page.evaluate(() => document.documentElement.scrollWidth === document.documentElement.clientWidth),
