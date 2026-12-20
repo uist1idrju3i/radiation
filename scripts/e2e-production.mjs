@@ -288,11 +288,14 @@ try {
     }
     if (route === '/tools/') {
       assert((await bodyText()).includes('Coming soon'), 'tools page did not show its release status');
+      assert(await page.locator('main a[href="/guide/"]').count() === 0, 'tools page repeats the guide navigation link');
     }
   }
   await page.goto(`${base}/guide/references/`, { waitUntil: 'load' });
   assert(await globalNav.locator('[aria-current="location"][href="/guide/"]').count() === 1, 'reference materials did not show the parent section');
   assert(await page.getByRole('heading', { name: '何を根拠にするか', exact: true }).count() === 0, 'reference materials still show editorial guidance');
+  const sources = await page.locator('main a[href^="https://"]').evaluateAll((anchors) => anchors.map((anchor) => anchor.href));
+  assert(sources.length === new Set(sources).size, 'reference materials repeat an external destination');
   await page.getByRole('link', { name: '技術解説の目次に戻る', exact: true }).click();
   assert(page.url() === `${base}/guide/`, 'reference materials did not lead back to the guide');
   await page.getByRole('link', { name: '参考資料', exact: true }).click();
