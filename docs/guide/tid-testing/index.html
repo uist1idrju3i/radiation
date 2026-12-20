@@ -21,33 +21,64 @@
   </header>
   <main id="main" class="shell prose" tabindex="-1">
     <h1>TID 試験</h1>
-    <p class="intro">試験の温度・通電条件・線量率や、照射後に測定する時期は、結果にどう関わるのでしょうか。<a href="/guide/terms-units/#tid">全電離線量（TID）</a>の定義を参照できます。</p>
+    <p class="intro">全電離線量（Total Ionizing Dose、TID）試験では、予定した線量を部品に与え、宇宙機で必要な機能や電気特性が許容範囲に残るかを調べます。同じ線量でも、照射中の通電状態や測定までの時間で結果は変わります。<a href="/guide/introduction/">宇宙放射線による半導体への影響</a>のうち、ここでは電離による劣化を扱います。</p>
     <section>
-      <h2 id="dose-rate">線量率（Dose Rate）</h2>
-      <p>単位時間あたりの線量です。たとえば Gy(Si)/s と表します。試験結果を比較するときは、最終的な吸収線量だけでなく、照射中の線量率や部品の動作状態も確認します。</p>
-      <p class="source"><a id="cite-1" href="#source-1" aria-label="出典 1">[1]</a></p>
-      <h2 id="bias-temperature">照射中の温度と通電状態</h2>
-      <p>MOS 素子では、酸化膜に捕まった正電荷が高温ほど早く減ることがあります。この電荷が支配する特性では、照射中にも回復が進むため、同じ線量でも高温側で劣化が小さく見えることがあります。通電中は酸化膜の電界によって電荷の捕まり方が変わるため、非通電より劣化が大きくなる場合があります。</p>
-      <p>一方、<strong>非通電のほうが厳しい部品もあります。</strong> バイポーラ系の負電圧レギュレータ LT1185CT を使ったコバルト60の低線量率試験では、全端子を短絡して照射した無バイアス群のほうが、通電群よりも最大出力電流が大きく低下しました。無バイアス群は 30 krad(Si)（300 Gy(Si)）の照射後に出力が得られませんでした。この比較は特定ロットの出力電流についての結果で、すべての特性や部品に当てはまるわけではありません。ESCC 22900 Issue 6 は、MOSFET のゲートなど高インピーダンス端子について、別の指定がない限り、放射線による劣化が最大になるバイアスを使うと定めています。電源のオン・オフだけでなく、端子電圧や動作モードも考慮して、特性ごとに厳しい条件を確認します。</p>
-      <p class="source"><a id="cite-2" href="#source-2" aria-label="出典 2">[2]</a></p>
-      <h2 id="annealing">照射後のアニール</h2>
-      <p>照射で変わった特性が時間とともに回復する現象を、アニール（Annealing、アニーリング）と呼びます。室温でも進み、加熱すると速く進むことがあります。一方、酸化膜の捕獲電荷と、酸化膜・シリコン界面の欠陥の影響は、同じ速さでは変化しません。二つの影響が打ち消し合っていた場合に、片方が先に減ると、照射直後よりも特性が悪化することがあります。このような時間変化をリバウンド（Rebound）と呼びます。</p>
-      <p>MIL-STD-883-1（2019年版）の Method 1019.9 §3.12.2 b では、適用条件を満たす MOS 素子の加速アニール条件として、最も劣化が大きくなる静的バイアス下で 100 ± 5 °C、168 ± 12 時間を定めています。特性評価で同等以上の変化を確認した場合は別の温度と時間も使えます。これは照射後の時間変化を調べる試験条件であり、すべての部品に適用する加熱条件ではありません。 <a id="cite-3" href="#source-3" aria-label="出典 3">[3]</a></p>
-      <p class="source"><a id="cite-4" href="#source-4" aria-label="出典 4">[4]</a></p>
-      <h2 id="eldrs">低線量率増速劣化（Enhanced Low Dose Rate Sensitivity、ELDRS）</h2>
-      <p>一部のリニア・バイポーラ素子で、同じ吸収線量でも線量率の低い照射の方が劣化が大きくなる現象です。高線量率で短時間に照射した結果だけで、低線量率での耐性を判断できるとは限りません。</p>
-      <p>一部のバイポーラ素子では、高温で照射すると高線量率でも劣化が増え、低線量率での劣化を短時間で調べる加速試験に利用できます。これは照射後に加熱する MOS の加速アニールとは別です。高温照射でも低線量率ほど劣化しない実測例があるため、代用するには対象部品での比較が必要です。</p>
-      <p class="source"><a id="cite-5" href="#source-5" aria-label="出典 5">[5]</a></p>
+      <h2>試験の狙いと線源</h2>
+      <h3 id="source-dosimetry">コバルト60と線量計</h3>
+      <p>地上の TID 試験では、軌道の粒子組成そのものではなく、<a href="/guide/terms-units/#absorbed-dose">吸収線量</a>に対する部品の劣化を調べます。コバルト60のガンマ線を使うと、校正した照射場で、複数の試験部品（Device Under Test、DUT）に線量を段階的に与えられます。ESCC 22900 Issue 6 §4.3 は、コバルト60のほか、ダイに到達した時点で 1 MeV 以上の電子線を認めています。別の線源を使うなら、基準線源との対応が必要です。この試験は変位損傷や<a href="/guide/see-testing/">シングルイベント効果</a>の試験を兼ねません<a id="cite-1a" href="#source-1" aria-label="出典 1a">[1a]</a>。</p>
+      <p>治具を組んだ状態で DUT の位置ごとに線量を確かめ、配置が変わったら均一性を測り直します。同規格では照射場内の不均一を最大 ±10% とし、コバルト60線源の線量率は ±5% 以内で校正します。周囲の材料は低エネルギー散乱光子による線量増強を変えるため、試験容器や基板も記録します。コバルト60で使う平衡材は、二次電子が測定領域に入る量と出る量が釣り合うようにし、散乱による増強を抑えます<a id="cite-1b" href="#source-1" aria-label="出典 1b">[1b]</a>。</p>
+      <p>線量計を DUT の隣、または同じ位置に置いて測り、校正された材料での値を、施設が求めた係数で DUT 位置の Gy(Si) に換算します。たとえば NIST の特定のコバルト60照射器では、水に対する校正値 100 Gy に係数 0.916 を掛けると 91.6 Gy(Si) です。係数は光子スペクトルと照射器の配置に依存します。別施設や SiO₂ に同じ係数を使わず、線量計と校正日、換算方法、不確かさを残します<a id="cite-2" href="#source-2" aria-label="出典 2">[2]</a>。</p>
+      <h3 id="test-dose">試験線量と合否</h3>
+      <p><a href="/guide/shielding-dose/">軌道・運用期間・遮蔽から見積もった搭載位置の線量</a>を試験の出発点にします。JERG-2-141 §9.4.2・§9.6 は環境と線量の入力、JERG-2-143A §2.3.5 (3) はその線量で生じる劣化を用途の許容値と比べる手順を扱います。放射線設計マージン（Radiation Design Margin、RDM）はプロジェクトの要求に従います。ミッション線量を 100 Gy(Si)、そこに掛ける係数を仮に 1.5 とすれば、要求線量は 150 Gy(Si) です。すでに環境側に含めた余裕を二重に掛けないよう、どこで何を見込んだかを明記します<a id="cite-3" href="#source-3" aria-label="出典 3">[3]</a>。</p>
+      <p>照射前に、適用規格の版、部品の調達仕様、ロット、供試数、累積線量の各段階と許容差を決めます。電気特性なら出力電圧のずれ、漏れ電流、消費電流などを、機能なら起動や必要な動作モードを判定します。未照射の対照も同じ測定系で測り、測定系の変動と部品の劣化を見分けます。ESCC 22900 Issue 6 の既定では、詳細仕様の試験線量に対して ±10%、条件ごとに少なくとも5個、加えて無バイアス照射を少なくとも5個とします。途中で許容値を超えれば不合格ですが、同規格 §5.5 では計画した測定は続けます。装置の異常などで照射を止める条件と、試験の合否条件は別に決めます<a id="cite-1c" href="#source-1" aria-label="出典 1c">[1c]</a>。</p>
+      <p>MIL-STD-883 の Method 1019 もマイクロ回路の全電離線量試験法です。試験法だけでなく調達仕様が指定する版・条件を確認します。JEDEC JESD89B は地上のソフトエラー率の測定・報告を扱い、TID 試験の代わりにはなりません<a id="cite-4a" href="#source-4" aria-label="出典 4a">[4a]</a><a id="cite-5" href="#source-5" aria-label="出典 5">[5]</a>。</p>
+    </section>
+    <section>
+      <h2>照射の条件で結果が変わる</h2>
+      <h3 id="dose-rate">線量率（Dose Rate）と ELDRS</h3>
+      <p><a href="/guide/terms-units/#dose-rate">線量率</a>は単位時間あたりの線量です。ESCC 22900 Issue 6 §4.5 の既定範囲は、標準が 3.6〜1,800 Gy(Si)/h、低線量率が 0.36 以上 3.6 未満 Gy(Si)/h です。例えば 150 Gy(Si) を 0.36 Gy(Si)/h で照射するだけで約417時間（約17日）、36 Gy(Si)/h なら約4.2時間かかります。測定による中断はこの時間に含みません。これは時間の計算例であり、二つの試験の劣化が同じになるという意味ではありません<a id="cite-1d" href="#source-1" aria-label="出典 1d">[1d]</a>。</p>
+      <p id="eldrs">一部のリニア・バイポーラ素子では、同じ線量でも低い線量率で照射したほうが、電流増幅率などの劣化が大きくなります。これを低線量率増速劣化（Enhanced Low Dose Rate Sensitivity、ELDRS）と呼びます。高温で照射して同様の劣化を短時間で生じさせたトランジスタの報告がありますが、別の部品や温度にも当てはまるとは限りません。加速法を使うなら、同型部品の低線量率データと比較し、対象の線量、バイアス、評価特性で低線量率の劣化を見落とさないかを確かめます。照射中の高温と、照射後の加速アニールは別の試験条件です<a id="cite-6" href="#source-6" aria-label="出典 6">[6]</a>。</p>
+      <h3 id="bias-temperature">照射中の温度と通電状態</h3>
+      <p>MOS 素子では、酸化膜内の電界で電荷の捕まり方が変わり、温度で捕まった電荷の回復の速さも変わります。通電時でも、待機と動作では端子電圧やデューティ比が異なります。非通電も、端子短絡・接地と、端子が浮いた状態を区別します。ESCC 22900 Issue 6 は、MOSFET のゲートなどを対象に、別の指定がなければ最も劣化するバイアスを求めます。照射時の周囲温度は 20 ± 10 °C、照射中の変動は ±3 °C 以内とし、電気測定時の温度は別に指定します<a id="cite-1e" href="#source-1" aria-label="出典 1e">[1e]</a><a id="cite-7a" href="#source-7" aria-label="出典 7a">[7a]</a>。</p>
+      <p>McClure らは、同じ日付コードの負電圧レギュレータ LT1185CT をコバルト60で照射しました。低線量率の通電群は入力 −6.5 V、出力 −5.0 V、負荷電流 100 mA、無バイアス群は全端子を短絡しました。無バイアス群の最大出力電流はより大きく低下し、図10では 30 krad(Si)（300 Gy(Si)）の照射後に出力が得られませんでした。これはその部品・試験条件での比較です。別の部品や別の電気特性で非通電のほうが厳しいとは限りません<a id="cite-8" href="#source-8" aria-label="出典 8">[8]</a>。</p>
+    </section>
+    <section>
+      <h2>照射から測定まで</h2>
+      <h3 id="annealing">測定時期、アニールとリバウンド</h3>
+      <p>同じ DUT を照射前、線量ステップごと、照射後に測り、照射終了・測定開始・次の照射開始の時刻を記録します。照射中のその場測定（in situ）と、搬送してからの測定は、同じ累積線量でも同じ時点の値ではありません。搬送中に温度やバイアスが変わり、測定までに劣化や回復が進むことがあります。ESCC 22900 Issue 6 §4.10 の既定では、照射終了から電気測定の開始まで1時間以内、次の照射開始まで2時間以内です。時間を延ばす場合は理由と搬送・保管中のバイアスを記録します<a id="cite-1f" href="#source-1" aria-label="出典 1f">[1f]</a>。</p>
+      <p>アニール（Annealing）は、照射で生じた捕獲電荷などが時間とともに減る過程です。酸化膜の捕獲電荷が減って特性が回復する一方、Si と酸化膜の界面にできた欠陥の影響は残ることがあります。二つの作用がしきい値電圧を逆向きに変えていた場合、片方が先に減ると照射直後より許容範囲から遠ざかることがあります。これがリバウンド（Rebound）です。照射直後の漏れ電流が回復しても、時間がたった後の動作速度まで回復したとは判断できません<a id="cite-7b" href="#source-7" aria-label="出典 7b">[7b]</a>。</p>
+      <p>ESCC 22900 Issue 6 §5.4 では、別の指定がなければ室温アニールを24時間行い、終了から2時間以内に測定します。加速エージングは指定バイアスで原則 100 ± 5 °C、168時間です。時間依存効果がないと確認し、計画書で根拠を示せば省略できる場合があります<a id="cite-1g" href="#source-1" aria-label="出典 1g">[1g]</a>。MIL-STD-883-1 の Method 1019.9 §3.12.2 b では、適用条件を満たす MOS 素子に、最も劣化が大きくなる静的バイアス下で 100 ± 5 °C、168 ± 12時間の手順があります。どの部品にもこの加熱を行うわけではありません<a id="cite-4b" href="#source-4" aria-label="出典 4b">[4b]</a>。</p>
+      <figure class="guide-diagram">
+        <img src="/tid-test-sequence.drawio.svg" width="420" height="688" alt="照射前の基準測定、照射と測定の反復、アニール後の再測定。架空例では許容20 mVに対し100 Gy(Si)で17 mV、150 Gy(Si)で23 mVとなり不合格。">
+        <figcaption>試験の流れと合否の模式例。線量、測定値、許容値は説明用の仮定で、実測値や規格値ではありません。</figcaption>
+      </figure>
+      <h3 id="reporting">報告とデータ採用</h3>
+      <p>例えば照射前からの出力電圧のずれを最大 20 mV まで許すとします。ある供試品で 50、100、150 Gy(Si) の順に 12、17、23 mV と測定したなら、最初の逸脱を確認したのは 150 Gy(Si) です。不合格が始まった線量を 150 Gy(Si) と断定せず、100 Gy(Si) では許容内、150 Gy(Si) では許容外と報告します。後から値が回復しても、途中の不合格は取り消しません<a id="cite-1h" href="#source-1" aria-label="出典 1h">[1h]</a>。</p>
+      <p>報告には部品番号・ロット・個体番号、線源・線量計、線量と線量率の原単位および換算、温度・バイアスの履歴、各ステップとアニール後の個体別の値、対照、ばらつきと最初の逸脱を含めます。欠測や実施しなかった条件も区別します。たとえば NASA の RH1021BMH-10 の試験報告では、同じフライトロットの通電群と無バイアス群を各11個、10 mrad(Si)/s（0.36 Gy(Si)/h）で照射し、測定項目別に結果を示しています。この報告は別ロットや未試験条件の合格を示しません。データを転用できるかは、ロット、製造工程、試験条件、用途を照合して部品選定で判断します<a id="cite-1i" href="#source-1" aria-label="出典 1i">[1i]</a><a id="cite-9" href="#source-9" aria-label="出典 9">[9]</a>。</p>
     </section>
     <p><a href="/guide/">技術解説の目次に戻る</a></p>
     <section class="citations" aria-labelledby="sources">
       <h2 id="sources">出典</h2>
       <ol>
-        <li id="source-1">出典：<a href="https://sma.jaxa.jp/techdoc.html">JAXA JERG-2-143A（耐放射線設計標準、2023年A改定）</a> §1.4.1 (18)・§2.3.3。 <a href="#cite-1" aria-label="出典 1 の引用箇所へ戻る">引用箇所へ戻る</a></li>
-        <li id="source-2">出典：McClure ほか <a href="https://doi.org/10.1109/REDW.2000.896278">Dose Rate and Bias Dependency of Total Dose Sensitivity of Low Dropout Voltage Regulators</a>（2000年、表I・§III・§IV.E・図10）、<a href="https://escies.org/specification/listpubspecs?family=1&amp;pubcode=1">ESCC 22900</a>（Issue 6、2026年10月、§4.9.3）。 <a href="#cite-2" aria-label="出典 2 の引用箇所へ戻る">引用箇所へ戻る</a></li>
-        <li id="source-3"><a href="https://quicksearch.dla.mil/qsDocDetails.aspx?ident_number=283310">MIL-STD-883-1（2019年版）</a> Method 1019.9 §3.12.2 b。 <a href="#cite-3" aria-label="出典 3 の引用箇所へ戻る">引用箇所へ戻る</a></li>
-        <li id="source-4">出典：JAXA JERG-2-143A §1.4.1 (15)・§2.3.3 (b)、McWhorter ほか <a href="https://www.osti.gov/biblio/6713271">Modeling the Anneal of Radiation-Induced Trapped Holes in a Varying Thermal Environment</a>（図5・図9）、Oldham <a href="https://nepp.nasa.gov/files/25337/Oldham_NSREC2011SC.pdf">Basic Mechanisms of TID and DDD Response in MOS and Bipolar Microelectronics</a>（2011年、図40・図55）。 <a href="#cite-4" aria-label="出典 4 の引用箇所へ戻る">引用箇所へ戻る</a></li>
-        <li id="source-5">出典：<a href="https://sma.jaxa.jp/techdoc.html">JAXA JERG-2-143A（耐放射線設計標準、2023年A改定）</a> §2.3.3、Witczak ほか <a href="https://digital.library.unt.edu/ark:/67531/metadc669135">Accelerated tests for bounding the low dose rate radiation response of lateral PNP bipolar junction transistors</a>（1996年）、Pease ほか <a href="https://doi.org/10.1109/23.556920">Elevated temperature irradiation of bipolar linear microcircuits</a>（1996年、公開抄録）。 <a href="#cite-5" aria-label="出典 5 の引用箇所へ戻る">引用箇所へ戻る</a></li>
+        <li id="source-1">ESA、<a href="https://escies.org/specification/listpubspecs?family=1&amp;pubcode=1">ESCC 22900（Issue 6、2026年10月）</a> §4.3–4.6、§4.8–4.10、§5.1–5.6、付録A（2026年12月20日確認）。
+          <a href="#cite-1a" aria-label="出典 1a の引用箇所へ戻る">引用箇所 a へ戻る</a>
+          <a href="#cite-1b" aria-label="出典 1b の引用箇所へ戻る">b</a>
+          <a href="#cite-1c" aria-label="出典 1c の引用箇所へ戻る">c</a>
+          <a href="#cite-1d" aria-label="出典 1d の引用箇所へ戻る">d</a>
+          <a href="#cite-1e" aria-label="出典 1e の引用箇所へ戻る">e</a>
+          <a href="#cite-1f" aria-label="出典 1f の引用箇所へ戻る">f</a>
+          <a href="#cite-1g" aria-label="出典 1g の引用箇所へ戻る">g</a>
+          <a href="#cite-1h" aria-label="出典 1h の引用箇所へ戻る">h</a>
+          <a href="#cite-1i" aria-label="出典 1i の引用箇所へ戻る">i</a>
+        </li>
+        <li id="source-2">NIST、<a href="https://www.nist.gov/programs-projects/calibration-services-high-dose-dosimetry">Calibration Services: High-Dose Dosimetry</a>「Conversion of absorbed-dose(water) to absorbed-dose(silicon)」（2026年12月20日確認）。 <a href="#cite-2" aria-label="出典 2 の引用箇所へ戻る">引用箇所へ戻る</a></li>
+        <li id="source-3"><a href="https://sma.jaxa.jp/techdoc.html">JAXA 技術文書一覧</a>（2026年12月20日確認）、JERG-2-141 宇宙環境標準（2010年制定・NOTICE-1）§9.4.2・§9.6、JERG-2-143A 耐放射線設計標準（2023年A改定）§2.1.1 (4)・§2.2.1 (1)・§2.3.5 (3)。 <a href="#cite-3" aria-label="出典 3 の引用箇所へ戻る">引用箇所へ戻る</a></li>
+        <li id="source-4">米国国防総省、<a href="https://quicksearch.dla.mil/qsDocDetails.aspx?ident_number=283310">MIL-STD-883-1</a>（DLA の版履歴、2026年12月20日確認）、2019年版に収録の Method 1019.9（2013年6月7日）§1・§3.12.2 b。 <a href="#cite-4a" aria-label="出典 4a の引用箇所へ戻る">引用箇所 a へ戻る</a> <a href="#cite-4b" aria-label="出典 4b の引用箇所へ戻る">b</a></li>
+        <li id="source-5">JEDEC、<a href="https://www.jedec.org/standards-documents/docs/jesd-89a">JESD89B</a>（2021年、発行元の適用範囲、2026年12月20日確認）。 <a href="#cite-5" aria-label="出典 5 の引用箇所へ戻る">引用箇所へ戻る</a></li>
+        <li id="source-6">JAXA JERG-2-143A §2.3.3 (1)、Witczak ほか <a href="https://digital.library.unt.edu/ark:/67531/metadc669135/">Accelerated tests for bounding the low dose rate radiation response of lateral PNP bipolar junction transistors</a>（1996年）。 <a href="#cite-6" aria-label="出典 6 の引用箇所へ戻る">引用箇所へ戻る</a></li>
+        <li id="source-7">JAXA JERG-2-143A §1.4.1 (15)・§2.3.3 (1)、McWhorter ほか <a href="https://www.osti.gov/biblio/6713271">Modeling the Anneal of Radiation-Induced Trapped Holes in a Varying Thermal Environment</a>（1990年、§I、図5・9）。 <a href="#cite-7a" aria-label="出典 7a の引用箇所へ戻る">引用箇所 a へ戻る</a> <a href="#cite-7b" aria-label="出典 7b の引用箇所へ戻る">b</a></li>
+        <li id="source-8">McClure ほか <a href="https://doi.org/10.1109/REDW.2000.896278">Dose Rate and Bias Dependency of Total Dose Sensitivity of Low Dropout Voltage Regulators</a>（2000年、§III・§IV.E、表I・II、図10）。 <a href="#cite-8" aria-label="出典 8 の引用箇所へ戻る">引用箇所へ戻る</a></li>
+        <li id="source-9">Casey ほか、NASA <a href="https://ntrs.nasa.gov/citations/20200001449">RH1021BMH-10 Precision 10 V Reference Total Ionizing Dose Test Report</a>（2019年、§4.1、表2、§7–8）。 <a href="#cite-9" aria-label="出典 9 の引用箇所へ戻る">引用箇所へ戻る</a></li>
       </ol>
     </section>
   </main>
