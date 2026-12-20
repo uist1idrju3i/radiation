@@ -427,6 +427,12 @@ try {
   assert(await unitsTable.evaluate((table) =>
     table.getBoundingClientRect().right <= document.documentElement.clientWidth &&
     document.documentElement.scrollWidth === document.documentElement.clientWidth), 'glossary overflowed on mobile');
+  await page.goto(`${base}/guide/energy-loss/#range`);
+  assert(await page.locator('#range:target').count() === 1, 'energy-loss did not preserve the range anchor');
+  assert(await page.getByRole('heading', { level: 3, name: '感応領域まで届くか', exact: true }).count() === 1,
+    'energy-loss did not include the range guidance');
+  await page.getByRole('link', { name: 'SEE 試験', exact: true }).click();
+  assert(page.url() === `${base}/guide/see-testing/`, 'energy-loss did not lead to SEE testing offline');
   await page.setViewportSize(originalViewport);
   for (const [id, route, target = id] of [
     ['bragg-peak', 'energy-loss'], ['dose-depth-curve', 'shielding-dose'], ['tid', 'tid-testing', 'bias-temperature'],
