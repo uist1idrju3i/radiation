@@ -41,6 +41,7 @@ if "connect-src 'self'" in (page_csp.group(1) if page_csp else ''):
 
 pdf_link_exceptions = {
     'https://nepp.nasa.gov/files/19493/T031206_MT29F2G08B.pdf',
+    'https://nepp.nasa.gov/files/25337/Oldham_NSREC2011SC.pdf',
     'https://nepp.nasa.gov/files/19773/06_301_Task%2014%20-%20Charge%20Generation%20and%20Collection%20from%20Heavy%20Ions%20and%20Protons%20-%20102197.3.14.4%20Johnston.pdf',
     'https://rstein.web.cern.ch/sites/test-static-05.web.cern.ch/files/Presentations/2014-01-XX_ASAP14_accelerator_school/ASAP14_BeamInstrumentation_1.pdf',
 }
