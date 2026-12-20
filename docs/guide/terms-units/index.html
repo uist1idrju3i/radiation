@@ -170,7 +170,15 @@
         <figcaption>入射環境と遮蔽条件を固定した場合の模式図。数値や曲線が交わる厚さを示す図ではありません。</figcaption>
       </figure>
       <p>部品の位置から見た遮蔽厚を基に電離線量を見積もり、安全率を考慮して部品の耐性や許容劣化と比較します。これは入射環境全体について遮蔽厚を変えたときの評価点の線量であり、粒子が物質中のどの深さでエネルギーを与えるかを示す<a href="#bragg-peak">ブラッグピークの曲線</a>とは別です。</p>
+      <figure class="guide-diagram">
+        <img src="/irbem-dose-depth.drawio.svg" width="420" height="976" alt="3軌道で計算した遮蔽厚とシリコン線量の関係。合計、直接の捕捉電子、電子が生じる制動放射、捕捉陽子の順に示します。">
+        <figcaption>計算例：IRBEM 5.1.1 の AE8 MAX（電子）、AP8 MIN（陽子）と SHIELDOSE-2 2.10。両軸は対数目盛りで、線量ゼロは表示しません。</figcaption>
+      </figure>
+      <p>GEO の捕捉陽子は、計算した34点すべてで線量がゼロでした。欠測ではありませんが、対数軸にはゼロを表示できないため、GEO の線はありません。この軌道に捕捉陽子がいないという意味ではありません。</p>
+      <p>2023年1月1日から365日を計算しました。ISS 類似は高度400 km・傾斜角51.6°、太陽同期の例は高度600 km・傾斜角97.79°、GEO は地心距離42,164 km・東経140°です。0.1～100 mm の Al 遮蔽に対し、半球から入射するときの球中心の Si 線量を示します。全方向入射の場合の半分です。</p>
+      <p>捕捉粒子のみを対象とし、太陽粒子や銀河宇宙線は含みません。時間刻みを半分にしたとき、1、3、10 mm Al での合計線量の差は3軌道とも0.04%未満でした。これは刻みの影響を調べた結果であり、モデル自体の不確かさを示すものではありません。この曲線は部品の設計値には使えません。</p>
       <p class="source">出典：<a href="https://sma.jaxa.jp/TechDoc/Docs/JAXA-JERG-2-141_N1.pdf">JAXA JERG-2-141（宇宙環境標準、2010年制定・NOTICE-1）</a> §9.4.2・図9-12、<a href="https://sma.jaxa.jp/TechDoc/Docs/JAXA-JERG-2-143A.pdf">JAXA JERG-2-143A（耐放射線設計標準、2023年A改定）</a> §2.3.1–2.3.2・図2.3-2・§2.3.5・図2.3-5。</p>
+      <p class="source">計算ツールの出典：<a href="https://github.com/PRBEM/IRBEM/tree/IRBEM-5.1.1">IRBEM 5.1.1</a> に同梱の SHIELDOSE-2 2.10（1994年、<a href="https://nvlpubs.nist.gov/nistpubs/Legacy/IR/nistir5477.pdf">Seltzer、NISTIR 5477</a>）。<a href="https://git.sciencecloud.nasa.gov/ccmc-share/modelwebarchive/-/tree/main/SHIELDOSE">NASA CCMC のアーカイブ</a>にあるコードは1980年の SHIELDOSE で、SHIELDOSE-2 ではありません。IRBEM 版には、Al 以外の検出器で有限平板用と半無限平板用の制動放射表が入れ替わっていた問題の訂正（2013年6月、D. Heynderickx の指摘）が含まれます（2026年12月20日確認）。</p>
     </section>
     <section>
       <h2>線量と累積影響</h2>

@@ -1,0 +1,14 @@
+{
+  "physics_list": "QGSP_BIC_EMZ",
+  "energies_MeV": {"proton": [10, 30, 60], "alpha": [20, 40, 80]},
+  "materials": {"Al": {"nist": "013", "nist_g_cm3": 2.6989, "geant4_g_cm3": 2.699}, "Si": {"nist": "014", "nist_g_cm3": 2.330, "geant4_g_cm3": 2.330}},
+  "seeds": [10391, 22183, 35089, 46831, 59183, 71453, 83063, 95153, 107227, 119513],
+  "histories_per_batch": 10000,
+  "maximum_histories_per_case": 1000000,
+  "steps_per_bin": 5,
+  "production_cut_bins": 0.1,
+  "csda_tolerance_pct": {"proton": 5, "alpha": 8},
+  "stopping_tolerance_pct": {"proton": 8, "alpha": 12},
+  "peak_se_tolerance_pct": 2,
+  "geometry_edep_tolerance_pct": 1
+}

@@ -1,5 +1,5 @@
 {
-  "version": 24,
+  "version": 25,
   "precache": [
     "/asset-manifest.json",
     "/",
@@ -19,6 +19,7 @@
     "/shielding-areal-density.drawio.svg",
     "/bragg-curve.drawio.svg",
     "/dose-depth-curve.drawio.svg",
+    "/irbem-dose-depth.drawio.svg",
     "/social-preview-cwebp.webp",
     "/social-preview-zopflipng.png"
   ]
