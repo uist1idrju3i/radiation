@@ -31,6 +31,7 @@ const guideDiagrams = {
   '/guide/see-testing/': ['/let-cross-section.drawio.svg', '/proton-cross-section.drawio.svg', '/see-test-geometry.drawio.svg', '/see-test-flow.drawio.svg'],
   '/guide/shielding/': ['/shielding-areal-density.drawio.svg', '/shielding-layout.drawio.svg'],
   '/guide/see-mitigation/': ['/availability-series-parallel.drawio.svg', '/sel-protection-timing.drawio.svg', '/memory-scrub-refresh.drawio.svg'],
+  '/guide/hardening/': ['/hardening-substrates.drawio.svg', '/hardening-layout.drawio.svg', '/hardening-dice-tmr.drawio.svg'],
   '/guide/radiation-detectors/': ['/gas-detector-regions.drawio.svg', '/beam-measurement.drawio.svg'],
 };
 const sitePages = [
@@ -51,6 +52,7 @@ const sitePages = [
     ['see-testing', 'SEE 試験（重イオン・陽子）'],
     ['shielding', '遮蔽による対策とその限界'],
     ['see-mitigation', '回路とシステムでの SEE 対策'],
+    ['hardening', '耐放射線化技術（RHBP／RHBD）'],
   ].map(([slug, heading]) => ({ route: `/guide/${slug}/`, heading, title: `${heading} | 技術解説` })),
 ];
 
@@ -374,6 +376,36 @@ try {
     if (fragment) {
       assert(await page.evaluate((id) => !!document.getElementById(id), decodeURIComponent(fragment)),
         `TID article has a missing internal link fragment: ${href}`);
+    }
+  }
+  await page.goto(`${base}/guide/hardening/`);
+  for (const id of ['rhbp-rhbd', 'process', 'layout', 'circuit', 'architecture', 'system']) {
+    assert(await page.locator(`h2#${id}`).count() === 1, `hardening is missing section ${id}`);
+  }
+  assert(await page.locator('h3#process-node').count() === 1, 'hardening is missing the process-node comparison');
+  const displacementDamageLink = page.getByRole('link', { name: '変位損傷（Displacement Damage、DD）', exact: true });
+  await displacementDamageLink.click();
+  assert(await page.locator('main :target').textContent() === '半導体に何が起こるか',
+    'hardening displacement damage did not link to the explanation of radiation effects');
+  await page.goBack();
+  const desktop = page.viewportSize();
+  await page.setViewportSize({ width: 320, height: desktop.height });
+  assert(await page.evaluate(() => document.documentElement.scrollWidth === document.documentElement.clientWidth),
+    'hardening overflowed on mobile');
+  await page.setViewportSize(desktop);
+  assert(await page.locator('main a[href^="https://"]').count() === await page.locator('.citations a[href^="https://"]').count(),
+    'hardening has external links outside its citations');
+  const hardeningLinks = await page.locator('main a[href^="/"]').evaluateAll((links) =>
+    [...new Set(links.map((link) => link.href))]);
+  for (const href of hardeningLinks) {
+    const target = new URL(href);
+    const fragment = target.hash.slice(1);
+    target.hash = '';
+    const response = await page.goto(target.href);
+    assert(response?.status() === 200, `hardening has an unavailable link: ${href}`);
+    if (fragment) {
+      assert(await page.evaluate((id) => !!document.getElementById(id), fragment),
+        `hardening has an unavailable fragment: ${href}`);
     }
   }
   await page.goto(`${base}/guide/references/`, { waitUntil: 'load' });
