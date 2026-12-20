@@ -262,10 +262,10 @@
       <ol>
         <li><strong>非破壊 SEE：</strong>核反応で生じた二次粒子による SEU などでは、エネルギーごとの断面積を測ります。実測値をそのまま使うほか、立ち上がりと飽和が見られれば、データに合う範囲で2パラメータの Bendel 法やワイブル関数で近似できます。</li>
         <li><strong>破壊的 SEE：</strong>破壊に至る SEL や SEB・SEGR などは非破壊の事象と分けます。陽子で確認する場合、試験計画で定めたエネルギー（高エネルギー側を含む）・フルエンスで破壊の有無を調べます。0件の条件は上限で示し、曲線が測れたとはみなしません。</li>
-        <li><strong>低エネルギー陽子の直接電離：</strong>LET しきい値が低い素子では、陽子自身の電離で SEU が生じ、低エネルギー側で断面積が増えることがあります。低エネルギービームや減速材を使い、<a href="#bragg-peak">ブラッグピーク</a>近くのエネルギー付与が感応領域で起きるよう調べる試験例があります。減速材を使う場合は、上層材料でのエネルギー損失と感応領域に届くエネルギーの広がりも確認します。</li>
+        <li><strong>低エネルギー陽子の直接電離：</strong>LET しきい値が低い素子では、陽子自身の電離で SEU が生じることがあります。低エネルギービームや減速材を使い、<a href="#bragg-peak">ブラッグピーク</a>近くのエネルギー付与が感応領域で起きるよう調べる試験例があります。Pellish ほかの32 nm SOI SRAM の試験（図5）では、感応領域での平均陽子エネルギーが約1 MeV で断面積が最大になり、そこからエネルギーを下げると断面積も下がりました。著者らは、感応領域まで届く陽子が減るためと説明しています。模式図の高エネルギー側では、直接電離による増加が小さくなり、核反応による寄与の水準に近づきます。ピークの位置や形は素子、上層材料、ビームのエネルギー分布に依存し、1 MeV は一般的なしきい値ではありません。</li>
       </ol>
       <figure class="guide-diagram">
-        <img src="/proton-cross-section.drawio.svg" width="420" height="962" alt="陽子エネルギーに対する SEE 発生断面積の模式図。非破壊 SEE の例は高エネルギー側で飽和し、破壊が観測されない例は上限だけを示します。直接電離の例は低エネルギー側で断面積が増加します。実測値や設計値ではありません。">
+        <img src="/proton-cross-section.drawio.svg" width="420" height="962" alt="陽子エネルギーに対する SEE 発生断面積の模式図。非破壊 SEE の例は高エネルギー側で飽和し、破壊が観測されない例は上限だけを示します。直接電離の例は低エネルギー側に山があり、さらに低い側では下がり、高エネルギー側では核反応による寄与の水準に近づきます。実測値や設計値ではありません。">
         <figcaption>陽子照射試験で得られる結果の模式例です。点・誤差棒・上限の意味は重イオンの図と同じです。パネル間で軸の範囲は共通ではなく、断面積の大小を比較する図ではありません。</figcaption>
       </figure>
       <p class="source">出典：<a href="https://sma.jaxa.jp/TechDoc/Docs/JAXA-JERG-2-141_N1.pdf">JAXA JERG-2-141（2010年制定・NOTICE-1）</a> §9.4.4・RD9.28、<a href="https://sma.jaxa.jp/TechDoc/Docs/JAXA-JERG-2-143A.pdf">JAXA JERG-2-143A（2023年A改定）</a> §2.5.3、<a href="https://creme.isde.vanderbilt.edu/CREME-MC/help/pup-proton-induced-see-rate-calculation">CREME-MC マニュアル「PUP」</a>、<a href="https://escies.org/escc-specs/published/25100.pdf">ESA ESCC 25100（Issue 2、2014年）</a> §3.1.3・§4.2.6–4.2.7、<a href="https://doi.org/10.1109/tns.2008.2005499">Heidel ほか（2008年）</a>、<a href="https://ntrs.nasa.gov/citations/20150000377">Pellish ほか（NASA NTRS 20150000377）</a> 図5–6（2026年12月20日確認）。</p>
