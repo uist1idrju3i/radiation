@@ -1,12 +1,11 @@
 {
-  "version": 8,
+  "version": 9,
   "precache": [
     "/asset-manifest.json",
     "/",
     "/index.html",
     "/guide/",
     "/guide/references/",
-    "/references/",
     "/tools/",
     "/404.html",
     "/app.js",

@@ -20,7 +20,6 @@ const sitePages = [
   { route: '/guide/', heading: '宇宙放射線の影響を知る', nav: '技術解説' },
   { route: '/tools/', heading: 'ツール', nav: 'ツール' },
   { route: '/guide/references/', heading: '参考資料' },
-  { route: '/references/', heading: '参考資料の移動先' },
 ];
 
 fs.rmSync(outDir, { recursive: true, force: true });
@@ -290,8 +289,7 @@ try {
       assert((await bodyText()).includes('Coming soon'), 'tools page did not show its release status');
     }
   }
-  await page.getByRole('link', { name: '参考資料を見る', exact: true }).click();
-  assert(page.url() === `${base}/guide/references/` && await hasHeading('参考資料') === 1, 'legacy reference URL did not lead to reference materials');
+  await page.goto(`${base}/guide/references/`, { waitUntil: 'load' });
   assert(await globalNav.locator('[aria-current="location"][href="/guide/"]').count() === 1, 'reference materials did not show the parent section');
   assert(await page.getByRole('heading', { name: '何を根拠にするか', exact: true }).count() === 0, 'reference materials still show editorial guidance');
   await page.getByRole('link', { name: '技術解説に戻る', exact: true }).click();
@@ -324,7 +322,13 @@ try {
   await page.getByRole('link', { name: 'トップへ戻る' }).click();
   assert(await hasHeading('宇宙放射線と半導体') === 1, 'home recovery link did not work offline');
 
+  const removedRoute = `${base}/references/`;
+  const removedOffline = await page.goto(removedRoute, { waitUntil: 'load' });
+  assert(removedOffline?.status() === 404 && removedOffline.fromServiceWorker(), 'removed reference URL did not return HTTP 404 offline');
+
   await context.setOffline(false);
+  const removedOnline = await page.goto(removedRoute, { waitUntil: 'load' });
+  assert(removedOnline?.status() === 404, 'removed reference URL did not return HTTP 404 online');
   for (const { route, heading } of sitePages) {
     const response = await page.goto(`${base}${route}`, { waitUntil: 'load' });
     assert(response?.status() === 200 && page.url() === `${base}${route}`, `${route} is not served at its expected URL`);
