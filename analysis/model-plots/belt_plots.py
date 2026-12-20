@@ -43,7 +43,7 @@ def drawing(data):
     title = "地球放射線帯の捕捉粒子"
     plot = Drawing(title, WIDTH, 574)
     plot.text(18, 7, 380, title, 21, bold=True)
-    plot.text(18, 34, 380, "IRBEM 5.1.1・2023年の軌道平均・遮蔽なし", 14)
+    plot.text(18, 34, 380, "IRBEM 5.1.1・2023年・追加遮蔽なし", 14)
     for i, name in enumerate(ORBITS.values()):
         x0 = 48 + i * 117
         plot.line([(x0, 72), (x0 + 19, 72)], COLORS[i], 2, DASHES[i])
@@ -85,8 +85,8 @@ def drawing(data):
                     px, py = points[0]
                     plot.box(px - 2, py - 2, 4, 4, "", f"ellipse;fillColor={COLORS[j]};strokeColor=none;")
         plot.text(left, floor + 21, right - left, "運動エネルギー（MeV）", 13, "center")
-    plot.text(18, 531, 380, "全点未定義とゼロは表示しない。", 13)
-    plot.text(18, 550, 380, "地球磁気圏外：捕捉成分は適用外。", 13)
+    plot.text(18, 531, 380, "LEO・GEO：年平均。SSO：代表4日平均。", 13)
+    plot.text(18, 550, 380, "未定義・ゼロは非表示。磁気圏外は適用外。", 13)
     return plot
 
 

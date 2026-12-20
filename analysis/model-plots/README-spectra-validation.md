@@ -155,4 +155,22 @@ Fe は SEP の元素の上限ではない。[Reames（2000）](https://doi.org/1
 
 30 MeV 陽子を 2.54 mm Al に垂直入射させ、Geant4 の密度 2.699 g/cm³ にそろえた。平板近似の生存率と出口エネルギーは 98.87%・18.427 MeV。Geant4 の QGSP_BIC_EMZ（11.5.0）では背面へ達した未反応一次陽子が 4,924/5,000（98.48 ± 0.17 ポイント）、その平均出口エネルギーが 18.388 ± 0.009 MeV。± は標準誤差を示す。出口エネルギーの代表値を同じ Si 停止能表で LET に直した差は −0.16%（平板近似から Geant4 を引いた差、Geant4 に対する比）。これは LET 分布の平均ではない。両者は同じ Geant4 の物理入力を共有するため、独立測定による検証ではない。
 
-断面積の適用域、低エネルギー側での停止・未評価区間、軌道と入射角の畳み込み、他の粒子・角度での比較と背面の二次粒子は今後の検証対象で、遮蔽図はまだ生成しない。
+遮蔽ありの GCR・SEP は入射エネルギー区間を細分し、各小区間の中央のエネルギーと区間積分値を使う。天頂角の区間ごとに地磁気を透過する片面フラックスを求め、Al 通過後のエネルギーを Si の電子的 LET に換算する。GCR では、入射は 10 MeV/核子以上に限るが、出口で 10 MeV/核子未満になった粒子も Si の表の範囲内なら積算する。CSV の `resolved_exit_below_10_MeV_per_nucleon_flux_per_cm2_day` は、その出口一次粒子のしきい値なしの合計。停止と表の下限未満の通過を区別できないときは、入射フラックスを `possibly_stopped_or_untabulated_flux_upper_bound_per_cm2_day` に記録する。この値には停止する粒子も含むので、出口フラックスとみなさない。
+
+捕捉電子・陽子は等方入射と仮定し、全方向フラックスの 1/4 を片面量とする。モデルが未定義の点をはさんで補間せず、両端の値が定義される区間だけを積算する。出口フラックスを出口エネルギービン幅で割って微分フラックスに戻す。電子の減速には Geant4 の電子過程（電離と制動放射）の連続エネルギー損失を含めるが、二次光子は数えない。
+
+`al-z1.csv`〜`al-z28.csv` は上記の Si と同じ粒子・全エネルギー上端で、材料を `G4_Al` に替え、`--mass-attenuation` を付けて生成する。電子は `G4_Al e- 7`、オプションなしで生成する。[Geant4 Software License](https://geant4.web.cern.ch/download/license.html) のもとで配布される本体・データは同梱しない。断面積の適用域、刻みの収束、他の粒子・角度での Monte Carlo 比較は別途検証する。
+
+```sh
+python3 analysis/model-plots/gcr_let.py "$work/gcr-iso-h-ni-v1.csv" "$work/gcr-si" \
+  "$work/gcr-shield.csv" --al-dir "$work/gcr-al"
+python3 analysis/model-plots/sep_shielding.py "$work/sep-incident.csv" "$work/gcr-al" \
+  "$work/si-proton.csv" "$work/si-alpha.csv" "$work/si-oxygen.csv" "$work/sep-shield.csv"
+python3 analysis/model-plots/belt_shielding.py analysis/model-plots/results/legacy-spectra.csv \
+  "$work/belt-sso-representative-60.csv" --al-electron "$work/al-electron.csv" \
+  --al-proton "$work/gcr-al/al-z1.csv" --out "$work/belt-shield.csv"
+python3 analysis/model-plots/spectra_plots.py --gcr "$work/gcr-let-h-ni.csv" \
+  --sep "$work/sep-let.csv" --gcr-shield "$work/gcr-shield.csv" \
+  --sep-shield "$work/sep-shield.csv" --belt-shield "$work/belt-shield.csv" \
+  --work "$work" --drawio "$drawio" --out "$work"
+```

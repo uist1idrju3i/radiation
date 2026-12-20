@@ -2,6 +2,10 @@ from bisect import bisect_left
 import math
 
 
+class BelowStoppingTable(ValueError):
+    pass
+
+
 class Slab:
     @classmethod
     def from_stopping_rows(cls, rows, *, hadronic):
@@ -44,7 +48,7 @@ class Slab:
         residual_range = incident_range - (thickness_mm / 10) * density / mu
         if residual_range <= 0:
             if self.energies[0] > 0:
-                raise ValueError("Expected energy from zero to classify a stopped particle")
+                raise BelowStoppingTable("Expected energy from zero to classify a stopped particle")
             return 0., 0.
         residual_energy = self._interpolate(self.ranges, self.energies, residual_range)
         incoming_depth = self._interpolate(self.ranges, self.optical_depths, incident_range)

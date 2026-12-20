@@ -16,6 +16,7 @@ legacy_dose = importlib.util.module_from_spec(DOSE_SPEC)
 DOSE_SPEC.loader.exec_module(legacy_dose)
 with patch.object(sys, "path", [str(MODULE.parent), *sys.path]):
     import belt_plots
+    import belt_shielding
     import al_slab
     import belt_spectra
     import dose_plots
@@ -25,9 +26,45 @@ with patch.object(sys, "path", [str(MODULE.parent), *sys.path]):
     import sep_cutoff
     import sep_let
     import sep_spectra
+    import shielded_let
+    import spectra_plots
 
 
 class ModelPlotsTests(unittest.TestCase):
+    def test_shielding_plot_uses_four_thicknesses_and_no_outside_belts(self):
+        curve = [(0.01, 1.), (100., .1)]
+        gcr = {("outside", t, period): curve for t in shielded_let.THICKNESSES
+               for period in gcr_iso.EPOCHS}
+        sep = {("outside", t): curve for t in shielded_let.THICKNESSES}
+        plot = spectra_plots.shield_drawing("outside", {}, gcr, sep)
+        labels = [cell.get("value") for cell in plot.root]
+        self.assertIn("一次粒子のみ・捕捉成分は適用外", labels)
+        self.assertEqual(labels.count("Fe 参照 29.4"), 2)
+        for thickness in shielded_let.THICKNESSES:
+            self.assertIn(f"{thickness:g} mm", labels)
+
+    def test_belt_shielding_conserves_covered_plane_flux(self):
+        slab = al_slab.Slab([(0., 1., 0.), (4., 1., 0.)])
+        for thickness in (0., 1.):
+            bins, unresolved = belt_shielding.transport(
+                [(2., 8.), (4., 8.)], slab, thickness, 2, 2, [0., 2., 4.])
+            self.assertAlmostEqual(sum(bins), 4.)
+            self.assertEqual(unresolved, 0.)
+            self.assertEqual(bins[0] == 0., thickness == 0.)
+
+    def test_shielded_let_keeps_exit_below_incident_energy_limit(self):
+        slab = al_slab.Slab([(0., 4., 0.), (30., 4., 0.)])
+        stopping = [(1., 2.), (10., 1.), (30., .5)]
+        cells = [(15., 1., 2.)]
+        weights = shielded_let.projected_weights([(1., .5, 1.)], [1.], 1)
+        self.assertEqual(shielded_let.exit_let(cells, weights, 1., slab, 0., stopping, [1.]),
+                         ([0.], 0., 0.))
+        self.assertEqual(shielded_let.exit_let(cells, weights, 1., slab, 4., stopping, [1., 2.]),
+                         ([2., 0.], 2., 0.))
+        finite = al_slab.Slab([(1., 4., 0.), (30., 4., 0.)])
+        self.assertEqual(shielded_let.exit_let(cells, weights, 1., finite, 10., stopping, [1.]),
+                         ([0.], 0., 2.))
+
     def test_gcr_centered_window_and_linear_interpolation(self):
         monthly = dict.fromkeys(range(30), 0.)
         monthly[6] = 120.
