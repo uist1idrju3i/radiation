@@ -30,7 +30,7 @@ const guideDiagrams = {
   '/guide/tid-testing/': ['/tid-test-sequence.drawio.svg'],
   '/guide/see-testing/': ['/let-cross-section.drawio.svg', '/proton-cross-section.drawio.svg', '/see-test-geometry.drawio.svg', '/see-test-flow.drawio.svg'],
   '/guide/shielding/': ['/shielding-areal-density.drawio.svg', '/shielding-layout.drawio.svg'],
-  '/guide/see-mitigation/': ['/availability-series-parallel.drawio.svg'],
+  '/guide/see-mitigation/': ['/availability-series-parallel.drawio.svg', '/sel-protection-timing.drawio.svg', '/memory-scrub-refresh.drawio.svg'],
   '/guide/parts-selection/': ['/flash-slc-mlc.drawio.svg', '/flash-failure-paths.drawio.svg'],
   '/guide/radiation-detectors/': ['/gas-detector-regions.drawio.svg', '/beam-measurement.drawio.svg'],
 };
@@ -561,6 +561,23 @@ try {
     assert(response?.status() === 200, `shielding article has an unavailable link: ${href}`);
     if (new URL(href).hash) {
       assert(await page.locator('main :target').count() === 1, `shielding article has an unavailable fragment: ${href}`);
+    }
+  }
+  await page.goto(`${base}/guide/see-mitigation/`);
+  for (const id of ['sel-protection', 'seb-segr-set', 'restart', 'scrubbing', 'refresh', 'availability', 'recovery-verification']) {
+    assert(await page.locator(`h2#${id}`).count() === 1, `SEE mitigation section is missing: ${id}`);
+  }
+  await page.setViewportSize({ width: 320, height: originalViewport.height });
+  assert(await page.evaluate(() => document.documentElement.scrollWidth === document.documentElement.clientWidth),
+    'SEE mitigation article overflowed on mobile');
+  await page.setViewportSize(originalViewport);
+  const mitigationLinks = await page.locator('main a[href^="/"]').evaluateAll((links) =>
+    [...new Set(links.map((link) => link.href))]);
+  for (const href of mitigationLinks) {
+    const response = await page.goto(href);
+    assert(response?.status() === 200, `SEE mitigation article has an unavailable link: ${href}`);
+    if (new URL(href).hash) {
+      assert(await page.locator('main :target').count() === 1, `SEE mitigation article has an unavailable fragment: ${href}`);
     }
   }
   await page.goto(`${base}${termsRoute}`);
