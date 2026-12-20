@@ -3,6 +3,8 @@
 [![Ask DeepWiki](https://deepwiki.com/badge.svg)](https://deepwiki.com/uist1idrju3i/radiation)
 [![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/uist1idrju3i/radiation/badge)](https://securityscorecards.dev/viewer/?uri=github.com/uist1idrju3i/radiation)
 
+宇宙空間の放射線が半導体に与える影響を扱う技術サイトです。技術解説とツールを公開する方針で、ツールは未公開です（Coming soon）。執筆・公開の方針は [AGENTS.md](AGENTS.md) を参照してください。
+
 `radiation` は Cloudflare Pages で公開している静的サイトです。公開コンテンツにビルド工程はなく、`docs/` 以下のファイルをそのまま配信しています。npm は公開コンテンツではなく、本番 browser E2E だけに使います。トップページは `docs/index.html` です。`docs/sw.js` の service worker は `docs/asset-manifest.json` の versioned precache を使い、同一 origin の GET を network-first で扱い、オフラインでは cache へ退避します。
 
 ## リポジトリ構成

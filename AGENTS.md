@@ -4,6 +4,7 @@
 
 ## プロジェクト概要
 
+- 宇宙空間の放射線が半導体に与える影響を扱う技術サイトです。解説ページとツールを公開します。ツールは未公開です（Coming soon）。
 - このリポジトリは静的 HTML サイトであり、Cloudflare Pages プロジェクト `radiation-moe` から公開されています。オフラインでも動作する自己完結型サイトを目指し、第三者 origin からの読み込みとアプリからの能動的なデータ送信を行わない方針です。
 - 公開対象コンテンツは `docs/` 配下です。公開コンテンツにビルドシステムはありません。npm は本番 browser E2E 専用で、公開サイトの配信物には使いません。`scripts/check-security.py` が公開ファイルの静的 security invariant を検査し、`scripts/e2e-production.mjs` が本番 browser E2E を実行します。GitHub Actions では workflow の静的検査、CodeQL、dependency review、OpenSSF Scorecard、Dependabot で監視できない固定版の更新確認、本番 deployment smoke と browser E2E を実行します。
 - `docs/index.html` は可逆圧縮の `docs/social-preview-cwebp.webp`（非対応のブラウザでは `docs/social-preview-zopflipng.png`）と GitHub・DeepWiki へのリンクを表示します。リンク先のリソースはページ内に読み込みません。表示用の画像2種と `docs/style.css` は precache に含めます。表示用の画像と共有用の `docs/social-preview-jpegli.jpg` は、元画像に計算したブラッグピークの曲線を重ねたものから作ります。共有用の JPEG と保管用の `docs/social-preview-source.png` はページに表示せず、precache にも含めません。AI 生成を示す C2PA メタデータは元画像だけに残します。メタデータ内の URL は読み込まれないため、`scripts/check-security.py` は SHA-256 が一致する場合に限り、元画像を外部 origin の検査から除外します。
@@ -15,6 +16,48 @@
 - `docs/_headers` は Cloudflare Pages が配信時に付けるセキュリティ系レスポンスヘッダと、HTML の書き換えを抑止する `Cache-Control: no-transform` を定義します。`_redirects` と Wrangler の設定ファイルはありません。`radiation.moe` に付く HSTS はリポジトリ外の Cloudflare 側の設定によるものです。`docs/_headers` にないヘッダや HSTS を変更するときは、Cloudflare 側の設定と重複しないかを必ず確認します。
 - `docs/404.html` があるため、存在しないパスへのアクセスは SPA fallback ではなく HTTP 404 で返ります。radiation は SPA ではないので、リンク切れや存在しない asset を status code で検出できます。
 - `docs/app.js` は `docs/sw.js` を service worker として登録します。service worker は `docs/asset-manifest.json` の versioned precache を使い、同一 origin の GET を network-first で扱い、オフラインでは cache へ退避します。cache 更新以外の目的で通信へ使わないでください。precache 対象を変えるときは `docs/asset-manifest.json` の `version` と `docs/sw.js` の `assetManifestVersion` を同じ正の整数へそろえて増やします。
+
+## 言語と公開コンテンツ
+
+- このリポジトリでは原則として日本語を使います。自分たちが書くソースコードのコメント、Issue、Pull Request も日本語で書きます。引用するソースコードやコメントなどは原文の言語を保ち、翻訳しません。必要な説明は引用の外に日本語で添えます。ユーザーとの会話も日本語で構いません。
+- 解説は一つの問いに答えられるまとまりごとにページを分け、前提や関連するページはリンクでつなぎます。環境、半導体で起こる現象、試験結果の読み方、設計・運用上の対策は分け方の例です。
+- 原理・原則から説明し、現象がデバイスやシステムにどう影響するかを示します。研究で得られた知見を部品選定、試験、設計・運用にどう使うかを、判断の条件や対策の限界とあわせて説明します。
+
+### 科学的な根拠と数値
+
+- 技術的な主張には信頼できる出典を付けます。規格・機関の技術文書は発行元の原典を、測定結果は原著論文や試験報告を確認します。専門用語は適用する規格や原典で定義を確かめ、初出に正式名や略語を示します。
+- 憶測や推測は書きません。原理が未解明でも、信頼できる測定や技術資料で確かめられた事実・経験則は扱ってかまいません。「実測」「経験則」など根拠の種類を示し、確かめられた条件と適用範囲、分かっていないことを区別します。規格の要求、実測値、モデルによる計算値を混同しません。
+- 出典は主張や数値の近くに示します。読者が原典の該当箇所を探せるよう、資料名、発行元または著者、文書番号や DOI、版・発行年、節・図表番号などを記載します。
+- JAXA の [JERG-2-141 宇宙環境標準](https://sma.jaxa.jp/TechDoc/Docs/JAXA-JERG-2-141_N1.pdf) と [JERG-2-143A 耐宇宙環境設計標準（耐放射線設計標準）](https://sma.jaxa.jp/TechDoc/Docs/JAXA-JERG-2-143A.pdf) などを参照します。発行元の一覧で最新版を確認したうえで、設計や試験に実際に適用した版と区別します。別の軌道・部品・試験条件や地上の基準をそのまま宇宙機に当てはめません。
+- 数値を公開する前に、原典の値、単位、対象物質、適用条件、不確かさや有効桁を照合します。換算や計算をした場合は出典と式、入力、単位を示し、値を代入し直して計算結果と丸めを検算します。
+- 公開ページでは出典表示のために外部リソースを読み込まないでください。現行の静的検査が許可しない外部 URL は記載せず、書誌情報や文書番号で出典を示します。外部リンクを追加する場合は、利用者が選んだときだけ遷移するリンクと能動的な読み込みを区別し、必要な範囲だけ静的検査を見直します。
+
+#### 参照先の選び方
+
+- 要求・試験法・用語は、適用する規格の発行元が公開する原典を優先します。原理や数値は、公的機関のデータ、原著の査読論文、条件が明記された一次試験報告から、主張と条件が合う資料を選びます。資料の版やモデルのバージョンを記録し、正誤表や公開後の訂正も確認します。概要しか読めない規格から、条項やしきい値を断定しません。
+- メーカーのデータシートや試験報告は、該当する部品の仕様や実測値の根拠に使えます。型番、品種・ロット、試験条件などを確認し、別の製品に一般化しません。査読論文でも条件の違いは明記します。講習資料は理解の補助に使い、Wikipedia、出典をたどれないブログ、生成 AI の出力は技術的な主張の出典にしません。
+- 環境モデルの計算値にはモデル名とバージョンを添えます。軌道、期間、粒子種、エネルギー範囲、遮蔽、統計条件のうち、結果に関わる入力も記載します。モデルの出力、実測値、規格で要求される値は別々に示します。
+
+| 用途 | 参照先の例 |
+| --- | --- |
+| 設計要求・耐放射線保証 | JERG のほか、[JAXA 共通技術文書の JMR-012](https://sma.jaxa.jp/techdoc.html)、[ECSS の現行規格一覧](https://ecss.nl/standards/active-standards/)（E-ST-10-04: 宇宙環境、E-ST-10-12: 放射線影響の計算と設計マージン、Q-ST-60-15: 耐放射線保証、Q-ST-60: EEE 部品）。 |
+| 放射線試験法 | [ESCC 発行一覧](https://escies.org/specification/listpubspecs?family=1&pubcode=1)（22900: 定常照射トータルドーズ、25100: SEE、22500: 変位損傷）、JEDEC の [JESD57A](https://www.jedec.org/standards-documents/docs/jesd-57)（重イオン SEE）と [JESD234](https://www.jedec.org/standards-documents/docs/jesd234)（陽子 SEE）、[DLA の MIL-STD-883](https://quicksearch.dla.mil/qsDocDetails.aspx?ident_number=283310)（Method 1019: トータルドーズ）。[JESD89B](https://www.jedec.org/standards-documents/docs/jesd-89a) は地上のソフトエラー率を扱います。 |
+| 宇宙放射線環境・モデル | [JAXA SEES](https://sees.tksc.jaxa.jp/fw_e/dfw/SEES/English/WhatsSEES/whats_sees_e.shtml)、[ESA SPENVIS](https://www.spenvis.eu/models.php)、[AFRL IRENE（AE9/AP9/SPM）](https://www.vdl.afrl.af.mil/programs/ae9ap9/)、[Vanderbilt University の CREME96 / CREME-MC](https://creme.isde.vanderbilt.edu/)。モデルを使うときは対象粒子・用途・適用範囲を確認します。 |
+| 物理量・単位・用語 | [NIST ESTAR/PSTAR/ASTAR](https://physics.nist.gov/PhysRefData/Star/Text/intro.html)（電子・陽子・ヘリウムイオンの阻止能・飛程）、[BIPM SI 文書](https://www.bipm.org/en/si-brochure-9)（単位）、[IEC Electropedia 395](https://electropedia.org/iev/iev.nsf/index?openform=&part=395)（原子力計測の用語）。半導体試験に固有の用語は該当する試験規格で確認します。 |
+| 試験データ・技術文献 | [NASA GSFC Radiation Database](https://www.nasa.gov/goddard/etd/resources/goddard-radiation-database/)、[NASA NEPP](https://nepp.nasa.gov/)、[IEEE Transactions on Nuclear Science](https://ieeexplore.ieee.org/xpl/RecentIssue.jsp?punumber=23)、[NSREC](https://www.nsrec.com/archive/2026/publications/index.html)、[RADECS](https://radecs.eu/conferences)。個々の主張には一覧ページではなく、確認した論文や試験報告を引用します。 |
+
+### 図解
+
+- 図は draw.io で作成します。以下の条件を満たせば、編集データを含む `.drawio.svg` をそのまま `docs/` に置けます。ページでは同一 origin の画像を `<img>` で読み込み、図の要点を代替テキストや本文でも伝えます。描画用 JavaScript やビルド工程を公開サイトに追加せず、素材のライセンスと帰属表示の要件を確認します。
+- ラベルは draw.io で SVG のテキストに変換し、`foreignObject` や `Text is not SVG` の代替表示に頼りません。外部フォント・外部画像・スクリプト・イベントハンドラ・外部参照は入れません。埋め込みの編集データも公開されるため、表示されないページや素材も含めて公開してよい内容か確認します。
+- 公開前に `python3 scripts/check-security.py` を実行します。プレビューをブラウザで開き、ラベルや画像が正しく表示され、外部リソースを読み込まないことを確認します。現行の検査は SVG の名前空間 URI も外部 origin として検出するため、書き出しただけでは検査を通らない場合があります。失敗したファイルは公開せず、対応が必要な場合も CSP は緩めません。検査を変更するときは、読み込みを伴わないと確認した構文に例外を限ります。
+- オフラインで初回から読めるようにするページと図は、組にして precache に含めます。precache の既存の版更新手順に従い、プレビューで外部読み込みがなく、オフラインでも説明と図を読めることを確認します。
+
+## GitHub Actions の実行時間
+
+- workflow を作成・更新するときは、依存しない検査を別ジョブで並列に実行し、依存関係や配布ツールの再取得を減らせる箇所ではキャッシュを使います。導入・変更前後の実行時間を比較し、効果がなければ理由を記録します。`Workflow Lint` の独立ジョブと本番 browser E2E の npm キャッシュを手本にします。
+- `needs` には実行に必要な前提ジョブだけを指定します。本番 browser E2E は対象デプロイを待って検証する smoke job が成功してから実行します。キャッシュを使ってもバージョンの固定、署名検証、必須チェックを省略しません。
+- キャッシュキーはロックファイルやツールのバージョンを基準にし、必要に応じて OS やアーキテクチャも含めます。キャッシュがなくても同じ検査を実行できるようにします。秘密情報は保存せず、信頼できないジョブの出力に権限の高いジョブが依存しないようにします。
 
 ## 絶対に守ること
 
@@ -51,7 +94,8 @@
 
 - Devin と Claude Code では `yomiyasu` として読み込まれ、明示的には `/yomiyasu` で呼べます。
 - Codex では symlink 先の upstream リポジトリ直下に `.claude-plugin/plugin.json` というプラグイン設定があるため、スキル名が `yomiyasu:yomiyasu` と表示される場合があります。`$` で明示的に呼ぶときは、一覧に表示される名前（この配置では `$yomiyasu:yomiyasu`）を使います。
-- 日本語の記事、ドキュメント、PR の説明文、コミットメッセージなどを書いたり直したりするときは、yomiyasu スキルで推敲してください。コードや設定の意味、事実、数値、条件、手順、責任分界を変えてはいけません。コードを直したあとの作業報告には使わなくてかまいません。
+- 日本語の記事、ドキュメント、PR の説明文、コミットメッセージなどを書いたり直したりするときは、必ず yomiyasu スキルで推敲します。コードや設定の意味、事実、数値、条件、手順、責任分界を変えてはいけません。コードを直したあとの作業報告には使わなくてかまいません。
+- スキルの `SKILL.md` に従い、`.yomiyasu-words/` があれば参照します。原稿・出典と読み比べて検査の指摘を確認し、`yomiyasu_check.py run` と `verify` で提出稿を照合します。推敲と事実確認は別々に行います。
 - yomiyasu の出力は文体の提案として扱い、意味が変わる恐れの候補や「書き手に確かめたい点」がある場合は確認してから採用します。運用ルール、手順、公開手順の正確さを文体上の理由だけで変えないでください。
 
 ### 更新と状態ファイル
@@ -91,7 +135,6 @@ git switch -c docs/example-change
 - Cloudflare Pages の `_headers` または `_redirects` を使う場合も `docs/` 配下に置きます。
 - 画像、CSS、JavaScript、音声などのパスは大文字小文字を含めて実ファイルと一致させます。
 - 外部コードや素材を利用する場合は、ライセンスと帰属表示の要件を確認し、必要な attribution を追加します。
-- ソースコードコメント、GitHub Issue、Pull Request は日本語で書きます。ユーザーとの会話も日本語で構いません。
 
 ### 3. ローカル検証する
 
