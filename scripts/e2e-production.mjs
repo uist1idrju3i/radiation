@@ -16,10 +16,10 @@ const cacheLimit = Number(swSource.match(/const cacheLimit = (\d+)/)?.[1]);
 const expectedPrecache = [...assetManifest.precache].sort();
 const runtimeSeedCount = cacheLimit + 10;
 const obsoleteCacheName = `${cachePrefix}obsolete-e2e`;
-const mainPages = [
-  { route: '/guide/', heading: '宇宙放射線の影響を知る' },
-  { route: '/references/', heading: '参照資料の選び方' },
-  { route: '/tools/', heading: 'ツール' },
+const sitePages = [
+  { route: '/guide/', heading: '宇宙放射線の影響を知る', nav: '技術解説' },
+  { route: '/tools/', heading: 'ツール', nav: 'ツール' },
+  { route: '/guide/references/', heading: '参考資料' },
 ];
 
 fs.rmSync(outDir, { recursive: true, force: true });
@@ -246,8 +246,10 @@ try {
   assert(offlineRootResponse?.status() === 200, 'offline root did not return HTTP 200');
   assert(await hasHeading('宇宙放射線と半導体') === 1, 'offline root heading is missing');
   const globalNav = page.getByRole('navigation', { name: 'サイト内' });
-  const mainLinks = await globalNav.getByRole('link').evaluateAll((anchors) => anchors.map((anchor) => new URL(anchor.href).pathname));
-  assert(mainLinks.join(',') === mainPages.map(({ route }) => route).join(','), 'offline site navigation is incomplete');
+  const navLinks = () => globalNav.getByRole('link').evaluateAll((anchors) =>
+    anchors.map((anchor) => [new URL(anchor.href).pathname, anchor.textContent.trim()]));
+  const expectedNav = JSON.stringify(sitePages.filter(({ nav }) => nav).map(({ route, nav }) => [route, nav]));
+  assert(JSON.stringify(await navLinks()) === expectedNav, 'offline site navigation is incorrect');
   for (const url of ['https://github.com/uist1idrju3i/radiation', 'https://deepwiki.com/uist1idrju3i/radiation']) {
     assert(results.checks.offlineRoot.links.includes(url), `offline root is missing ${url}`);
   }
@@ -274,17 +276,29 @@ try {
   assert(offlineQueryResponse?.status() === 200, 'offline query URL did not return HTTP 200');
 
   results.checks.offlinePages = {};
-  for (const { route, heading } of mainPages) {
+  for (const { route, heading, nav } of sitePages) {
     const response = await page.goto(`${base}${route}`, { waitUntil: 'load' });
     results.checks.offlinePages[route] = { status: response?.status(), fromServiceWorker: response?.fromServiceWorker() };
     assert(response?.status() === 200 && response.fromServiceWorker(), `first visit to ${route} did not work offline`);
     assert(await hasHeading(heading) === 1, `${route} heading is missing offline`);
-    assert(await globalNav.locator(`[aria-current="page"][href="${route}"]`).count() === 1, `${route} is not marked as the current page`);
+    assert(JSON.stringify(await navLinks()) === expectedNav, `${route} site navigation is incorrect`);
+    if (nav) {
+      assert(await globalNav.locator(`[aria-current="page"][href="${route}"]`).count() === 1, `${route} is not marked as the current page`);
+    }
+    if (route === '/tools/') {
+      assert((await bodyText()).includes('Coming soon'), 'tools page did not show its release status');
+    }
   }
-  assert((await bodyText()).includes('Coming soon'), 'tools page did not show its release status');
+  await page.goto(`${base}/guide/references/`, { waitUntil: 'load' });
+  assert(await globalNav.locator('[aria-current="location"][href="/guide/"]').count() === 1, 'reference materials did not show the parent section');
+  assert(await page.getByRole('heading', { name: '何を根拠にするか', exact: true }).count() === 0, 'reference materials still show editorial guidance');
+  await page.getByRole('link', { name: '技術解説に戻る', exact: true }).click();
+  assert(page.url() === `${base}/guide/`, 'reference materials did not lead back to the guide');
+  await page.getByRole('link', { name: '参考資料', exact: true }).click();
+  assert(page.url() === `${base}/guide/references/`, 'guide did not lead to reference materials');
 
   results.checks.offlineAliases = {};
-  for (const { route, heading } of mainPages) {
+  for (const { route, heading } of sitePages) {
     for (const alias of [route.slice(0, -1), `${route}index.html${query}`]) {
       const response = await page.goto(`${base}${alias}`, { waitUntil: 'load' });
       results.checks.offlineAliases[alias] = { status: response?.status(), fromServiceWorker: response?.fromServiceWorker() };
@@ -308,8 +322,14 @@ try {
   await page.getByRole('link', { name: 'トップへ戻る' }).click();
   assert(await hasHeading('宇宙放射線と半導体') === 1, 'home recovery link did not work offline');
 
+  const removedRoute = `${base}/references/`;
+  const removedOffline = await page.goto(removedRoute, { waitUntil: 'load' });
+  assert(removedOffline?.status() === 404 && removedOffline.fromServiceWorker(), 'removed reference URL did not return HTTP 404 offline');
+
   await context.setOffline(false);
-  for (const { route, heading } of mainPages) {
+  const removedOnline = await page.goto(removedRoute, { waitUntil: 'load' });
+  assert(removedOnline?.status() === 404, 'removed reference URL did not return HTTP 404 online');
+  for (const { route, heading } of sitePages) {
     const response = await page.goto(`${base}${route}`, { waitUntil: 'load' });
     assert(response?.status() === 200 && page.url() === `${base}${route}`, `${route} is not served at its expected URL`);
     assert(await hasHeading(heading) === 1, `${route} heading is missing online`);

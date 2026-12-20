@@ -115,7 +115,8 @@ a:focus-visible {
   text-decoration: none;
 }
 
-.site-header a[aria-current="page"] {
+.site-header a[aria-current="page"],
+.site-header a[aria-current="location"] {
   color: var(--text);
   font-weight: 700;
   text-decoration: underline;
