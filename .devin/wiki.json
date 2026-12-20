@@ -4,7 +4,7 @@
       "content": "radiation は Cloudflare Pages プロジェクト radiation-moe から公開する静的 HTML サイトです。公開コンテンツにビルドシステムはなく、docs/ 配下をそのまま配信します。npm は本番 browser E2E 専用です。トップページには可逆圧縮した画像と GitHub・DeepWiki へのリンクを表示します。"
     },
     {
-      "content": "Wiki の本文と見出しは日本語で書いてください。コード、コマンド、ファイル名、HTTP ヘッダ名、workflow 名、job 名、GitHub Actions の識別子は英語のままにします。説明の近くに、その説明を裏付けるファイルや行へのソースリンクを付けてください。"
+      "content": "Wiki の本文と見出しは日本語で書いてください。引用するコードやコメントなどは原文のままとし、翻訳しません。コマンド、ファイル名、HTTP ヘッダ名、workflow 名、job 名、GitHub Actions の識別子もそのままにします。説明の近くに、その説明を裏付けるファイルや行へのソースリンクを付けてください。"
     },
     {
       "content": "現行の main ブランチにあるファイルを根拠にしてください。README.md と AGENTS.md は運用ルール、docs/ は公開コンテンツ、.github/ は CI と依存更新、vendor/yomiyasu は外部スキル、.devin/wiki.json はこの Wiki の設定を示します。未 merge のブランチや過去の Wiki の記述を現在の実装として扱わないでください。"
@@ -39,6 +39,9 @@
       "page_notes": [
         {
           "content": "根拠は README.md、AGENTS.md、docs/index.html、docs/app.js、docs/sw.js、docs/_headers、SECURITY.md です。DeepWiki badge と OpenSSF Scorecard badge も README.md にあります。"
+        },
+        {
+          "content": "このサイトは宇宙空間の放射線が半導体に与える影響を扱います。技術解説の書き方、図解、出典について AGENTS.md が定めている方針は、現在の公開状態と分けて説明してください。ツールは未公開です（Coming soon）。"
         },
         {
           "content": "Cloudflare Pages で公開する静的サイトであり、ビルド工程なしで docs/ をそのまま配信することを最初に示してください。本番 URL は https://radiation.moe/、Cloudflare Pages の本番ドメインは https://radiation-moe.pages.dev/ です。"
