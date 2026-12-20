@@ -20,7 +20,7 @@ const siteName = 'radiation.moe';
 const footerDisclaimer = '当サイトは現状有姿で提供し、いかなる保証も行いません。';
 const guideDiagrams = {
   '/guide/introduction/': ['/radiation-design-flow.drawio.svg', '/semiconductor-effects.drawio.svg'],
-  '/guide/terms-units/': ['/flux-fluence.drawio.svg', '/energy-spectrum.drawio.svg', '/shielding-areal-density.drawio.svg', '/bragg-curve.drawio.svg'],
+  '/guide/terms-units/': ['/flux-fluence.drawio.svg', '/energy-spectrum.drawio.svg', '/shielding-areal-density.drawio.svg', '/bragg-curve.drawio.svg', '/dose-depth-curve.drawio.svg'],
 };
 const sitePages = [
   { route: '/guide/', heading: '技術解説の目次', nav: '技術解説' },
@@ -387,7 +387,7 @@ try {
   const termIds = await terms.evaluateAll((headings) => headings.map((heading) => `#${heading.id}`));
   assert(termIds.length > 0 && new Set(termIds).size === termIds.length && termTargets.join(',') === termIds.join(','),
     'glossary index did not link to every term');
-  for (const [name, id] of [['飛程', 'range'], ['ブラッグピーク', 'bragg-peak']]) {
+  for (const [name, id] of [['飛程', 'range'], ['ブラッグピーク', 'bragg-peak'], ['線量–深さ曲線', 'dose-depth-curve']]) {
     await termsIndex.getByRole('link', { name, exact: true }).click();
     assert(await page.locator(`#${id}:target`).count() === 1, `glossary index did not reach ${id}`);
   }

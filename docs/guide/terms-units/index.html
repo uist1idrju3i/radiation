@@ -47,6 +47,7 @@
             <li><a href="#let">線エネルギー付与</a></li>
             <li><a href="#bragg-peak">ブラッグピーク</a></li>
             <li><a href="#shielding-thickness">遮蔽厚と面密度</a></li>
+            <li><a href="#dose-depth-curve">線量–深さ曲線</a></li>
           </ul>
         </li>
         <li>線量と累積影響
@@ -161,6 +162,15 @@
         <img src="/shielding-areal-density.drawio.svg" width="369" height="327" alt="一様な材料を直角に通るとき、密度と厚さの積が面密度です。同じ面密度でも材料や形状が異なれば線量は同じとは限りません。">
         <figcaption>一様な遮蔽材の厚さと面密度の関係を示す模式図。出典は直前の説明と同じです。</figcaption>
       </figure>
+      <h3 id="dose-depth-curve">線量–深さ曲線（Dose-Depth Curve、デプスカーブ）</h3>
+      <p>放射線が入射する環境と遮蔽の材料・形状を決め、遮蔽厚と、その内側の評価点での吸収線量の関係を示す曲線です。横軸には面密度（g/cm²）やアルミニウム厚（mm Al）を使います。縦軸の線量には、遮蔽材とは別に、どの材料が線量を受けたかを明記します。たとえば JERG-2-141 の図9-12は rad(Si)、JERG-2-143A の図2.3-2は rad(Al) です。この二つは単位換算だけでは比較できません。</p>
+      <p>JERG-2-141 の2010年制定版は、電離線量の計算に SHIELDOSE-2 または同モデルで妥当性を確認した方法を使えるとし、線量–深さ曲線の標準形状を均質なアルミニウム球と定めています。球殻、半無限媒質、有限厚の平板では、同じ厚さでも曲線は異なります。捕捉電子の直接の寄与、陽子の寄与、電子が生む制動放射の割合は厚さによって変わります。厚い遮蔽では制動放射が支配的になる場合があります。</p>
+      <figure class="guide-diagram">
+        <img src="/dose-depth-curve.drawio.svg" width="369" height="345" alt="遮蔽が厚くなると、捕捉電子の直接の寄与が減り、制動放射と陽子が相対的に目立つ場合の模式図です。曲線には各成分と合計を示しています。">
+        <figcaption>入射環境と遮蔽条件を固定した場合の模式図。数値や曲線が交わる厚さを示す図ではありません。</figcaption>
+      </figure>
+      <p>部品の位置から見た遮蔽厚を基に電離線量を見積もり、安全率を考慮して部品の耐性や許容劣化と比較します。これは入射環境全体について遮蔽厚を変えたときの評価点の線量であり、粒子が物質中のどの深さでエネルギーを与えるかを示す<a href="#bragg-peak">ブラッグピークの曲線</a>とは別です。</p>
+      <p class="source">出典：<a href="https://sma.jaxa.jp/TechDoc/Docs/JAXA-JERG-2-141_N1.pdf">JAXA JERG-2-141（宇宙環境標準、2010年制定・NOTICE-1）</a> §9.4.2・図9-12、<a href="https://sma.jaxa.jp/TechDoc/Docs/JAXA-JERG-2-143A.pdf">JAXA JERG-2-143A（耐放射線設計標準、2023年A改定）</a> §2.3.1–2.3.2・図2.3-2・§2.3.5・図2.3-5。</p>
     </section>
     <section>
       <h2>線量と累積影響</h2>
