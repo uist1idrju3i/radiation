@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>放射線の検出とビーム計測 | 技術解説 | radiation.moe</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">本文へ移動</a>
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a class="brand" href="/">radiation.moe</a>
+      <nav aria-label="サイト内">
+        <a href="/guide/" aria-current="location">技術解説</a>
+        <a href="/tools/">ツール</a>
+      </nav>
+    </div>
+  </header>
+  <main id="main" class="shell prose" tabindex="-1">
+    <h1>放射線の検出とビーム計測</h1>
+    <p class="intro">放射線を数える装置、エネルギーを測る装置、線量を積算する装置では、同じ放射線を受けても分かることが違います。照射試験では、試料に届く粒子の数、エネルギー、面内分布や線量に合わせて測定器を選びます。</p>
+    <nav class="contents" aria-label="ページ内目次">
+      <ul>
+        <li><a href="#gas">気体の電離</a></li>
+        <li><a href="#light">シンチレーション</a></li>
+        <li><a href="#semiconductors">半導体検出器</a></li>
+        <li><a href="#tracks">飛跡の検出</a></li>
+        <li><a href="#dosimeters">積算型線量計</a></li>
+        <li><a href="#survey">サーベイメータ</a></li>
+        <li><a href="#other">チェレンコフ検出器とカロリメータ</a></li>
+        <li><a href="#neutrons">中性子場の測定</a></li>
+        <li><a href="#beam">照射試験のビーム計測</a></li>
+        <li><a href="#current">ビーム電流とフラックス</a></li>
+        <li><a href="#flux-monitors">粒子数・フラックス</a></li>
+        <li><a href="#energy-let">エネルギー・LET</a></li>
+        <li><a href="#profile">ビームの形と一様性</a></li>
+        <li><a href="#tid">積算線量（TID）</a></li>
+      </ul>
+    </nav>
+    <p class="source">検出器の基本用語は<a href="https://webdesk.jsa.or.jp/books/W11M0090/index/?bunsyo_id=JIS+Z+4001%3A1999">JIS Z 4001:1999「原子力用語」</a>（放射線計測、2025年1月20日廃止）を参照しています。</p>
+    <section id="gas">
+      <h2>気体の電離</h2>
+      <p>放射線が気体を電離して作った電子とイオンを、電極に電圧をかけて集めます。電圧を上げると、回収できる電荷や気体中で起こる増幅が変わります。動作する電圧の範囲は気体、圧力、電極の形に依存します。</p>
+      <figure class="guide-diagram">
+        <img src="/gas-detector-regions.drawio.svg" width="420" height="360" alt="気体検出器の模式図。印加電圧を上げると、再結合、電離箱、比例、限定比例、GM、連続放電の順に動作領域が変わります。一次電離が異なる二つのパルスの波高は、GM 領域では区別できません。数値の目盛りはありません。">
+        <figcaption>印加電圧とパルス波高の関係（模式図）。連続放電では個々のパルスを測れません。</figcaption>
+      </figure>
+      <ul>
+        <li><strong>電離箱（Ionization Chamber）：</strong>気体による増幅なしで一次電離の電荷を集めます。照射中に電流を測れば線量率を追えます。微弱な放射線場では信号が小さく、強いパルス照射では電荷の再結合に注意します。<a href="#transmission">透過型電離箱の使い方</a>も参照してください。</li>
+        <li><strong>比例計数管（Proportional Counter）：</strong>電極近くで電子を増やし、一次電離の量に比例するパルスを得ます。電離箱よりパルスを検出しやすく、波高による選別も可能です。増幅率は電圧や気体に依存します。中性子場では<a href="#neutrons">中性子を荷電粒子に変える計数管</a>を使います。</li>
+        <li><strong>ガイガー・ミュラー計数管（Geiger–Müller Counter、GM 計数管）：</strong>放電で大きなパルスを得るので、小さな電離でも数えやすくなります。パルスの高さから入射エネルギーは分からず、次の事象を受け付けない時間（不感時間）があるため、強いビームの計数には向きません。施設での用途は<a href="#survey">サーベイメータ</a>を参照してください。</li>
+      </ul>
+      <p class="source">出典：IAEA、<a href="https://www-pub.iaea.org/MTCD/publications/PDF/Pub1196_web.pdf">Radiation Oncology Physics: A Handbook for Teachers and Students</a>（2005年、§4.3、図4.1、§4.4）。</p>
+    </section>
+    <section id="light">
+      <h2>シンチレーション</h2>
+      <p>放射線が材料にエネルギーを与えたときに出る光を読みます。光を検出する<strong>光電子増倍管（Photomultiplier Tube、PMT）</strong>は光電面から出た電子を真空管内で増倍します。<strong>シリコン光電子増倍器（Silicon Photomultiplier、SiPM）</strong>は微小なアバランシェフォトダイオードを並べた素子です。小型ですが、暗計数やセル数による飽和に注意します。</p>
+      <ul>
+        <li><strong>無機シンチレータ（Inorganic Scintillator）：</strong>NaI(Tl)、CsI(Tl)、BGO などの結晶で発光を読み、計数やエネルギーの測定に使います。ガンマ線を検出しやすく、照射場のガンマ線測定などに使えます。発光の持続時間やエネルギー分解能は結晶により異なり、NaI(Tl) は吸湿するので封止が必要です。</li>
+        <li><strong>プラスチックシンチレータ（Plastic Scintillator）：</strong>有機蛍光物質を含む樹脂の発光を読みます。応答が速く荷電粒子の通過時刻を測りやすい一方、一般にガンマ線の全エネルギーを測る用途には向きません。<a href="#scintillator">ビームの粒子計数</a>にも使います。</li>
+        <li><strong>有機液体シンチレータ（Organic Liquid Scintillator）：</strong>液体の発光を読みます。種類によっては、中性子による反跳陽子とガンマ線による電子で光の時間変化が異なるため、パルス波形で選別できます。中性子照射場の測定に使えますが、識別性能は液体と信号の大きさに依存します。</li>
+      </ul>
+      <p class="source">出典：Particle Data Group（PDG）、<a href="https://pdg.lbl.gov/2024/reviews/rpp2024-rev-particle-detectors-accel.pdf">Particle Detectors at Accelerators</a>（2024年、§35.2・§35.3）、Stock ほか、<a href="https://indico.cern.ch/event/1199289/contributions/5445889/attachments/2703330/4692478/TAUP_PosterFinal.pdf">Scintillation Time Profiles of Slow Organic and Water-Based Liquid Scintillators using a Pulsed Neutron Beam</a>（2023年、照射データ）。</p>
+    </section>
+    <section id="semiconductors">
+      <h2>半導体検出器</h2>
+      <p>放射線が有感部に作った電子と正孔を集めます。<strong>シリコン（Si）検出器</strong>は荷電粒子の計数や付与エネルギーの測定に使います。表面障壁型と PIN ダイオードを使う場合の注意点は<a href="#energy-let">エネルギー・LET の確認</a>を参照してください。</p>
+      <p><strong>高純度ゲルマニウム検出器（High-Purity Germanium Detector、HPGe）：</strong>ガンマ線のエネルギーを精細に分けられるので、照射後の放射化箔などに生じた核種を、ガンマ線のピークから同定できます。動作には冷却が必要です。</p>
+      <p class="source">出典：IAEA INIS、<a href="https://inis.iaea.org/records/k9732-qyg66">New cooling methods for HPGE detectors and associated electronics</a>、<a href="https://www-pub.iaea.org/MTCD/Publications/PDF/TE-1743_web.pdf">IAEA-TECDOC-1743</a>（放射化箔のガンマ線分析）。</p>
+    </section>
+    <section id="tracks">
+      <h2>飛跡の記録</h2>
+      <ul>
+        <li><strong>霧箱（Cloud Chamber）：</strong>過飽和の蒸気が、荷電粒子の通過で生じたイオンの周りに凝縮します。液滴が描く飛跡から、宇宙線による荷電粒子などの通過を直接観察できます。見える飛跡だけでは線量や粒子のエネルギーは決まりません。</li>
+        <li><strong>泡箱（Bubble Chamber）：</strong>過熱した液体中を荷電粒子が通ると、気泡が飛跡に沿って生じます。加速器の実験で使われ、写真に反応の形を記録できます。液体を過熱状態にする操作と撮影が必要で、連続したビーム強度の監視には向きません。</li>
+        <li><strong>原子核乾板（Nuclear Emulsion Plate）：</strong>写真乳剤中の潜像を現像して粒子の飛跡を調べます。細かな飛跡を記録でき、気球による宇宙線観測にも使われました。照射後に顕微鏡で読み取るため、乾板だけでは通過時刻が分かりません。</li>
+      </ul>
+      <p class="source">出典：JIS Z 4001:1999（40414、40602・40603）、Riegler、<a href="https://arxiv.org/html/1406.7745v1">Particle Physics Instrumentation</a>（2014年、Tracking Detectors）、NASA NTRS、<a href="https://ntrs.nasa.gov/citations/19850040863">JACEE-3 機器報告</a>（1985年）。</p>
+      <p><strong>固体飛跡検出器（Solid-State Track Detector、SSTD）：</strong>CR-39 などの材料には、荷電粒子が通った跡に損傷が残ります。照射後に薬液で処理すると跡が広がり、顕微鏡で数えられます。重イオン照射で飛跡の位置や密度を事後に調べる方法です。すべての粒子が見えるわけではなく、検出しやすさは粒子種・エネルギー・入射角や処理に依存します。出典：<a href="https://three.jsc.nasa.gov/articles/BentonPassiveDosimetry.pdf">Benton、Passive Dosimetry（§5、CR-39）</a>。</p>
+    </section>
+    <section id="dosimeters">
+      <h2>積算型線量計</h2>
+      <p>照射で材料に残った変化を、照射後に読み出します。読みから分かるのは測定期間の積算値で、いつ線量率が上がったかは分かりません。</p>
+      <ul>
+        <li><strong>熱ルミネセンス線量計（Thermoluminescent Dosimeter、TLD）：</strong>加熱で出る光を読みます。照射中に電源を要さず、試料近傍の積算線量を確認できますが、読み出しで信号が失われ、保存中にも信号が弱くなることがあります。</li>
+        <li><strong>光刺激ルミネセンス線量計（Optically Stimulated Luminescence Dosimeter、OSL 線量計）：</strong>光を当て、材料に蓄えられたエネルギーの一部を発光として読みます。再読取できる方式があり、照射施設での個人被ばく管理などに使われます。出力は対象の線種や校正に依存します。</li>
+        <li><strong>蛍光ガラス線量計（Radiophotoluminescence Dosimeter、RPL 線量計）：</strong>照射でガラスにできた発光中心を紫外線で刺激して読みます。読み出しで信号が失われにくく、個人被ばく管理に用いられます。専用の読み取り装置が必要です。</li>
+        <li><strong>フィルムバッジ（Film Badge）：</strong>写真フィルムの現像後の黒化を読みます。フィルタの違いによる応答を利用する個人線量計です。現像が必要で、温度・湿度や保存期間の影響を受けます。</li>
+        <li><strong>ラジオクロミックフィルムとアラニン線量計：</strong>前者は色、後者は照射でできたラジカルを読みます。<a href="#tid">試料に対する積算線量の測定</a>を参照してください。</li>
+      </ul>
+      <p>個人線量計は着用者の被ばく管理用です。個人線量当量の値を、電子部品が受けるシリコンの吸収線量に置き換えることはできません。</p>
+      <p class="source">出典：JAEA ATOMICA、<a href="https://atomica.jaea.go.jp/data/detail/dat_detail_09-04-03-03.html">個人線量計</a>（2005年、§2 a–d）、IAEA、<a href="https://www-pub.iaea.org/MTCD/publications/PDF/Pub1581_web.pdf">Guidelines for the Development, Validation and Routine Control of Industrial Radiation Processes</a>（2013年、線量計の項）。</p>
+    </section>
+    <section id="survey">
+      <h2>サーベイメータ</h2>
+      <p>サーベイメータ（Survey Meter）は施設の放射線場や表面汚染をその場で調べる携帯型計器の総称で、検出原理の名前ではありません。線量率の表示値とビームのフラックスを区別します。</p>
+      <ul>
+        <li><strong>電離箱式：</strong>X 線やガンマ線の線量率を校正条件の範囲で測るのに適しますが、弱い放射線場では一般にシンチレーション式より感度が低くなります。</li>
+        <li><strong>GM 式：</strong>例えば薄い窓を備えた型は、β 線による表面汚染の確認に使えます。強い場では不感時間で数え落とします。</li>
+        <li><strong>NaI シンチレーション式：</strong>弱いガンマ線場の変化もとらえやすく、施設周辺の測定などに使います。線量率に換算した値は、校正範囲やエネルギー応答を確認して読みます。</li>
+      </ul>
+      <p class="source">出典：JAEA ATOMICA、<a href="https://atomica.jaea.go.jp/data/detail/dat_detail_09-04-03-04.html">サーベイメータ（α線、β線、γ線、中性子等）</a>（2001年、§1・§2）、IAEA、<a href="https://www-pub.iaea.org/MTCD/publications/PDF/Pub1196_web.pdf">Radiation Oncology Physics</a>（2005年、§4.3）。</p>
+    </section>
+    <section id="other">
+      <h2>チェレンコフ検出器とカロリメータ</h2>
+      <ul>
+        <li><strong>チェレンコフ検出器（Cherenkov Detector）：</strong>荷電粒子が媒質中の光の位相速度より速く進むときの発光を読みます。速い時間信号を使った計数や、加速器実験での粒子識別に使います。発光には速度のしきい値があるので、遅い粒子を含むビームの全粒子数をそのまま測れるわけではありません。</li>
+        <li><strong>カロリメータ（Calorimeter）：</strong>粒子やそのシャワーが吸収体に付与したエネルギーを測ります。高エネルギー加速器や宇宙線実験では、光や電荷などの総信号から入射エネルギーを推定します。高エネルギーで有効ですが、粒子やシャワーが測定部から漏れると、付与エネルギーは入射エネルギーより小さくなります。</li>
+      </ul>
+      <p class="source">出典：PDG、<a href="https://pdg.lbl.gov/2024/reviews/rpp2024-rev-particle-detectors-accel.pdf">Particle Detectors at Accelerators</a>（2024年、§35.5・Calorimeters）、NASA NTRS、<a href="https://ntrs.nasa.gov/citations/19850040863">JACEE-3 機器報告</a>（1985年）。</p>
+    </section>
+    <section id="neutrons">
+      <h2>中性子場の測定</h2>
+      <p>中性子は電荷を持たないため、ビーム電流の換算式は使えません。フラックスやフルエンスを求めるには、試験位置で測った信号と、検出器の中性子エネルギーに対する応答を照合します。</p>
+      <ul>
+        <li><strong>放射化箔（Activation Foil）：</strong>中性子との核反応で箔に生じた放射性核種の放射能を照射後に測り、反応断面積や崩壊を考慮して照射の積算量を見積もります。箔ごとに応答するエネルギー範囲が異なり、箔1枚で未知のスペクトルは決まりません。出典：<a href="https://www-pub.iaea.org/MTCD/Publications/PDF/TE-1743_web.pdf">IAEA-TECDOC-1743（§3.1.3・放射化箔の寄稿）</a>。</li>
+        <li><strong>核分裂計数管（Fission Chamber）：</strong>中性子が検出器内で核分裂を起こすと、その破片が気体を電離します。信号を数えて中性子場の変化を監視できますが、応答は中性子エネルギーや検出器の仕様に依存します。出典：<a href="https://www-pub.iaea.org/MTCD/Publications/PDF/TCS-57_web.pdf">IAEA、Hands-on Training Courses Using Research Reactors and Accelerators（§3.2.1）</a>。</li>
+        <li><strong>ヘリウム-3（³He）・三フッ化ホウ素（BF₃）比例計数管：</strong>熱中性子との核反応で生じる荷電粒子（³He では陽子とトリトン、BF₃ ではホウ素-10 から生じる α 粒子とリチウム核）による気体の電離を増幅して数えます。減速材と組み合わせて高速中性子場の監視にも使います。計数率だけでは入射時のエネルギーは分かりません。出典：<a href="https://nucleus.iaea.org/sites/nuclear-instrumentation/Shared%20Documents/Neutron%20Detectors/Neutron%20Detectors.pdf">IAEA、Neutron Detector Systems（³He、BF₃ 計数管）</a>。</li>
+        <li><strong>中性子レムカウンタ（Neutron Rem Counter、レムメータ）：</strong>熱中性子検出器を減速材で囲み、計数から中性子の周辺線量当量率を見積もります。加速器施設の放射線防護に使われますが、エネルギー応答が器種で異なり、フラックスやスペクトルを直接測るものではありません。出典：PDG、<a href="https://pdg.lbl.gov/2024/reviews/rpp2024-rev-radioactivity.pdf">Radioactivity and Radiation Protection</a>（2024年、§37.7.1）。</li>
+        <li><strong>ボナー球（Bonner Sphere）：</strong>大きさの違う減速材の球を使い、中心の熱中性子検出器の計数を比べます。球ごとの応答を使って、試験場の中性子スペクトルを推定します。広い範囲を測れますが、エネルギー分解能は高くなく、応答からスペクトルを逆算するときに不確かさが残ります。出典：<a href="https://www-pub.iaea.org/MTCD/Publications/PDF/PUB1987_web.pdf">IAEA、Neutron Monitoring for Radiation Protection（§9.3.1）</a>。</li>
+      </ul>
+    </section>
+    <section id="beam">
+      <h2>照射試験のビーム計測</h2>
+      <p>粒子数、エネルギー、分布を、上流だけでなく試料を置く位置で確かめます。照射中にビームを通したまま使うモニターと、ビームを止めて校正するときの測定器は使い分けます。</p>
+      <figure class="guide-diagram">
+        <img src="/beam-measurement.drawio.svg" width="420" height="530" alt="実寸ではないビームラインの模式図。ビームは均一化のための機器とビームモニターを経て試料に届き、通過した粒子はビームストップで止まります。照射前に試料の手前へファラデーカップを入れ、モニターを校正する配置例です。">
+        <figcaption>ビーム計測の配置例（模式図、実寸ではありません）。すべての試験でこの順番や装置を使うわけではありません。</figcaption>
+      </figure>
+      <p class="source">配置の参考：Bashkirov ほか、<a href="https://doi.org/10.1088/0031-9155/47/3/304">Dosimetry system for the irradiation of thin biological samples with therapeutic proton beams</a>（2002年、図1）。試料位置での確認：<a href="https://escies.org/escc-specs/published/25100.pdf">ESCC 25100（Issue 2、2014年）</a> §3.1.1・§3.1.4。</p>
+    </section>
+    <section id="current">
+      <h2>ビーム電流とフラックスの換算</h2>
+      <p>加速器では、荷電粒子ビームの強さをビーム電流（Beam Current）で示すことがあります。アンペア（Ampere、A）は電荷の流れる速さ（1 A = 1 C/s）の単位で、フラックスの単位ではありません。電荷の大きさが q × e でそろったビームでは、電流の大きさを I（A）として、1秒あたりの粒子数は <strong>N = I / (q × e)</strong> です。q は測定位置での電荷数の絶対値、e は電気素量です。イオンが電子を残していれば、q は原子番号 Z より小さくなります。</p>
+      <p>試料位置でビームに垂直な断面積 S（cm²）に全ビームが一様に広がるとき、フラックスは <strong>φ = N / S = I / (q × e × S)</strong>（cm⁻²·s⁻¹）です。たとえば陽子（q = 1）の 1 nA は、10⁻⁹ C/s を 1.602 176 634 × 10⁻¹⁹ C で割ると約 6.24 × 10⁹ 個/s です。分布が一様でない場合、全粒子数を面積で割ってもその面内の平均にしかなりません。上流で測った電流も、絞りや窓などで粒子が失われれば試料位置のフラックスにはそのまま換算できません。試料位置での分布とモニターの校正を確認します。</p>
+      <p>粒子ナノアンペア（Particle Nanoampere、pnA）は、粒子1個が電気素量1個分の電荷を持つとみなした表記です。実電流の nA 表示（enA と書く場合もあります）は、pnA の値に電荷数 q を掛けた値です。粒子数率は pnA の値に 10⁻⁹ C/s を掛けて e で割ります。1 pnA は電荷状態によらず約 6.24 × 10⁹ 個/s に相当し、面積あたりの値ではありません。</p>
+      <p class="source">換算の出典：<a href="https://physics.nist.gov/cuu/Constants/Table/allascii.txt">NIST、2022 CODATA 推奨値</a>（電気素量）、<a href="https://nuclex-metadata-schema-6cce89.pages.in2p3.fr/0.1/appendices/appendix-1/beamIntensityUnit.html">Nuclexp Metadata Schema 0.1、beamIntensityUnit</a>（pnA・enA）。</p>
+    </section>
+    <section id="flux-monitors">
+      <h2>粒子数・フラックスの測定</h2>
+      <h3 id="faraday-cup">ファラデーカップ（Faraday Cup）</h3>
+      <p>荷電粒子ビームを導体のカップで受け止め、カップに集まった電荷が電流計に流れる速さを測ります。粒子が当たったときに飛び出す二次電子（Secondary Electron）がカップから逃げると、入射粒子だけが運んだ電荷とは異なる値になります。抑制電極の電場や磁場で電子の逃げ出しを抑える設計があります。</p>
+      <p>試料の手前でビームを遮る配置では、カップを入れて別のビームモニターを照射前に校正し、照射中はカップを外してそのモニターを使います。ビーム電流が電流計で精度よく読めないほど小さい場合は、粒子を個別に数えるシンチレーション検出器などを使います。</p>
+      <p class="source">出典：<a href="https://doi.org/10.1016/j.nima.2015.09.096">Design of a compact Faraday cup for low energy, low intensity ion beams</a>（2016年、Introduction）、<a href="https://www.osti.gov/biblio/6568483">An improved time-of-flight ion charge state diagnostic</a>（1987年、磁場による二次電子の抑制）、<a href="https://doi.org/10.1088/0031-9155/47/3/304">Dosimetry system for the irradiation of thin biological samples with therapeutic proton beams</a>（2002年、図1と可動式カップによる校正例）（2026年12月20日確認）。</p>
+      <h3 id="scintillator">シンチレータ（Scintillator）</h3>
+      <p>放射線がエネルギーを与えると短い光を出す材料です。荷電粒子が通ると材料を電離・励起し、励起状態から戻るときの発光を、光電子増倍管（Photomultiplier Tube、PMT）などで電気パルスに変えます。プラスチックシンチレータ（Plastic Scintillator）は有機蛍光物質を含むプラスチックで、応答が速く、粒子の通過を短い間隔で検出する用途に使われます。</p>
+      <p>シングルイベント効果（Single-Event Effect、SEE）の試験などで粒子1個ずつの信号を分離できる条件では、検出器の有効面積と計数効率を用いて計数率からフラックスを求め、照射時間で積分して<a href="/guide/terms-units/#fluence">フルエンス</a>を求めます。計数率が高いとパルスの重なりや読み出し回路の不感時間で数え落とすことがあります。放射線で発光や透過の特性が劣化して計数に影響する場合もあるため、検出器と読み出し回路を合わせた計数率の上限と校正を確認します。</p>
+      <p class="source">出典：<a href="https://nucleus.iaea.org/sites/nuclear-instrumentation/Shared%20Documents/Scintillation%20Detectors/Scintillation%20Detectors.pdf">IAEA、Scintillation Detectors</a>（スライド2）、Wang ほか、<a href="https://www.osti.gov/biblio/1803975">Plastic scintillation detectors for time-of-flight mass measurements</a>（2020年）、<a href="https://cyclotron.tamu.edu/ref/images/TAMU%20beam%20characterization%20and%20verification.pdf">Texas A&amp;M University Cyclotron Institute、Beam Characterization and Verification</a>（Detector Components and Arrangement・Beam Characteristics）、McMahan ほか、<a href="https://escholarship.org/content/qt98f0g3rw/qt98f0g3rw.pdf">The Berkeley Accelerator Space Effects Facility</a>（2005年、線量計測系の飽和と劣化の報告）（2026年12月20日確認）。</p>
+      <h3 id="transmission">透過型電離箱</h3>
+      <p>放射線が気体に作った電荷を電極で集めます。透過型（Transmission Ionization Chamber）はビームの通り道に置き、校正した電流や積算電荷から照射中の強さや積算量を監視できます。粒子を1個ずつ数える測定ではありません。気体の種類・密度、ビームの粒子種・エネルギーや、電荷の再結合によって応答が変わります。</p>
+      <p class="source">出典：<a href="https://doi.org/10.1088/0031-9155/47/3/304">Bashkirov ほか（2002年、図1）</a>、<a href="https://www-pub.iaea.org/MTCD/Publications/PDF/p15048-DOC-010-398-Rev1_web.pdf">IAEA TRS-398 Rev.1、Absorbed Dose Determination in External Beam Radiotherapy</a>（線量計と電荷再結合の補正）。</p>
+      <h3>二次電子放出モニター（Secondary Emission Monitor、SEM）</h3>
+      <p>薄い箔やワイヤに粒子が当たったときに出る二次電子を電気信号として測ります。箔型ではビームを通しながら強さを追えますが、電子の出方に依存するため、ファラデーカップなどで校正します。箔やワイヤがビームを散乱・減速させる可能性も確認します。ワイヤを並べた型では断面方向の分布も測れます。</p>
+      <p class="source">出典：<a href="https://doi.org/10.1088/0031-9155/47/3/304">Bashkirov ほか（2002年、図1と SEM の校正）</a>、<a href="https://indico.cern.ch/event/276481/contributions/1620249/attachments/502030/693335/Beam_Diagnostics_Lecture_1-2014.pdf">Raich、CERN Accelerator School、Beam Diagnostics（2014年、SEM Grids）</a>。</p>
+      <h3>ビーム電流変成器（Beam Current Transformer、BCT）</h3>
+      <p>ビーム電流が作る磁場を利用し、粒子を遮らず電流を測ります。パルスの時間変化を見る型と、直流成分を測れる型があります。照射中の強さの変化を見るのに使えますが、タイプごとに帯域と感度に限界があり、試料面の分布やフラックスは単独では分かりません。</p>
+      <p class="source">出典：<a href="https://rstein.web.cern.ch/sites/test-static-05.web.cern.ch/files/Presentations/2014-01-XX_ASAP14_accelerator_school/ASAP14_BeamInstrumentation_1.pdf">Steinhagen、CERN、Beam Instrumentation – Part I（2014年、Fast-BCT・DC-BCT）</a>。</p>
+    </section>
+    <section id="energy-let">
+      <h2>エネルギー・LET の確認</h2>
+      <p><strong>シリコン半導体検出器（Silicon Semiconductor Detector）：</strong>表面障壁型（Surface-Barrier Detector）や PIN ダイオード（PIN Diode）は、シリコン中で粒子が作った電子と正孔を集めます。入射粒子が有感部で止まれば、校正したパルスの高さから入射エネルギーを見積もれます。薄い検出器を通過する場合は、有感部に付与したエネルギーを測ります。SEE 試験でシリコン中の<a href="/guide/terms-units/#let">線エネルギー付与（Linear Energy Transfer、LET）</a>を評価するときは、有感部の厚さ・通過距離と、二次粒子が持ち去るエネルギーなどを考慮します。パルス高さが入射エネルギーに単純に比例しない条件があるので、粒子種、応答と校正を確認します。</p>
+      <p class="source">出典：<a href="https://www.sciencedirect.com/science/article/abs/pii/S0168583X97006320">Effects of energy deposition by nuclear scattering in silicon p-i-n diode detectors</a>（1998年、Introduction）、<a href="https://repository.gsi.de/record/353132">Very-High-Energy Heavy Ion Beam Dosimetry Using Solid State Detectors for Electronics Testing</a>（実測と輸送計算による LET 評価）、<a href="https://www.mdpi.com/2412-382X/3/2/10">Experimental Setup of the Fast Current Controller for the Buenos Aires Heavy Ion Microbeam</a>（2019年、SEE 試験での Si PIN 使用例）。</p>
+    </section>
+    <section id="profile">
+      <h2>ビームの形と一様性</h2>
+      <p><strong>ラジオクロミックフィルム（Radiochromic Film）：</strong>放射線で色が変わるフィルムを照射面に置き、照射後に読み取ると、ビームの輪郭と積算線量の分布を調べられます。試料面の一様性を確認する用途に使えます。リアルタイム測定ではなく、線量への換算にはフィルムと放射線の組み合わせごとの校正が要ります。粒子種、エネルギーや LET が場所で変わると、色の分布はそのまま粒子数の分布になりません。出典：<a href="https://doi.org/10.1088/0031-9155/47/3/304">Bashkirov ほか（2002年、横断面分布の測定）</a>、<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7318138/">陽子線でのフィルムの LET 依存性の測定（2020年）</a>。</p>
+      <p><strong>蛍光板とカメラ（Scintillating Screen and Camera）：</strong>ビームが当たったところの発光をカメラで撮り、位置や広がりを見ます。試料を入れる前の位置合わせに使えます。蛍光板を入れるとビームを乱すことがあり、発光画像だけでは絶対フラックスは分かりません。出典：<a href="https://indico.cern.ch/event/276481/contributions/1620249/attachments/502030/693335/Beam_Diagnostics_Lecture_1-2014.pdf">Raich（2014年、Scintillating Screens）</a>。</p>
+      <p><strong>ビーム位置モニター（Beam Position Monitor、BPM）：</strong>ビームの通過で周囲の電極に誘起される信号の差などから、ビームの中心位置を求めます。照射中に中心のずれを監視できますが、中心が同じでも、ビームの幅や照射面の一様性が同じとは限りません。出典：<a href="https://rstein.web.cern.ch/sites/test-static-05.web.cern.ch/files/Presentations/2014-01-XX_ASAP14_accelerator_school/ASAP14_BeamInstrumentation_1.pdf">Steinhagen（2014年、Beam Position Monitors）</a>。</p>
+    </section>
+    <section id="tid">
+      <h2>積算線量の測定（TID）</h2>
+      <p>総電離線量（Total Ionizing Dose、TID）試験で評価したいのは、試料の対象材料の<a href="/guide/terms-units/#absorbed-dose">吸収線量</a>です。検出器や校正の基準材料がシリコンと異なれば、その読みをそのまま Gy(Si) とはみなしません。線質と材料をそろえるか、根拠のある換算を使います。</p>
+      <ul>
+        <li><strong>電離箱：</strong>気体の電離電流を測り、線量率を監視します。積算電荷を校正した条件に当てはめると積算線量の評価に使えます。気温・気圧（通気型の場合）、電荷の再結合、校正の基準材料に注意します。出典：<a href="https://www-pub.iaea.org/MTCD/Publications/PDF/p15048-DOC-010-398-Rev1_web.pdf">IAEA TRS-398 Rev.1（吸収線量の校正と補正。基準材料は水）</a>。</li>
+        <li><strong>熱ルミネセンス線量計（Thermoluminescent Dosimeter、TLD）：</strong>放射線によって材料内に捕まった電子を加熱で解放し、そのときの発光から線量を読みます。試料近傍の積算値の確認に使えますが、照射後に読み出す方式で、保存中に信号が低下することがあります。出典：<a href="https://nucleus.iaea.org/sites/orpnet/training/ExternalRadiation/Shared%20Documents/4_techniques_passive%20-%20Final.pdf">IAEA、Assessment of Occupational Exposure due to External Radiation Sources（Passive techniques、TLD）</a>。</li>
+        <li><strong>アラニン線量計（Alanine Dosimeter）：</strong>照射によってアラニンに生じたラジカルを電子常磁性共鳴（Electron Paramagnetic Resonance、EPR）で測ります。校正範囲内の積算線量の照合に使えますが、専用の読み取り装置が必要で、測定可能な線量範囲と温度などの条件があります。出典：<a href="https://www-pub.iaea.org/MTCD/publications/PDF/Pub1581_web.pdf">IAEA、Guidelines for the Development, Validation and Routine Control of Industrial Radiation Processes（アラニン／EPR 線量計）</a>。</li>
+        <li><strong>ラジオクロミックフィルム：</strong>校正があれば、照射面の積算線量を地図のように表示できます。試料のどこに当たったかを事後に照合する方法です。使用できる線量範囲、照射後から読み取りまでの時間、読み取り条件を確認します。出典：<a href="https://www-pub.iaea.org/MTCD/publications/PDF/Pub1581_web.pdf">IAEA、同文書（Radiochromic films）</a>、<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7318138/">陽子線での応答の測定（2020年）</a>。</li>
+      </ul>
+    </section>
+    <p class="source">公開資料の確認日：2026年12月20日。</p>
+    <p><a href="/guide/terms-units/">用語と単位を読む</a> ／ <a href="/guide/">技術解説の目次に戻る</a></p>
+  </main>
+  <footer class="site-footer">
+    <div class="shell footer-inner">
+      <p class="footer-disclaimer">当サイトは現状有姿で提供し、いかなる保証も行いません。</p>
+      <nav aria-label="プロジェクト情報">
+        <a href="https://github.com/uist1idrju3i/radiation">GitHub</a>
+        <a href="https://deepwiki.com/uist1idrju3i/radiation">DeepWiki</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

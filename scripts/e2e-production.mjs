@@ -21,12 +21,14 @@ const footerDisclaimer = '当サイトは現状有姿で提供し、いかなる
 const guideDiagrams = {
   '/guide/introduction/': ['/radiation-design-flow.drawio.svg', '/semiconductor-effects.drawio.svg', '/internal-charging.drawio.svg', '/die-coat.drawio.svg'],
   '/guide/terms-units/': ['/particle-species.drawio.svg', '/flux-fluence.drawio.svg', '/energy-spectrum.drawio.svg', '/shielding-areal-density.drawio.svg', '/bragg-curve.drawio.svg', '/dose-depth-curve.drawio.svg', '/irbem-dose-depth.drawio.svg', '/let-cross-section.drawio.svg', '/proton-cross-section.drawio.svg'],
+  '/guide/radiation-detectors/': ['/gas-detector-regions.drawio.svg', '/beam-measurement.drawio.svg'],
 };
 const sitePages = [
   { route: '/guide/', heading: '技術解説の目次', nav: '技術解説' },
   { route: '/tools/', heading: 'ツール', nav: 'ツール' },
   { route: '/guide/introduction/', heading: '宇宙放射線の影響を知る', title: '宇宙放射線の影響を知る | 技術解説' },
   { route: '/guide/terms-units/', heading: '用語と単位', title: '用語と単位 | 技術解説' },
+  { route: '/guide/radiation-detectors/', heading: '放射線の検出とビーム計測', title: '放射線の検出とビーム計測 | 技術解説' },
   { route: '/guide/references/', heading: '参考資料', title: '参考資料 | 技術解説' },
 ];
 
@@ -403,6 +405,16 @@ try {
   await page.getByRole('link', { name: '技術解説の目次に戻る', exact: true }).click();
   await page.getByRole('link', { name: '用語と単位', exact: true }).click();
   assert(page.url() === `${base}${termsRoute}`, 'guide did not lead to the glossary offline');
+  const detectorRoute = '/guide/radiation-detectors/';
+  await page.getByRole('link', { name: '放射線の検出とビーム計測', exact: true }).click();
+  assert(page.url() === `${base}${detectorRoute}#current` && await page.locator('#current:target').count() === 1,
+    'glossary did not reach the current conversion offline');
+  assert(await globalNav.locator('[aria-current="location"][href="/guide/"]').count() === 1,
+    'beam measurement did not show the parent section');
+  await page.getByRole('link', { name: '技術解説の目次に戻る', exact: true }).click();
+  await page.getByRole('link', { name: '放射線の検出とビーム計測', exact: true }).click();
+  assert(page.url() === `${base}${detectorRoute}` && await hasHeading('放射線の検出とビーム計測') === 1,
+    'guide table of contents did not reach the radiation detectors page offline');
   await page.goto(`${base}/guide/introduction/`, { waitUntil: 'load' });
   const readingLinks = await readingSection.getByRole('link').evaluateAll((links) => links.map((link) => link.getAttribute('href')));
   assert([...new Set(readingLinks)].sort().join(',') ===
