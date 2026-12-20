@@ -21,7 +21,7 @@ const footerDisclaimer = '当サイトは現状有姿で提供し、いかなる
 const guideDiagrams = {
   '/guide/introduction/': ['/radiation-design-flow.drawio.svg', '/semiconductor-effects.drawio.svg', '/internal-charging.drawio.svg', '/die-coat.drawio.svg'],
   '/guide/terms-units/': ['/particle-species.drawio.svg', '/flux-fluence.drawio.svg', '/energy-spectrum.drawio.svg'],
-  '/guide/energy-loss/': ['/bragg-curve.drawio.svg'],
+  '/guide/energy-loss/': ['/bragg-curve.drawio.svg', '/particle-range.drawio.svg'],
   '/guide/shielding-dose/': ['/dose-depth-curve.drawio.svg', '/irbem-dose-depth.drawio.svg'],
   '/guide/see-testing/': ['/let-cross-section.drawio.svg', '/proton-cross-section.drawio.svg'],
   '/guide/shielding/': ['/shielding-areal-density.drawio.svg'],
@@ -431,6 +431,11 @@ try {
   assert(await page.locator('#range:target').count() === 1, 'energy-loss did not preserve the range anchor');
   assert(await page.getByRole('heading', { level: 3, name: '感応領域まで届くか', exact: true }).count() === 1,
     'energy-loss did not include the range guidance');
+  const rangeTable = page.getByRole('table', { name: 'NIST の陽子・α 粒子の Si 中の飛程（計算値）' });
+  assert(await rangeTable.getByRole('cell', { name: '0.05080', exact: true }).count() === 1,
+    'energy-loss did not include the NIST projected range');
+  assert(await rangeTable.evaluate(() => document.documentElement.scrollWidth === document.documentElement.clientWidth),
+    'energy-loss overflowed on mobile');
   await page.getByRole('link', { name: 'SEE 試験', exact: true }).click();
   assert(page.url() === `${base}/guide/see-testing/`, 'energy-loss did not lead to SEE testing offline');
   await page.setViewportSize(originalViewport);
