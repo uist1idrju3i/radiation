@@ -1,5 +1,5 @@
 {
-  "version": 29,
+  "version": 31,
   "precache": [
     "/asset-manifest.json",
     "/",
@@ -7,12 +7,16 @@
     "/guide/",
     "/guide/introduction/",
     "/guide/terms-units/",
+    "/guide/radiation-detectors/",
     "/guide/references/",
     "/tools/",
     "/404.html",
     "/app.js",
     "/style.css",
     "/radiation-design-flow.drawio.svg",
+    "/particle-species.drawio.svg",
+    "/beam-measurement.drawio.svg",
+    "/gas-detector-regions.drawio.svg",
     "/flux-fluence.drawio.svg",
     "/semiconductor-effects.drawio.svg",
     "/internal-charging.drawio.svg",
