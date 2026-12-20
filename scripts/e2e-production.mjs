@@ -27,6 +27,7 @@ const guideDiagrams = {
   '/guide/terms-units/': ['/particle-species.drawio.svg', '/flux-fluence.drawio.svg', '/energy-spectrum.drawio.svg'],
   '/guide/energy-loss/': ['/bragg-curve.drawio.svg', '/particle-range.drawio.svg'],
   '/guide/shielding-dose/': ['/dose-depth-curve.drawio.svg', '/irbem-dose-depth.drawio.svg'],
+  '/guide/tid-testing/': ['/tid-test-sequence.drawio.svg'],
   '/guide/see-testing/': ['/let-cross-section.drawio.svg', '/proton-cross-section.drawio.svg', '/see-test-geometry.drawio.svg', '/see-test-flow.drawio.svg'],
   '/guide/shielding/': ['/shielding-areal-density.drawio.svg'],
   '/guide/see-mitigation/': ['/availability-series-parallel.drawio.svg'],
@@ -358,6 +359,21 @@ try {
     if (route === '/tools/') {
       assert((await bodyText()).includes('Coming soon'), 'tools page did not show its release status');
       assert(await page.locator('main a[href="/guide/"]').count() === 0, 'tools page repeats the guide navigation link');
+    }
+  }
+  await page.goto(`${base}/guide/tid-testing/`);
+  const tidDestinations = await page.locator('main a[href]').evaluateAll((anchors) => [...new Set(anchors
+    .filter((a) => a.origin === location.origin && a.pathname !== location.pathname)
+    .map((a) => a.href))]);
+  for (const href of tidDestinations) {
+    const target = new URL(href);
+    const fragment = target.hash.slice(1);
+    target.hash = '';
+    const response = await page.goto(target.href);
+    assert(response?.status() === 200, `TID article has an unavailable internal link: ${href}`);
+    if (fragment) {
+      assert(await page.evaluate((id) => !!document.getElementById(id), decodeURIComponent(fragment)),
+        `TID article has a missing internal link fragment: ${href}`);
     }
   }
   await page.goto(`${base}/guide/references/`, { waitUntil: 'load' });
