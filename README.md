@@ -3,7 +3,7 @@
 [![Ask DeepWiki](https://deepwiki.com/badge.svg)](https://deepwiki.com/uist1idrju3i/radiation)
 [![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/uist1idrju3i/radiation/badge)](https://securityscorecards.dev/viewer/?uri=github.com/uist1idrju3i/radiation)
 
-宇宙空間の放射線が半導体に与える影響を扱う技術サイトです。[公開サイト](https://radiation.moe/)から解説、参照資料、ツールの案内へ進めます。
+宇宙空間の放射線が半導体に与える影響を扱う技術サイトです。[解説](https://radiation.moe/guide/)では影響の種類や設計・試験での確かめ方を紹介します。[参照資料](https://radiation.moe/references/)では用途別に出典を探せます。ツールの公開状況は [ツールページ](https://radiation.moe/tools/) をご覧ください。
 
 ## 公開環境
 
@@ -29,3 +29,7 @@ Pull Request やブランチへの push で作成されるプレビューは、U
 - [静的セキュリティ検査](scripts/check-security.py)は公開ファイルを検査します。[CI](.github/workflows/) では設定や依存、本番の応答とブラウザでの動作も確認します。
 - 配信ヘッダは [`docs/_headers`](docs/_headers) に定義しています。
 - 脆弱性の報告方法は [SECURITY.md](SECURITY.md) を参照してください。
+
+## ライセンス
+
+リポジトリ本体は [BSD 3-Clause License](LICENSE) です。

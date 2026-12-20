@@ -57,7 +57,7 @@
       "parent": "プロジェクト概要と現在の公開状態",
       "page_notes": [
         {
-          "content": "根拠は AGENTS.md の「公開範囲と構成」と、docs/index.html、docs/404.html、docs/app.js、docs/sw.js、docs/_headers です。"
+          "content": "根拠は AGENTS.md の「公開範囲と構成」「公開ページを追加・変更するとき」と、docs/index.html、docs/404.html、docs/app.js、docs/sw.js、docs/_headers です。"
         },
         {
           "content": "docs/ に置くものは公開されるファイルだけです。HTML、CSS、JavaScript、画像、音声、_headers、将来の _redirects をここに置くルールを説明し、内部文書や検査記録を置く場所ではないことを示してください。"
