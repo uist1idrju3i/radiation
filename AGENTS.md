@@ -26,12 +26,14 @@
 | URL | ファイル | 役割 |
 | --- | --- | --- |
 | `/` | `docs/index.html` | トップと各ページへの案内 |
-| `/guide/` | `docs/guide/index.html` | 宇宙放射線と半導体の技術解説 |
+| `/guide/` | `docs/guide/index.html` | 技術解説の目次 |
+| `/guide/introduction/` | `docs/guide/introduction/index.html` | 宇宙放射線と半導体の導入 |
 | `/guide/references/` | `docs/guide/references/index.html` | 技術解説の参考資料 |
 | `/tools/` | `docs/tools/index.html` | ツールの公開状況と案内 |
 | 存在しない URL | `docs/404.html` | HTTP 404 とサイト内への案内 |
 
-- 共通ナビゲーションに項目を追加・変更するときは、404 を含む各ページでリンク先と並び順をそろえます。現在のページへのリンクには `aria-current="page"` を付けます。参考資料では、親の技術解説へのリンクに `aria-current="location"` を付けます。
+- 共通ナビゲーションに項目を追加・変更するときは、404 を含む各ページでリンク先と並び順をそろえます。現在のページへのリンクには `aria-current="page"` を付けます。技術解説の個別ページでは、親の目次へのリンクに `aria-current="location"` を付けます。
+- 技術解説の個別ページは `docs/guide/<名前>/index.html` に置き、`/guide/<名前>/` で公開します。技術解説の目次に、各ページのリンクと短い説明を載せます。
 - 初回からオフラインで読めるようにするページは、表示に必要なファイルとともに `docs/asset-manifest.json` の `precache` に加え、上記の手順で版を更新します。主なページの URL や見出し、共通ナビゲーションを変えるときは `scripts/e2e-production.mjs` も更新し、オンラインとオフラインの表示および HTTP 404 を確認します。
 
 #### パソコンとモバイルでの使いやすさ
