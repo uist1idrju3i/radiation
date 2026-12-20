@@ -1,5 +1,5 @@
 {
-  "version": 25,
+  "version": 26,
   "precache": [
     "/asset-manifest.json",
     "/",
@@ -20,6 +20,7 @@
     "/bragg-curve.drawio.svg",
     "/dose-depth-curve.drawio.svg",
     "/irbem-dose-depth.drawio.svg",
+    "/let-cross-section.drawio.svg",
     "/social-preview-cwebp.webp",
     "/social-preview-zopflipng.png"
   ]
