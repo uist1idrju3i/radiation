@@ -441,6 +441,10 @@ try {
     'energy-loss overflowed on mobile');
   await page.getByRole('link', { name: 'SEE 試験', exact: true }).click();
   assert(page.url() === `${base}/guide/see-testing/`, 'energy-loss did not lead to SEE testing offline');
+  await page.goto(`${base}/guide/shielding-dose/#sector-analysis`);
+  assert(await page.locator('#sector-analysis:target').count() === 1, 'shielding-dose did not include the sector analysis guidance');
+  await page.getByRole('link', { name: 'TID 試験', exact: true }).click();
+  assert(page.url() === `${base}/guide/tid-testing/`, 'shielding-dose did not lead to TID testing offline');
   await page.setViewportSize(originalViewport);
   for (const [id, route, target = id] of [
     ['bragg-peak', 'energy-loss'], ['dose-depth-curve', 'shielding-dose'], ['tid', 'tid-testing', 'bias-temperature'],

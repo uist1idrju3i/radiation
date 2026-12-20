@@ -23,6 +23,11 @@
     <h1>遮蔽と線量の見積もり</h1>
     <p class="intro">遮蔽の厚さを変えると、内側の評価点で受ける線量はどう変わるのでしょうか。前提は<a href="/guide/terms-units/#absorbed-dose">吸収線量</a>と<a href="/guide/shielding/#shielding-thickness">遮蔽厚と面密度</a>です。</p>
     <section>
+      <h2>軌道と評価点を決める</h2>
+      <p>まず軌道と運用期間を決め、捕捉電子・陽子、太陽粒子など、評価に必要な成分を選びます。スペクトルを受け渡すときは、エネルギー区間ごとの値か、しきい値以上を合計した値か、フラックスか期間積算のフルエンスかを確認します。入力が平均値なのか、指定の信頼水準に対応する値なのかも記録します。</p>
+      <p>次に部品の評価位置、周囲の材料、形状、線量を評価する材料を決めます。筐体のアルミニウム厚と、シリコンが受ける線量は別の量です。</p>
+    </section>
+    <section>
       <h2 id="dose-depth-curve">線量–深さ曲線（Dose-Depth Curve、デプスカーブ）</h2>
       <p>放射線が入射する環境と遮蔽の材料・形状を決め、遮蔽厚と、その内側の評価点での吸収線量の関係を示す曲線です。横軸には面密度（g/cm²）やアルミニウム厚（mm Al）を使います。縦軸の線量には、遮蔽材とは別に、どの材料が線量を受けたかを明記します。たとえば JERG-2-141 の図9-12は rad(Si)、JERG-2-143A の図2.3-2は rad(Al) です。この二つは単位換算だけでは比較できません。</p>
       <p>JERG-2-141 の2010年制定版は、電離線量の計算に SHIELDOSE-2 または同モデルで妥当性を確認した方法を使えるとし、線量–深さ曲線の標準形状を均質なアルミニウム球と定めています。球殻、半無限媒質、有限厚の平板では、同じ厚さでも曲線は異なります。捕捉電子の直接の寄与、陽子の寄与、電子が生む制動放射の割合は厚さによって変わります。厚い遮蔽では制動放射が支配的になる場合があります。</p>
@@ -31,6 +36,12 @@
         <figcaption>入射環境と遮蔽条件を固定した場合の模式図。数値や曲線が交わる厚さを示す図ではありません。</figcaption>
       </figure>
       <p>部品の位置から見た遮蔽厚を基に電離線量を見積もり、安全率を考慮して部品の耐性や許容劣化と比較します。これは入射環境全体について遮蔽厚を変えたときの評価点の線量であり、粒子が物質中のどの深さでエネルギーを与えるかを示す<a href="/guide/energy-loss/#bragg-peak">ブラッグピークの曲線</a>とは別です。</p>
+      <h3 id="sector-analysis">筐体の厚さが方向によって違う場合</h3>
+      <p>部品を中心に周囲をいくつかの方向に分け、各方向の質量分布から等価な遮蔽厚を求めます。JERG-2-143A §2.3.2 の方法では、その厚さに対応する球殻モデルの線量を方向ごとの立体角で重み付けして平均します。厚さを先に平均して曲線から読む方法とは異なります。線量は厚さに比例しないためです。異なる材料を標準材の厚さに置き換えるのは近似であり、材料や層の順序の影響が重要なら別途評価します。</p>
+      <p class="source"><a id="cite-1" href="#source-1" aria-label="出典 1">[1]</a></p>
+    </section>
+    <section>
+      <h2>公開モデルによる計算例</h2>
       <figure class="guide-diagram">
         <img src="/irbem-dose-depth.drawio.svg" width="420" height="976" alt="3軌道で計算した遮蔽厚とシリコン線量の関係。合計、直接の捕捉電子、電子が生じる制動放射、捕捉陽子の順に示します。">
         <figcaption>計算例：IRBEM 5.1.1 の AE8 MAX（電子）、AP8 MIN（陽子）と SHIELDOSE-2 2.10。両軸は対数目盛りで、線量ゼロは表示しません。</figcaption>
@@ -38,15 +49,20 @@
       <p>GEO の捕捉陽子は、計算した34点すべてで線量がゼロでした。欠測ではありませんが、対数軸にはゼロを表示できないため、GEO の線はありません。この軌道に捕捉陽子がいないという意味ではありません。</p>
       <p>2023年1月1日から365日を計算しました。ISS 類似は高度400 km・傾斜角51.6°、太陽同期の例は高度600 km・傾斜角97.79°、GEO は地心距離42,164 km・東経140°です。0.1～100 mm の Al 遮蔽に対し、半球から入射するときの球中心の Si 線量を示します。全方向入射の場合の半分です。</p>
       <p>捕捉粒子のみを対象とし、太陽粒子や銀河宇宙線は含みません。時間刻みを半分にしたとき、1、3、10 mm Al での合計線量の差は3軌道とも0.04%未満でした。これは刻みの影響を調べた結果であり、モデル自体の不確かさを示すものではありません。この曲線は部品の設計値には使えません。</p>
-      <p class="source"><a id="cite-1" href="#source-1" aria-label="出典 1">[1]</a></p>
       <p class="source"><a id="cite-2" href="#source-2" aria-label="出典 2">[2]</a></p>
+    </section>
+    <section>
+      <h2>見積もりを部品の評価へ渡す</h2>
+      <p>計算結果には、軌道と期間、環境モデルと版、対象粒子、評価位置、遮蔽形状、線量を評価した材料を添えます。環境モデルの不確かさを入力側に含めたか、計算後にマージンで扱うかを記録し、同じ要因に対するマージンを二重に加えないようにします。これは電離線量の見積もりであり、SEE の頻度や変位損傷、部品耐量の実測値ではありません。部品耐量との比較は<a href="/guide/tid-testing/">TID 試験</a>で扱います。</p>
+      <p class="source"><a id="cite-3" href="#source-3" aria-label="出典 3">[3]</a></p>
     </section>
     <p><a href="/guide/">技術解説の目次に戻る</a></p>
     <section class="citations" aria-labelledby="sources">
       <h2 id="sources">出典</h2>
       <ol>
-        <li id="source-1">出典：<a href="https://sma.jaxa.jp/techdoc.html">JAXA JERG-2-141（宇宙環境標準、2010年制定・NOTICE-1）</a> §9.4.2・図9-12、<a href="https://sma.jaxa.jp/techdoc.html">JAXA JERG-2-143A（耐放射線設計標準、2023年A改定）</a> §2.3.1–2.3.2・図2.3-2・§2.3.5・図2.3-5。 <a href="#cite-1" aria-label="出典 1 の引用箇所へ戻る">引用箇所へ戻る</a></li>
+        <li id="source-1">出典：<a href="https://sma.jaxa.jp/techdoc.html">JAXA JERG-2-141（宇宙環境標準、2010年制定・NOTICE-1）</a> §9.4.2・§9.6・図9-12、<a href="https://sma.jaxa.jp/techdoc.html">JAXA JERG-2-143A（耐放射線設計標準、2023年A改定）</a> §2.3.1–2.3.2・図2.3-2・§2.3.5・図2.3-5。 <a href="#cite-1" aria-label="出典 1 の引用箇所へ戻る">引用箇所へ戻る</a></li>
         <li id="source-2">計算ツールの出典：<a href="https://github.com/PRBEM/IRBEM/tree/IRBEM-5.1.1">IRBEM 5.1.1</a> に同梱の SHIELDOSE-2 2.10（1994年、<a href="https://doi.org/10.6028/NIST.IR.5477">Seltzer、NISTIR 5477</a>）。<a href="https://git.sciencecloud.nasa.gov/ccmc-share/modelwebarchive/-/tree/main/SHIELDOSE">NASA CCMC のアーカイブ</a>にあるコードは1980年の SHIELDOSE で、SHIELDOSE-2 ではありません。IRBEM 版には、Al 以外の検出器で有限平板用と半無限平板用の制動放射表が入れ替わっていた問題の訂正（2013年6月、D. Heynderickx の指摘）が含まれます（2026年12月20日確認）。 <a href="#cite-2" aria-label="出典 2 の引用箇所へ戻る">引用箇所へ戻る</a></li>
+        <li id="source-3">出典：<a href="https://sma.jaxa.jp/techdoc.html">JAXA JERG-2-143A（耐放射線設計標準、2023年A改定）</a> §2.2.1 (1)・§2.3.5。 <a href="#cite-3" aria-label="出典 3 の引用箇所へ戻る">引用箇所へ戻る</a></li>
       </ol>
     </section>
   </main>
