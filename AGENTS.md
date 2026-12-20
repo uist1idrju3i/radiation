@@ -2,20 +2,42 @@
 
 このファイルは `radiation` リポジトリで作業する開発者・AIエージェント向けの必須ルールです。リポジトリ構成やデプロイ方式を変更した場合は、同じ Pull Request でこのファイルも更新してください。
 
-## プロジェクト概要
+## 絶対に守ること
 
-- 宇宙空間の放射線が半導体に与える影響を扱う技術サイトです。解説と参照資料を公開し、ツールの公開状況は [ツールページ](docs/tools/index.html) で案内します。
-- このリポジトリは静的 HTML サイトであり、Cloudflare Pages プロジェクト `radiation-moe` から公開されています。オフラインでも動作する自己完結型サイトを目指し、第三者 origin からの読み込みとアプリからの能動的なデータ送信を行わない方針です。
-- 公開対象コンテンツは `docs/` 配下です。公開コンテンツにビルドシステムはありません。npm は本番 browser E2E 専用で、公開サイトの配信物には使いません。`scripts/check-security.py` が公開ファイルの静的 security invariant を検査し、`scripts/e2e-production.mjs` が本番 browser E2E を実行します。GitHub Actions では workflow の静的検査、CodeQL、dependency review、OpenSSF Scorecard、Dependabot で監視できない固定版の更新確認、本番 deployment smoke と browser E2E を実行します。
-- `docs/index.html` は解説、参照資料、ツールへの案内の後に、可逆圧縮の装飾画像 `docs/social-preview-cwebp.webp`（非対応のブラウザでは `docs/social-preview-zopflipng.png`）を表示します。GitHub・DeepWiki はフッターからリンクし、リンク先のリソースはページ内に読み込みません。主要ページと表示用の画像2種、共通 CSS・JS は precache に含めます。表示用の画像と共有用の `docs/social-preview-jpegli.jpg` は、元画像に計算したブラッグピークの曲線を重ねたものから作ります。共有用の JPEG と保管用の `docs/social-preview-source.png` はページに表示せず、precache にも含めません。AI 生成を示す C2PA メタデータは元画像だけに残します。メタデータ内の URL は読み込まれないため、`scripts/check-security.py` は SHA-256 が一致する場合に限り、元画像を外部 origin の検査から除外します。
-- `.devin/wiki.json` は DeepWiki で生成するページとノートを指定し、Wiki を日本語で書く方針を伝える設定です。説明対象や注意点を変える場合は、このファイルも同じ Pull Request で更新してください。
-- `vendor/yomiyasu` は日本語推敲スキル yomiyasu の shallow submodule であり、公開対象ではありません。Devin、Claude Code、Codex から使えるよう、`.devin/skills/yomiyasu`、`.claude/skills/yomiyasu`、`.agents/skills/yomiyasu` が `vendor/yomiyasu/skills/yomiyasu` への相対 symlink として配置されています。
-- `main` は本番ブランチです。`main` への merge / push は自動的に本番デプロイを開始し、`https://radiation.moe/`（および本番用の `https://radiation-moe.pages.dev/`）へ反映されます。`www.radiation.moe` と `http://radiation.moe` へのアクセスは `https://radiation.moe/` へ redirect されます。
-- Cloudflare Pages は GitHub 連携で動作し、Pull Request またはブランチへの push ごとに `<hash>.radiation-moe.pages.dev` 形式のプレビューを作成します。ブランチへの push では、ブランチ名を使った `<branch>.radiation-moe.pages.dev` 形式のエイリアス（例: `feature-deepwiki.radiation-moe.pages.dev`）でも同じデプロイを開けます。
-- プレビューを含むすべてのデプロイは認証なしで公開されており、Cloudflare Access は設定されていません。URL を知っていれば誰でも閲覧できます。プレビューのレスポンスには `X-Robots-Tag: noindex` が付き、検索エンジンへの登録は抑制されます。
-- `docs/_headers` は Cloudflare Pages が配信時に付けるセキュリティ系レスポンスヘッダと、HTML の書き換えを抑止する `Cache-Control: no-transform` を定義します。`_redirects` と Wrangler の設定ファイルはありません。`radiation.moe` に付く HSTS はリポジトリ外の Cloudflare 側の設定によるものです。`docs/_headers` にないヘッダや HSTS を変更するときは、Cloudflare 側の設定と重複しないかを必ず確認します。
-- `docs/404.html` があるため、存在しないパスへのアクセスは SPA fallback ではなく HTTP 404 で返ります。radiation は SPA ではないので、リンク切れや存在しない asset を status code で検出できます。
-- `docs/app.js` は `docs/sw.js` を service worker として登録します。service worker は `docs/asset-manifest.json` の versioned precache を使い、同一 origin の GET を network-first で扱い、オフラインでは cache へ退避します。cache 更新以外の目的で通信へ使わないでください。precache 対象を変えるときは `docs/asset-manifest.json` の `version` と `docs/sw.js` の `assetManifestVersion` を同じ正の整数へそろえて増やします。
+1. `main` へ直接 commit / push しない。どんなに小さな変更でも、必ず作業ブランチと Pull Request を使う。
+2. プレビュー確認なしで `main` へ merge しない。Cloudflare Pages の build 成功だけを根拠に merge してはいけない。
+3. プレビューは認証なしの公開 URL であり、URL を知っていれば誰でも閲覧できる。機密情報や公開を前提としない内容を含むファイルを commit しない。Cloudflare Access などのアクセス制御を独断で有効化・変更しない。ログイン画面への redirect など、ドキュメントにない認証の挙動を観測した場合は、サイトの不具合と決めつけず、ユーザーに確認する。
+4. Cloudflare 側の設定を無断で変更しない。Pages、DNS、Access、通知などのダッシュボード設定はリポジトリ外の本番設定なので、明示的なユーザー承認なしに変更しない。Cloudflare 側の設定を変更した場合は、このファイルと `README.md` の記述も同じ Pull Request で実態に合わせて更新する。
+5. 秘密情報を commit しない。API token、service token、Cookie、メール認証コードなどをファイルやログへ残さない。
+6. ユーザーの未コミット変更を巻き込まない。作業前に `git status` を確認し、無関係な変更は上書きせず、コミットにも含めない。
+7. ユーザーの明確な指示なく `main` への merge を実行しない。プレビュー確認と CI の成功後でも、`gh pr merge`、GitHub UI、手動 merge、fast-forward merge の方法を問わず、merge の明示指示があるまでは Pull Request で停止する。PR 作成だけを指示された場合は、必ず PR 作成までで停止する。
+8. workflow の権限を緩めない。外部 action は full length SHA に固定し、`GITHUB_TOKEN` の権限は workflow と job で必要最小限にする。zizmor、actionlint、CodeQL、dependency review、OpenSSF Scorecard、deployment smoke、browser E2E の検査を無効化したり、警告を理由なく無視したりしない。
+9. オフラインで動く自己完結型サイトの方針を崩さない。第三者 origin の script、style、image、font、media、worker、manifest を追加しない。ページ本体では、`fetch()`、`XMLHttpRequest`、`WebSocket`、`EventSource`、`navigator.sendBeacon()`、`<a ping>` など script interface による通信を CSP の `connect-src 'none'` で禁止する。`/sw.js` だけ cache 更新のために `connect-src 'self'` を許可し、利用者データの送信へ使わない。同一 origin でも、アプリが利用者のデータを能動的に送信する仕組みをユーザー承認なしに追加しない。
+
+## 公開範囲と構成
+
+- 宇宙空間の放射線が半導体に与える影響を扱う静的 HTML サイトです。GitHub と連携する Cloudflare Pages プロジェクト `radiation-moe` は `docs/` をビルドせず配信します。npm は本番 browser E2E 専用です。`vendor/yomiyasu` やエージェント設定は配信しません。
+- `docs/_headers` は配信ヘッダを定義します。`Cache-Control: no-transform` は HTML の書き換えを抑えます。`_redirects` や Wrangler の設定はありません。`radiation.moe` の HSTS は Cloudflare 側の設定です。`docs/_headers` にないヘッダや HSTS を変更するときは、Cloudflare 側の設定と重複しないか必ず確認します。
+- `docs/404.html` により、存在しないパスは HTTP 404 になります。`docs/app.js` が登録する service worker は同一 origin の GET を network-first で扱い、オフラインではキャッシュを使います。キャッシュ更新以外の通信に使わないでください。precache 対象を変えるときは `docs/asset-manifest.json` の `version` と `docs/sw.js` の `assetManifestVersion` を同じ正の整数へそろえて増やします。
+- `.devin/wiki.json` は DeepWiki で生成する日本語のページとノートを指定します。説明対象や注意点を変える場合は、このファイルも同じ Pull Request で更新してください。
+
+### 公開ページを追加・変更するとき
+
+| URL | ファイル | 役割 |
+| --- | --- | --- |
+| `/` | `docs/index.html` | トップと各ページへの案内 |
+| `/guide/` | `docs/guide/index.html` | 宇宙放射線と半導体の解説 |
+| `/references/` | `docs/references/index.html` | 参照資料の選び方と用途別の一覧 |
+| `/tools/` | `docs/tools/index.html` | ツールの公開状況と案内 |
+| 存在しない URL | `docs/404.html` | HTTP 404 とサイト内への案内 |
+
+- 共通ナビゲーションに項目を追加・変更するときは、404 を含む各ページでリンク先と並び順をそろえ、該当する現在地のリンクに `aria-current="page"` を付けます。
+- 初回からオフラインで読めるようにするページは、表示に必要なファイルとともに `docs/asset-manifest.json` の `precache` に加え、上記の手順で版を更新します。主なページの URL や見出し、共通ナビゲーションを変えるときは `scripts/e2e-production.mjs` も更新し、オンラインとオフラインの表示および HTTP 404 を確認します。
+
+### 共有画像とページ表示用画像
+
+- ブラッグピークの曲線を重ねた `docs/social-preview-cwebp.webp` と代替の `docs/social-preview-zopflipng.png` はページに表示し、主要ページや共通 CSS・JS とともに precache に含めます。共有用の `docs/social-preview-jpegli.jpg` と保管用の `docs/social-preview-source.png` はページに表示せず、precache にも入れません。
+- AI 生成を示す C2PA メタデータは元画像だけに残します。メタデータ内の URL は読み込まれないため、`scripts/check-security.py` は SHA-256 が一致する場合に限り、この元画像を外部 origin の検査から除外します。
 
 ## 言語と公開コンテンツ
 
@@ -44,6 +66,7 @@
 
 #### 参照先の選び方
 
+- 用途別の資料一覧と読者向けの説明は公開ページで管理します。資料を追加・更新するときは、リンク先の原典と、何を確認できる資料かを公開ページで示します。この節には執筆時の判断基準を記載し、資料一覧は重複させません。
 - 用途別の資料と適用範囲は、公開ページ「[参照資料の選び方](docs/references/index.html)」を参照します。規格の発行元、公的機関のデータ、原著の査読論文、条件の明記された一次試験報告を優先し、該当する版と訂正を確認します。概要から規格の条項やしきい値を断定せず、型番・ロット・試験条件の異なる部品には測定結果を一般化しません。
 - 学会、公開リポジトリ、SNS は資料の発見に使い、技術的な主張の根拠は原典から引用します。講習資料は理解の補助に使い、Wikipedia、出典をたどれないブログ、生成 AI の出力は根拠にしません。観測日・試験日と登録日は区別し、利用条件を確認します。
 - 計算ではモデル名とバージョン、結果に関わる軌道・期間・粒子種・エネルギー範囲・遮蔽・統計条件を記載します。入射環境、地磁気遮蔽、材料内の輸送、部品の応答を分け、単位と範囲をそろえて実測やベンチマークと照合します。モデルやデータの入手条件とライセンスを確認し、再配布が認められていないものは同梱しません。
@@ -57,26 +80,59 @@
 
 ## ツールの公開条件
 
+- 準備中かどうかは公開の [ツールページ](docs/tools/index.html) で案内します。README.md やこのファイルに公開状況を重複して記載しません。
 - 公開するツールは、使用するモデルとデータの名称・バージョン、適用範囲、不確かさを表示します。公開前に既知の参照値との照合試験を行い、出典、入力、期待値、許容差を記録します。利用者が出力を設計の根拠にする前に、適用条件と数値を原典で確認するよう案内します。
 - 利用者の入力はブラウザ内で処理し、送信しません。
 
-## GitHub Actions の実行時間
+## 変更・検証・公開
+
+### 作業ブランチと Pull Request
+
+- `git status` で既存の変更を確認し、最新の `main` から用途が分かる作業ブランチを作ります。PR は同一リポジトリ内のブランチから作ります。fork の PR にはプレビューが作成されない場合があります。
+- 公開ファイルと Pages の `_headers`・`_redirects` は `docs/` に置き、リンクのパスと大文字・小文字を実ファイルに合わせます。画像や CSS が表示されない場合は、配置とパスを確認します。外部コードや素材はライセンスと帰属表示の要件を確認し、必要な表示を追加します。SPA へ変更する場合だけ、fallback と `404.html` の関係を再検討します。
+- コミットメッセージと PR のタイトル・本文は日本語で書きます。PR には変更内容と理由、ローカル検証、プレビューの確認結果（確認後に更新）、本番公開への影響を記載します。
+
+### ローカル検証
+
+| 変更対象 | 検証 |
+| --- | --- |
+| 公開コンテンツ | `python3 -m http.server 4173 --directory docs` で配信し、`curl -fsSI http://127.0.0.1:4173/` で応答を確認。HTML、CSS、JavaScript、画像、リンクの変更はブラウザでも表示を確認。 |
+| 公開ファイル、ヘッダ、service worker、マニフェスト | `python3 scripts/check-security.py`。JavaScript の変更時は `node --check`（`docs/app.js`、`docs/sw.js` など）。静的検査の変更時は `python3 -m unittest discover -s scripts -p 'test_*.py'` も実行。 |
+| workflow または Dependabot 設定 | actionlint と zizmor。バージョンと引数は [Workflow Lint](.github/workflows/workflow-lint.yml) と照合。 |
+| 固定版の確認スクリプト | `python3 -m py_compile .github/scripts/check-pins.py .github/scripts/tracking-issue.py`、`python3 .github/scripts/check-pins.py consistency`、`python3 .github/scripts/check-pins.py upstream --report <出力パス>`。 |
+| browser E2E、npm 依存、`.node-version` | `npm ci --ignore-scripts`、`npm audit signatures`、`npm run test:e2e`。[本番検証 workflow](.github/workflows/deployment-smoke.yml) も参照。 |
+| yomiyasu の配置 | `git submodule status` でコミットを確認。3つの symlink の参照先に `SKILL.md` があることを確認し、`python3 .devin/skills/yomiyasu/scripts/yomiyasu_lint.py --version` を実行。 |
+| `.devin/wiki.json` | `python3 -m json.tool .devin/wiki.json` で構文を確認。 |
+
+### PR のプレビュー確認
+
+- `gh pr checks --watch` などで GitHub の `Cloudflare Pages` check の成功を待ちます。プレビューは認証なしで公開され、`X-Robots-Tag: noindex` が付きます。
+- 最新の PR コミットを checkout した状態なら、次のコマンドで対応する `<hash>.radiation-moe.pages.dev` の URL を取得できます。`<branch>.radiation-moe.pages.dev` のエイリアスは古いコミットを指していないか確認してから使います。
+
+```sh
+gh api repos/uist1idrju3i/radiation/commits/$(git rev-parse HEAD)/check-runs \
+  --jq '.check_runs[]? | select(.app.slug=="cloudflare-workers-and-pages") | .output.summary // empty' \
+  | grep -Eo 'https://[A-Za-z0-9.-]+\.radiation-moe\.pages\.dev' \
+  | head -n 1
+```
+
+- `curl -fsSI "<プレビューURL>/"` で HTTP 200 を確認します。ブラウザでは内容・リンク・画像・CSS・JavaScript を確認し、文字化け、レイアウト崩れ、コンソールエラーがないことを確かめます。HTML、CSS、JavaScript、画像の変更は curl だけで済ませません。
+- `docs/_headers` の変更時はローカルの静的サーバーでは再現できないため、プレビューで `Content-Security-Policy`、`Permissions-Policy`、`Cross-Origin-Embedder-Policy`、`Cross-Origin-Opener-Policy`、`Cross-Origin-Resource-Policy`、`X-Content-Type-Options`、`X-Frame-Options`、`Referrer-Policy` の値と、`Access-Control-Allow-Origin` が返らないことを確認します。
+- `docs/404.html` の変更時は存在しないパスの HTTP 404 と、`/` の HTTP 200 を確認します。`docs/app.js`、`docs/sw.js` または CSP の変更時は SW の登録、`/` のオンライン・オフライン表示、オフラインの存在しないパスの HTTP 404 相当の応答を確認します。
+- プレビューが見つからない、失敗する、古い場合は merge せず、PR のブランチ、GitHub check、Pages の branch build control やログを確認します。想定外の認証へ転送された場合は、サイトの不具合と決めつけたり設定を変えたりせず、merge を保留してユーザーに確認します。
+- 本番ではなくプレビューで確認し、追加 commit を push した場合は新しいデプロイで確認し直します。明示的な merge 指示がなければ、プレビュー URL と確認結果を報告して停止します。
+
+### 本番デプロイの確認
+
+- `main` への merge または push が Cloudflare Pages の本番デプロイを開始します。merge を明示的に指示され、実行した場合は、対象コミットのデプロイ成功と `curl -fsSI https://radiation.moe/` などで本番応答を確認します。`www.radiation.moe` と `http://radiation.moe` へのアクセスは `https://radiation.moe/` へ転送されます。
+- 通知メールだけで判断せず、GitHub check、Cloudflare Pages のデプロイ状況、実際の HTTP 応答を確認します。失敗や未反映の場合は対象コミットとログを確認し、キャッシュと決めつけたり、原因が分からないまま再デプロイや設定変更をしたりしません。
+- ビルド工程が必要になった場合は、Cloudflare の build command / output directory とリポジトリ内の設定を照合し、変更前にユーザーの承認を得ます。変更する場合は README.md とこのファイルも更新します。
+
+### GitHub Actions の実行時間
 
 - workflow を作成・更新するときは、依存しない検査を別ジョブで並列に実行し、依存関係や配布ツールの再取得を減らせる箇所ではキャッシュを使います。導入・変更前後の実行時間を比較し、効果がなければ理由を記録します。`Workflow Lint` の独立ジョブと本番 browser E2E の npm キャッシュを手本にします。
 - `needs` には実行に必要な前提ジョブだけを指定します。本番 browser E2E は対象デプロイを待って検証する smoke job が成功してから実行します。キャッシュを使ってもバージョンの固定、署名検証、必須チェックを省略しません。
 - キャッシュキーはロックファイルやツールのバージョンを基準にし、必要に応じて OS やアーキテクチャも含めます。キャッシュがなくても同じ検査を実行できるようにします。秘密情報は保存せず、信頼できないジョブの出力に権限の高いジョブが依存しないようにします。
-
-## 絶対に守ること
-
-1. `main` へ直接 commit / push しない。どんなに小さな変更でも、必ず作業ブランチと Pull Request を使う。
-2. プレビュー確認なしで `main` へ merge しない。Cloudflare Pages の build 成功だけを根拠に merge してはいけない。
-3. プレビューは認証なしの公開 URL であり、URL を知っていれば誰でも閲覧できる。機密情報や公開を前提としない内容を含むファイルを commit しない。Cloudflare Access などのアクセス制御を独断で有効化・変更しない。ログイン画面への redirect など、ドキュメントにない認証の挙動を観測した場合は、サイトの不具合と決めつけず、ユーザーに確認する。
-4. Cloudflare 側の設定を無断で変更しない。Pages、DNS、Access、通知などのダッシュボード設定はリポジトリ外の本番設定なので、明示的なユーザー承認なしに変更しない。Cloudflare 側の設定を変更した場合は、このファイルと `README.md` の記述も同じ Pull Request で実態に合わせて更新する。
-5. 秘密情報を commit しない。API token、service token、Cookie、メール認証コードなどをファイルやログへ残さない。
-6. ユーザーの未コミット変更を巻き込まない。作業前に `git status` を確認し、無関係な変更は上書きせず、コミットにも含めない。
-7. ユーザーの明確な指示なく `main` への merge を実行しない。プレビュー確認と CI の成功後でも、`gh pr merge`、GitHub UI、手動 merge、fast-forward merge の方法を問わず、merge の明示指示があるまでは Pull Request で停止する。PR 作成だけを指示された場合は、必ず PR 作成までで停止する。
-8. workflow の権限を緩めない。外部 action は full length SHA に固定し、`GITHUB_TOKEN` の権限は workflow と job で必要最小限にする。zizmor、actionlint、CodeQL、dependency review、OpenSSF Scorecard、deployment smoke、browser E2E の検査を無効化したり、警告を理由なく無視したりしない。
-9. オフラインで動く自己完結型サイトの方針を崩さない。第三者 origin の script、style、image、font、media、worker、manifest を追加しない。ページ本体では、`fetch()`、`XMLHttpRequest`、`WebSocket`、`EventSource`、`navigator.sendBeacon()`、`<a ping>` など script interface による通信を CSP の `connect-src 'none'` で禁止する。`/sw.js` だけ cache 更新のために `connect-src 'self'` を許可し、利用者データの送信へ使わない。同一 origin でも、アプリが利用者のデータを能動的に送信する仕組みをユーザー承認なしに追加しない。
 
 ## yomiyasu スキルの運用
 
@@ -109,155 +165,6 @@
 
 - `vendor/yomiyasu` 内のファイルを直接編集しないでください。プロジェクト固有の語の扱いが必要な場合は、upstream が用意する `.yomiyasu-words/` を検討します。
 - yomiyasu は MIT License、同梱の Unicode 由来データは Unicode License V3 で提供されています。submodule 内の `LICENSE` と `UNICODE-LICENSE.txt` を削除したり、license 文面を書き換えたりしないでください。
-- yomiyasu を更新するときは upstream の CHANGELOG とリリースノートを確認し、tag 単位で submodule のコミットを更新して、superproject 側に gitlink の変更をコミットします。最新ブランチへ自動追従させないでください。更新例は次のとおりです（`vX.Y.Z` は確認した tag に置き換えます）。
-
-  ```sh
-  git -C vendor/yomiyasu fetch --depth 1 origin refs/tags/vX.Y.Z:refs/tags/vX.Y.Z
-  git -C vendor/yomiyasu checkout --detach vX.Y.Z
-  git -C vendor/yomiyasu rev-parse HEAD
-  git add vendor/yomiyasu
-  ```
-
-- yomiyasu の検査状態 `.yomiyasu/` には原稿の写しと検査記録が残ります。機密情報を含む文章を推敲した場合もあるため、コミットしたり公開したりしないでください。
-- `.github/dependabot.yml` の `gitsubmodule` 設定で、Dependabot が `vendor/yomiyasu` の更新を週次で確認し、semver tag のリリースへ更新する Pull Request を作成します。`github-actions` 設定でも action の更新を週次で確認します。どちらにも 7 日の cooldown を設定し、公開直後のリリースをすぐ採用しないようにしています。Dependabot の PR が来た場合も、upstream の CHANGELOG とリリースノートを確認し、tag または SHA 固定の更新であることを確かめてから merge を判断してください。
-
-## 標準ワークフロー
-
-### 1. 安全なブランチを作る
-
-最新の `main` から、用途が分かるブランチを作成します。
-
-```sh
-git status --short --branch
-git switch main
-git pull --ff-only
-git switch -c docs/example-change
-```
-
-ブランチ名の例: `docs/update-agents`、`feat/add-page`、`fix/broken-link`。
-
-### 2. 変更する
-
-- サイトに公開するファイルは `docs/` 配下に配置します。
-- Cloudflare Pages の `_headers` または `_redirects` を使う場合も `docs/` 配下に置きます。
-- 画像、CSS、JavaScript、音声などのパスは大文字小文字を含めて実ファイルと一致させます。
-- 外部コードや素材を利用する場合は、ライセンスと帰属表示の要件を確認し、必要な attribution を追加します。
-
-### 3. ローカル検証する
-
-yomiyasu の配置を変更した場合は、submodule のコミット、symlink の解決、スキルの `SKILL.md` が読めることを確認します。
-
-```sh
-git submodule status
-for p in .devin/skills/yomiyasu .claude/skills/yomiyasu .agents/skills/yomiyasu; do
-  test -f "$p/SKILL.md" && echo "ok $p"
-done
-python3 .devin/skills/yomiyasu/scripts/yomiyasu_lint.py --version
-```
-
-現在はビルド工程がないため、公開コンテンツを変更した場合は最低限ローカルの静的サーバーで確認します。
-
-```sh
-python3 -m http.server 4173 --directory docs
-curl -fsSI http://127.0.0.1:4173/
-```
-
-HTML、CSS、JavaScript、画像、リンクを変更した場合はブラウザでも見た目を確認します。workflow または Dependabot 設定を変更した場合は、actionlint と zizmor で検査します。固定版 checker を変更した場合は Python の構文検査と checker の試行も行います。browser E2E、npm 依存、`.node-version` を変更した場合は npm install と本番 E2E も実行します。公開ファイル、`_headers`、service worker、asset manifest を変更した場合は静的 security invariant も実行します。
-
-```sh
-actionlint
-uvx zizmor@1.33.1 --persona auditor .
-python3 scripts/check-security.py
-node --check docs/app.js
-node --check docs/sw.js
-python3 -m py_compile .github/scripts/check-pins.py .github/scripts/tracking-issue.py
-python3 .github/scripts/check-pins.py consistency
-python3 .github/scripts/check-pins.py upstream --report /tmp/radiation-pins.md
-npm ci --ignore-scripts
-npm audit signatures
-npm run test:e2e
-```
-
-`.devin/wiki.json` を変更した場合は JSON 構文を確認します。
-
-```sh
-python3 -m json.tool .devin/wiki.json >/dev/null
-```
-
-`docs/_headers` を変更した場合はローカルの静的サーバーでは Cloudflare Pages のヘッダが再現されないため、PR のプレビューで実際の応答ヘッダを確認します。`package.json` は本番 browser E2E 専用です。公開コンテンツのビルドスクリプトを追加した場合は、そちらの検証コマンドを優先し、このファイルを更新します。
-
-### 4. Pull Request を作る
-
-コミットメッセージ、PR タイトル、PR 本文は日本語で書きます。PR には少なくとも次を記載します。
-
-- 変更内容と理由
-- 実施したローカル検証
-- Cloudflare Pages プレビューの確認結果（確認後に更新する）
-- 本番公開への影響有無
-
-```sh
-git push -u origin HEAD
-gh pr create --title "<日本語のタイトル>" --body "<日本語の本文>"
-```
-
-Pull Request はこのリポジトリ内のブランチから作成します。Cloudflare Pages の PR プレビューは、fork からの PR では作成されない場合があります。
-
-### 5. Cloudflare Pages プレビューを待つ
-
-GitHub の `Cloudflare Pages` check が成功するまで待ちます。
-
-```sh
-gh pr checks --watch
-```
-
-最新コミットに対応するプレビュー URL は、次のコマンドで抽出できます。
-
-```sh
-gh api repos/uist1idrju3i/radiation/commits/$(git rev-parse HEAD)/check-runs \
-  --jq '.check_runs[]? | select(.app.slug=="cloudflare-workers-and-pages") | .output.summary // empty' \
-  | grep -Eo 'https://[A-Za-z0-9.-]+\.radiation-moe\.pages\.dev' \
-  | head -n 1
-```
-
-ブランチエイリアス（`<branch>.radiation-moe.pages.dev`）でも同じデプロイを開けます。プレビューは認証なしで公開されているため、HTTP レベルの確認は次のように行えます。
-
-```sh
-curl -fsSI "<プレビューURL>/"
-curl -fsS "<プレビューURL>/" | head
-```
-
-プレビュー URL が見つからない、check が失敗する、または古いコミットを指している場合は、原因を解決するまで merge しません。
-
-### 6. プレビューを確認してから merge する
-
-ブラウザでプレビューを開き、少なくとも次を確認します。プレビューは認証なしで開けます。
-
-- プレビューが PR の最新コミットに対応しており、HTTP 200 で表示される
-- 変更したコンテンツが意図どおり表示される
-- リンク、画像、CSS、JavaScript が正しく読み込まれる
-- `docs/_headers` を変更した場合は `Content-Security-Policy`、`Permissions-Policy`、`Cross-Origin-Embedder-Policy`、`Cross-Origin-Opener-Policy`、`Cross-Origin-Resource-Policy`、`X-Content-Type-Options`、`X-Frame-Options`、`Referrer-Policy` が応答に含まれ、`Access-Control-Allow-Origin` が返らない
-- `docs/404.html` を変更した場合は、存在しないパスが HTTP 404 で返り、`/` は HTTP 200 で返る
-- `docs/app.js`、`docs/sw.js`、または `docs/_headers` の CSP を変更した場合は、service worker が登録され、online と offline の両方で `/` が表示され、offline の存在しないパスが HTTP 404 相当で返る
-- 日本語の文字化け、レイアウト崩れ、ブラウザ console error がない
-- 本番ドメインではなく、必ずプレビュードメインで確認している
-
-追加 commit を push した場合は、新しいデプロイを待ってプレビュー確認をやり直します。HTML、CSS、JavaScript、画像を変更した場合は curl の応答だけで済ませず、ブラウザで見た目を確認してください。プレビューがログイン画面へ redirect された場合は、Cloudflare Access などのアクセス制御が有効になった可能性があります。merge せずにユーザーへ確認してください。
-
-### 7. 本番デプロイを確認する
-
-プレビューに問題がなく、かつユーザーから merge まで行うよう明確に指示されている場合だけ `main` へ merge します。merge の指示がなければ、プレビュー確認が済んでいても merge せずに Pull Request の URL と確認結果を報告して停止します。merge 後は Cloudflare Pages のデプロイ成功を確認し、本番でも応答を確認します。
-
-```sh
-curl -fsSI https://radiation.moe/
-curl -fsS https://radiation.moe/ | head
-```
-
-プレビュー・本番デプロイの開始・成功・失敗を知らせるメール通知は有用な補助情報ですが、メールだけを根拠にせず、GitHub check / Cloudflare Pages dashboard / 実際の HTTP 応答を一次情報として確認します。失敗通知を受け取った場合は Cloudflare Pages のログを確認し、原因が分かるまで再デプロイや設定変更を行いません。
-
-## トラブルシューティング
-
-- プレビューや本番サイトがログイン画面や認証ページへ redirect された場合は、Cloudflare 側でアクセス制御が有効になった可能性があります。サイトの不具合と決めつけず、ユーザーに確認してください。2026-11-29 時点では Cloudflare Access は未設定で、プレビューは認証なしで HTTP 200 が返ります。
-- プレビュー URL が出ない場合は、PR が同じリポジトリ内ブランチから作られているか、Cloudflare Pages check の状態、Pages の branch build control を確認してください。
-- merge 後も本番が変わらない場合は、対象コミットの本番デプロイが成功したかを確認してください。成功していなければ Cloudflare のログを調べ、キャッシュと決めつけてむやみに再デプロイを繰り返さないでください。
-- 画像や CSS のリンク切れは HTTP 404 で検出できます。ファイルが意図どおり配信されない場合は `docs/` 配下にあるか、パスの大文字小文字が一致しているかを確認してください。SPA へ変更する場合だけ、fallback と `404.html` の関係を再検討してください。
-- ビルド設定が必要になった場合は、Cloudflare dashboard 側の build command / output directory とリポジトリ内の設定を両方確認し、変更にはユーザーの承認を得てください。
+- yomiyasu を更新するときは upstream の CHANGELOG とリリースノートを確認し、tag 単位で submodule のコミットを更新して、superproject 側に gitlink の変更をコミットします。最新ブランチへ自動追従させないでください。
+- 原稿の写しや検査記録を含む `.yomiyasu/` は、コミットも公開もしないでください。
+- 依存更新の周期や cooldown は [Dependabot の設定](.github/dependabot.yml) を参照します。Dependabot の PR でも upstream の CHANGELOG とリリースノートを読み、タグまたは SHA で固定されていることを確認してから merge を判断してください。
