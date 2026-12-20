@@ -132,6 +132,13 @@
       <p class="source">出典：JERG-2-211B §4.6・§5.6.2.1–5.6.2.2、NASA-HDBK-4002B §5.1.1.2・§5.2.1.7、<a href="https://ecss.nl/standard/ecss-e-st-20-06c-rev-1-spacecraft-charging-15-may-2019/">ECSS-E-ST-20-06C Rev.1、Spacecraft charging（2019年）</a> §9.2・附属書B.3（2026年12月20日確認）。</p>
       <p id="conformal-coating"><strong>コンフォーマルコーティング（Conformal Coating）：</strong>一般的な絶縁性の被膜は誘電体なので、被膜自体にも電荷がたまり得ます。一方、適度に電気を通す被膜を構体に接地すれば、電荷を逃がせます。NASA は宇宙機内部の誘電体に、回路動作を妨げない範囲で電荷を逃がせる材料を推奨し、体積抵抗率の目安に 10⁴～10¹¹ Ω·cm を挙げています。基板では 10¹⁰ Ω·cm の被膜で、放電による過渡電圧が実験で低下した例があります。スポットシールドなどの浮遊導体で別の接地線を省く場合、NASA の手引きでは、被膜を通じて接地できることに加え、体積抵抗率が約 10¹⁰ Ω·cm 以下で、縁で被膜が途切れていないことを検査し、想定される放射線・温度・長期真空環境で抵抗率が上昇しないことを確かめます。これは NASA の手引きであり、外表面に露出する高抵抗体を対象とする JERG-2-211B §5.2.8 を内部基板に適用したものではありません。</p>
       <p class="source">出典：<a href="https://standards.nasa.gov/standard/NASA/NASA-HDBK-4002">NASA-HDBK-4002B、Mitigating In-Space Charging Effects—A Guideline（2022年）</a> §4.1.4・§5.2.1.5–5.2.1.6・§5.2.1.10・§5.2.3.2.5、JERG-2-211B §5.2.8（2026年12月20日確認）。</p>
+      <p id="die-coat"><strong>ダイコート（Die Coat）：</strong>チップの表面を直接覆う被膜です。被膜より外側にあるパッケージ材料の放射性不純物から出た α 粒子が、メモリのデータを反転させることがあります。線源とチップの間にポリイミドなどの被膜を置き、α 粒子を止めたり減速させたりして、ソフトエラーを減らした例があります。</p>
+      <p>これに対し、基板や部品の外側に塗るコンフォーマルコーティングをこの節で使う目的は、粒子を止めることではなく、電荷を接地へ逃がして放電を抑えることです。内部帯電を起こす貫通性の高い電子は被膜を通り抜けることがあります。α 粒子対策のダイコートも、宇宙の高エネルギー陽子・重イオンに対する遮蔽としては当てにできません。また、飛程が短い二次粒子でも、陽子の核反応で素子内の感応領域の近くに生じれば、外側の被膜を通らずに SEE を起こし得ます。被膜で粒子を止められるかは、線源の位置、粒子の種類とエネルギー、被膜の材質と厚さによります。</p>
+      <figure class="guide-diagram">
+        <img src="/die-coat.drawio.svg" width="420" height="578" alt="基板、パッケージ、チップの断面の模式図。基板とパッケージの外側のコンフォーマルコーティングは接地へ電荷を逃がします。チップ表面のダイコートはパッケージ材料から来るアルファ粒子を止めるか減速させます。高エネルギーの陽子・重イオンや電子は被膜を通り得ます。感応領域近くで生じる二次粒子は外側の被膜を通りません。">
+        <figcaption>基板と部品を覆うコンフォーマルコーティングと、チップを覆うダイコートの位置・役割を比べた模式図。被膜の厚さや粒子の飛程は実寸ではありません。</figcaption>
+      </figure>
+      <p class="source">出典：May・Woods、<a href="https://doi.org/10.1109/T-ED.1979.19370">Alpha-particle-induced soft errors in dynamic memories</a>（1979年、公開抄録）、Yoshihara ほか、<a href="https://doi.org/10.1002/ecja.4410650414">Analysis of soft error in MOS dynamic RAM</a>（1982年、公開抄録）、Sloan ほか、<a href="https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/4468411">米国特許 US 4,468,411、Method for Providing Alpha Particle Protection for an Integrated Circuit Die</a>（1984年、明細書）、Johnston、NASA NEPP <a href="https://nepp.nasa.gov/files/19773/06_301_Task%2014%20-%20Charge%20Generation%20and%20Collection%20from%20Heavy%20Ions%20and%20Protons%20-%20102197.3.14.4%20Johnston.pdf">Charge Generation and Collection from Heavy Ions and Protons</a>（Introduction、図1–2）、NASA-HDBK-4002B §4.1.2・図5・§5.2.1.10（2026年12月20日確認）。</p>
     </section>
     <section>
       <h2>環境から判断までの流れ</h2>
