@@ -71,6 +71,9 @@
           "content": "宇宙放射線環境の radiation-belts、galactic-cosmic-rays、solar-energetic-particles、orbit-environments は、捕捉粒子の全方向エネルギースペクトル、GCR・SEP の片面 LET、Al 平板を通った一次粒子の4軌道比較を区別します。ISO 15390 のモデルと観測との差、黒点系列感度、SEP の対象元素、輸送の限界は analysis/model-plots/README-spectra-validation.md と各ページを参照してください。"
         },
         {
+          "content": "粒子が物質に与えるエネルギーでは、粒子のエネルギー損失、局所への付与、吸収線量、変位損傷線量を区別します。NIST の陽子・α 粒子の Si 中の飛程は計算による平均の目安であり、試験では各層を通過した後の粒子が感応領域に届くかを確認します。変位損傷線量の算術例は仮定値を使っています。"
+        },
+        {
           "content": "用語と単位は定義と単位を示し、詳説へ案内します。阻止能・飛程・ブラッグピークは energy-loss、線量–深さ曲線は shielding-dose、試験条件は tid-testing と see-testing、材料比較は shielding、SEL 保護や可用性は see-mitigation に掲載します。参考資料ページを除き、技術解説の出典はページ末尾の番号付き一覧から確認できます。"
         },
         {
