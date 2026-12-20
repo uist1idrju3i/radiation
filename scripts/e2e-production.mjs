@@ -19,9 +19,13 @@ const obsoleteCacheName = `${cachePrefix}obsolete-e2e`;
 const siteName = 'radiation.moe';
 const footerDisclaimer = '当サイトは現状有姿で提供し、いかなる保証も行いません。';
 const guideDiagrams = {
+  '/guide/radiation-belts/': ['/spectra-belt.drawio.svg'],
+  '/guide/solar-energetic-particles/': ['/spectra-sep-let.drawio.svg'],
+  '/guide/galactic-cosmic-rays/': ['/spectra-gcr-let.drawio.svg'],
+  '/guide/orbit-environments/': ['/spectra-shield-iss.drawio.svg', '/spectra-shield-sso-800.drawio.svg', '/spectra-shield-geo.drawio.svg', '/spectra-shield-outside.drawio.svg'],
   '/guide/introduction/': ['/radiation-design-flow.drawio.svg', '/semiconductor-effects.drawio.svg', '/internal-charging.drawio.svg', '/die-coat.drawio.svg'],
   '/guide/terms-units/': ['/particle-species.drawio.svg', '/flux-fluence.drawio.svg', '/energy-spectrum.drawio.svg'],
-  '/guide/energy-loss/': ['/bragg-curve.drawio.svg'],
+  '/guide/energy-loss/': ['/bragg-curve.drawio.svg', '/particle-range.drawio.svg'],
   '/guide/shielding-dose/': ['/dose-depth-curve.drawio.svg', '/irbem-dose-depth.drawio.svg'],
   '/guide/see-testing/': ['/let-cross-section.drawio.svg', '/proton-cross-section.drawio.svg', '/see-test-geometry.drawio.svg', '/see-test-flow.drawio.svg'],
   '/guide/shielding/': ['/shielding-areal-density.drawio.svg'],
@@ -36,6 +40,10 @@ const sitePages = [
   { route: '/guide/radiation-detectors/', heading: '放射線の検出とビーム計測', title: '放射線の検出とビーム計測 | 技術解説' },
   { route: '/guide/references/', heading: '参考資料', title: '参考資料 | 技術解説' },
   ...[
+    ['radiation-belts', '放射線帯と南大西洋異常'],
+    ['solar-energetic-particles', '太陽高エネルギー粒子'],
+    ['galactic-cosmic-rays', '銀河宇宙線'],
+    ['orbit-environments', '軌道ごとの放射線環境'],
     ['energy-loss', '粒子が物質に与えるエネルギー'],
     ['shielding-dose', '遮蔽と線量の見積もり'],
     ['tid-testing', 'TID 試験'],
@@ -331,11 +339,14 @@ try {
     if (route.startsWith('/guide/') && route !== '/guide/references/') {
       const notes = await page.locator('#sources + ol > li').evaluateAll((items) => items.map((item, i) => {
         const n = i + 1;
-        const citations = [...document.querySelectorAll(`main a[href="#source-${n}"]`)];
-        const ids = citations.map((_, j) => `cite-${n}${citations.length > 1 ? String.fromCharCode(97 + j) : ''}`);
-        const returns = [...item.querySelectorAll('a[href^="#cite-"]')].map((a) => a.hash.slice(1));
-        return item.id === `source-${n}` && ids.length > 0 &&
-          citations.every((a, j) => a.id === ids[j]) && returns.join(',') === ids.join(',');
+        const source = `source-${n}`;
+        const citations = Array.from(document.querySelectorAll(`a[href="#${source}"]`), (link) => link.id);
+        const returns = Array.from(item.querySelectorAll('a[href^="#cite-"]'), (link) => link.hash.slice(1));
+        const allSuffixed = citations.length > 1 && citations.every((id, j) =>
+          id === `cite-${n}${String.fromCharCode(97 + j)}` && returns[j] === id);
+        return item.id === source && (citations.includes(`cite-${n}`) || allSuffixed) &&
+          citations.length === returns.length && new Set(citations).size === citations.length &&
+          new Set(returns).size === returns.length && citations.every((id) => id && returns.includes(id));
       }));
       assert(notes.length > 0 && notes.every(Boolean), `${route} has missing or out-of-order source links`);
     }
@@ -380,11 +391,11 @@ try {
     'guide chapter navigation does not match its sections');
   const guideEntries = guideSections.locator('dl > div');
   const plannedEntries = guideEntries.filter({ hasText: '準備中' });
-  assert(await plannedEntries.count() === 20 && await plannedEntries.locator('dt a').count() === 0,
+  assert(await plannedEntries.count() === 16 && await plannedEntries.locator('dt a').count() === 0,
     'unpublished guide topics must be marked and must not link to an article');
   assert(await guideEntries.locator('dd .source a[href^="#source-"]').count() === await guideEntries.count(),
     'guide topics are missing source information');
-  for (const { route, heading } of sitePages.slice(-6)) {
+  for (const { route, heading } of sitePages.slice(6)) {
     assert(await guideEntries.getByRole('link', { name: heading, exact: true }).getAttribute('href') === route,
       `guide is missing a link to ${route}`);
   }
@@ -429,6 +440,29 @@ try {
   assert(await unitsTable.evaluate((table) =>
     table.getBoundingClientRect().right <= document.documentElement.clientWidth &&
     document.documentElement.scrollWidth === document.documentElement.clientWidth), 'glossary overflowed on mobile');
+  await page.goto(`${base}/guide/energy-loss/#range`);
+  assert(await page.locator('#range:target').count() === 1, 'energy-loss did not preserve the range anchor');
+  assert(await page.getByRole('heading', { level: 3, name: '感応領域まで届くか', exact: true }).count() === 1,
+    'energy-loss did not include the range guidance');
+  const rangeTable = page.getByRole('table', { name: 'NIST の陽子・α 粒子の Si 中の飛程（計算値）' });
+  assert(await rangeTable.getByRole('cell', { name: '0.05080', exact: true }).count() === 1,
+    'energy-loss did not include the NIST projected range');
+  assert(await rangeTable.evaluate(() => document.documentElement.scrollWidth === document.documentElement.clientWidth),
+    'energy-loss overflowed on mobile');
+  await page.getByRole('link', { name: 'SEE 試験', exact: true }).click();
+  assert(page.url() === `${base}/guide/see-testing/`, 'energy-loss did not lead to SEE testing offline');
+  await page.goto(`${base}/guide/shielding-dose/#sector-analysis`);
+  assert(await page.locator('#sector-analysis:target').count() === 1, 'shielding-dose did not include the sector analysis guidance');
+  const sectorDiagram = page.locator('figure img[src="/dose-sector.drawio.svg"]');
+  assert(await sectorDiagram.evaluate((img) => img.complete && img.naturalWidth > 0 && img.alt.trim().length > 0),
+    'the sector diagram did not load offline or lacks alternative text');
+  const doseTable = page.getByRole('table', { name: /公開モデルの GEO 計算例/ });
+  assert(await doseTable.getByRole('cell', { name: '244.6', exact: true }).count() === 1,
+    'shielding-dose did not include the GEO dose example');
+  assert(await doseTable.evaluate(() => document.documentElement.scrollWidth === document.documentElement.clientWidth),
+    'shielding-dose overflowed on mobile');
+  await page.getByRole('link', { name: 'TID 試験', exact: true }).click();
+  assert(page.url() === `${base}/guide/tid-testing/`, 'shielding-dose did not lead to TID testing offline');
   await page.setViewportSize(originalViewport);
   for (const [id, route, target = id] of [
     ['bragg-peak', 'energy-loss'], ['dose-depth-curve', 'shielding-dose'], ['tid', 'tid-testing', 'bias-temperature'],
@@ -469,6 +503,16 @@ try {
   await backToCitation.focus();
   await page.keyboard.press('Enter');
   assert(await page.locator('#cite-1:target').count() === 1, 'source did not return to its citation by keyboard');
+  for (const mark of ['a', 'e']) {
+    await page.goto(`${base}/guide/energy-loss/#cite-2-${mark}`);
+    await page.getByRole('link', { name: `出典 2、引用箇所 ${mark}`, exact: true }).focus();
+    await page.keyboard.press('Enter');
+    assert(await page.locator('#source-2:target').count() === 1, 'shared citation did not reach its source');
+    await page.getByRole('link', { name: `出典 2 の引用箇所 ${mark} へ戻る`, exact: true }).focus();
+    await page.keyboard.press('Enter');
+    assert(await page.locator(`#cite-2-${mark}:target`).count() === 1, 'shared source did not return to the selected citation');
+  }
+  await page.goto(`${base}${termsRoute}#cite-1`);
   await page.getByRole('link', { name: '技術解説の目次に戻る', exact: true }).click();
   await page.getByRole('link', { name: '用語と単位', exact: true }).click();
   assert(page.url() === `${base}${termsRoute}`, 'guide did not lead to the glossary offline');

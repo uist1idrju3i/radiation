@@ -68,7 +68,13 @@
           "content": "回路とシステムでの SEE 対策では、独立に故障・復旧する直列系と並列系の計算例を availability-series-parallel.drawio.svg で示し、共通原因故障、切り替え、SEL 遮断や再起動による停止を説明します。定期再起動は SEE の発生防止ではなく、一部の事象からの復旧手段です。TID で劣化した RAM の対策は、SEU の蓄積、DRAM の保持時間の短縮、固着ビットを区別します。"
         },
         {
-          "content": "遮蔽と線量の見積もりでは、数値のない模式図と、IRBEM の捕捉粒子モデルと SHIELDOSE-2 による3軌道の計算例を区別してください。計算の条件と再現手順は analysis/model-plots/README-dose.md を参照し、計算例が部品の設計値ではないことを示してください。"
+          "content": "遮蔽と線量の見積もりでは、入力スペクトル、評価材料、遮蔽形状と方向別の質量分布を確認します。数値例は IRBEM の捕捉粒子モデルと SHIELDOSE-2 による計算値で、部品の設計値ではありません。絶対値を示す公開計算と、IRENE による将来の相対比較は区別します。再現手順は analysis/model-plots/README-dose.md を参照してください。"
+        },
+        {
+          "content": "宇宙放射線環境の radiation-belts、galactic-cosmic-rays、solar-energetic-particles、orbit-environments は、捕捉粒子の全方向エネルギースペクトル、GCR・SEP の片面 LET、Al 平板を通った一次粒子の4軌道比較を区別します。ISO 15390 のモデルと観測との差、黒点系列感度、SEP の対象元素、輸送の限界は analysis/model-plots/README-spectra-validation.md と各ページを参照してください。"
+        },
+        {
+          "content": "粒子が物質に与えるエネルギーでは、粒子のエネルギー損失、局所への付与、吸収線量、変位損傷線量を区別します。NIST の陽子・α 粒子の Si 中の飛程は計算による平均の目安であり、試験では各層を通過した後の粒子が感応領域に届くかを確認します。変位損傷線量の算術例は仮定値を使っています。"
         },
         {
           "content": "用語と単位は定義と単位を示し、詳説へ案内します。阻止能・飛程・ブラッグピークは energy-loss、線量–深さ曲線は shielding-dose、試験条件は tid-testing と see-testing、材料比較は shielding、SEL 保護や可用性は see-mitigation に掲載します。参考資料ページを除き、技術解説の出典はページ末尾の番号付き一覧から確認できます。"
