@@ -21,16 +21,263 @@
   </header>
   <main id="main" class="shell prose" tabindex="-1">
     <h1>技術解説の目次</h1>
-    <ul>
-      <li>
-        <a href="/guide/introduction/">導入：宇宙放射線の影響を知る</a>
-        <p>どんな粒子が届き、半導体にどんな影響が出るか、設計と試験で何を確かめるかを紹介します。</p>
-      </li>
-      <li>
-        <a href="/guide/references/">参考資料</a>
-        <p>規格、観測データ、部品の試験報告などを用途別に探せます。</p>
-      </li>
-    </ul>
+    <p class="intro">宇宙放射線がどこから来るか、物質中でどう相互作用し、半導体や材料に何が起こるかを順に説明します。後半では、影響の予測、照射試験、設計と運用での対策を扱います。</p>
+    <nav class="contents" aria-label="章の一覧">
+      <p><strong>章の一覧</strong></p>
+      <ul>
+        <li><a href="#basics">0. はじめに</a></li>
+        <li><a href="#environment">1. 宇宙放射線環境</a></li>
+        <li><a href="#transport">2. 物質中の相互作用と遮蔽</a></li>
+        <li><a href="#effects">3. 半導体と材料で起こる現象</a></li>
+        <li><a href="#assessment">4. 評価と予測</a></li>
+        <li><a href="#testing">5. 照射試験と結果の読み方</a></li>
+        <li><a href="#mitigation">6. 設計と運用での対策</a></li>
+        <li><a href="#references">7. 参考資料</a></li>
+      </ul>
+    </nav>
+    <section id="basics">
+      <h2>0. はじめに</h2>
+      <dl class="reference-list">
+        <div>
+          <dt><a href="/guide/introduction/">導入：宇宙放射線の影響を知る</a></dt>
+          <dd>
+            <p>どんな粒子が届き、半導体にどんな影響が出るか、設計と試験で何を確かめるかを紹介します。</p>
+            <p class="source">主な出典：<a href="https://sma.jaxa.jp/TechDoc/Docs/JAXA-JERG-2-141_N1.pdf">JAXA JERG-2-141 宇宙環境標準（2010年制定、NOTICE-1）</a> 第9章、<a href="https://sma.jaxa.jp/TechDoc/Docs/JAXA-JERG-2-143A.pdf">JAXA JERG-2-143A 耐宇宙環境設計標準（耐放射線設計標準、2023年A改定）</a> §2.1</p>
+          </dd>
+        </div>
+        <div>
+          <dt>用語と単位</dt>
+          <dd>
+            <p><strong>準備中</strong> — 吸収線量、フラックスとフルエンス、LET、NIEL、断面積がそれぞれ何を表すかを整理します。</p>
+            <p class="source">主な出典：<a href="https://sma.jaxa.jp/TechDoc/Docs/JAXA-JERG-2-141_N1.pdf">JAXA JERG-2-141（2010年制定、NOTICE-1）</a> §3.1・§9.4.4、<a href="https://sma.jaxa.jp/TechDoc/Docs/JAXA-JERG-2-143A.pdf">JAXA JERG-2-143A（2023年A改定）</a> §1.4、<a href="/guide/references/#quantities">BIPM 国際単位系（SI）文書（第9版 v4.01）、IEC IEV 60050-395</a></p>
+          </dd>
+        </div>
+      </dl>
+    </section>
+    <section id="environment">
+      <h2>1. 宇宙放射線環境</h2>
+      <dl class="reference-list">
+        <div>
+          <dt>放射線帯と南大西洋異常</dt>
+          <dd>
+            <p><strong>準備中</strong> — 地磁気に捕捉された粒子の分布と、南大西洋付近で低い軌道にもその影響が及ぶ理由を説明します。</p>
+            <p class="source">主な出典：<a href="https://sma.jaxa.jp/TechDoc/Docs/JAXA-JERG-2-141_N1.pdf">JAXA JERG-2-141（2010年制定、NOTICE-1）</a> §9.3.1</p>
+          </dd>
+        </div>
+        <div>
+          <dt>太陽高エネルギー粒子</dt>
+          <dd>
+            <p><strong>準備中</strong> — 太陽活動に伴う粒子の到来について、イベント時の強さとミッション期間中の積算量を分けて扱います。</p>
+            <p class="source">主な出典：<a href="https://sma.jaxa.jp/TechDoc/Docs/JAXA-JERG-2-141_N1.pdf">JAXA JERG-2-141（2010年制定、NOTICE-1）</a> §9.3.2</p>
+          </dd>
+        </div>
+        <div>
+          <dt>銀河宇宙線</dt>
+          <dd>
+            <p><strong>準備中</strong> — 太陽系外から届く粒子の組成と、太陽活動に伴う強度の変化を説明します。</p>
+            <p class="source">主な出典：<a href="https://sma.jaxa.jp/TechDoc/Docs/JAXA-JERG-2-141_N1.pdf">JAXA JERG-2-141（2010年制定、NOTICE-1）</a> §9.1.2.3・§9.3.3</p>
+          </dd>
+        </div>
+        <div>
+          <dt>地磁気による遮蔽</dt>
+          <dd>
+            <p><strong>準備中</strong> — 粒子が地球近くまで届く条件が、軌道上の位置や入射方向によってどう変わるかを説明します。</p>
+            <p class="source">主な出典：<a href="https://sma.jaxa.jp/TechDoc/Docs/JAXA-JERG-2-141_N1.pdf">JAXA JERG-2-141（2010年制定、NOTICE-1）</a> §9.3.4</p>
+          </dd>
+        </div>
+        <div>
+          <dt>二次放射線と中性子</dt>
+          <dd>
+            <p><strong>準備中</strong> — 入射粒子と機体や大気との相互作用で生じる二次放射線を扱います。</p>
+            <p class="source">主な出典：<a href="https://sma.jaxa.jp/TechDoc/Docs/JAXA-JERG-2-141_N1.pdf">JAXA JERG-2-141（2010年制定、NOTICE-1）</a> §9.3.5–9.3.6</p>
+          </dd>
+        </div>
+        <div>
+          <dt>軌道ごとの放射線環境</dt>
+          <dd>
+            <p><strong>準備中</strong> — 低軌道、極軌道、中軌道、高楕円軌道、静止軌道、惑星間で、考慮すべき粒子環境の違いを比べます。</p>
+            <p class="source">主な出典：<a href="https://sma.jaxa.jp/TechDoc/Docs/JAXA-JERG-2-141_N1.pdf">JAXA JERG-2-141（2010年制定、NOTICE-1）</a> §9.5</p>
+          </dd>
+        </div>
+        <div>
+          <dt>観測データの読み方</dt>
+          <dd>
+            <p><strong>準備中</strong> — 観測値を比較するときに、粒子種、エネルギー範囲、観測期間、校正を確かめる方法を扱います。</p>
+            <p class="source">主な出典：<a href="/guide/references/#environment">参考資料「観測データと目録」</a></p>
+          </dd>
+        </div>
+      </dl>
+    </section>
+    <section id="transport">
+      <h2>2. 物質中の相互作用と遮蔽</h2>
+      <dl class="reference-list">
+        <div>
+          <dt>粒子が物質に与えるエネルギー</dt>
+          <dd>
+            <p><strong>準備中</strong> — 粒子の減速に関わる阻止能と飛程を説明し、LET と NIEL が表すエネルギー損失を区別します。</p>
+            <p class="source">主な出典：<a href="https://sma.jaxa.jp/TechDoc/Docs/JAXA-JERG-2-141_N1.pdf">JAXA JERG-2-141（2010年制定、NOTICE-1）</a> §3.1.14・§9.2・§9.4.7・図9-2、<a href="/guide/references/#quantities">NIST ESTAR／PSTAR／ASTAR</a></p>
+          </dd>
+        </div>
+        <div>
+          <dt>遮蔽と線量の見積もり</dt>
+          <dd>
+            <p><strong>準備中</strong> — 遮蔽の厚さや形状による吸収線量の違いを、ドーズ・デプス曲線と遮蔽モデルで見積もる方法を説明します。</p>
+            <p class="source">主な出典：<a href="https://sma.jaxa.jp/TechDoc/Docs/JAXA-JERG-2-141_N1.pdf">JAXA JERG-2-141（2010年制定、NOTICE-1）</a> §9.4.2、<a href="https://sma.jaxa.jp/TechDoc/Docs/JAXA-JERG-2-143A.pdf">JAXA JERG-2-143A（2023年A改定）</a> §2.3.2</p>
+          </dd>
+        </div>
+      </dl>
+    </section>
+    <section id="effects">
+      <h2>3. 半導体と材料で起こる現象</h2>
+      <dl class="reference-list">
+        <div>
+          <dt>トータルドーズ効果（TID）</dt>
+          <dd>
+            <p><strong>準備中</strong> — 電離の影響が蓄積すると、半導体の漏れ電流や電気特性がどう変わるかを説明します。</p>
+            <p class="source">主な出典：<a href="https://sma.jaxa.jp/TechDoc/Docs/JAXA-JERG-2-143A.pdf">JAXA JERG-2-143A（2023年A改定）</a> §2.3.3</p>
+          </dd>
+        </div>
+        <div>
+          <dt>シングルイベント効果（SEE）</dt>
+          <dd>
+            <p><strong>準備中</strong> — 単一粒子による一時的な誤動作と、素子を損傷する現象を区別します。</p>
+            <p class="source">主な出典：<a href="https://sma.jaxa.jp/TechDoc/Docs/JAXA-JERG-2-143A.pdf">JAXA JERG-2-143A（2023年A改定）</a> §2.5.1</p>
+          </dd>
+        </div>
+        <div>
+          <dt>変位損傷</dt>
+          <dd>
+            <p><strong>準備中</strong> — 粒子が結晶格子の原子をはじき出し、できた欠陥が素子の特性に及ぼす影響を説明します。</p>
+            <p class="source">主な出典：<a href="https://sma.jaxa.jp/TechDoc/Docs/JAXA-JERG-2-143A.pdf">JAXA JERG-2-143A（2023年A改定）</a> §2.6.1・§2.6.3</p>
+          </dd>
+        </div>
+        <div>
+          <dt>太陽電池の放射線劣化</dt>
+          <dd>
+            <p><strong>準備中</strong> — 粒子照射によるセルの出力低下と、カバー材などの透過率低下による影響を区別します。</p>
+            <p class="source">主な出典：<a href="https://sma.jaxa.jp/TechDoc/Docs/JAXA-JERG-2-143A.pdf">JAXA JERG-2-143A（2023年A改定）</a> §2.4</p>
+          </dd>
+        </div>
+        <div>
+          <dt>材料の劣化、原子状酸素と紫外線</dt>
+          <dd>
+            <p><strong>準備中</strong> — 材料の放射線劣化と、原子状酸素や紫外線による表面・光学特性の変化を分けて扱います。</p>
+            <p class="source">主な出典：<a href="https://sma.jaxa.jp/TechDoc/Docs/JAXA-JERG-2-143A.pdf">JAXA JERG-2-143A（2023年A改定）</a> §2.3.4・§2.7</p>
+          </dd>
+        </div>
+        <div>
+          <dt>宇宙機の帯電</dt>
+          <dd>
+            <p><strong>準備中</strong> — 周囲のプラズマによる表面帯電と、高エネルギー電子が機体内部に電荷を蓄積させる現象を区別します。</p>
+            <p class="source">主な出典：<a href="https://sma.jaxa.jp/TechDoc/Docs/JAXA-JERG-2-141_N1.pdf">JAXA JERG-2-141（2010年制定、NOTICE-1）</a> 第8章・§9.4.6・付録E</p>
+          </dd>
+        </div>
+      </dl>
+    </section>
+    <section id="assessment">
+      <h2>4. 評価と予測</h2>
+      <dl class="reference-list">
+        <div>
+          <dt>放射線環境仕様のつくり方</dt>
+          <dd>
+            <p><strong>準備中</strong> — 軌道とミッション期間をもとに、評価対象の現象ごとに必要なスペクトルや線量を整理します。</p>
+            <p class="source">主な出典：<a href="https://sma.jaxa.jp/TechDoc/Docs/JAXA-JERG-2-141_N1.pdf">JAXA JERG-2-141（2010年制定、NOTICE-1）</a> §9.6・表9-1</p>
+          </dd>
+        </div>
+        <div>
+          <dt>TID の評価と設計マージン</dt>
+          <dd>
+            <p><strong>準備中</strong> — 部品の位置で予測した線量を耐性データと比べ、モデルの不確かさや設計マージンを扱います。</p>
+            <p class="source">主な出典：<a href="https://sma.jaxa.jp/TechDoc/Docs/JAXA-JERG-2-143A.pdf">JAXA JERG-2-143A（2023年A改定）</a> §2.1・§2.2.1・§2.3.5</p>
+          </dd>
+        </div>
+        <div>
+          <dt>SEE 発生率の予測</dt>
+          <dd>
+            <p><strong>準備中</strong> — 重イオンや陽子のスペクトルと試験で測った発生断面積から、軌道上の発生率を見積もります。</p>
+            <p class="source">主な出典：<a href="https://sma.jaxa.jp/TechDoc/Docs/JAXA-JERG-2-143A.pdf">JAXA JERG-2-143A（2023年A改定）</a> §2.5.2–2.5.3、<a href="https://sma.jaxa.jp/TechDoc/Docs/JAXA-JERG-2-141_N1.pdf">JAXA JERG-2-141（2010年制定、NOTICE-1）</a> §9.4.4</p>
+          </dd>
+        </div>
+        <div>
+          <dt>変位損傷と太陽電池劣化の予測</dt>
+          <dd>
+            <p><strong>準備中</strong> — 粒子スペクトルを等価フルエンスや変位損傷線量に換算し、試験データと結び付けて劣化を予測します。</p>
+            <p class="source">主な出典：<a href="https://sma.jaxa.jp/TechDoc/Docs/JAXA-JERG-2-143A.pdf">JAXA JERG-2-143A（2023年A改定）</a> §2.4.1・§2.6.2、<a href="https://sma.jaxa.jp/TechDoc/Docs/JAXA-JERG-2-141_N1.pdf">JAXA JERG-2-141（2010年制定、NOTICE-1）</a> §9.4.5・§9.4.7</p>
+          </dd>
+        </div>
+      </dl>
+    </section>
+    <section id="testing">
+      <h2>5. 照射試験と結果の読み方</h2>
+      <dl class="reference-list">
+        <div>
+          <dt>TID 試験</dt>
+          <dd>
+            <p><strong>準備中</strong> — 線量率、バイアス条件、照射後の測定時期が、試験結果の解釈にどう関わるかを扱います。</p>
+            <p class="source">主な出典：<a href="/guide/references/#standards">ESCC 22900 Issue 6、MIL-STD-883 Part 1（2024年）Method 1019</a></p>
+          </dd>
+        </div>
+        <div>
+          <dt>SEE 試験（重イオン・陽子）</dt>
+          <dd>
+            <p><strong>準備中</strong> — 重イオンと陽子の試験で設定する条件と、発生断面積を求める方法を説明します。</p>
+            <p class="source">主な出典：<a href="/guide/references/#standards">ESCC 25100 Issue 2、JEDEC JESD57A（2017年）・JESD234（2013年）</a></p>
+          </dd>
+        </div>
+        <div>
+          <dt>変位損傷試験</dt>
+          <dd>
+            <p><strong>準備中</strong> — 照射前後の特性を比べる方法と、中性子試験でフルエンスを換算する条件を扱います。</p>
+            <p class="source">主な出典：<a href="/guide/references/#standards">ESCC 22500 Issue 2、ASTM E722-19(2026)・E1854-26</a></p>
+          </dd>
+        </div>
+        <div>
+          <dt>試験報告の読み方</dt>
+          <dd>
+            <p><strong>準備中</strong> — 試験した部品の型番やロット、照射・測定条件を確認し、結果をどこまで使えるかを判断します。</p>
+            <p class="source">主な出典：<a href="/guide/references/#reports">ESA Radiation Reports、NASA NEPP</a></p>
+          </dd>
+        </div>
+      </dl>
+    </section>
+    <section id="mitigation">
+      <h2>6. 設計と運用での対策</h2>
+      <dl class="reference-list">
+        <div>
+          <dt>部品選定と耐放射線保証</dt>
+          <dd>
+            <p><strong>準備中</strong> — ミッションの放射線環境に対し、部品の耐性をどの資料や試験で確かめるかを整理します。</p>
+            <p class="source">主な出典：<a href="https://sma.jaxa.jp/TechDoc/Docs/JAXA-JERG-2-143A.pdf">JAXA JERG-2-143A（2023年A改定）</a> §2.3.5、<a href="/guide/references/#standards">ECSS-Q-ST-60-15C Rev.1、ISO 21980:2020（低軌道衛星用の市販部品）</a></p>
+          </dd>
+        </div>
+        <div>
+          <dt>遮蔽による対策とその限界</dt>
+          <dd>
+            <p><strong>準備中</strong> — 遮蔽を加えるときに、質量の増加と線量の低減、粒子種によって異なる効果を比べます。</p>
+            <p class="source">主な出典：<a href="https://sma.jaxa.jp/TechDoc/Docs/JAXA-JERG-2-143A.pdf">JAXA JERG-2-143A（2023年A改定）</a> §2.3.5・§2.5.5、<a href="https://sma.jaxa.jp/TechDoc/Docs/JAXA-JERG-2-141_N1.pdf">JAXA JERG-2-141（2010年制定、NOTICE-1）</a> §9.3.5・§9.4.2</p>
+          </dd>
+        </div>
+        <div>
+          <dt>回路とシステムでの SEE 対策</dt>
+          <dd>
+            <p><strong>準備中</strong> — 誤り訂正や保護回路、冗長化を、対象となる故障と機器への影響に応じて使い分けます。</p>
+            <p class="source">主な出典：<a href="https://sma.jaxa.jp/TechDoc/Docs/JAXA-JERG-2-143A.pdf">JAXA JERG-2-143A（2023年A改定）</a> §2.5.4–2.5.5</p>
+          </dd>
+        </div>
+      </dl>
+    </section>
+    <section id="references">
+      <h2>7. 参考資料</h2>
+      <dl class="reference-list">
+        <div>
+          <dt><a href="/guide/references/">参考資料</a></dt>
+          <dd>
+            <p>規格、観測データ、部品の試験報告などを用途別に探せます。</p>
+            <p class="source">主な出典の一覧：<a href="/guide/references/#standards">設計・試験規格</a>、<a href="/guide/references/#environment">環境モデルと観測</a>、<a href="/guide/references/#reports">試験報告・会議録</a></p>
+          </dd>
+        </div>
+      </dl>
+    </section>
   </main>
   <footer class="site-footer">
     <div class="shell footer-inner">
