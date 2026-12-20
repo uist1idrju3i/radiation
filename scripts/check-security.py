@@ -7,6 +7,7 @@ import json
 from pathlib import Path
 import re
 import sys
+from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
 errors = []
@@ -38,27 +39,67 @@ if not sw_match or "connect-src 'self'" not in sw_match.group(0):
 if "connect-src 'self'" in (page_csp.group(1) if page_csp else ''):
     fail('ページ本体の CSP が connect-src \'self\' を許可しています')
 
-class IndexNavigation(HTMLParser):
-    allowed_urls = {
-        'https://github.com/uist1idrju3i/radiation',
-        'https://deepwiki.com/uist1idrju3i/radiation',
-    }
+class HtmlNavigation(HTMLParser):
+    anchor = re.compile(
+        r'<a href="(?P<url>https://[^\s"\'<>\\]+)"'
+        r'(?: target="_blank" rel="noopener noreferrer")?>'
+    )
+    text_tags = {'iframe', 'noembed', 'noframes', 'noscript', 'plaintext', 'textarea', 'title', 'xmp'}
 
     def __init__(self, text):
         super().__init__()
         self.line_offsets = [0, *(match.end() for match in re.finditer('\n', text))]
         self.url_offsets = set()
+        self.foreign_tags = []
+        self.text_tag = None
+        self.has_ping = False
+        self.has_base = False
         self.feed(text)
         self.close()
 
     def handle_starttag(self, tag, attrs):
-        if tag != 'a' or len(attrs) != 1 or attrs[0][0] != 'href':
+        if self.text_tag:
+            return
+        if tag in self.text_tags:
+            self.text_tag = tag
+        if tag in ('svg', 'math'):
+            self.foreign_tags.append(tag)
+        if tag == 'base':
+            self.has_base = True
+        if tag != 'a':
+            return
+        if any(name == 'ping' for name, _ in attrs):
+            self.has_ping = True
+        if self.foreign_tags:
+            return
+        match = self.anchor.fullmatch(self.get_starttag_text())
+        if not match:
             return
         url = attrs[0][1]
-        if url not in self.allowed_urls or self.get_starttag_text() != f'<a href="{url}">':
+        if url != match['url'].replace('&amp;', '&') or https_origin(url) is None:
             return
         line, column = self.getpos()
-        self.url_offsets.add(self.line_offsets[line - 1] + column + len('<a href="'))
+        self.url_offsets.add(self.line_offsets[line - 1] + column + match.start('url'))
+
+    def handle_endtag(self, tag):
+        if self.text_tag:
+            if self.text_tag == tag and tag != 'plaintext':
+                self.text_tag = None
+            return
+        if self.foreign_tags and self.foreign_tags[-1] == tag:
+            self.foreign_tags.pop()
+
+
+def https_origin(url):
+    if not url.lower().startswith('https://') or '\\' in url or any(c.isspace() for c in url):
+        return None
+    try:
+        parts = urlsplit(url)
+        if parts.hostname and parts.username is None and parts.password is None:
+            return parts.hostname, 443 if parts.port is None else parts.port
+    except ValueError:
+        pass
+    return None
 
 
 # AI 生成の来歴を示す C2PA メタデータ内の URL は、読み込まれない。内容を変えたら hash を見直す。
@@ -74,12 +115,19 @@ for path in (ROOT / 'docs').rglob('*'):
             fail(f'C2PA 例外の hash が一致しません: {path.relative_to(ROOT)}')
         continue
     text = path.read_bytes().decode('utf-8', errors='ignore')
-    navigation_offsets = IndexNavigation(text).url_offsets if path == ROOT / 'docs/index.html' else set()
-    for match in re.finditer(r'https?://[^\s"\'<>)]+' , text):
+    navigation_offsets = set()
+    if path.suffix.lower() == '.html':
+        navigation = HtmlNavigation(text)
+        if navigation.has_ping:
+            fail(f'<a ping> は使用できません: {path.relative_to(ROOT)}')
+        if navigation.has_base:
+            fail(f'<base> は使用できません: {path.relative_to(ROOT)}')
+        navigation_offsets = navigation.url_offsets
+    for match in re.finditer(r'https?://[^\s"\'<>)]+', text, re.IGNORECASE):
         if match.start() in navigation_offsets:
             continue
         url = match.group()
-        if not url.startswith(('https://radiation.moe', 'https://radiation-moe.pages.dev')):
+        if https_origin(url) not in (('radiation.moe', 443), ('radiation-moe.pages.dev', 443)):
             fail(f'外部 origin reference があります: {path.relative_to(ROOT)} -> {url}')
 
 app = (ROOT / 'docs/app.js').read_text(encoding='utf-8')

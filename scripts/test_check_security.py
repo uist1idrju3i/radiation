@@ -1,0 +1,88 @@
+import shutil
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import unittest
+
+
+ROOT = Path(__file__).resolve().parents[1]
+URL = 'https://example.org/reference'
+
+
+class StaticSecurityTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        directory = tempfile.TemporaryDirectory()
+        cls.addClassCleanup(directory.cleanup)
+        cls.root = Path(directory.name)
+        shutil.copytree(ROOT / 'docs', cls.root / 'docs')
+        (cls.root / 'docs' / 'references').mkdir()
+        (cls.root / 'scripts').mkdir()
+        shutil.copy(ROOT / 'scripts/check-security.py', cls.root / 'scripts')
+        for name in ('package.json', 'package-lock.json', '.node-version'):
+            shutil.copy(ROOT / name, cls.root)
+
+    def check(self, content, extension='html'):
+        path = self.root / 'docs' / 'references' / f'fixture.{extension}'
+        path.write_text(content, encoding='utf-8')
+        try:
+            return subprocess.run(
+                [sys.executable, str(self.root / 'scripts/check-security.py')],
+                capture_output=True, text=True, check=False,
+            )
+        finally:
+            path.unlink()
+
+    def test_user_navigation(self):
+        result = self.check(
+            f'<a href="{URL}">引用元</a>\n'
+            f'<a href="{URL}?a=1&amp;b=2" target="_blank" rel="noopener noreferrer">原典</a>'
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.stdout.strip(), 'security invariants: ok')
+
+    def test_external_references_outside_navigation(self):
+        cases = {
+            'html': [
+                f'<img src="{URL}">',
+                f'<source srcset="/same.webp 1x, {URL} 2x">',
+                f'<link rel="prefetch" href="{URL}">',
+                f'<script src="{URL}"></script>',
+                f'<style>body {{ background: url("{URL}") }}</style>',
+                f'<meta http-equiv="refresh" content="0; url={URL}">',
+                f'<form action="{URL}"></form>',
+                f'<iframe src="{URL}"></iframe>',
+                f'<object data="{URL}"></object>',
+                f'<svg><a href="{URL}">SVG</a></svg>',
+                f'<textarea><a href="{URL}">出典</a></textarea>',
+                f'<a href="{URL}">出典</a><img src="{URL}">',
+                f'<a href="{URL}" target="_blank">出典</a>',
+                f'<a href="{URL}" target="_blank" rel="noopener">出典</a>',
+                f'<a href="{URL}" download>出典</a>',
+                '<a href="http://example.org/reference">出典</a>',
+            ],
+            'css': [f'@import "{URL}";'],
+            'drawio.svg': [f'<svg><a href="{URL}">SVG</a></svg>'],
+        }
+        for extension, pages in cases.items():
+            for page in pages:
+                with self.subTest(extension=extension, page=page):
+                    result = self.check(page, extension)
+                    self.assertEqual(result.returncode, 1, result.stdout)
+                    self.assertIn('外部 origin reference', result.stderr)
+
+    def test_same_origin_lookalike_is_external(self):
+        result = self.check('<img src="https://radiation.moe.example.org/image.png">')
+        self.assertEqual(result.returncode, 1, result.stdout)
+        self.assertIn('外部 origin reference', result.stderr)
+
+    def test_ping_is_forbidden_even_with_same_origin_url(self):
+        result = self.check('<a href="/reference" ping="/telemetry">出典</a>')
+        self.assertEqual(result.returncode, 1, result.stdout)
+        self.assertIn('<a ping> は使用できません', result.stderr)
+
+    def test_base_cannot_set_a_default_target(self):
+        result = self.check(f'<base target="_blank"><a href="{URL}">出典</a>')
+        self.assertEqual(result.returncode, 1, result.stdout)
+        self.assertIn('<base> は使用できません', result.stderr)
