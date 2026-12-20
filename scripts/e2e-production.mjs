@@ -19,7 +19,7 @@ const obsoleteCacheName = `${cachePrefix}obsolete-e2e`;
 const siteName = 'radiation.moe';
 const footerDisclaimer = '当サイトは現状有姿で提供し、いかなる保証も行いません。';
 const guideDiagrams = {
-  '/guide/introduction/': ['/radiation-design-flow.drawio.svg', '/semiconductor-effects.drawio.svg'],
+  '/guide/introduction/': ['/radiation-design-flow.drawio.svg', '/semiconductor-effects.drawio.svg', '/internal-charging.drawio.svg'],
   '/guide/terms-units/': ['/flux-fluence.drawio.svg', '/energy-spectrum.drawio.svg', '/shielding-areal-density.drawio.svg', '/bragg-curve.drawio.svg', '/dose-depth-curve.drawio.svg', '/irbem-dose-depth.drawio.svg', '/let-cross-section.drawio.svg', '/proton-cross-section.drawio.svg'],
 };
 const sitePages = [
@@ -368,7 +368,7 @@ try {
   const introductionHeadings = await page.getByRole('heading', { level: 2 }).allTextContents();
   assert(introductionHeadings.join('|') === [
     '宇宙で放射線が問題になる理由', '放射線はどこから来るか', '半導体に何が起こるか',
-    '環境から判断までの流れ', '見落としやすい点', '読み進め方', '参考資料',
+    '内部帯電と静電気放電', '環境から判断までの流れ', '見落としやすい点', '読み進め方', '参考資料',
   ].join('|'), 'introduction sections did not match the reading order');
   const effectsTable = page.getByRole('table', { name: '半導体で起こる放射線影響の比較' });
   assert((await effectsTable.getByRole('columnheader').allTextContents()).join(',') === '比較項目,TID 効果,変位損傷,SEE',
