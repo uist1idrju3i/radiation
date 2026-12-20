@@ -29,7 +29,7 @@ const guideDiagrams = {
   '/guide/shielding-dose/': ['/dose-depth-curve.drawio.svg', '/irbem-dose-depth.drawio.svg'],
   '/guide/tid-testing/': ['/tid-test-sequence.drawio.svg'],
   '/guide/see-testing/': ['/let-cross-section.drawio.svg', '/proton-cross-section.drawio.svg', '/see-test-geometry.drawio.svg', '/see-test-flow.drawio.svg'],
-  '/guide/shielding/': ['/shielding-areal-density.drawio.svg'],
+  '/guide/shielding/': ['/shielding-areal-density.drawio.svg', '/shielding-layout.drawio.svg'],
   '/guide/see-mitigation/': ['/availability-series-parallel.drawio.svg'],
   '/guide/hardening/': ['/hardening-substrates.drawio.svg', '/hardening-layout.drawio.svg', '/hardening-dice-tmr.drawio.svg'],
   '/guide/radiation-detectors/': ['/gas-detector-regions.drawio.svg', '/beam-measurement.drawio.svg'],
@@ -540,6 +540,23 @@ try {
     assert(response?.status() === 200, `SEE article has an unavailable internal link: ${href}`);
     if (target) {
       assert(await page.evaluate((id) => !!document.getElementById(id), target), `SEE article has a missing internal link fragment: ${href}`);
+    }
+  }
+  await page.goto(`${base}/guide/shielding/`);
+  for (const id of ['graded-z', 'spot-shielding', 'shielding-verification']) {
+    assert(await page.locator(`h2#${id}`).count() === 1, `shielding section is missing: ${id}`);
+  }
+  await page.setViewportSize({ width: 320, height: originalViewport.height });
+  assert(await page.evaluate(() => document.documentElement.scrollWidth === document.documentElement.clientWidth),
+    'shielding article overflowed on mobile');
+  await page.setViewportSize(originalViewport);
+  const shieldingLinks = await page.locator('main a[href^="/"]').evaluateAll((links) =>
+    [...new Set(links.map((link) => link.href))]);
+  for (const href of shieldingLinks) {
+    const response = await page.goto(href);
+    assert(response?.status() === 200, `shielding article has an unavailable link: ${href}`);
+    if (new URL(href).hash) {
+      assert(await page.locator('main :target').count() === 1, `shielding article has an unavailable fragment: ${href}`);
     }
   }
   await page.goto(`${base}${termsRoute}`);
