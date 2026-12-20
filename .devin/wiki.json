@@ -68,6 +68,9 @@
           "content": "遮蔽と線量の見積もりでは、入力スペクトル、評価材料、遮蔽形状と方向別の質量分布を確認します。数値例は IRBEM の捕捉粒子モデルと SHIELDOSE-2 による計算値で、部品の設計値ではありません。絶対値を示す公開計算と、IRENE による将来の相対比較は区別します。再現手順は analysis/model-plots/README-dose.md を参照してください。"
         },
         {
+          "content": "宇宙放射線環境の radiation-belts、galactic-cosmic-rays、solar-energetic-particles、orbit-environments は、捕捉粒子の全方向エネルギースペクトル、GCR・SEP の片面 LET、Al 平板を通った一次粒子の4軌道比較を区別します。ISO 15390 のモデルと観測との差、黒点系列感度、SEP の対象元素、輸送の限界は analysis/model-plots/README-spectra-validation.md と各ページを参照してください。"
+        },
+        {
           "content": "粒子が物質に与えるエネルギーでは、粒子のエネルギー損失、局所への付与、吸収線量、変位損傷線量を区別します。NIST の陽子・α 粒子の Si 中の飛程は計算による平均の目安であり、試験では各層を通過した後の粒子が感応領域に届くかを確認します。変位損傷線量の算術例は仮定値を使っています。"
         },
         {
