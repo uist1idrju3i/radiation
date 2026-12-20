@@ -23,7 +23,7 @@ const guideDiagrams = {
   '/guide/terms-units/': ['/particle-species.drawio.svg', '/flux-fluence.drawio.svg', '/energy-spectrum.drawio.svg'],
   '/guide/energy-loss/': ['/bragg-curve.drawio.svg'],
   '/guide/shielding-dose/': ['/dose-depth-curve.drawio.svg', '/irbem-dose-depth.drawio.svg'],
-  '/guide/see-testing/': ['/let-cross-section.drawio.svg', '/proton-cross-section.drawio.svg'],
+  '/guide/see-testing/': ['/let-cross-section.drawio.svg', '/proton-cross-section.drawio.svg', '/see-test-geometry.drawio.svg', '/see-test-flow.drawio.svg'],
   '/guide/shielding/': ['/shielding-areal-density.drawio.svg'],
   '/guide/see-mitigation/': ['/availability-series-parallel.drawio.svg'],
   '/guide/radiation-detectors/': ['/gas-detector-regions.drawio.svg', '/beam-measurement.drawio.svg'],
@@ -331,9 +331,11 @@ try {
     if (route.startsWith('/guide/') && route !== '/guide/references/') {
       const notes = await page.locator('#sources + ol > li').evaluateAll((items) => items.map((item, i) => {
         const n = i + 1;
-        const citation = document.getElementById(`cite-${n}`);
-        return item.id === `source-${n}` && citation?.getAttribute('href') === `#source-${n}` &&
-          !!item.querySelector(`a[href="#cite-${n}"]`);
+        const citations = [...document.querySelectorAll(`main a[href="#source-${n}"]`)];
+        const ids = citations.map((_, j) => `cite-${n}${citations.length > 1 ? String.fromCharCode(97 + j) : ''}`);
+        const returns = [...item.querySelectorAll('a[href^="#cite-"]')].map((a) => a.hash.slice(1));
+        return item.id === `source-${n}` && ids.length > 0 &&
+          citations.every((a, j) => a.id === ids[j]) && returns.join(',') === ids.join(',');
       }));
       assert(notes.length > 0 && notes.every(Boolean), `${route} has missing or out-of-order source links`);
     }
@@ -432,12 +434,31 @@ try {
     ['bragg-peak', 'energy-loss'], ['dose-depth-curve', 'shielding-dose'], ['tid', 'tid-testing', 'bias-temperature'],
     ['see-test-plot', 'see-testing'], ['maximum-test-let', 'see-testing'], ['proton-see-plot', 'see-testing'],
     ['shielding-thickness', 'shielding'], ['availability', 'see-mitigation'],
+    ['activation', 'see-testing', 'proton-activation'],
   ]) {
     await page.goto(`${base}${termsRoute}#${id}`);
     assert(await page.locator(`#${id}:target`).count() === 1, `legacy glossary target is missing: ${id}`);
     const href = `/guide/${route}/#${target}`;
     await page.locator(`main a[href="${href}"]`).click();
     assert(await page.locator(`#${target}:target`).count() === 1, `article target is missing: ${href}`);
+  }
+  const seeTables = page.locator('main table');
+  await page.setViewportSize({ width: 320, height: originalViewport.height });
+  assert(await seeTables.count() === 2 && await seeTables.evaluateAll((tables) =>
+    tables.every((table) => table.getBoundingClientRect().right <= document.documentElement.clientWidth) &&
+    document.documentElement.scrollWidth === document.documentElement.clientWidth), 'SEE activation tables are missing or overflow on mobile');
+  await page.setViewportSize(originalViewport);
+  const seeDestinations = await page.locator('main a[href]').evaluateAll((anchors) => [...new Set(anchors
+    .filter((a) => a.origin === location.origin && a.pathname !== location.pathname).map((a) => a.href))]);
+  for (const href of seeDestinations) {
+    const url = new URL(href);
+    const target = decodeURIComponent(url.hash.slice(1));
+    url.hash = '';
+    const response = await page.goto(url.href);
+    assert(response?.status() === 200, `SEE article has an unavailable internal link: ${href}`);
+    if (target) {
+      assert(await page.evaluate((id) => !!document.getElementById(id), target), `SEE article has a missing internal link fragment: ${href}`);
+    }
   }
   await page.goto(`${base}${termsRoute}`);
   const citation = page.getByRole('link', { name: '出典 1', exact: true });

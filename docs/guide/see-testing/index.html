@@ -23,6 +23,14 @@
     <h1>SEE 試験（重イオン・陽子）</h1>
     <p class="intro">重イオンや陽子の照射ではどの条件を確かめ、結果をどう図に示すのでしょうか。<a href="/guide/terms-units/#see">シングルイベント効果（SEE）</a>と<a href="/guide/terms-units/#fluence">フルエンス</a>が前提です。<a href="/guide/radiation-detectors/#current">ビームの測り方</a>も参照できます。</p>
     <section>
+      <h2 id="event-counting">何を1件と数えるか</h2>
+      <p>照射の前に、どの信号がどの条件を満たしたら記録するか、事象を何当たりで報告するかを決めます。時刻、照射条件、アドレスや波形、電源電流、復帰操作と結果を同じ時系列に残します。 <a id="cite-10a" href="#source-10" aria-label="出典 10a">[10a]</a></p>
+      <ul>
+        <li><strong>ビット反転：</strong>シングルイベントアップセット（Single Event Upset、SEU）では、反転したビットを数えます。同じ事象で複数のセルが反転するマルチセルアップセット（Multiple Cell Upset、MCU）と、同じ論理ワード内のマルチビットアップセット（Multiple Bit Upset、MBU）は別に集計します。セル位置やワード境界、同時とみなす判定窓を記録します。</li>
+        <li><strong>パルスと機能停止：</strong>シングルイベントトランジェント（Single Event Transient、SET）は極性、振幅、幅と判定しきい値を決め、必要な測定帯域を確保します。シングルイベント機能停止（Single Event Functional Interrupt、SEFI）は失った機能と、コマンド・リセット・電源再投入のどれで復帰したかを記録します。</li>
+        <li><strong>過電流と損傷：</strong>シングルイベントラッチアップ（Single Event Latch-up、SEL）は持続する過電流を検出します。シングルイベントバーンアウト（Single Event Burnout、SEB）とシングルイベントゲート破壊（Single Event Gate Rupture、SEGR）では、ドレイン・ゲートの漏れ電流などの電気測定で永久損傷を確認します。復帰した SEL と破壊に至った SEL は分けます。</li>
+      </ul>
+      <p>たとえば1回の事象で同じワードの2ビットが反転した場合、事象としては1件、反転ビットとしては2件です。部品当たり・ビット当たり・機能当たりのどれを使うかを先に固定し、検出できなかった時間も記録します。</p>
       <h2 id="unpowered">非通電時の SEE</h2>
       <p>電源・信号線などから電圧や電流が供給されなければ、持続する SEL は起こりません。パワー MOSFET の SEB や SEGR も端子間のバイアスに依存するため、電源スイッチの状態ではなく、素子に実際にかかる電圧で評価します。一方で、非通電ならあらゆる SEE を防げるわけではありません。NASA GSFC の NAND フラッシュメモリ MT29F2G08B の試験では、データを書き込んだ後にバイアスを外して重イオンを照射し、通電し直した後の読み出しでビット誤りが観測されました。</p>
       <p class="source"><a id="cite-1" href="#source-1" aria-label="出典 1">[1]</a></p>
@@ -33,6 +41,21 @@
         <li><strong>SEU：</strong>低い電源電圧のほうが厳しい場合があります。NASA GSFC の同報告では、SEU・SET の適格性を高温・電源電圧の下限側で確認しています。これは試験条件の例で、高温ほど全ての SEU が増えるという意味ではありません。</li>
       </ul>
       <p class="source"><a id="cite-2" href="#source-2" aria-label="出典 2">[2]</a></p>
+      <p>通常動作と待機で別の回路が動く場合は、どちらも対象にします。電源電流、実端子電圧、温度、負荷、クロック、メモリのデータパターンを記録します。SEB・SEGR の機構から厳しい電界を見積もっても、発生・非発生の範囲は素子ごとの測定で確かめます。</p>
+      <h2 id="beam-geometry">重イオンの LET・飛程と照射角</h2>
+      <p>LET はイオンが通る物質によって変わります。施設の公称値だけでなく、窓、空気、ふた、配線層、基板を通った後の感応領域での <a href="/guide/terms-units/#let">LET</a> と<a href="/guide/terms-units/#range">飛程</a>を確認します。開封や裏面の薄化が必要なら、残した材料の厚さと、加工による電気特性の変化を記録します。JEDEC JESD57A（2017年）の公開適用範囲は、開封した集積回路を原子番号 &gt; 2 のイオンで試験する手順です。陽子は対象外です。 <a id="cite-10b" href="#source-10" aria-label="出典 10b">[10b]</a> <a id="cite-11" href="#source-11" aria-label="出典 11">[11]</a></p>
+      <p>薄く平らな感応領域で、LET が入射経路に沿ってほぼ一定なら、法線から角度 θ だけ傾けると通過距離は 1/cos θ 倍です。ESCC 25100 の実効 LET ≈ LET/cos θ は、この距離の増加を垂直入射に換算した量で、局所の阻止能が変わるという意味ではありません。たとえば θ = 60° なら経路は2倍、ビームに垂直な面で測ったフルエンスを部品面に換算すると Φ cos θ = 0.5 Φ です。断面積の投影補正は実効 LET の計算とは別です。感応領域に届かない場合や横に抜ける場合、途中で LET が大きく変わる場合はこの換算を使わず、垂直入射の結果や飛程計算と比べます。 <a id="cite-10c" href="#source-10" aria-label="出典 10c">[10c]</a></p>
+      <figure class="guide-diagram">
+        <img src="/see-test-geometry.drawio.svg" width="420" height="308" alt="法線から角度 θ で入るイオンは、薄い感応層を貫通するときの距離が t/cos θ。別のイオンは上層で止まり感応層に届かない。">
+        <figcaption>重イオンの照射配置の模式図。傾斜の換算を使う前に、上層通過後の飛程が足りるかを確認します。</figcaption>
+      </figure>
+      <h2 id="beam-flux-fluence">フラックス・フルエンスと打ち切り</h2>
+      <p>ビームの均一な領域に供試体が入るように配置し、校正済みの<a href="/guide/radiation-detectors/#current">ビームモニタ</a>で照射位置のフラックス（単位時間・面積当たり）と積算フルエンスを記録します。フラックスを上げすぎると、パルスが重なったり、読み出しやリセットが追いつかなかったりします。死時間中に受けた量と検出可能だった量を区別します。ビームが変動する場合には有効な時間帯の粒子数を積算します。 <a id="cite-10d" href="#source-10" aria-label="出典 10d">[10d]</a></p>
+      <p>試験前に最大フルエンス、必要事象数、保護停止の条件を決めます。電流と温度を連続監視し、過電流などの異常時は供試体を保護してビームを止めます。再開は復帰操作後に基準の電気特性と機能が戻ったと確認できた場合だけです。積算した TID や変位損傷でも事象の応答が変わり得るため、基準条件を途中で再測定し、変化があれば新しい試料への切り替えを検討します。 <a id="cite-10e" href="#source-10" aria-label="出典 10e">[10e]</a></p>
+      <figure class="guide-diagram">
+        <img src="/see-test-flow.drawio.svg" width="420" height="336" alt="基準測定後に照射し、規定フルエンスか必要事象数に達したら終了。保護停止時は機能と電気特性を確認し、復帰した場合だけ再開を判断。">
+        <figcaption>照射の打ち切りと復帰を記録する流れ。破壊や電気特性の変化があった試料は、元の状態へ戻った試料と区別します。</figcaption>
+      </figure>
       <h2 id="cross-section">発生断面積（Event Cross Section）</h2>
       <p>照射試験で観測した事象数を入射フルエンスで割って、事象の起こりやすさを面積の次元で表す量です。部品あたりの cm²/device か、評価対象ビット数で規格化した cm²/bit かで値の意味が異なります。事象の種類、部品の動作条件、ビットなどの分母が同じか確認します。</p>
       <p class="source"><a id="cite-3" href="#source-3" aria-label="出典 3">[3]</a></p>
@@ -55,6 +78,7 @@
       <p class="source"><a id="cite-6" href="#source-6" aria-label="出典 6">[6]</a></p>
       <h2 id="maximum-test-let">加速器で試験できる最大 LET でも事象が0件の場合</h2>
       <p>まず、最大試験 LET とフルエンスを添えて「確認範囲で未発生」と記録します。立ち上がりが観測されなかった範囲の上端は示せますが、有限の照射で0件だっただけでは、真の LET<sub>th</sub> がその値より大きいと確定できません。</p>
+      <p>一定の断面積を持つ独立な事象で、検出可能なフルエンス Φ を既知とみなすと、0件となる確率は exp(−σΦ) です。これが0.05となる片側95%信頼上限は −ln(0.05)/Φ ≈ 3/Φ。たとえば重イオンを 10⁷ cm⁻² 照射し、1部品で0件なら約 3×10⁻⁷ cm²/device です。「未試験」や、死時間などで「測定不能」だった条件にはこの上限を付けません。</p>
       <p>JERG-2-143A §2.5.3 は、素子の LET<sub>th</sub> が同書の示すウランの最大 LET（119 MeV·cm²/mg）を超える場合、SEE が発生しない素子として取り扱うことができるとしています。破壊モードで断面積–LET 曲線を取得できず、所定の LET での非発生の確認までにとどまる場合、同節は、破壊が観測されなかった最大 LET で1件の破壊を仮定し、最大発生断面積から発生率を見積もる方法を示しています。これは試験で破壊を観測したという意味でも、統計的な信頼上限でもありません。 <a id="cite-7" href="#source-7" aria-label="出典 7">[7]</a></p>
       <h2 id="proton-see-plot">陽子照射試験の断面積</h2>
       <p>陽子でも測定点や誤差棒を同じ方法で描けます。横軸は LET ではなく、素子の活性面での陽子エネルギー（MeV）です。事象と発生の仕組みで曲線の読み方が変わります。</p>
@@ -70,6 +94,52 @@
       <p><strong>破壊が観測された試験例：</strong>Niskanen ほかは、ドレイン電圧を一定にした SiC パワー MOSFET の陽子照射で SEB を観測しました。複数の供試体を使い、それぞれが破壊するまでに受けたフルエンスを記録し、破壊の割合とフルエンスの関係から断面積を推定しました。同論文の図2では、陽子エネルギーが高い条件ほど断面積の推定値が大きくなっています。上の模式図はその傾向だけを示し、測定点を結ぶ曲線は引いていません。</p>
       <p class="source"><a id="cite-8" href="#source-8" aria-label="出典 8">[8]</a></p>
       <p class="source"><a id="cite-9" href="#source-9" aria-label="出典 9">[9]</a></p>
+      <p>陽子自身の電離と、核反応で生じた二次粒子の電離は別の過程です。二次粒子の生成率や種類は入射エネルギーによって変わるため、重イオンの LET 曲線や1点の陽子試験では置き換えられません。JEDEC JESD234（2013年）の対象は40–500 MeV、ESCC 25100 Issue 2 §3.1.3 の高エネルギー陽子源の要求範囲は20–200 MeVです。ESCC は直接電離を調べる数 MeV の試験を別に扱います。どちらの範囲も放射化のしきい値ではありません。 <a id="cite-10f" href="#source-10" aria-label="出典 10f">[10f]</a> <a id="cite-12" href="#source-12" aria-label="出典 12">[12]</a></p>
+      <h3 id="proton-secondary-let">二次粒子の LET：Si と配線層で異なる理由</h3>
+      <p>入射陽子の運動エネルギー（MeV）と、二次イオンの Si 中の質量 LET（MeV·cm²/mg）は別の量です。Si では、弾性散乱 (p,p) で Si 核が反跳します。非弾性散乱 (p,p′) では反跳核が励起しますが、散乱自体では核種は変わりません。²⁸Si(p,α)²⁵Al のような反応では α 粒子と Al 残留核が生じ、より高いエネルギーでの破砕では軽い核片も生じます。</p>
+      <p>BNL NSRL の表で、Si 中を減速する単独イオンのピーク LET は ⁴He が1.5、¹²C が5.1、¹⁶O が7.2、²⁸Si が14.0 MeV·cm²/mg です。これは二次粒子の頻度や最大実測値ではありません。Tali の FLUKA 計算では、一辺5 µmの Si に200 MeV陽子を入射したとき、生成粒子の Si 中 LET の高い側は約15 MeV·cm²/mgでした。これはその標的と評価条件での計算例で、全材料の上限ではありません。 <a id="cite-13" href="#source-13" aria-label="出典 13">[13]</a> <a id="cite-14" href="#source-14" aria-label="出典 14">[14]</a></p>
+      <p>同じ200 MeV陽子でも、一辺5 µmの W に入射する FLUKA 計算では、生成核片の運動エネルギーから求めた Si 換算 LET は約45 MeV·cm²/mg に達しました。Clemens ほかは、高原子番号材料があると大きな電荷が収集される事象の断面積が増えることを実測し、W などの核分裂片による寄与を輸送計算で説明しました。W の数値は Cu 配線、Ta 系バリア、Au めっきには流用できません。 <a id="cite-15" href="#source-15" aria-label="出典 15">[15]</a> <a id="cite-16" href="#source-16" aria-label="出典 16">[16]</a></p>
+      <p>高い LET の粒子でも、飛程が短く感応領域まで届かなければ同じ電荷は付与されません。標的の組成・反応・粒子種に加え、材料から感応領域までの距離、入射方向、評価位置を確かめます。<a href="#proton-see-plot">上の SiC MOSFET の測定</a>は陽子エネルギーで SEB 断面積が変わった例であり、W の機構を同定する測定ではありません。</p>
+      <h2 id="proton-activation">陽子照射後の放射化と試料の持ち出し</h2>
+      <p>陽子や二次中性子が供試体や周囲の材料と核反応を起こすと、照射後も放射線を出す核種が残ることがあります。これを<a href="/guide/terms-units/#activation">放射化（Activation）</a>と呼びます。半減期は材料ではなく核種に固有です。照射直後に短寿命の核種が支配的でも、時間がたつと生成量の少なかった長寿命核種の寄与が残ることがあります。</p>
+      <p>たとえば ²⁵Al は約7秒で半減します。もし短寿命核種だけが残留放射能の大半を占めるなら、数十分で大きく減ることがあります。一方、Si からは陽子エネルギーによって ²⁴Na（約15時間）や ²²Na（約2.6年）も生成します。半減期は IAEA LiveChart の評価値です。表は検討の出発点であり、発生量や待機時間の一覧ではありません。 <a id="cite-17" href="#source-17" aria-label="出典 17">[17]</a> <a id="cite-18a" href="#source-18" aria-label="出典 18a">[18a]</a></p>
+      <table class="effects-table">
+        <caption>材料・構成別に確認する放射化の例</caption>
+        <thead><tr><th scope="col">材料・部位</th><th scope="col">核種と半減期</th><th scope="col">根拠の条件と注意</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Si（ダイ）</th><td>²⁵Al：7.17秒。²²Na：2.60年、²⁴Na：14.96時間。</td><td>²⁸Si(p,α)²⁵Al は16.0–18.2 MeVで測定。天然 Si の Na は下の測定例を参照。短寿命核種が先に減っても、Na が残る条件があります。 <a id="cite-18b" href="#source-18" aria-label="出典 18b">[18b]</a> <a id="cite-19" href="#source-19" aria-label="出典 19">[19]</a></td></tr>
+          <tr><th scope="row">Al（治具・冷却板）</th><td>²²Na：2.60年、²⁴Na：14.96時間。</td><td>天然 Al 箔を30–38 MeVで照射し、ガンマ線を測定。合金では添加元素も確認します。 <a id="cite-20a" href="#source-20" aria-label="出典 20a">[20a]</a></td></tr>
+          <tr><th scope="row">Fe・鋼・ステンレス・コバール（ねじ・封止）</th><td>⁵⁴Mn：312日、⁶⁰Co：約5.27年。</td><td>CERN CHARM の鋼・ステンレスでは混合場で1週間照射し、9日後に両核種を測定。コバールなど Co を含む材料では二次中性子による ⁵⁹Co(n,γ)⁶⁰Co も候補です。鋼の実測値をコバールに移しません。 <a id="cite-21" href="#source-21" aria-label="出典 21">[21]</a></td></tr>
+          <tr><th scope="row">Cu・黄銅（配線・冷却板・コネクタ）</th><td>⁶⁵Zn：244日。</td><td>天然 Cu の陽子照射で実測（例：16–70 MeV の Cu・Al 箔実験）。黄銅では Zn の同位体組成と添加材を別に確認します。 <a id="cite-22" href="#source-22" aria-label="出典 22">[22]</a></td></tr>
+          <tr><th scope="row">Au（めっき・接合）</th><td>¹⁹⁶Au（基底状態）：6.17日。</td><td>天然 Au 箔の最大65 MeVの陽子照射で累積生成を測定。下地金属とめっきを分けて記録します。 <a id="cite-23" href="#source-23" aria-label="出典 23">[23]</a></td></tr>
+          <tr><th scope="row">Sn／Pb 系はんだ</th><td>¹¹¹In：2.80日（Sn）。⁹⁵Zr：64.0日（Pb）。</td><td>天然 Sn 箔では14.9 MeV以上の測定点で ¹¹¹In、天然 Pb 箔では33.3 MeV以上の測定点で ⁹⁵Zr の累積生成を報告。はんだ合金そのものの測定ではありません。 <a id="cite-24" href="#source-24" aria-label="出典 24">[24]</a> <a id="cite-25" href="#source-25" aria-label="出典 25">[25]</a></td></tr>
+          <tr><th scope="row">W／Ta（ビア・重量部材）</th><td>¹⁸⁶Re：3.72日（W）。¹⁸¹W：121日（Ta）。</td><td>天然 W 箔は入射18・34 MeVの積層箔試験。¹⁸¹Ta(p,n)¹⁸¹W は4–13 MeVで励起関数を測定。W と Ta の結果は交換できません。 <a id="cite-26" href="#source-26" aria-label="出典 26">[26]</a> <a id="cite-27" href="#source-27" aria-label="出典 27">[27]</a></td></tr>
+          <tr><th scope="row">セラミック（例：アルミナ封止材）</th><td>¹³N：9.96分（O）。²²Na、²⁴Na（Al）は上記。</td><td>¹⁶O(p,α)¹³N は酸素標的で測定（IAEA は35 MeVまでのデータを整理）。Al は元素箔のデータ。いずれもパッケージ全体の実測ではなく、封止材・メタライズの組成を確認します。 <a id="cite-28a" href="#source-28" aria-label="出典 28a">[28a]</a> <a id="cite-20b" href="#source-20" aria-label="出典 20b">[20b]</a></td></tr>
+          <tr><th scope="row">FR-4 基板と実装品</th><td>⁵⁶Co：77.2日、⁶⁰Co：約5.27年（実装品の例）。</td><td>CERN 加速器の混合場を経た電子機器のガンマ線分析で検出。FR-4 樹脂・ガラス単体の結果ではなく、核種を基材に帰属できません。ガラス・樹脂・難燃剤、Cu 箔、めっき、部品を別々に調べます。 <a id="cite-29" href="#source-29" aria-label="出典 29">[29]</a></td></tr>
+        </tbody>
+      </table>
+      <h3 id="activation-thresholds">反応のしきい値と実測点を分ける</h3>
+      <p>下表は静止した標的に対する個別反応の運動学的下限です。AME 2020 の基底状態の原子質量をエネルギー単位（MeV）に直し、標的を <var>M</var>、入射陽子に対応する水素原子を <var>m</var>、生成物の質量の和を <var>S</var> と置きます。電子数が両辺で同じなので原子質量を使えます。<var>Q</var> = <var>M</var> + <var>m</var> − <var>S</var>、しきい値は [<var>S</var>² − (<var>M</var> + <var>m</var>)²] / (2<var>M</var>) です。p は陽子、α は ⁴He の核を表します。 <a id="cite-30" href="#source-30" aria-label="出典 30">[30]</a></p>
+      <table class="effects-table">
+        <caption>代表反応の Q 値と陽子の運動学的しきい値（MeV）</caption>
+        <thead><tr><th scope="col">標的</th><th scope="col">残留核</th><th scope="col">他の生成物</th><th scope="col">Q</th><th scope="col">下限</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">²⁸Si</th><td>²²Na</td><td>⁷Be</td><td>−24.79</td><td>25.70</td></tr>
+          <tr><th scope="row">²⁹Si</th><td>²²Na</td><td>2α</td><td>−14.28</td><td>14.78</td></tr>
+          <tr><th scope="row">²⁸Si</th><td>²⁴Na</td><td>³He + 2p</td><td>−35.30</td><td>36.59</td></tr>
+          <tr><th scope="row">²⁹Si</th><td>²⁴Na</td><td>α + 2p</td><td>−23.19</td><td>24.01</td></tr>
+          <tr><th scope="row">³⁰Si</th><td>²⁴Na</td><td>⁷Be</td><td>−24.50</td><td>25.33</td></tr>
+          <tr><th scope="row">²⁷Al</th><td>²²Na</td><td>⁶Li</td><td>−18.81</td><td>19.52</td></tr>
+          <tr><th scope="row">²⁷Al</th><td>²⁴Na</td><td>³He + p</td><td>−23.71</td><td>24.61</td></tr>
+          <tr><th scope="row">¹⁶O</th><td>¹³N</td><td>α</td><td>−5.22</td><td>5.55</td></tr>
+        </tbody>
+      </table>
+      <p>例として EXFOR の天然 Si では、26 MeV で ²²Na の累積生成断面積は0.021 mb、²⁴Na は0.047 mbでした（1 mb = 10⁻²⁷ cm²）。これは生成の実測で、どの同位体・経路で生じたかの識別ではありません。天然 Al では30–38 MeVで両核種を測定しています。酸素の ¹⁶O(p,α)¹³N にも実験断面積があります。質量差から求めた下限で断面積が急増するとは限りません。クーロン障壁や競合反応が関わるほか、表は全反応・全同位体・二次中性子を網羅していません。 <a id="cite-18c" href="#source-18" aria-label="出典 18c">[18c]</a> <a id="cite-20c" href="#source-20" aria-label="出典 20c">[20c]</a> <a id="cite-28b" href="#source-28" aria-label="出典 28b">[28b]</a></p>
+      <p>照射前に、ダイだけでなく、ねじ・治具、冷却板、ケーブル、コネクタ、めっき、はんだ、パッケージ、基板の材質と照射位置を施設へ伝えます。必要のない部材をビームから外せるか、照射後の待機・保管、取り外しと搬送を誰が確認するかも決めます。持ち出し可否は半減期やフルエンスだけでは決めず、施設の放射線管理者による測定と判定に従います。 <a id="cite-31" href="#source-31" aria-label="出典 31">[31]</a></p>
+      <h2 id="orbital-see-rate">試験結果を軌道上の発生率につなぐ</h2>
+      <p>JERG-2-141 §9.4.4・§9.6 は、環境のスペクトルと SEU の見積もり方法を示します。JERG-2-143A §2.5.2–2.5.5 は、ミッション要求から部品の耐性や対策を判断する手順を示します。重イオンなら部品位置での遮蔽後 LET スペクトルと断面積、陽子なら遮蔽後のエネルギースペクトルと陽子の断面積を別々に組み合わせます。たとえば入射方向の扱いをそろえた微分フラックスに対応する断面積を掛け、LET またはエネルギーで積分すると、部品あたりの発生率を見積もれます。測定範囲外で使った補間・外挿、方向の仮定、モデルや試験の不確かさを残します。 <a id="cite-32" href="#source-32" aria-label="出典 32">[32]</a> <a id="cite-33a" href="#source-33" aria-label="出典 33a">[33a]</a></p>
+      <p>陽子を評価に加える判断について、JERG-2-143A §2.5.3 の本文は LET<sub>th</sub> &lt; 10 MeV·cm²/mg の場合に陽子の発生率も算出し、陽子データがなければ照射試験を求めています。図2.5-1 は「LET<sub>th</sub> &gt; 10?」の No 側を陽子試験に送るため、ちょうど10の扱いは本文と図で一致しません。境界近くでは見積もりの不確かさを考慮し、試験の要否をプロジェクトで決めます。この値は陽子の直接・間接電離を分ける物理的なしきい値ではありません。 <a id="cite-33b" href="#source-33" aria-label="出典 33b">[33b]</a></p>
+      <p>発生率は機器の被害の大きさを表しません。訂正できるビット反転、復帰が必要な機能停止、永久損傷を分け、使用時間・動作モードごとに、機能をどれだけ失うか、許容できるかを判断します。</p>
     </section>
     <p><a href="/guide/">技術解説の目次に戻る</a></p>
     <section class="citations" aria-labelledby="sources">
@@ -84,7 +154,32 @@
         <li id="source-7"><a href="https://sma.jaxa.jp/techdoc.html">JAXA JERG-2-143A（耐放射線設計標準、2023年A改定）</a> §2.5.3。 <a href="#cite-7" aria-label="出典 7 の引用箇所へ戻る">引用箇所へ戻る</a></li>
         <li id="source-8">破壊の観測例：Niskanen ほか、<a href="https://doi.org/10.1109/TNS.2025.3550609">Proton Energy Dependence of SiC Power MOSFET Single-Event Burnout Sensitivity</a>（IEEE Transactions on Nuclear Science、2025年）§II・§III-A、図1–2（2026年12月20日確認）。 <a href="#cite-8" aria-label="出典 8 の引用箇所へ戻る">引用箇所へ戻る</a></li>
         <li id="source-9">出典：<a href="https://sma.jaxa.jp/techdoc.html">JAXA JERG-2-141（2010年制定・NOTICE-1）</a> §9.4.4・RD9.28、<a href="https://sma.jaxa.jp/techdoc.html">JAXA JERG-2-143A（2023年A改定）</a> §2.5.3、<a href="https://creme.isde.vanderbilt.edu/CREME-MC/help/pup-proton-induced-see-rate-calculation">CREME-MC マニュアル「PUP」</a>、<a href="https://escies.org/specification/listpubspecs?family=1&amp;pubcode=1">ESA ESCC 25100（Issue 2、2014年）</a> §3.1.3・§4.2.6–4.2.7、<a href="https://doi.org/10.1109/tns.2008.2005499">Heidel ほか（2008年）</a>、<a href="https://ntrs.nasa.gov/citations/20150000377">Pellish ほか（NASA NTRS 20150000377）</a> 図5–6（2026年12月20日確認）。 <a href="#cite-9" aria-label="出典 9 の引用箇所へ戻る">引用箇所へ戻る</a></li>
+        <li id="source-10"><a href="https://escies.org/specification/listpubspecs?family=1&amp;pubcode=1">ESA ESCC 25100（Issue 2、2014年）</a>§3.1.3、§3.1.4、§4.2–4.3、§5。 <a href="#cite-10a" aria-label="出典 10a の引用箇所へ戻る">引用箇所aへ戻る</a> <a href="#cite-10b" aria-label="出典 10b の引用箇所へ戻る">引用箇所bへ戻る</a> <a href="#cite-10c" aria-label="出典 10c の引用箇所へ戻る">引用箇所cへ戻る</a> <a href="#cite-10d" aria-label="出典 10d の引用箇所へ戻る">引用箇所dへ戻る</a> <a href="#cite-10e" aria-label="出典 10e の引用箇所へ戻る">引用箇所eへ戻る</a> <a href="#cite-10f" aria-label="出典 10f の引用箇所へ戻る">引用箇所fへ戻る</a></li>
+        <li id="source-11"><a href="https://www.jedec.org/standards-documents/docs/jesd-57">JEDEC JESD57A</a>（2017年、公開適用範囲）。 <a href="#cite-11" aria-label="出典 11 の引用箇所へ戻る">引用箇所へ戻る</a></li>
+        <li id="source-12"><a href="https://www.jedec.org/standards-documents/docs/jesd234">JEDEC JESD234</a>（2013年、公開適用範囲）。 <a href="#cite-12" aria-label="出典 12 の引用箇所へ戻る">引用箇所へ戻る</a></li>
+        <li id="source-13"><a href="https://wpw.bnl.gov/nsrl/beam/ion-species-and-energies/">BNL NSRL, Ion Species &amp; Energies</a>、Si 中のピーク LET 表。 <a href="#cite-13" aria-label="出典 13 の引用箇所へ戻る">引用箇所へ戻る</a></li>
+        <li id="source-14"><a href="https://cds.cern.ch/record/2744574">Tali, Single-Event Radiation Effects in Hardened and State-of-the-art Components</a>（学位論文、2019年）、§5.2、図5.2・5.5。 <a href="#cite-14" aria-label="出典 14 の引用箇所へ戻る">引用箇所へ戻る</a></li>
+        <li id="source-15"><a href="https://doi.org/10.1109/TNS.2018.2884537">Tali ほか, Mechanisms of Electron-Induced Single-Event Latchup</a>（2019年、オンライン公開2018年）、節 IV-C、表 VI・図10。 <a href="#cite-15" aria-label="出典 15 の引用箇所へ戻る">引用箇所へ戻る</a></li>
+        <li id="source-16"><a href="https://doi.org/10.1109/TNS.2010.2079333">Clemens ほか, The Effect of High-Z Materials on Proton-Induced Charge Collection</a>（2010年）。 <a href="#cite-16" aria-label="出典 16 の引用箇所へ戻る">引用箇所へ戻る</a></li>
+        <li id="source-17"><a href="https://www-nds.iaea.org/relnsd/vcharthtml/VChartHTML.html">IAEA LiveChart</a>、掲載核種の基底状態の半減期（⁶⁰Co は1925.28日を365.25日/年で換算）。 <a href="#cite-17" aria-label="出典 17 の引用箇所へ戻る">引用箇所へ戻る</a></li>
+        <li id="source-18"><a href="https://www-nds.iaea.org/exfor/servlet/X4sGetSubent?plus=1&amp;subID=100339004">IAEA EXFOR A0339004（²²Na）</a>・<a href="https://www-nds.iaea.org/exfor/servlet/X4sGetSubent?plus=1&amp;subID=100339005">A0339005（²⁴Na）</a>、Barchuk ほか（1987年）。 <a href="#cite-18a" aria-label="出典 18a の引用箇所へ戻る">引用箇所aへ戻る</a> <a href="#cite-18b" aria-label="出典 18b の引用箇所へ戻る">引用箇所bへ戻る</a> <a href="#cite-18c" aria-label="出典 18c の引用箇所へ戻る">引用箇所cへ戻る</a></li>
+        <li id="source-19"><a href="https://doi.org/10.1016/0375-9474(74)90651-4">Gunn ほか, Study of structure in the ²⁸Si(p,n)²⁸P and ²⁸Si(p,α)²⁵Al excitation functions</a>（1974年）。 <a href="#cite-19" aria-label="出典 19 の引用箇所へ戻る">引用箇所へ戻る</a></li>
+        <li id="source-20"><a href="https://doi.org/10.3938/jkps.59.1821">Khandaker ほか, Excitation functions for the ²⁷Al(p,x)²²Na,²⁴Na nuclear reactions up to 40 MeV</a>（2011年、EXFOR D7003）。 <a href="#cite-20a" aria-label="出典 20a の引用箇所へ戻る">引用箇所aへ戻る</a> <a href="#cite-20b" aria-label="出典 20b の引用箇所へ戻る">引用箇所bへ戻る</a> <a href="#cite-20c" aria-label="出典 20c の引用箇所へ戻る">引用箇所cへ戻る</a></li>
+        <li id="source-21"><a href="https://cds.cern.ch/record/2686526">Mufazalova, Measurements and FLUKA simulations of aluminium, copper and steel activation at CERN CHARM</a>（2019年）、表4・5。 <a href="#cite-21" aria-label="出典 21 の引用箇所へ戻る">引用箇所へ戻る</a></li>
+        <li id="source-22"><a href="https://www-nds.iaea.org/medical/cup65zn7.html">IAEA, natCu(p,x)⁶⁵Zn（実験データ一覧）</a>、Grütter（1982年、EXFOR A0178）。 <a href="#cite-22" aria-label="出典 22 の引用箇所へ戻る">引用箇所へ戻る</a></li>
+        <li id="source-23"><a href="https://doi.org/10.1016/j.apradiso.2016.04.020">Tárkányi ほか, Activation cross sections of proton induced nuclear reactions on gold up to 65 MeV</a>（2016年）。 <a href="#cite-23" aria-label="出典 23 の引用箇所へ戻る">引用箇所へ戻る</a></li>
+        <li id="source-24"><a href="https://www-nds.iaea.org/exfor/servlet/X4sGetReacTabl?pointer=2&amp;reqx=1466&amp;subID=134173007">IAEA EXFOR D4173007</a>、Hermanne ほか（2006年）、表の ¹¹¹In。 <a href="#cite-24" aria-label="出典 24 の引用箇所へ戻る">引用箇所へ戻る</a></li>
+        <li id="source-25"><a href="https://www-nds.iaea.org/exfor/servlet/X4sGetSubent?subID=240906002">IAEA EXFOR O0906002</a>、Kuhnhenn ほか（2001年）、天然 Pb の ⁹⁵Zr。 <a href="#cite-25" aria-label="出典 25 の引用箇所へ戻る">引用箇所へ戻る</a></li>
+        <li id="source-26"><a href="https://www-nds.iaea.org/exfor/servlet/X4sGetSubent?plus=1&amp;reqx=23779&amp;subID=134163006">IAEA EXFOR D4163006</a>、Tárkányi ほか（2006年）、天然 W の ¹⁸⁶Re。 <a href="#cite-26" aria-label="出典 26 の引用箇所へ戻る">引用箇所へ戻る</a></li>
+        <li id="source-27"><a href="https://www.osti.gov/biblio/4793019">Hansen ほか, ¹⁸¹Ta(p,n)¹⁸¹W and ¹⁹⁷Au(p,n)¹⁹⁷Hg excitation functions between 4 and 13 MeV</a>（1962年）。 <a href="#cite-27" aria-label="出典 27 の引用箇所へ戻る">引用箇所へ戻る</a></li>
+        <li id="source-28"><a href="https://www-nds.iaea.org/medical/o6p13n7.html">IAEA, ¹⁶O(p,α)¹³N</a>、実験断面積の一覧。 <a href="#cite-28a" aria-label="出典 28a の引用箇所へ戻る">引用箇所aへ戻る</a> <a href="#cite-28b" aria-label="出典 28b の引用箇所へ戻る">引用箇所bへ戻る</a></li>
+        <li id="source-29"><a href="https://doi.org/10.1007/s10967-020-07334-y">Frosio ほか, On the holistic validation of electronic materials compound for irradiation study</a>（2020年）、図1・2。 <a href="#cite-29" aria-label="出典 29 の引用箇所へ戻る">引用箇所へ戻る</a></li>
+        <li id="source-30"><a href="https://doi.org/10.1088/1674-1137/abddaf">Wang ほか, The AME 2020 atomic mass evaluation (II)</a>（2021年、表 I：基底状態の原子質量）。 <a href="#cite-30" aria-label="出典 30 の引用箇所へ戻る">引用箇所へ戻る</a></li>
+        <li id="source-31"><a href="https://ntrs.nasa.gov/citations/20200000259">NASA, Domestic Proton Facilities for Radiation Testing of Electronics: Snapshot Report</a>（2020年）、Sample Considerations for Electronics Proton Testing at Cyclotrons。 <a href="#cite-31" aria-label="出典 31 の引用箇所へ戻る">引用箇所へ戻る</a></li>
+        <li id="source-32"><a href="https://sma.jaxa.jp/techdoc.html">JAXA JERG-2-141（宇宙環境標準、2010年制定・NOTICE-1）</a>§9.4.4・§9.6。 <a href="#cite-32" aria-label="出典 32 の引用箇所へ戻る">引用箇所へ戻る</a></li>
+        <li id="source-33"><a href="https://sma.jaxa.jp/techdoc.html">JAXA JERG-2-143A（耐放射線設計標準、2023年 A 改定）</a>§2.5.2–2.5.5、図2.5-1。 <a href="#cite-33a" aria-label="出典 33a の引用箇所へ戻る">引用箇所aへ戻る</a> <a href="#cite-33b" aria-label="出典 33b の引用箇所へ戻る">引用箇所bへ戻る</a></li>
       </ol>
+      <p class="source">出典10–33の公開資料・データの確認日：<time datetime="2026-12-20">2026年12月20日</time>。</p>
     </section>
   </main>
   <footer class="site-footer">
