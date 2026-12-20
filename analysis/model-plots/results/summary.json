@@ -1,0 +1,34 @@
+{
+  "nist_normalized_input_sha256": {
+    "proton/Al": "6979671546c65e56ab69904dd7c3d7e042f3b5464bc8b1b84fd3506f2099f64a",
+    "proton/Si": "af0790667805890fe87c881022851d8b9c5e4c97545d45ad226d9c1022f3aa5d",
+    "alpha/Al": "c01b545f7d769562b58cf3f918cd7c73cb8de6c8919e78e07860755f6e186e49",
+    "alpha/Si": "0250d11b35f79d1bcc8a63b4a05c9b0f2a047fe4f357a206962b2f9d3363c8af"
+  },
+  "relative_difference_pct": {
+    "proton": {
+      "csda_diff_pct": {
+        "min": 0.0,
+        "max": 0.6
+      },
+      "stopping_diff_pct": {
+        "min": -0.4,
+        "max": -0.1
+      }
+    },
+    "alpha": {
+      "csda_diff_pct": {
+        "min": -0.4,
+        "max": 0.9
+      },
+      "stopping_diff_pct": {
+        "min": -1.2,
+        "max": 0.2
+      }
+    }
+  },
+  "checks": {
+    "csda_ok": 12,
+    "stopping_ok": 12
+  }
+}

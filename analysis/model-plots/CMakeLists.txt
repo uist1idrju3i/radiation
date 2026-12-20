@@ -1,0 +1,6 @@
+cmake_minimum_required(VERSION 3.16)
+project(model_plots LANGUAGES CXX)
+find_package(Geant4 11.5.0 EXACT REQUIRED)
+add_executable(transport transport.cc)
+target_link_libraries(transport PRIVATE ${Geant4_LIBRARIES})
+target_compile_features(transport PRIVATE cxx_std_17)
