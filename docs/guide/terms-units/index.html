@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>用語と単位 | 技術解説 | radiation.moe</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">本文へ移動</a>
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a class="brand" href="/">radiation.moe</a>
+      <nav aria-label="サイト内">
+        <a href="/guide/" aria-current="location">技術解説</a>
+        <a href="/tools/">ツール</a>
+      </nav>
+    </div>
+  </header>
+  <main id="main" class="shell prose" tabindex="-1">
+    <h1>用語と単位</h1>
+    <p class="intro">宇宙放射線の環境モデルや半導体の照射試験報告を読むときに使う用語集です。量と単位だけでなく、何を数えたか、どの材料や試験条件の値かを確かめるために使えます。</p>
+    <nav class="contents" aria-label="用語索引">
+      <p><strong>用語索引</strong></p>
+      <ul>
+        <li>粒子と地磁気
+          <ul>
+            <li><a href="#particles">粒子種と放射線源</a></li>
+            <li><a href="#particle-energy">粒子エネルギー</a></li>
+            <li><a href="#l-value">L値</a></li>
+            <li><a href="#geomagnetic-cutoff">地磁気カットオフ</a></li>
+          </ul>
+        </li>
+        <li>粒子の数え方
+          <ul>
+            <li><a href="#flux">フラックス</a></li>
+            <li><a href="#fluence">フルエンス</a></li>
+            <li><a href="#spectra">エネルギー微分と積分</a></li>
+          </ul>
+        </li>
+        <li>相互作用と遮蔽
+          <ul>
+            <li><a href="#stopping-power">阻止能</a></li>
+            <li><a href="#let">線エネルギー付与</a></li>
+            <li><a href="#shielding-thickness">遮蔽厚と面密度</a></li>
+          </ul>
+        </li>
+        <li>線量と累積影響
+          <ul>
+            <li><a href="#absorbed-dose">吸収線量</a></li>
+            <li><a href="#tid">全電離線量</a></li>
+            <li><a href="#dose-rate">線量率</a></li>
+            <li><a href="#eldrs">低線量率増速劣化</a></li>
+            <li><a href="#niel">非イオン化エネルギー損失</a></li>
+            <li><a href="#ddd">変位損傷線量</a></li>
+            <li><a href="#equivalent-fluence">等価フルエンス</a></li>
+          </ul>
+        </li>
+        <li>シングルイベントと試験指標
+          <ul>
+            <li><a href="#see">シングルイベント効果</a></li>
+            <li><a href="#seu">SEU</a></li>
+            <li><a href="#mcu">MCU</a></li>
+            <li><a href="#mbu">MBU</a></li>
+            <li><a href="#set">SET</a></li>
+            <li><a href="#sel">SEL</a></li>
+            <li><a href="#seb">SEB</a></li>
+            <li><a href="#segr">SEGR</a></li>
+            <li><a href="#cross-section">発生断面積</a></li>
+            <li><a href="#saturation-cross-section">飽和断面積</a></li>
+            <li><a href="#let-threshold">LET しきい値</a></li>
+          </ul>
+        </li>
+      </ul>
+    </nav>
+    <section>
+      <h2>粒子と地磁気</h2>
+      <h3 id="particles">粒子種と放射線源</h3>
+      <p>粒子種は電子、陽子、ヘリウムイオン、重イオンなど、何が飛来したかを表します。捕捉放射線帯、太陽高エネルギー粒子（Solar Energetic Particles、SEP）、銀河宇宙線（Galactic Cosmic Rays、GCR）という区分は、粒子がどこに分布するか、またはどこから来るかの区分です。陽子は複数の線源に含まれます。「重イオン」が指す範囲は、資料の粒子種表や原子番号を確認します。</p>
+      <p class="source">出典：<a href="https://sma.jaxa.jp/TechDoc/Docs/JAXA-JERG-2-141_N1.pdf">JAXA JERG-2-141（宇宙環境標準、2010年制定・NOTICE-1）</a> §9.1.2・§9.3.1–9.3.3、<a href="https://sma.jaxa.jp/TechDoc/Docs/JAXA-JERG-2-143A.pdf">JAXA JERG-2-143A（耐放射線設計標準、2023年A改定）</a> §1.4.1 (19)。</p>
+      <h3 id="particle-energy">粒子エネルギー（Particle Energy）</h3>
+      <p>電子ボルト（Electronvolt、eV）はエネルギーの単位で、MeV の M はメガを表します。粒子スペクトルの MeV は粒子全体のエネルギーを、MeV/n（MeV/nucleon）は核子あたりのエネルギーを表します。同じ軸として比較する前に、粒子種と核子数、軸がどちらの表記かを確認します。</p>
+      <p class="source">出典：<a href="https://www.bipm.org/documents/d/guest/si-brochure-9-pdf">BIPM 国際単位系（SI）文書 第9版 v4.01</a> 表7・表8、<a href="https://www.spenvis.oma.be/help/background/gcr/gcr.html">ESA SPENVIS「Galactic cosmic rays」GCR models</a>（2026年12月20日確認）。</p>
+      <h3 id="l-value">L値（L Value、Lシェル）</h3>
+      <p>粒子が捕捉される磁気圏内の位置を表す座標の一つです。双極子磁場で考えると、磁力線が磁気赤道面を横切る点の地心距離を地球半径で表した値です。観測点の軌道高度そのものではありません。</p>
+      <p class="source">出典：<a href="https://sma.jaxa.jp/TechDoc/Docs/JAXA-JERG-2-141_N1.pdf">JAXA JERG-2-141（宇宙環境標準、2010年制定・NOTICE-1）</a> §3.1.4、<a href="https://sma.jaxa.jp/TechDoc/Docs/JAXA-JERG-2-143A.pdf">JAXA JERG-2-143A（耐放射線設計標準、2023年A改定）</a> §1.4.1 (14)。</p>
+      <h3 id="geomagnetic-cutoff">地磁気カットオフ（Geomagnetic Cutoff）</h3>
+      <p>地磁気によって、ある場所・方向から到達できる荷電粒子が制限されます。カットオフ剛度は、その到達条件を磁気剛度（Magnetic Rigidity）で表したものです。磁気剛度は運動量を電荷の大きさで割った値に光速を掛けた量で、GV で表します。粒子種を指定せずに GV を MeV と同じように読めません。</p>
+      <p class="source">出典：<a href="https://sma.jaxa.jp/TechDoc/Docs/JAXA-JERG-2-141_N1.pdf">JAXA JERG-2-141（宇宙環境標準、2010年制定・NOTICE-1）</a> §9.3.2・§9.3.4。</p>
+    </section>
+    <section>
+      <h2>粒子の数え方</h2>
+      <h3 id="flux">フラックス（Flux）</h3>
+      <p>単位面積・単位時間あたりの粒子数を表します。エネルギー範囲について積分した例は cm⁻²·s⁻¹ です。面を横切る量か全方向の寄与を足した量かなど、面積と方向の定義を確認します。全方向の値が示されていても、各方向で強度が等しいとは限りません。</p>
+      <p class="source">出典：<a href="https://sma.jaxa.jp/TechDoc/Docs/JAXA-JERG-2-141_N1.pdf">JAXA JERG-2-141（宇宙環境標準、2010年制定・NOTICE-1）</a> §3.1.15・§3.1.23・§3.1.26、<a href="https://sma.jaxa.jp/TechDoc/Docs/JAXA-JERG-2-143A.pdf">JAXA JERG-2-143A（耐放射線設計標準、2023年A改定）</a> §1.4.1 (3)。</p>
+      <h3 id="fluence">フルエンス（Fluence）</h3>
+      <p>フラックスを指定した期間で積分した量です。その間に受けた単位面積あたりの粒子数を表し、単位には時間の逆数が付きません。照射試験では、照射期間のフルエンスと照射中のフラックスを区別します。</p>
+      <p class="source">出典：<a href="https://sma.jaxa.jp/TechDoc/Docs/JAXA-JERG-2-141_N1.pdf">JAXA JERG-2-141（宇宙環境標準、2010年制定・NOTICE-1）</a> §3.1.27、<a href="https://sma.jaxa.jp/TechDoc/Docs/JAXA-JERG-2-143A.pdf">JAXA JERG-2-143A（耐放射線設計標準、2023年A改定）</a> §1.4.1 (4)。</p>
+      <h3 id="spectra">エネルギー微分と積分</h3>
+      <p>スペクトル（Spectrum）がエネルギーごとにどれだけ粒子がいるかを示すとき、エネルギー微分量には MeV⁻¹ が付きます。指定範囲、たとえばあるしきい値以上でエネルギーについて積分すると、MeV⁻¹ は付きません。さらに方向について微分した量には sr⁻¹（立体角あたり）が付きます。積分した軸を見分けるため、単位と積分範囲をセットで確認します。</p>
+      <table class="effects-table">
+        <caption>エネルギー積分量とエネルギー微分量の単位例</caption>
+        <thead>
+          <tr>
+            <th scope="col">量</th>
+            <th scope="col">範囲で積分</th>
+            <th scope="col">エネルギーあたり</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">フラックス</th>
+            <td>cm⁻²·s⁻¹</td>
+            <td>cm⁻²·s⁻¹·MeV⁻¹</td>
+          </tr>
+          <tr>
+            <th scope="row">フルエンス</th>
+            <td>cm⁻²</td>
+            <td>cm⁻²·MeV⁻¹</td>
+          </tr>
+        </tbody>
+      </table>
+      <p class="source">出典：<a href="https://sma.jaxa.jp/TechDoc/Docs/JAXA-JERG-2-141_N1.pdf">JAXA JERG-2-141（宇宙環境標準、2010年制定・NOTICE-1）</a> §3.1.26–3.1.27・§9.4.7、<a href="https://sma.jaxa.jp/TechDoc/Docs/JAXA-JERG-2-143A.pdf">JAXA JERG-2-143A（耐放射線設計標準、2023年A改定）</a> §1.4.1 (3)・(13)。</p>
+    </section>
+    <section>
+      <h2>相互作用と遮蔽</h2>
+      <h3 id="stopping-power">阻止能（Stopping Power）</h3>
+      <p>粒子が物質中を進むとき、単位経路長あたりに失うエネルギーです。物質の密度で割った質量阻止能は MeV·cm²/g などで表します。全阻止能と、電子との相互作用など特定の過程の寄与を区別し、粒子、エネルギー、通過する材料を確認します。</p>
+      <p class="source">出典：<a href="https://sma.jaxa.jp/TechDoc/Docs/JAXA-JERG-2-141_N1.pdf">JAXA JERG-2-141（宇宙環境標準、2010年制定・NOTICE-1）</a> §3.1.14・図9-2、<a href="https://physics.nist.gov/PhysRefData/Star/Text/intro.html">NIST ESTAR／PSTAR／ASTAR（粒子別の阻止能・飛程データ）</a>（2026年12月20日確認）。</p>
+      <h3 id="let">線エネルギー付与（Linear Energy Transfer、LET）</h3>
+      <p>荷電粒子の経路に沿った局所的なエネルギー付与の尺度です。経路長あたりなら MeV/μm、密度で規格化した値なら MeV·cm²/mg のように表します。同じ粒子でもエネルギーや通過する材料に依存するため、「シリコン中の LET（MeV·cm²/mg）」のように材料を併記します。阻止能と比較するときは、二次粒子が持ち去るエネルギーをどう扱う定義かも確認します。</p>
+      <p class="source">出典：<a href="https://sma.jaxa.jp/TechDoc/Docs/JAXA-JERG-2-141_N1.pdf">JAXA JERG-2-141（宇宙環境標準、2010年制定・NOTICE-1）</a> §3.1.14、<a href="https://sma.jaxa.jp/TechDoc/Docs/JAXA-JERG-2-143A.pdf">JAXA JERG-2-143A（耐放射線設計標準、2023年A改定）</a> §1.4.1 (16)・§2.5.3。</p>
+      <h3 id="shielding-thickness">遮蔽厚と面密度（Shield Thickness and Areal Density）</h3>
+      <p>mm Al はアルミニウムの厚さ、g/cm² は単位面積あたりの質量（面密度）を表します。一様な材料を直角に通る場合、面密度は材料の密度と厚さの積です。アルミニウム換算厚で示した見積もりでは、実際の材料や形状も確認します。面密度が同じでも、異なる材料や形状で常に同じ線量になるとは限りません。</p>
+      <p class="source">出典：<a href="https://sma.jaxa.jp/TechDoc/Docs/JAXA-JERG-2-141_N1.pdf">JAXA JERG-2-141（宇宙環境標準、2010年制定・NOTICE-1）</a> §9.4.2・図9-12、<a href="https://sma.jaxa.jp/TechDoc/Docs/JAXA-JERG-2-143A.pdf">JAXA JERG-2-143A（耐放射線設計標準、2023年A改定）</a> §2.3.2・図2.3-2。</p>
+    </section>
+    <section>
+      <h2>線量と累積影響</h2>
+      <h3 id="absorbed-dose">吸収線量（Absorbed Dose）</h3>
+      <p>放射線が対象材料に与えた単位質量あたりのエネルギーです。SI 単位はグレイ（Gy）。同じ材料の線量を表すとき、<strong>1 Gy = 100 rad</strong> です。シリコンなら Gy(Si) と書きます。rad(Si) と rad(Al) は対象材料が異なるので、単位換算だけで一方から他方の線量は求まりません。</p>
+      <p class="source">出典：<a href="https://sma.jaxa.jp/TechDoc/Docs/JAXA-JERG-2-141_N1.pdf">JAXA JERG-2-141（宇宙環境標準、2010年制定・NOTICE-1）</a> §3.1.7・図9-12、<a href="https://sma.jaxa.jp/TechDoc/Docs/JAXA-JERG-2-143A.pdf">JAXA JERG-2-143A（耐放射線設計標準、2023年A改定）</a> §1.4.1 (5)–(9)・図2.3-2、<a href="https://www.bipm.org/documents/d/guest/si-brochure-9-pdf">BIPM 国際単位系（SI）文書 第9版 v4.01</a> 表4、<a href="https://www.nist.gov/pml/special-publication-811/nist-guide-si-appendix-b-conversion-factors/nist-guide-si-appendix-b9">NIST SP 811（2008年版）Appendix B.9「rad (absorbed dose)」</a>（2026年12月20日確認）。</p>
+      <h3 id="tid">全電離線量（Total Ionizing Dose、TID）</h3>
+      <p>電離による吸収線量を、評価する期間や照射工程について積み上げた量です。その蓄積で部品の電気特性などが変わる現象を、当サイトでは「トータルドーズ効果」と呼びます。線量と劣化の大きさは別の量です。</p>
+      <p class="source">出典：<a href="https://sma.jaxa.jp/TechDoc/Docs/JAXA-JERG-2-143A.pdf">JAXA JERG-2-143A（耐放射線設計標準、2023年A改定）</a> §1.4.1 (5)–(7)・§2.3.3。</p>
+      <h3 id="dose-rate">線量率（Dose Rate）</h3>
+      <p>単位時間あたりの線量です。たとえば Gy(Si)/s と表します。試験結果を比較するときは、最終的な吸収線量だけでなく、照射中の線量率や部品の動作状態も確認します。</p>
+      <p class="source">出典：<a href="https://sma.jaxa.jp/TechDoc/Docs/JAXA-JERG-2-143A.pdf">JAXA JERG-2-143A（耐放射線設計標準、2023年A改定）</a> §1.4.1 (18)・§2.3.3。</p>
+      <h3 id="eldrs">低線量率増速劣化（Enhanced Low Dose Rate Sensitivity、ELDRS）</h3>
+      <p>一部のリニア・バイポーラ素子で、同じ吸収線量でも線量率の低い照射の方が劣化が大きくなる現象です。高線量率で短時間に照射した結果だけで、低線量率での耐性を判断できるとは限りません。</p>
+      <p class="source">出典：<a href="https://sma.jaxa.jp/TechDoc/Docs/JAXA-JERG-2-143A.pdf">JAXA JERG-2-143A（耐放射線設計標準、2023年A改定）</a> §2.3.3。</p>
+      <h3 id="niel">非イオン化エネルギー損失（Non-Ionizing Energy Loss、NIEL）</h3>
+      <p>粒子が電離以外の相互作用で失うエネルギーのうち、変位損傷の評価に使う量です。質量で規格化した値は MeV·cm²/g などで示します。入射粒子の種類とエネルギー、対象材料をそろえて参照します。NIEL は照射された粒子の総量ではありません。</p>
+      <p class="source">出典：<a href="https://sma.jaxa.jp/TechDoc/Docs/JAXA-JERG-2-141_N1.pdf">JAXA JERG-2-141（宇宙環境標準、2010年制定・NOTICE-1）</a> §9.4.7・図9-14、<a href="https://sma.jaxa.jp/TechDoc/Docs/JAXA-JERG-2-143A.pdf">JAXA JERG-2-143A（耐放射線設計標準、2023年A改定）</a> §1.4.1 (20)・§2.6.2。</p>
+      <h3 id="ddd">変位損傷線量（Displacement Damage Dose、DDD）</h3>
+      <p>フルエンスを NIEL で重み付けして、変位損傷を評価する量です。エネルギーに分布があるときは、微分フルエンスと対応する NIEL の積をエネルギーについて積分します。NIEL を MeV·cm²/g、フルエンスを cm⁻² で扱う場合、DDD は MeV/g です。電離による吸収線量や、実測した部品の劣化と同じ量ではありません。</p>
+      <p class="source">出典：<a href="https://sma.jaxa.jp/TechDoc/Docs/JAXA-JERG-2-141_N1.pdf">JAXA JERG-2-141（宇宙環境標準、2010年制定・NOTICE-1）</a> §9.4.7、<a href="https://sma.jaxa.jp/TechDoc/Docs/JAXA-JERG-2-143A.pdf">JAXA JERG-2-143A（耐放射線設計標準、2023年A改定）</a> §2.4.1・§2.6.2 式 (2.6-1)・(2.6-2)。</p>
+      <h3 id="equivalent-fluence">等価フルエンス（Equivalent Fluence）</h3>
+      <p>異なる粒子やエネルギーの照射を、評価対象に同等の損傷を与える基準粒子・基準エネルギーのフルエンスで表した量です。太陽電池の相対損傷係数（Relative Damage Coefficient、RDC）法では、セルの試験データを用いて換算します。単位がともに cm⁻² でも、基準粒子・基準エネルギー、材料や評価する特性が異なる値はそのまま比較できません。</p>
+      <p class="source">出典：<a href="https://sma.jaxa.jp/TechDoc/Docs/JAXA-JERG-2-141_N1.pdf">JAXA JERG-2-141（宇宙環境標準、2010年制定・NOTICE-1）</a> §3.1.21・§9.4.5、<a href="https://sma.jaxa.jp/TechDoc/Docs/JAXA-JERG-2-143A.pdf">JAXA JERG-2-143A（耐放射線設計標準、2023年A改定）</a> §1.4.1 (22)・§2.4.1。</p>
+    </section>
+    <section>
+      <h2>シングルイベントと試験指標</h2>
+      <h3 id="see">シングルイベント効果（Single Event Effects、SEE）</h3>
+      <p>単一粒子の入射をきっかけに起こる現象の総称です。一時的な誤動作、記憶内容の反転、持続する過電流、部品の破壊を区別します。</p>
+      <p class="source">出典：<a href="https://sma.jaxa.jp/TechDoc/Docs/JAXA-JERG-2-141_N1.pdf">JAXA JERG-2-141（宇宙環境標準、2010年制定・NOTICE-1）</a> §3.1.11、<a href="https://sma.jaxa.jp/TechDoc/Docs/JAXA-JERG-2-143A.pdf">JAXA JERG-2-143A（耐放射線設計標準、2023年A改定）</a> §2.5.1・表2.5-1。</p>
+      <h3 id="seu">SEU（Single-Event Upset）</h3>
+      <p>シングルイベントアップセット。記憶した情報が反転する現象です。</p>
+      <p class="source">出典：<a href="https://sma.jaxa.jp/TechDoc/Docs/JAXA-JERG-2-143A.pdf">JAXA JERG-2-143A（耐放射線設計標準、2023年A改定）</a> §1.4.2 (10)–(16)・§2.5.1。</p>
+      <h3 id="mcu">MCU（Multiple Cell Upset）</h3>
+      <p>複数セル反転。一つの粒子で複数の物理的な記憶セルが反転する現象です。</p>
+      <p class="source">出典：<a href="https://sma.jaxa.jp/TechDoc/Docs/JAXA-JERG-2-143A.pdf">JAXA JERG-2-143A（耐放射線設計標準、2023年A改定）</a> §1.4.2 (10)–(16)・§2.5.1。</p>
+      <h3 id="mbu">MBU（Multiple Bit Upset）</h3>
+      <p>複数ビット反転。JERG-2-143A では、一つの論理ワード内で複数ビットが反転することを指し、物理セルで数える MCU と区別します。</p>
+      <p class="source">出典：<a href="https://sma.jaxa.jp/TechDoc/Docs/JAXA-JERG-2-143A.pdf">JAXA JERG-2-143A（耐放射線設計標準、2023年A改定）</a> §1.4.2 (10)–(16)・§2.5.1。</p>
+      <h3 id="set">SET（Single-Event Transient）</h3>
+      <p>シングルイベント過渡現象。粒子の入射で一時的な信号パルスが生じ、伝搬や取り込みによって誤動作につながる場合があります。</p>
+      <p class="source">出典：<a href="https://sma.jaxa.jp/TechDoc/Docs/JAXA-JERG-2-143A.pdf">JAXA JERG-2-143A（耐放射線設計標準、2023年A改定）</a> §1.4.2 (10)–(16)・§2.5.1。</p>
+      <h3 id="sel">SEL（Single-Event Latch-up）</h3>
+      <p>シングルイベントラッチアップ。素子内の寄生構造が導通し、過電流が持続します。破壊につながる場合がありますが、現象そのものを破壊と同一視しません。</p>
+      <p class="source">出典：<a href="https://sma.jaxa.jp/TechDoc/Docs/JAXA-JERG-2-143A.pdf">JAXA JERG-2-143A（耐放射線設計標準、2023年A改定）</a> §1.4.2 (10)–(16)・§2.5.1。</p>
+      <h3 id="seb">SEB（Single-Event Burnout）</h3>
+      <p>シングルイベント焼損。主にパワー MOSFET で、粒子の入射をきっかけに大電流が流れ、素子が焼損します。</p>
+      <p class="source">出典：<a href="https://sma.jaxa.jp/TechDoc/Docs/JAXA-JERG-2-143A.pdf">JAXA JERG-2-143A（耐放射線設計標準、2023年A改定）</a> §1.4.2 (10)–(16)・§2.5.1。</p>
+      <h3 id="segr">SEGR（Single-Event Gate Rupture）</h3>
+      <p>シングルイベントゲート破壊。パワー MOSFET のゲート酸化膜が破壊される現象です。</p>
+      <p class="source">出典：<a href="https://sma.jaxa.jp/TechDoc/Docs/JAXA-JERG-2-143A.pdf">JAXA JERG-2-143A（耐放射線設計標準、2023年A改定）</a> §1.4.2 (10)–(16)・§2.5.1。</p>
+      <h3 id="cross-section">発生断面積（Event Cross Section）</h3>
+      <p>照射試験で観測した事象数を入射フルエンスで割って、事象の起こりやすさを面積の次元で表す量です。部品あたりの cm²/device か、評価対象ビット数で規格化した cm²/bit かで値の意味が異なります。事象の種類、部品の動作条件、ビットなどの分母が同じか確認します。</p>
+      <p class="source">出典：<a href="https://sma.jaxa.jp/TechDoc/Docs/JAXA-JERG-2-141_N1.pdf">JAXA JERG-2-141（宇宙環境標準、2010年制定・NOTICE-1）</a> §9.4.4、<a href="https://sma.jaxa.jp/TechDoc/Docs/JAXA-JERG-2-143A.pdf">JAXA JERG-2-143A（耐放射線設計標準、2023年A改定）</a> §2.5.3–2.5.4。</p>
+      <h3 id="saturation-cross-section">飽和断面積（Saturation Cross Section）</h3>
+      <p>断面積と LET の関係で、LET を上げても断面積がほぼ増えなくなる領域の値、またはフィット曲線の上限値です。観測した飽和域か、外挿による推定かを確認します。</p>
+      <p class="source">出典：<a href="https://sma.jaxa.jp/TechDoc/Docs/JAXA-JERG-2-141_N1.pdf">JAXA JERG-2-141（宇宙環境標準、2010年制定・NOTICE-1）</a> §9.4.4、<a href="https://sma.jaxa.jp/TechDoc/Docs/JAXA-JERG-2-143A.pdf">JAXA JERG-2-143A（耐放射線設計標準、2023年A改定）</a> §2.5.3。</p>
+      <h3 id="let-threshold">LET しきい値（LET Threshold、LET<sub>th</sub>）</h3>
+      <p>LET に対する発生断面積の立ち上がりを表す指標です。JERG-2-143A には試験データへのワイブル関数のフィットと、飽和反転断面積を基準とする簡易的な求め方があります。定義と試験条件を確かめ、観測されなかった LET 範囲を、事象が絶対に起こらない範囲とはみなしません。</p>
+      <p class="source">出典：<a href="https://sma.jaxa.jp/TechDoc/Docs/JAXA-JERG-2-141_N1.pdf">JAXA JERG-2-141（宇宙環境標準、2010年制定・NOTICE-1）</a> §9.4.4、<a href="https://sma.jaxa.jp/TechDoc/Docs/JAXA-JERG-2-143A.pdf">JAXA JERG-2-143A（耐放射線設計標準、2023年A改定）</a> §2.5.3。</p>
+    </section>
+    <section>
+      <h2>表記と出典について</h2>
+      <p>JERG-2-143A §1.4.1 (4) では、エネルギーで積分したという説明に対し、単位に MeV⁻¹ が付く箇所があります。このページでは、エネルギーあたりの量を微分、範囲全体の量を積分とし、単位と定義をそろえています。</p>
+      <p>JIS Z 4001:1999 は公開書誌で対象範囲を確認しました。JIS Z 8000-10:2022 は公開プレビューの序文 0.3 で「粒子フルエンス」と「吸収線量」の名称を確認しました。両規格とも該当する項目の定義本文は未確認です。</p>
+      <p class="source">参考：<a href="https://webdesk.jsa.or.jp/books/W11M0090/index/?bunsyo_id=JIS+Z+4001%3A1999">JIS Z 4001:1999 原子力用語</a>、<a href="https://webdesk.jsa.or.jp/books/W11M0090/index/?bunsyo_id=JIS+Z+8000-10%3A2022">JIS Z 8000-10:2022 量及び単位―第10部：原子物理学及び核物理学</a>（2026年12月20日確認）。</p>
+      <p>さらに出典を探すには、<a href="/guide/references/#quantities">参考資料「物理量・用語・阻止能」</a>をご覧ください。</p>
+    </section>
+    <p><a href="/guide/">技術解説の目次に戻る</a></p>
+  </main>
+  <footer class="site-footer">
+    <div class="shell footer-inner">
+      <p class="footer-disclaimer">当サイトは現状有姿で提供し、いかなる保証も行いません。</p>
+      <nav aria-label="プロジェクト情報">
+        <a href="https://github.com/uist1idrju3i/radiation">GitHub</a>
+        <a href="https://deepwiki.com/uist1idrju3i/radiation">DeepWiki</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

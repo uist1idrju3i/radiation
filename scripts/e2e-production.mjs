@@ -22,6 +22,7 @@ const sitePages = [
   { route: '/guide/', heading: '技術解説の目次', nav: '技術解説' },
   { route: '/tools/', heading: 'ツール', nav: 'ツール' },
   { route: '/guide/introduction/', heading: '宇宙放射線の影響を知る', title: '宇宙放射線の影響を知る | 技術解説' },
+  { route: '/guide/terms-units/', heading: '用語と単位', title: '用語と単位 | 技術解説' },
   { route: '/guide/references/', heading: '参考資料', title: '参考資料 | 技術解説' },
 ];
 
@@ -340,7 +341,7 @@ try {
     'guide chapter navigation does not match its sections');
   const guideEntries = guideSections.locator('dl > div');
   const plannedEntries = guideEntries.filter({ hasText: '準備中' });
-  assert(await plannedEntries.count() === 27 && await plannedEntries.locator('dt a').count() === 0,
+  assert(await plannedEntries.count() === 26 && await plannedEntries.locator('dt a').count() === 0,
     'unpublished guide topics must be marked and must not link to an article');
   assert(await guideEntries.locator('dd .source').count() === await guideEntries.count(),
     'guide topics are missing source information');
@@ -360,10 +361,36 @@ try {
   assert((await effectsTable.getByRole('columnheader').allTextContents()).join(',') === '比較項目,TID 効果,変位損傷,SEE',
     'introduction comparison table did not distinguish the three radiation effects');
   const readingSection = page.locator('section').filter({ has: page.getByRole('heading', { name: '読み進め方', exact: true }) });
+  const termsRoute = '/guide/terms-units/';
+  await readingSection.getByRole('link', { name: '用語と単位', exact: true }).click();
+  assert(page.url() === `${base}${termsRoute}` && await hasHeading('用語と単位') === 1,
+    'introduction did not lead to the glossary offline');
+  assert(await globalNav.locator('[aria-current="location"][href="/guide/"]').count() === 1,
+    'glossary did not show the parent section');
+  const termsIndex = page.getByRole('navigation', { name: '用語索引' });
+  const termTargets = await termsIndex.getByRole('link').evaluateAll((links) =>
+    links.map((link) => link.getAttribute('href')));
+  const terms = page.locator('main section h3[id]');
+  const termIds = await terms.evaluateAll((headings) => headings.map((heading) => `#${heading.id}`));
+  assert(termIds.length > 0 && new Set(termIds).size === termIds.length && termTargets.join(',') === termIds.join(','),
+    'glossary index did not link to every term');
+  await termsIndex.getByRole('link', { name: '吸収線量', exact: true }).click();
+  assert(await page.locator('#absorbed-dose:target').count() === 1, 'glossary index did not reach absorbed dose');
+  const originalViewport = page.viewportSize();
+  await page.setViewportSize({ width: 320, height: originalViewport.height });
+  const unitsTable = page.getByRole('table', { name: 'エネルギー積分量とエネルギー微分量の単位例' });
+  assert(await unitsTable.evaluate((table) =>
+    table.getBoundingClientRect().right <= document.documentElement.clientWidth &&
+    document.documentElement.scrollWidth === document.documentElement.clientWidth), 'glossary overflowed on mobile');
+  await page.setViewportSize(originalViewport);
+  await page.getByRole('link', { name: '技術解説の目次に戻る', exact: true }).click();
+  await page.getByRole('link', { name: '用語と単位', exact: true }).click();
+  assert(page.url() === `${base}${termsRoute}`, 'guide did not lead to the glossary offline');
+  await page.goto(`${base}/guide/introduction/`, { waitUntil: 'load' });
   const readingLinks = await readingSection.getByRole('link').evaluateAll((links) => links.map((link) => link.getAttribute('href')));
   assert([...new Set(readingLinks)].sort().join(',') ===
-    ['/guide/#assessment', '/guide/#effects', '/guide/#environment', '/guide/#mitigation', '/guide/#testing'].join(','),
-    'introduction did not route readers to the expected guide chapters');
+    ['/guide/#assessment', '/guide/#effects', '/guide/#environment', '/guide/#mitigation', '/guide/#testing', termsRoute].join(','),
+    'introduction did not route readers to the expected guide pages and chapters');
   await readingSection.getByRole('link', { name: '宇宙放射線環境', exact: true }).click();
   assert(page.url() === `${base}/guide/#environment` && await page.locator('#environment:target').count() === 1,
     'introduction did not reach the environment chapter offline');

@@ -28,6 +28,7 @@
 | `/` | `docs/index.html` | トップと各ページへの案内 |
 | `/guide/` | `docs/guide/index.html` | 技術解説の目次 |
 | `/guide/introduction/` | `docs/guide/introduction/index.html` | 宇宙放射線と半導体の導入 |
+| `/guide/terms-units/` | `docs/guide/terms-units/index.html` | 技術解説で使う用語と単位 |
 | `/guide/references/` | `docs/guide/references/index.html` | 技術解説の参考資料 |
 | `/tools/` | `docs/tools/index.html` | ツールの公開状況と案内 |
 | 存在しない URL | `docs/404.html` | HTTP 404 とサイト内への案内 |
