@@ -1,5 +1,5 @@
 {
-  "version": 29,
+  "version": 30,
   "precache": [
     "/asset-manifest.json",
     "/",
@@ -13,6 +13,7 @@
     "/app.js",
     "/style.css",
     "/radiation-design-flow.drawio.svg",
+    "/particle-species.drawio.svg",
     "/flux-fluence.drawio.svg",
     "/semiconductor-effects.drawio.svg",
     "/internal-charging.drawio.svg",

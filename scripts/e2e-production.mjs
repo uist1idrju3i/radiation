@@ -20,7 +20,7 @@ const siteName = 'radiation.moe';
 const footerDisclaimer = '当サイトは現状有姿で提供し、いかなる保証も行いません。';
 const guideDiagrams = {
   '/guide/introduction/': ['/radiation-design-flow.drawio.svg', '/semiconductor-effects.drawio.svg', '/internal-charging.drawio.svg', '/die-coat.drawio.svg'],
-  '/guide/terms-units/': ['/flux-fluence.drawio.svg', '/energy-spectrum.drawio.svg', '/shielding-areal-density.drawio.svg', '/bragg-curve.drawio.svg', '/dose-depth-curve.drawio.svg', '/irbem-dose-depth.drawio.svg', '/let-cross-section.drawio.svg', '/proton-cross-section.drawio.svg'],
+  '/guide/terms-units/': ['/particle-species.drawio.svg', '/flux-fluence.drawio.svg', '/energy-spectrum.drawio.svg', '/shielding-areal-density.drawio.svg', '/bragg-curve.drawio.svg', '/dose-depth-curve.drawio.svg', '/irbem-dose-depth.drawio.svg', '/let-cross-section.drawio.svg', '/proton-cross-section.drawio.svg'],
 };
 const sitePages = [
   { route: '/guide/', heading: '技術解説の目次', nav: '技術解説' },
