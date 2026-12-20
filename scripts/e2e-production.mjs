@@ -283,6 +283,17 @@ try {
   }
   assert((await bodyText()).includes('Coming soon'), 'tools page did not show its release status');
 
+  results.checks.offlineAliases = {};
+  for (const { route, heading } of mainPages) {
+    for (const alias of [route.slice(0, -1), `${route}index.html${query}`]) {
+      const response = await page.goto(`${base}${alias}`, { waitUntil: 'load' });
+      results.checks.offlineAliases[alias] = { status: response?.status(), fromServiceWorker: response?.fromServiceWorker() };
+      assert(response?.status() === 200 && response.fromServiceWorker(),
+        `offline alias ${alias} returned ${response?.status()} instead of 200 from the service worker`);
+      assert(await hasHeading(heading) === 1, `${alias} heading is missing offline`);
+    }
+  }
+
   const missingOffline = `/missing-offline-${runId}/nested`;
   const offline404Response = await page.goto(`${base}${missingOffline}`, { waitUntil: 'load' });
   results.checks.offline404 = {
