@@ -4,7 +4,11 @@
 
 GCR は [ISO 15390:2004](https://www.iso.org/standard/37095.html) に切り替え、公開プレビューの表1にそろう H〜Ni（Z=1–28）のみを対象とする。§3 と §4 に太陽変調、極性反転、硬度依存の遅れ、微分スペクトルと単位換算の式がある。電子と Cu 以上は未計算とし、Fe より高い LET 側で省いた元素の寄与をゼロとはみなさない。
 
-月平均黒点数は [SILSO V1.0 アーカイブ](https://sidc.be/SILSO/versionarchive) を候補にした。当時の較正尺度を持つ月次系列で、併記される13か月平滑値は規格の12か月平均とは異なる。V2.0 への単純置換はしない。極性反転時刻は採用する周期について §3.4 に記載がある。規格のプレビューからは12か月窓の月の置き方、遅れ時刻での補間、式(6)で周期をまたいだ計算の処理を確定できず、[SPENVIS 実装比較資料](https://www.spenvis.oma.be/download/g4suw2005/presentations/gcr.pdf) も黒点平均の計算方法による差を指摘している。仮定で穴を埋めず、ISO 曲線はまだ計算しない。
+月平均黒点数の出典は **SILSO 原典（V2.0）を NOAA SWPC 経由で取得**。[観測 JSON](https://services.swpc.noaa.gov/json/solar-cycle/observed-solar-cycle-indices.json) を 2026年12月20日（UTC）に取得し、`time-tag` と `ssn` を確認した。2003年10月の `ssn` は 97.8 で、SWPC 独自系列の `observed_swpc_ssn` 118.94 や平滑系列とは異なる。取得ファイルの SHA-256 は `8298ee17aa90bc6ed5b3738acbbb040951a1f7537cdce49befa9a3669a574ff3`。データは同梱しない。
+
+[Clette ら（2014）](https://doi.org/10.1007/s11214-014-0074-2) と [Clette・Lefèvre（2016）§2.1](https://doi.org/10.1007/s11207-016-1014-y) によれば、V2.0 で旧 Zürich 尺度の係数 0.6 を外したので、`0.6 × V2.0` は旧尺度への換算にはなる。しかし V2.0 には時期別の再較正もあり、とくに同論文 §3 が扱う 1981–2015 年の Locarno 局のドリフトなどは、この換算で元に戻らない。換算値を V1.0 の復元値と呼ばない。候補の 2003年10月での尺度換算例は 58.68。ISO 曲線への入力にはまだ使っていない。
+
+§3.3 は12か月平均、§3.4 は極性反転、§3.5–3.6 は遅れの式を定める。[Mrigakshi ら（2012）§2.2](https://doi.org/10.1029/2012JA017611) が記述する ISO ベースの CREME2009 は要求時刻を中心とする12か月窓を使う。NOAA の13か月平滑系列は代用しない。[Nymmik ら（1996）](https://doi.org/10.1016/0273-1177(95)00508-c) と[遅れの論文](https://doi.org/10.1016/0273-1177(95)00338-f)、[SPENVIS 実装比較資料](https://www.spenvis.oma.be/download/g4suw2005/presentations/gcr.pdf) を調べたが、**中心窓を月次値に割り当てる細則、遅れ時刻が月の間に来るときの補間、式 (6) で16か月前が隣の周期となるときの極値・周期番号と負の底の扱い**を再現できる形では確認できなかった。推測で補わず、ISO 曲線は計算しない。
 
 公開モデルとの照合には [Norbury ら](https://doi.org/10.1016/j.lssr.2018.05.003) の SPENVIS/ISO による H・He の図を同一期間・単位で使う。ACE/CRIS Level 2 の O・Fe はモデル入力にせず、同じ有効日・同じ7ビンで計算をビン積分して幅で割り、独立に比べる。計算前の基準は、分解できるピークの差が1ビン以内、かつ各元素・各期間の正値の有効ビンの80%以上で相対差15%以下。公開図では読み取り誤差を記録する。観測値を使った係数の再調整はしない。
 
@@ -63,20 +67,37 @@ Fe の場合、この補正境界は約 2.09 MeV/核子。実行 CSV の連続�
 
 `sep_cutoff.py` は 33 時間の入射を時間一定・等方と仮定し、円軌道標本（既存の400 km、800 km、GEO）と磁気圏外を比較する。地磁気は [IGRF-14](https://www.ncei.noaa.gov/products/international-geomagnetic-reference-field) の確定済み2000・2005年の1次係数を開始時刻へ線形補間した中心双極子。地球自転で地球固定座標へ変換し、[JERG-2-141 §9.3.4](https://sma.jaxa.jp/techdoc.html) の方向付き Störmer カットオフと硬度を比較する。地球に幾何学的に遮られる方向を除き、残りを天頂角の余弦と方位角で等立体角に分け、時間・立体角で平均する。この簡易遮蔽は磁場中の粒子軌道の追跡ではない。透過率は全天を分母にし、元の微分フラックスに `4π × 透過率` を掛ける。平面を横切るフルエンスの `π` 換算とは異なる。
 
-指定例の酸素電荷数 8 と 7 は固定電荷の感度計算で、このイベント全エネルギー域での実測電荷ではない。[Labrador ら（2005）](https://authors.library.caltech.edu/records/24xsh-mnk44) の同時期の測定は限られたエネルギー帯を対象とする。磁気嵐、ピッチ角分布、カットオフ付近の許容・禁止硬度の混在は含まない。GEO の値は静穏双極子の試算で、磁気圏外の結果と並べても実際の嵐時の値を挟む上下限にはならない。
+[Labrador ら（2005）図1](https://authors.library.caltech.edu/records/24xsh-mnk44) の SAMPEX/MAST による同じ10月28日事象の酸素の平均電荷数を図から約 **6.8** と読み取った。[Mewaldt ら（2005）](https://doi.org/10.1063/1.2032701) によれば測定帯は酸素で 15–60 MeV/核子。計算ではこの代表値を全エネルギーに固定し、帯外や電荷分布は再現しない。H は +1、He は +2。酸素を完全電離の **+8** にした感度ケースは電荷数の上限であり、同じエネルギーで硬度が下がるため、このカットオフ計算では酸素のフラックスが高くなる側ではない。磁気嵐、異方性、カットオフ付近の許容・禁止硬度の混在は含まない。
+
+計画の主図と遮蔽比較には `--projected` を使う。これは局所天頂を法線とする平板の片面へ入る `μ dΩ` を使い、カットオフがない場合は `πI` になる。全方向試算の係数 `4π` とは異なり、方向別の透過であるため単に全方向値を4で割る方法でもない。
 
 `sep_let.py` は H・He・O の電子阻止能を用いる。Geant4 CSV の全運動エネルギーを質量数、電子質量阻止能を1,000で割って MeV/核子と MeV·cm²/mg にする。微分フラックスと LET をエネルギーで区分線形補間し、LET がしきい値以上となる各区間でフラックスを積分する。LET が増える側・減る側を別々に数え、同じエネルギーを二重計上しない。観測フィットと阻止能表を外挿しない。CSV は H・He・O の内訳と合計（cm⁻² day⁻¹）を保存する。
 
 ```sh
 python3 analysis/model-plots/sep_spectra.py "$fluence" "$fit" "$work/sep-incident.csv"
-python3 analysis/model-plots/sep_cutoff.py "$work/sep-incident.csv" "$work/sep-q8.csv" --oxygen-charge 8
-python3 analysis/model-plots/sep_cutoff.py "$work/sep-incident.csv" "$work/sep-q7.csv" --oxygen-charge 7
-python3 analysis/model-plots/sep_cutoff.py "$work/sep-incident.csv" "$work/sep-refined.csv" --oxygen-charge 8 --step 30 --angles 24
-python3 analysis/model-plots/sep_let.py "$work/sep-q8.csv" "$proton_si" "$alpha_si" "$oxygen_si" "$work/sep-let.csv"
+python3 analysis/model-plots/sep_cutoff.py "$work/sep-incident.csv" "$work/sep-q68.csv" --oxygen-charge 6.8 --projected
+python3 analysis/model-plots/sep_cutoff.py "$work/sep-incident.csv" "$work/sep-q8.csv" --oxygen-charge 8 --projected
+python3 analysis/model-plots/sep_cutoff.py "$work/sep-incident.csv" "$work/sep-refined.csv" --oxygen-charge 6.8 --projected --step 30 --angles 24
+python3 analysis/model-plots/sep_let.py "$work/sep-q68.csv" "$proton_si" "$alpha_si" "$oxygen_si" "$work/sep-let.csv"
 ```
 
 阻止能 CSV は上記と同じ Geant4 構成で、粒子と全運動エネルギーの上端に `proton 150`、`alpha 450`、`ion:8:16 1600`（MeV）を指定して作る。これは公開前の試算であり、元素別のエネルギー刻み、軌道位相、電荷状態および阻止能表への依存を照合してから図にする。Al による減速・核反応はまだ含まない。
 
-試算の一例：Si の LET が 1 MeV·cm²/mg 以上の GEO におけるイベント平均は、酸素電荷数を 8 とした場合 1.62×10⁶、7 とした場合 2.41×10⁶ cm⁻² day⁻¹。酸素の電荷だけを変えて約49%違うため、GEO の結果を代表値として確定しない。磁気圏外では約 8.17×10⁸ cm⁻² day⁻¹ でどちらの電荷でも同じ。この試算は遮蔽効果や実機の SEE 発生率を示さない。
+60秒刻み・16天頂角区間の片面試算では、Si の LET が 1 MeV·cm²/mg 以上の GEO のイベント平均は、酸素電荷数 6.8 で 6.44×10⁵、完全電離で 3.90×10⁵ cm⁻² day⁻¹。磁気圏外の同じ比較はどちらも 2.04×10⁸ cm⁻² day⁻¹。これらは H・He・O の合計で、アルミ遮蔽や実機の SEE 発生率を示す値ではない。
 
 Fe は SEP の元素の上限ではない。[Reames（2000）](https://doi.org/10.1086/312886) は Wind で Z=34–82 の範囲の元素群を観測した。[Reames と Ng（2004）](https://doi.org/10.1086/421518) の 2–10 MeV/核子のインパルシブ型事象には、Fe より重い元素群の対酸素比がコロナ比より大きく増強した例がある。H・He・O の試算は Fe を含まないが、[Cohen ら（2005）](https://doi.org/10.1029/2005JA011004) は同時期に Fe を含むスペクトルを報告している。採用するデータの積算条件とエネルギー範囲をそろえずに足さない。曲線の終端は実環境の LET 上限ではない。
+
+## Al 平板：一次粒子の輸送カーネル
+
+`al_slab.Slab` は全阻止能の逆数を MeV で積分して飛程（g/cm²）を作る。入射飛程から面密度 `厚さ [mm] × 0.270 / μ` を引いて出口エネルギーを求める。減速経路で質量減衰係数（cm²/g）を積分して生存率を求める。有限の下限を持つ表では出口が表の下限に達する条件を未評価とし、停止やゼロで埋めない。散乱、破砕による二次イオンなどは含まない。
+
+`transport.cc` の 0 ヒストリー計算に `--mass-attenuation` を付けると、登録された非弾性過程の断面積を Geant4 の `G4HadronicProcessStore` から Al の質量減衰係数に直して `inelastic_cm2_g` 列へ保存する。電子ではこのオプションを使わず、電子・放射の阻止能を扱う。ヒストリーを生成する計算に `--rear-score` を付けると、非弾性反応なしに背面へ達した一次粒子の数と出口エネルギーの一次・二次モーメントを別 CSV に書き出す。
+
+```sh
+"$transport" QGSP_BIC_EMZ G4_Al proton 250 0.01 254 25 0.01 0.01 82347 0 "$work/al-proton" --mass-attenuation
+"$transport" QGSP_BIC_EMZ G4_Al proton 30 0.01 254 25 0.01 0.01 82347 5000 "$work/al-proton-30" --rear-score
+```
+
+30 MeV 陽子を 2.54 mm Al に垂直入射させ、Geant4 の密度 2.699 g/cm³ にそろえた。平板近似の生存率と出口エネルギーは 98.87%・18.427 MeV。Geant4 の QGSP_BIC_EMZ（11.5.0）では背面へ達した未反応一次陽子が 4,924/5,000（98.48 ± 0.17 ポイント）、その平均出口エネルギーが 18.388 ± 0.009 MeV。± は標準誤差を示す。出口エネルギーの代表値を同じ Si 停止能表で LET に直した差は −0.16%（平板近似から Geant4 を引いた差、Geant4 に対する比）。これは LET 分布の平均ではない。両者は同じ Geant4 の物理入力を共有するため、独立測定による検証ではない。
+
+断面積の適用域、低エネルギー側での停止・未評価区間、軌道と入射角の畳み込み、他の粒子・角度での比較と背面の二次粒子は今後の検証対象で、遮蔽図はまだ生成しない。

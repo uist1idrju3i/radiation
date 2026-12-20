@@ -1,5 +1,6 @@
 import importlib.util
 import io
+import math
 import sys
 import unittest
 from pathlib import Path
@@ -15,6 +16,7 @@ legacy_dose = importlib.util.module_from_spec(DOSE_SPEC)
 DOSE_SPEC.loader.exec_module(legacy_dose)
 with patch.object(sys, "path", [str(MODULE.parent), *sys.path]):
     import belt_plots
+    import al_slab
     import belt_spectra
     import dose_plots
     import plots
@@ -105,6 +107,8 @@ class ModelPlotsTests(unittest.TestCase):
         with patch.object(sep_cutoff, "points", return_value=[(1, 0, (2, 0, 0))]):
             grid = sep_cutoff.cutoff_samples("geo", sep_spectra.EVENT_SECONDS, 4)
             below, above = sep_cutoff.transmission(grid, [-1, 1000])
+            plane = sep_cutoff.cutoff_samples("geo", sep_spectra.EVENT_SECONDS, 4, projected=True)
+            self.assertAlmostEqual(sep_cutoff.transmission(plane, [1000])[0], 1)
         self.assertEqual(below, 0)
         self.assertAlmostEqual(above, (1 + 3**.5 / 2) / 2)
 
@@ -113,6 +117,30 @@ class ModelPlotsTests(unittest.TestCase):
                                           [1, 2, 3, 4]), [8, 4, 0, 0])
         with self.assertRaisesRegex(ValueError, "outside tabulation"):
             sep_let.integral([(1, 2), (4, 6)], [(1, 1), (2, 3), (3, 1)], [1])
+
+    def test_sep_let_accepts_mean_charge(self):
+        source = [{"orbit": "geo", "Z": z, "charge": q, "energy_MeV_per_nucleon": e,
+                   "mean_flux_per_cm2_day_MeV_per_nucleon": 1}
+                  for z, q in ((1, 1), (2, 2), (8, "6.8")) for e in (1, 2)]
+        stopping = {z: [(1, 2), (2, 2)] for z in (1, 2, 8)}
+        self.assertEqual(list(sep_let.spectra(source, stopping, [2])),
+                         [("geo", 2, 1, 1, 1, 3)])
+
+    def test_al_slab_range_and_attenuation(self):
+        rows = [{"energy_MeV": e, "electronic_MeV_cm2_g": 3,
+                 "nuclear_MeV_cm2_g": 1, "inelastic_cm2_g": .5}
+                for e in (0, 8, 16)]
+        slab = al_slab.Slab.from_stopping_rows(rows, hadronic=True)
+        self.assertEqual(slab.transmit(8, 0, .5), (8, 1))
+        energy, survival = slab.transmit(8, 2.54, .5)
+        path = .254 * 2.70 / .5
+        self.assertAlmostEqual(energy, 8 - path * 4)
+        self.assertAlmostEqual(survival, math.exp(-path * .5))
+        self.assertEqual(slab.transmit(8, 10, 1), (0., 0.))
+        with self.assertRaisesRegex(ValueError, "Outside slab tabulation"):
+            slab.transmit(17, 1, 1)
+        with self.assertRaisesRegex(ValueError, "Expected energy from zero"):
+            al_slab.Slab([(1, 4, .5), (8, 4, .5)]).transmit(8, 10, 1)
 
     def test_bragg_plot_uses_bin_centers_without_extrapolation(self):
         rows = [{"mode": "base", "bin_mid_mm": mid, "bin_width_mm": "1",

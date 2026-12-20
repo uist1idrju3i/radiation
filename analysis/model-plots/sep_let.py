@@ -55,7 +55,7 @@ def stopping_table(stream, z):
 def spectra(source, stopping, thresholds):
     records = {}
     for row in source:
-        key = row["orbit"], int(row["charge"]), int(row["Z"])
+        key = row["orbit"], float(row["charge"]), int(row["Z"])
         records.setdefault(key, []).append((float(row["energy_MeV_per_nucleon"]),
                                             float(row["mean_flux_per_cm2_day_MeV_per_nucleon"])))
     for orbit, items in groupby(sorted(records), key=lambda key: key[0]):

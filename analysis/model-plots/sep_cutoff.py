@@ -41,7 +41,7 @@ def cutoff(scale_gv, radius, cos_latitude, east):
         1 + math.sqrt(max(0., 1 - cos_latitude**3 * east)))**2
 
 
-def cutoff_samples(orbit, step, angles, phase=0):
+def cutoff_samples(orbit, step, angles, phase=0, *, projected=False):
     axis, scale = dipole()
     _, elements = ORBITS[orbit]
     mu_grid = [(i + .5) / angles for i in range(angles)]
@@ -55,14 +55,15 @@ def cutoff_samples(orbit, step, angles, phase=0):
         radius = math.hypot(*position)
         sin_latitude = sum(x * y for x, y in zip(position, axis)) / radius
         cos_latitude = math.sqrt(max(0., 1 - sin_latitude**2))
-        minimum_mu = -math.sqrt(1 - (RADIUS / RE_KM / radius)**2)
+        minimum_mu = 0. if projected else -math.sqrt(1 - (RADIUS / RE_KM / radius)**2)
         weight = (1 - minimum_mu) / (2 * len(mu_grid) * len(east_grid))
         weight *= min(step, EVENT_SECONDS - elapsed) / EVENT_SECONDS
         for t in mu_grid:
             mu = minimum_mu + t * (1 - minimum_mu)
             tangent = math.sqrt(1 - mu**2)
             for east in east_grid:
-                yield cutoff(scale, radius * RE_KM / RADIUS, cos_latitude, tangent * east), weight
+                yield (cutoff(scale, radius * RE_KM / RADIUS, cos_latitude, tangent * east),
+                       weight * 4 * mu if projected else weight)
 
 
 def transmission(samples, rigidities):
@@ -80,17 +81,17 @@ def rigidity(z, charge, energy):
     return MASS[z] / charge * math.sqrt(kinetic * (kinetic + 2 * rest))
 
 
-def spectra(incident, step, angles, oxygen_charge, phase):
+def spectra(incident, step, angles, oxygen_charge, phase, *, projected=False):
     parsed = [(int(row["Z"]), float(row["energy_MeV_per_nucleon"]),
                float(row["mean_flux_per_cm2_sr_day_MeV_per_nucleon"])) for row in incident]
     rigidities = [rigidity(z, oxygen_charge if z == 8 else z, energy)
                   for z, energy, _ in parsed]
     for orbit in (*ORBITS, "outside"):
-        fractions = transmission(cutoff_samples(orbit, step, angles, phase), rigidities
+        fractions = transmission(cutoff_samples(orbit, step, angles, phase, projected=projected), rigidities
                                  ) if orbit != "outside" else [1.] * len(parsed)
         for (z, energy, flux), fraction in zip(parsed, fractions, strict=True):
             yield (orbit, z, oxygen_charge if z == 8 else z, energy, fraction,
-                   flux * fraction * 4 * math.pi)
+                   flux * fraction * (math.pi if projected else 4 * math.pi))
 
 
 def main():
@@ -99,18 +100,22 @@ def main():
     parser.add_argument("csv", type=Path)
     parser.add_argument("--step", type=int, default=60)
     parser.add_argument("--angles", type=int, default=16)
-    parser.add_argument("--oxygen-charge", type=int, choices=range(1, 9), required=True)
+    parser.add_argument("--oxygen-charge", type=float, required=True)
+    parser.add_argument("--projected", action="store_true", help="flux through a zenith-facing plane")
     parser.add_argument("--phase", type=float, default=0.)
     args = parser.parse_args()
     if args.step <= 0 or args.angles <= 0 or not math.isfinite(args.phase):
         parser.error("time step and angles must be positive; phase must be finite")
+    if not 1 <= args.oxygen_charge <= 8:
+        parser.error("mean oxygen charge must be in [1, 8]")
     with args.incident.open(newline="") as source:
         rows = list(spectra(csv.DictReader(source), args.step, args.angles,
-                            args.oxygen_charge, args.phase))
+                            args.oxygen_charge, args.phase, projected=args.projected))
     with args.csv.open("x", newline="") as output:
         writer = csv.writer(output)
         writer.writerow(("orbit", "Z", "charge", "energy_MeV_per_nucleon",
-                         "sky_transmission", "mean_flux_per_cm2_day_MeV_per_nucleon"))
+                         "plane_transmission" if args.projected else "sky_transmission",
+                         "mean_flux_per_cm2_day_MeV_per_nucleon"))
         writer.writerows(rows)
 
 

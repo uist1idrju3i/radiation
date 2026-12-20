@@ -3,6 +3,8 @@
 #include "G4EmParameters.hh"
 #include "G4Event.hh"
 #include "G4GeometryTolerance.hh"
+#include "G4HadronicProcessType.hh"
+#include "G4HadronicProcessStore.hh"
 #include "G4IonTable.hh"
 #include "G4IonisParamMat.hh"
 #include "G4NistManager.hh"
@@ -82,6 +84,7 @@ struct Scores : G4UserEventAction {
   explicit Scores(int bins) : event(bins), sum(bins), sum2(bins) {}
   void BeginOfEventAction(const G4Event*) override {
     std::fill(event.begin(), event.end(), 0);
+    primaryReacted = false;
   }
   void EndOfEventAction(const G4Event*) override {
     ++events;
@@ -95,6 +98,9 @@ struct Scores : G4UserEventAction {
   }
   std::vector<double> event, sum, sum2;
   int events = 0, stops = 0, reactions = 0, primaryEscapes = 0;
+  bool primaryReacted = false;
+  int rearPrimaries = 0;
+  double rearPrimaryEnergy = 0, rearPrimaryEnergy2 = 0;
   double front = 0, rear = 0, side = 0, eventDeposit = 0, stopDepth = 0, stopDepth2 = 0;
 };
 
@@ -107,6 +113,11 @@ struct ScoreStep : G4UserSteppingAction {
     scores.event.at(pre->GetTouchableHandle()->GetCopyNumber()) += step->GetTotalEnergyDeposit();
     const auto* next = post->GetPhysicalVolume();
     const bool exits = !next || next->GetLogicalVolume() != slab.layer;
+    const bool primary = step->GetTrack()->GetTrackID() == 1;
+    const auto* process = post->GetProcessDefinedStep();
+    if (primary && process && process->GetProcessType() == fHadronic &&
+        process->GetProcessSubType() == fHadronInelastic)
+      scores.primaryReacted = true;
     if (exits) {
       const double z = post->GetPosition().z();
       const double tolerance = G4GeometryTolerance::GetInstance()->GetSurfaceTolerance();
@@ -114,15 +125,20 @@ struct ScoreStep : G4UserSteppingAction {
         scores.front += post->GetKineticEnergy();
       } else if (z >= slab.bins * slab.dz - tolerance) {
         scores.rear += post->GetKineticEnergy();
+        if (primary && !scores.primaryReacted) {
+          const double energy = post->GetKineticEnergy() / MeV;
+          ++scores.rearPrimaries;
+          scores.rearPrimaryEnergy += energy;
+          scores.rearPrimaryEnergy2 += energy * energy;
+        }
       } else {
         scores.side += post->GetKineticEnergy();
       }
     }
-    if (step->GetTrack()->GetTrackID() != 1) return;
+    if (!primary) return;
     if (exits) {
       ++scores.primaryEscapes;
     } else if (step->GetTrack()->GetTrackStatus() == fStopAndKill) {
-      const auto* process = post->GetProcessDefinedStep();
       if (process && process->GetProcessType() == fHadronic) {
         ++scores.reactions;
       } else if (post->GetKineticEnergy() == 0) {
@@ -138,11 +154,16 @@ struct ScoreStep : G4UserSteppingAction {
 };
 
 void stopping(const G4ParticleDefinition* particle, const G4Material* material,
-              double initial, std::ostream& csv) {
+              double initial, std::ostream& csv, bool massAttenuation) {
   G4EmCalculator calculator;
   constexpr auto n = 4096;
   const double minimum = 100 * eV;
-  csv << "energy_MeV,electronic_MeV_cm2_g,nuclear_MeV_cm2_g\n";
+  auto* hadrons = G4HadronicProcessStore::Instance();
+  if (massAttenuation && !hadrons->FindProcess(particle, fHadronInelastic))
+    throw std::runtime_error("no hadronic inelastic process for projectile");
+  csv << "energy_MeV,electronic_MeV_cm2_g,nuclear_MeV_cm2_g";
+  if (massAttenuation) csv << ",inelastic_cm2_g";
+  csv << '\n';
   const double scale = gram / (MeV * cm2 * material->GetDensity());
   for (int i = 0; i <= n; ++i) {
     const double energy = i == n ? initial : minimum * std::pow(initial / minimum, double(i) / n);
@@ -150,15 +171,24 @@ void stopping(const G4ParticleDefinition* particle, const G4Material* material,
     const double nuclear = calculator.ComputeNuclearDEDX(energy, particle, material);
     if (!(electronic > 0) || !std::isfinite(electronic + nuclear) || nuclear < 0)
       throw std::runtime_error("invalid stopping power");
-    csv << energy / MeV << ',' << electronic * scale << ',' << nuclear * scale << '\n';
+    csv << energy / MeV << ',' << electronic * scale << ',' << nuclear * scale;
+    if (massAttenuation) {
+      const double k = hadrons->GetInelasticCrossSectionPerVolume(particle, energy, material)
+                       * gram / (cm2 * material->GetDensity());
+      if (!std::isfinite(k) || k < 0) throw std::runtime_error("invalid inelastic attenuation");
+      csv << ',' << k;
+    }
+    csv << '\n';
   }
 }
 }  // namespace
 
 int main(int argc, char** argv) {
-  if (argc != 13) {
+  const bool massAttenuation = argc == 14 && std::string(argv[13]) == "--mass-attenuation";
+  const bool rearScore = argc == 14 && std::string(argv[13]) == "--rear-score";
+  if (argc != 13 && !massAttenuation && !rearScore) {
     std::cerr << "usage: transport LIST MATERIAL PARTICLE ENERGY_MEV BIN_MM BINS"
-                 " HALFWIDTH_MM STEP_MM CUT_MM SEED EVENTS OUTPUT_PREFIX\n";
+                 " HALFWIDTH_MM STEP_MM CUT_MM SEED EVENTS OUTPUT_PREFIX [--mass-attenuation|--rear-score]\n";
     return 2;
   }
   try {
@@ -170,6 +200,10 @@ int main(int argc, char** argv) {
     const double cut = std::stod(argv[9]) * mm;
     const long seed = std::stol(argv[10]);
     const int histories = std::stoi(argv[11]);
+    if (massAttenuation && histories != 0)
+      throw std::runtime_error("--mass-attenuation requires EVENTS=0");
+    if (rearScore && histories <= 0)
+      throw std::runtime_error("--rear-score requires EVENTS>0");
     const std::string prefix = argv[12];
     CLHEP::RanecuEngine engine;
     G4Random::setTheEngine(&engine);
@@ -204,7 +238,7 @@ int main(int argc, char** argv) {
       std::ofstream csv(prefix + ".csv");
       csv.exceptions(std::ios::badbit | std::ios::failbit);
       csv << std::setprecision(17);
-      stopping(particle, slab->material, energy, csv);
+      stopping(particle, slab->material, energy, csv, massAttenuation);
       return 0;
     }
     auto* scores = new Scores(bins);
@@ -233,6 +267,13 @@ int main(int argc, char** argv) {
             << scores->primaryEscapes << ',' << scores->stopDepth << ',' << scores->stopDepth2
             << ',' << scores->eventDeposit / MeV << ',' << scores->front / MeV << ','
             << scores->rear / MeV << ',' << scores->side / MeV << '\n';
+    if (rearScore) {
+      std::ofstream rear(prefix + "-rear.csv");
+      rear.exceptions(std::ios::badbit | std::ios::failbit);
+      rear << std::setprecision(17) << "events,rear_primaries,sum_MeV,sum_sq_MeV2\n"
+           << scores->events << ',' << scores->rearPrimaries << ',' << scores->rearPrimaryEnergy
+           << ',' << scores->rearPrimaryEnergy2 << '\n';
+    }
     return 0;
   } catch (const std::exception& e) {
     std::cerr << e.what() << '\n';
