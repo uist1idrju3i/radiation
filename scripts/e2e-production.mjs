@@ -441,6 +441,18 @@ try {
     'energy-loss overflowed on mobile');
   await page.getByRole('link', { name: 'SEE 試験', exact: true }).click();
   assert(page.url() === `${base}/guide/see-testing/`, 'energy-loss did not lead to SEE testing offline');
+  await page.goto(`${base}/guide/shielding-dose/#sector-analysis`);
+  assert(await page.locator('#sector-analysis:target').count() === 1, 'shielding-dose did not include the sector analysis guidance');
+  const sectorDiagram = page.locator('figure img[src="/dose-sector.drawio.svg"]');
+  assert(await sectorDiagram.evaluate((img) => img.complete && img.naturalWidth > 0 && img.alt.trim().length > 0),
+    'the sector diagram did not load offline or lacks alternative text');
+  const doseTable = page.getByRole('table', { name: /公開モデルの GEO 計算例/ });
+  assert(await doseTable.getByRole('cell', { name: '244.6', exact: true }).count() === 1,
+    'shielding-dose did not include the GEO dose example');
+  assert(await doseTable.evaluate(() => document.documentElement.scrollWidth === document.documentElement.clientWidth),
+    'shielding-dose overflowed on mobile');
+  await page.getByRole('link', { name: 'TID 試験', exact: true }).click();
+  assert(page.url() === `${base}/guide/tid-testing/`, 'shielding-dose did not lead to TID testing offline');
   await page.setViewportSize(originalViewport);
   for (const [id, route, target = id] of [
     ['bragg-peak', 'energy-loss'], ['dose-depth-curve', 'shielding-dose'], ['tid', 'tid-testing', 'bias-temperature'],
