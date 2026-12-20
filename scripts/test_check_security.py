@@ -61,6 +61,7 @@ class StaticSecurityTest(unittest.TestCase):
                 f'<a href="{URL}" target="_blank" rel="noopener">出典</a>',
                 f'<a href="{URL}" download>出典</a>',
                 '<a href="http://example.org/reference">出典</a>',
+                '<a href="https://example.org:99999/reference">出典</a>',
             ],
             'css': [f'@import "{URL}";'],
             'drawio.svg': [f'<svg><a href="{URL}">SVG</a></svg>'],

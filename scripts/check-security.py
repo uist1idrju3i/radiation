@@ -98,7 +98,7 @@ def https_origin(url):
         if parts.hostname and parts.username is None and parts.password is None:
             return parts.hostname, 443 if parts.port is None else parts.port
     except ValueError:
-        pass
+        return None
     return None
 
 
