@@ -20,7 +20,7 @@ const siteName = 'radiation.moe';
 const footerDisclaimer = '当サイトは現状有姿で提供し、いかなる保証も行いません。';
 const guideDiagrams = {
   '/guide/introduction/': ['/radiation-design-flow.drawio.svg', '/semiconductor-effects.drawio.svg'],
-  '/guide/terms-units/': ['/flux-fluence.drawio.svg', '/energy-spectrum.drawio.svg'],
+  '/guide/terms-units/': ['/flux-fluence.drawio.svg', '/energy-spectrum.drawio.svg', '/shielding-areal-density.drawio.svg'],
 };
 const sitePages = [
   { route: '/guide/', heading: '技術解説の目次', nav: '技術解説' },
