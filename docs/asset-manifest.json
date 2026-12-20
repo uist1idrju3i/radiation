@@ -1,5 +1,5 @@
 {
-  "version": 40,
+  "version": 41,
   "precache": [
     "/asset-manifest.json",
     "/",
@@ -42,6 +42,8 @@
     "/tid-test-sequence.drawio.svg",
     "/let-cross-section.drawio.svg",
     "/availability-series-parallel.drawio.svg",
+    "/sel-protection-timing.drawio.svg",
+    "/memory-scrub-refresh.drawio.svg",
     "/proton-cross-section.drawio.svg",
     "/see-test-geometry.drawio.svg",
     "/see-test-flow.drawio.svg",
