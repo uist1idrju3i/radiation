@@ -7,34 +7,43 @@ from al_slab import Slab
 from belt_spectra import ORBITS
 from sep_cutoff import MASS, directions, rigidity
 from sep_let import integral, stopping_table
-from shielded_let import THICKNESSES, energy_cells, exit_let, projected_weights
+from shielded_let import THICKNESSES, energy_cells, projected_weights, transport_let
 
 
 def spectra(incident, slabs, stopping, orbit, step, angles, oxygen_charge,
             thresholds, subdivisions):
-    nodes, cells = {}, {}
+    nodes = {}
     for z, spectrum in incident.items():
         charge = oxygen_charge if z == 8 else z
         nodes[z] = [(energy, rigidity(z, charge, energy), flux)
                     for energy, flux in spectrum]
-        cells[z] = [(energy, rigidity(z, charge, energy), flux * math.pi)
-                    for energy, flux in energy_cells(spectrum, subdivisions)]
     weights = projected_weights(
         directions(orbit, step, angles, projected=True),
-        [r for grid in (nodes, cells) for species in grid.values() for _, r, _ in species], angles,
+        [r for species in nodes.values() for _, r, _ in species], angles,
     )
+    projected, cells = {}, {}
+    for z, spectrum in nodes.items():
+        angular_flux = [(e, tuple(j * math.pi * w / max(1., math.fsum(weights[r]))
+                                  for w in weights[r])) for e, r, j in spectrum]
+        projected[z] = [(e, math.fsum(flux)) for e, flux in angular_flux]
+        by_angle = [energy_cells([(e, flux[i]) for e, flux in angular_flux], subdivisions)
+                    for i in range(angles)]
+        cells[z] = [(row[0][0], tuple(rate for _, rate in row))
+                    for row in zip(*by_angle, strict=True)]
+
     for thickness in THICKNESSES:
         if thickness == 0:
-            curves = [(integral([(e, flux * min(1., math.fsum(weights[r])) * math.pi)
-                                 for e, r, flux in nodes[z]], stopping[z], thresholds), 0., 0.)
+            curves = [(integral(projected[z], stopping[z], thresholds), 0., 0.,
+                       math.fsum(rate for _, rates in cells[z] for rate in rates))
                       for z in MASS]
         else:
-            curves = [exit_let(cells[z], weights, mass, slabs[z], thickness,
-                               stopping[z], thresholds) for z, mass in MASS.items()]
-        unresolved = math.fsum(value for _, _, value in curves)
+            curves = [transport_let(cells[z], mass, slabs[z], thickness, stopping[z], thresholds)
+                      for z, mass in MASS.items()]
+        unresolved = math.fsum(value for _, _, value, _ in curves)
+        surviving = math.fsum(value for _, _, _, value in curves)
         for i, threshold in enumerate(thresholds):
-            species = tuple(curve[i] for curve, _, _ in curves)
-            yield orbit, thickness, threshold, math.fsum(species), unresolved, *species
+            species = tuple(curve[i] for curve, _, _, _ in curves)
+            yield orbit, thickness, threshold, math.fsum(species), unresolved, *species, surviving
 
 
 def main():
@@ -68,7 +77,8 @@ def main():
         writer = csv.writer(output)
         writer.writerow(("orbit", "al_mm", "LET_Si_MeV_cm2_mg", "total_flux_per_cm2_day",
                          "possibly_stopped_or_untabulated_flux_upper_bound_per_cm2_day",
-                         "H_flux_per_cm2_day", "He_flux_per_cm2_day", "O_flux_per_cm2_day"))
+                         "H_flux_per_cm2_day", "He_flux_per_cm2_day", "O_flux_per_cm2_day",
+                         "resolved_primary_exit_flux_per_cm2_day"))
         for orbit in (*ORBITS, "outside"):
             writer.writerows(spectra(incident, slabs, stopping, orbit, args.step, args.angles,
                                      args.oxygen_charge, thresholds, args.subdivisions))

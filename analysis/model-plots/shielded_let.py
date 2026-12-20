@@ -35,18 +35,24 @@ def projected_weights(samples, rigidities, angles):
 
 
 def exit_let(cells, weights, mass, slab, thickness, stopping, thresholds):
+    angular_cells = ((e, tuple(flux * weight for weight in weights[rigidity]))
+                     for e, rigidity, flux in cells)
+    curve, low_exit, unresolved, _ = transport_let(
+        angular_cells, mass, slab, thickness, stopping, thresholds)
+    return curve, low_exit, unresolved
+
+
+def transport_let(angular_cells, mass, slab, thickness, stopping, thresholds):
     validate(stopping, positive=True)
     energies = [e for e, _ in stopping]
     if not thresholds or any(x >= y for x, y in zip(thresholds, thresholds[1:])):
         raise ValueError("Expected strictly increasing LET thresholds")
     bins = [0.] * (len(thresholds) + 1)
-    low_exit = unresolved = 0.
-    for e, rigidity, flux in cells:
-        by_angle = weights[rigidity]
-        for i, weight in enumerate(by_angle):
-            if weight == 0:
+    low_exit = unresolved = surviving = 0.
+    for e, by_angle in angular_cells:
+        for i, rate in enumerate(by_angle):
+            if rate == 0:
                 continue
-            rate = flux * weight
             mu = (i + .5) / len(by_angle)
             try:
                 after, survival = slab.transmit(e * mass, thickness, mu)
@@ -57,6 +63,7 @@ def exit_let(cells, weights, mass, slab, thickness, stopping, thresholds):
                 continue
             after /= mass
             rate *= survival
+            surviving += rate
             if after < energies[0]:
                 unresolved += rate
                 continue
@@ -66,4 +73,4 @@ def exit_let(cells, weights, mass, slab, thickness, stopping, thresholds):
             bins[bisect_right(thresholds, let)] += rate
     for i in range(len(bins) - 2, 0, -1):
         bins[i] += bins[i + 1]
-    return bins[1:], low_exit, unresolved
+    return bins[1:], low_exit, unresolved, surviving

@@ -243,12 +243,40 @@ class ModelPlotsTests(unittest.TestCase):
                          if row[0] == "geo"]
             thresholds = [2.75]
             expected = list(sep_let.spectra(projected, stopping, thresholds))
+            flux = "mean_flux_per_cm2_day_MeV_per_nucleon"
+            expected_total = sum(row[flux] for row in projected)  # 2 MeV-wide trapezoids
             self.assertGreater(expected[0][-1], 0.)
             for subdivisions in (1, 4):
                 actual = list(sep_shielding.spectra(incident, {}, stopping, "geo", 60, 2,
                                                     6.8, thresholds, subdivisions))
-                self.assertEqual(actual, [(o, 0., let, total, 0., h, he, ox)
-                                          for o, let, h, he, ox, total in expected])
+                self.assertEqual([row[:-1] for row in actual],
+                                 [(o, 0., let, total, 0., h, he, ox)
+                                  for o, let, h, he, ox, total in expected])
+                self.assertAlmostEqual(actual[0][-1], expected_total)
+
+    def test_sep_shielding_conserves_projected_input_and_keeps_let_migration(self):
+        incident = {z: [(8., float(z == 1)), (10., float(z == 1))] for z in sep_cutoff.MASS}
+        stopping = {z: [(1., 3.), (8., 1.), (10., .5)] for z in incident}
+        slabs = {z: al_slab.Slab([(0., 4., .1), (160., 4., .1)]) for z in incident}
+        cutoff = sep_cutoff.rigidity(1, 1, 8.1)
+        with patch.object(sep_shielding, "directions", return_value=[(cutoff, .5, 1.)]):
+            for subdivisions in (1, 4):
+                rows = list(sep_shielding.spectra(incident, slabs, stopping, "geo", 60, 1,
+                                                  6.8, [.001, 1.1], subdivisions))
+                low, high = rows[::2], rows[1::2]
+                incident_total = math.pi
+                self.assertAlmostEqual(low[0][-1], incident_total)
+                self.assertAlmostEqual(low[1][-1], incident_total * math.exp(-.054))
+                self.assertEqual([row[-1] for row in low], [row[-1] for row in high])
+                self.assertEqual([row[-1] for row in low], sorted((row[-1] for row in low), reverse=True))
+                self.assertEqual(high[0][3], 0.)
+                self.assertGreater(high[1][3], 0.)
+
+    def test_transmitted_primary_total_counts_exits_below_si_table(self):
+        slab = al_slab.Slab([(0., 4., 0.), (10., 4., 0.)])
+        curve, _, unresolved, surviving = shielded_let.transport_let(
+            [(4., (2.,))], 1., slab, 1., [(2., 3.), (10., .5)], [.001])
+        self.assertEqual((curve, unresolved, surviving), ([0.], 2., 2.))
 
     def test_al_slab_range_and_attenuation(self):
         rows = [{"energy_MeV": e, "electronic_MeV_cm2_g": 3,
