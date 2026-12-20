@@ -1,5 +1,5 @@
 {
-  "version": 34,
+  "version": 37,
   "precache": [
     "/asset-manifest.json",
     "/",
@@ -32,6 +32,7 @@
     "/bragg-curve.drawio.svg",
     "/dose-depth-curve.drawio.svg",
     "/irbem-dose-depth.drawio.svg",
+    "/tid-test-sequence.drawio.svg",
     "/let-cross-section.drawio.svg",
     "/availability-series-parallel.drawio.svg",
     "/proton-cross-section.drawio.svg",

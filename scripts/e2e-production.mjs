@@ -23,6 +23,7 @@ const guideDiagrams = {
   '/guide/terms-units/': ['/particle-species.drawio.svg', '/flux-fluence.drawio.svg', '/energy-spectrum.drawio.svg'],
   '/guide/energy-loss/': ['/bragg-curve.drawio.svg'],
   '/guide/shielding-dose/': ['/dose-depth-curve.drawio.svg', '/irbem-dose-depth.drawio.svg'],
+  '/guide/tid-testing/': ['/tid-test-sequence.drawio.svg'],
   '/guide/see-testing/': ['/let-cross-section.drawio.svg', '/proton-cross-section.drawio.svg'],
   '/guide/shielding/': ['/shielding-areal-density.drawio.svg'],
   '/guide/see-mitigation/': ['/availability-series-parallel.drawio.svg'],
@@ -331,9 +332,11 @@ try {
     if (route.startsWith('/guide/') && route !== '/guide/references/') {
       const notes = await page.locator('#sources + ol > li').evaluateAll((items) => items.map((item, i) => {
         const n = i + 1;
-        const citation = document.getElementById(`cite-${n}`);
-        return item.id === `source-${n}` && citation?.getAttribute('href') === `#source-${n}` &&
-          !!item.querySelector(`a[href="#cite-${n}"]`);
+        const citations = [...document.querySelectorAll(`main a[href="#source-${n}"]`)];
+        const ids = citations.map((_, j) => `cite-${n}${citations.length > 1 ? String.fromCharCode(97 + j) : ''}`);
+        const returns = [...item.querySelectorAll('a[href^="#cite-"]')].map((a) => a.hash.slice(1));
+        return item.id === `source-${n}` && ids.length > 0 &&
+          citations.every((a, j) => a.id === ids[j]) && returns.join(',') === ids.join(',');
       }));
       assert(notes.length > 0 && notes.every(Boolean), `${route} has missing or out-of-order source links`);
     }
