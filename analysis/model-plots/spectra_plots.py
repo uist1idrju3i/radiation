@@ -144,7 +144,10 @@ def main():
         ("太陽活動極大（2000年）", [gcr[(orbit, "solar-max")] for orbit in ORBITS], True),
         ("太陽活動極小（2009年）", [gcr[(orbit, "solar-min")] for orbit in ORBITS], True),
     ], ("ISO 15390：H〜Ni、入射 10 MeV/核子以上。",
-        "曲線の終端はゼロを意味しない。")), args.drawio, args.work,
+        "曲線の終端はゼロを意味しない。",
+        "ACE/CRIS に対する入射微分フラックスの差：",
+        "極大 O +91〜110%、Fe +70〜124%",
+        "極小 O −32〜−26%、Fe −22〜−14%")), args.drawio, args.work,
            args.out / "spectra-gcr-let.drawio.svg")
     export(let_drawing("太陽高エネルギー粒子の Si 中 LET", [
         ("2003年10月28日事象（33時間平均）", [sep[(orbit,)] for orbit in ORBITS], False),

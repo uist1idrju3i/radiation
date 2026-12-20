@@ -68,6 +68,9 @@
           "content": "遮蔽と線量の見積もりでは、数値のない模式図と、IRBEM の捕捉粒子モデルと SHIELDOSE-2 による3軌道の計算例を区別してください。計算の条件と再現手順は analysis/model-plots/README-dose.md を参照し、計算例が部品の設計値ではないことを示してください。"
         },
         {
+          "content": "宇宙放射線環境の radiation-belts、galactic-cosmic-rays、solar-energetic-particles、orbit-environments は、捕捉粒子の全方向エネルギースペクトル、GCR・SEP の片面 LET、Al 平板を通った一次粒子の4軌道比較を区別します。ISO 15390 のモデルと観測との差、黒点系列感度、SEP の対象元素、輸送の限界は analysis/model-plots/README-spectra-validation.md と各ページを参照してください。"
+        },
+        {
           "content": "用語と単位は定義と単位を示し、詳説へ案内します。阻止能・飛程・ブラッグピークは energy-loss、線量–深さ曲線は shielding-dose、試験条件は tid-testing と see-testing、材料比較は shielding、SEL 保護や可用性は see-mitigation に掲載します。参考資料ページを除き、技術解説の出典はページ末尾の番号付き一覧から確認できます。"
         },
         {

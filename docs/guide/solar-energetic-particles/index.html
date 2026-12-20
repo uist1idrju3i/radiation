@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>太陽高エネルギー粒子 | 技術解説 | radiation.moe</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">本文へ移動</a>
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a class="brand" href="/">radiation.moe</a>
+      <nav aria-label="サイト内">
+        <a href="/guide/" aria-current="location">技術解説</a>
+        <a href="/tools/">ツール</a>
+      </nav>
+    </div>
+  </header>
+  <main id="main" class="shell prose" tabindex="-1">
+    <h1>太陽高エネルギー粒子</h1>
+    <p class="intro">太陽高エネルギー粒子（Solar Energetic Particles、SEP）は事象ごとに強度・組成・継続時間が変わります。単一事象の平均値を、ミッション期間の平均や最悪時の値と混同しないでください。</p>
+    <section>
+      <h2>一つの事象を4軌道で比べる</h2>
+      <p><a href="https://doi.org/10.1029/2005JA011038">Mewaldt ら（2005）</a>と<a href="https://izw1.caltech.edu/sampex/DataCenter/DATA/EventSpectra/index_ace.html">Caltech の公開データ</a>から、2003年10月28日11:00 UTC に始まる33時間の事象を選びました。H・He・O のエネルギー別フルエンスを33時間で割り、平均フラックスに換算しました。地磁気の透過計算では、<a href="https://authors.library.caltech.edu/records/24xsh-mnk44">SAMPEX/MAST の同事象の観測（Labrador ら、図1）</a>から、酸素の平均電荷数を約6.8と読み取り、測定帯15〜60 MeV/核子の外でも同じ値を仮定しました。</p>
+      <figure class="guide-diagram">
+        <img src="/spectra-sep-let.drawio.svg" width="420" height="343" alt="2003年10月28日の33時間に限った H、He、O の合計を、4軌道で比較。磁気圏外では地磁気による減少がない。">
+        <figcaption>天頂向き平板の片面、追加 Al なし。単位は日当たりですが、曲線は33時間の事象平均であり、平常時の日平均ではありません。</figcaption>
+      </figure>
+      <p>電荷数の上限である完全電離（+8）を仮定すると、同じ運動量で磁気硬度が下がります。GEO の LET ≥1 MeV·cm²/mg の試算では、6.44×10⁵（+6.8）から3.90×10⁵ cm⁻² day⁻¹（+8）に減少しました。電荷数の上限はフラックスの上限ではありません。今回の試算には Fe 自体が含まれませんが、SEP が Fe で終わるわけではありません。<a href="https://doi.org/10.1086/312886">Wind の観測</a>は Fe より重い元素群を検出し、<a href="https://doi.org/10.1086/421518">Reames と Ng（2004）</a>は短時間のインパルシブ型事象での重元素の増強を報告しています。</p>
+    </section>
+    <section>
+      <h2>モデルの比較：CREME96</h2>
+      <p><a href="https://sma.jaxa.jp/techdoc.html">JAXA JERG-2-141</a> §9.3.2.5、§9.3.3.1、§9.3.4、§9.4.4 は、太陽事象の重イオン、銀河宇宙線、地磁気遮蔽、シングルイベント効果（SEE）の文脈で CREME96 を扱います。<a href="https://doi.org/10.1109/23.659030">Tylka ら（1997）</a>の CREME96 は、入射環境、地磁気透過、材料を通った後のスペクトル、Si の LET、試験断面積を使った SEE 率を順に求める計算体系です。対して JERG-2-143A §1.3.1 の適用文書は後継の CREME-MC と ISO 15390 を挙げています。</p>
+      <p><a href="https://creme.isde.vanderbilt.edu/CREME-MC/help/solar-energetic-particle-environment">CREME96 の SEP 解説</a>で「最悪週」は1989年10月事象の180時間、「最悪日」は18時間、「ピーク」は5分の平均です。今回の33時間平均と比較するには事象・時間窓・軌道・遮蔽をそろえる必要があります。このページでは公開観測と公開式を使って計算例の入力を説明できるようにし、CREME96 の出力は使用していません。</p>
+    </section>
+    <p class="source">計算と解説の出典：<a id="cite-1" href="#source-1" aria-label="出典 1">[1]</a></p>
+    <p><a href="/guide/">技術解説の目次に戻る</a></p>
+    <section class="citations" aria-labelledby="sources">
+      <h2 id="sources">出典</h2>
+      <ol>
+        <li id="source-1"><a href="https://doi.org/10.1029/2005JA011038">Mewaldt ら（2005）</a>、<a href="https://izw1.caltech.edu/sampex/DataCenter/DATA/EventSpectra/index_ace.html">Caltech の公開データ</a>、<a href="https://doi.org/10.1109/23.659030">Tylka ら（1997）</a>。 <a href="#cite-1" aria-label="出典 1 の引用箇所へ戻る">引用箇所へ戻る</a></li>
+      </ol>
+    </section>
+  </main>
+  <footer class="site-footer">
+    <div class="shell footer-inner">
+      <p class="footer-disclaimer">当サイトは現状有姿で提供し、いかなる保証も行いません。</p>
+      <nav aria-label="プロジェクト情報">
+        <a href="https://github.com/uist1idrju3i/radiation">GitHub</a>
+        <a href="https://deepwiki.com/uist1idrju3i/radiation">DeepWiki</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>
