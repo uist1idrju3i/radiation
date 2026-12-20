@@ -331,9 +331,12 @@ try {
     if (route.startsWith('/guide/') && route !== '/guide/references/') {
       const notes = await page.locator('#sources + ol > li').evaluateAll((items) => items.map((item, i) => {
         const n = i + 1;
-        const citation = document.getElementById(`cite-${n}`);
-        return item.id === `source-${n}` && citation?.getAttribute('href') === `#source-${n}` &&
-          !!item.querySelector(`a[href="#cite-${n}"]`);
+        const source = `source-${n}`;
+        const citations = Array.from(document.querySelectorAll(`a[href="#${source}"]`), (link) => link.id);
+        const returns = Array.from(item.querySelectorAll('a[href^="#cite-"]'), (link) => link.hash.slice(1));
+        return item.id === source && citations.includes(`cite-${n}`) &&
+          citations.length === returns.length && new Set(citations).size === citations.length &&
+          new Set(returns).size === returns.length && citations.every((id) => id && returns.includes(id));
       }));
       assert(notes.length > 0 && notes.every(Boolean), `${route} has missing or out-of-order source links`);
     }
@@ -459,6 +462,16 @@ try {
   await backToCitation.focus();
   await page.keyboard.press('Enter');
   assert(await page.locator('#cite-1:target').count() === 1, 'source did not return to its citation by keyboard');
+  for (const mark of ['a', 'e']) {
+    await page.goto(`${base}/guide/energy-loss/#cite-2-${mark}`);
+    await page.getByRole('link', { name: `出典 2、引用箇所 ${mark}`, exact: true }).focus();
+    await page.keyboard.press('Enter');
+    assert(await page.locator('#source-2:target').count() === 1, 'shared citation did not reach its source');
+    await page.getByRole('link', { name: `出典 2 の引用箇所 ${mark} へ戻る`, exact: true }).focus();
+    await page.keyboard.press('Enter');
+    assert(await page.locator(`#cite-2-${mark}:target`).count() === 1, 'shared source did not return to the selected citation');
+  }
+  await page.goto(`${base}${termsRoute}#cite-1`);
   await page.getByRole('link', { name: '技術解説の目次に戻る', exact: true }).click();
   await page.getByRole('link', { name: '用語と単位', exact: true }).click();
   assert(page.url() === `${base}${termsRoute}`, 'guide did not lead to the glossary offline');
