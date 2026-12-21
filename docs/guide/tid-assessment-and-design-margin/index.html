@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TID の評価と設計マージン | 技術解説 | radiation.moe</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">本文へ移動</a>
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a class="brand" href="/">radiation.moe</a>
+      <nav aria-label="サイト内">
+        <a href="/guide/" aria-current="location">技術解説</a>
+        <a href="/tools/">ツール</a>
+      </nav>
+    </div>
+  </header>
+  <main id="main" class="shell prose" tabindex="-1">
+    <h1>TID の評価と設計マージン</h1>
+    <p class="intro">放射線に耐えるという表示だけでは、部品を採用できるかは決まりません。部品の位置で見積もった線量と、その用途に対して裏づけのある耐量を比べます。</p>
+    <section>
+      <h2 id="predicted-dose">部品位置の予測線量をどう受け取るか</h2>
+      <p><a href="/guide/radiation-environment-specification/">放射線環境仕様</a>にある Al 球中心の線量–深さ曲線は比較用の規定条件で、実装した部品の線量ではありません<a id="cite-1" href="#source-1" aria-label="出典 1">[1]</a>。<a href="/guide/shielding-dose/">遮蔽と線量の見積もり</a>から、ミッション積算の全電離線量（Total Ionizing Dose、TID）を受け取ります。位置、遮蔽の形状・材料、評価材料、期間、環境・輸送モデルと版、計算済みのマージンを確認します。Gy(Si) と Gy(SiO₂) の比較には材料の違いも考慮します。</p>
+      <figure class="guide-diagram">
+        <img src="/tid-margin-comparison.drawio.svg" width="392" height="312" alt="部品位置の予測線量と用途に対応する試験耐量を別々に求め、マージンの内訳を確かめて比べる。">
+        <figcaption>部品位置の予測線量と用途に対応する試験耐量を別々に求め、マージンの内訳を確かめて比べる。 矢印や図形の大きさは測定値を表しません。</figcaption>
+      </figure>
+    </section>
+    <section>
+      <h2 id="tolerance">何を耐量として比較できるか</h2>
+      <p>回路が必要とする機能や電気特性と、許容する劣化を先に決めます。試験の最高線量、最後に基準を満たした線量、実際に基準を外れた点は同じではありません。ロット、通電状態、温度、線量率、測定・回復の条件を照合します。ある試験で合格した部品でも、その試験の判定値や条件が用途と異なるなら、そのまま耐量には使えません<a id="cite-2a" href="#source-2" aria-label="出典 2a">[2a]</a>。照射方法は<a href="/guide/tid-testing/">TID 試験</a>を参照してください。</p>
+    </section>
+    <section>
+      <h2 id="margin">マージンはどこに置くか</h2>
+      <p>環境の変動、輸送計算の不確かさ、部品のばらつきは別々に記録します。同じ環境の不確かさを上側の環境条件と後段の係数に二重に入れないよう、どこで何を見込んだかを示します。JERG-2-143A は、環境にマージンを含める方法と評価で加味する方法を認めています<a id="cite-2b" href="#source-2" aria-label="出典 2b">[2b]</a>。ECSS の放射線設計マージン（Radiation Design Margin、RDM）は部品の耐量を予測線量で割った比で、適用する最低値はプロジェクト条件を確認します<a id="cite-3" href="#source-3" aria-label="出典 3">[3]</a>。</p>
+      <p>架空のシリコン部品で、用途と同じ条件で裏づけられた耐量を 60 Gy(Si)、指定のモデル条件での予測を 40 Gy(Si) とすると、比は 60 ÷ 40 = 1.5 です。この例では不確かさの値は置いていません。1.5 は計算例であり、推奨値でも合格の判定でもありません。</p>
+    </section>
+    <section>
+      <h2 id="decision">判断できないとき、何を見直すか</h2>
+      <p>試験条件が不明ならデータを取り直すか報告元に照会します。耐量が不足するか設計基準に届かないなら、部品、配置・遮蔽、使用条件を見直し、改めて比較します。JERG-2-143A は耐性が製造ロットに依存するクリティカル部品について、ロットごとの耐性確認を求めます<a id="cite-2c" href="#source-2" aria-label="出典 2c">[2c]</a>。根拠の選び方は<a href="/guide/parts-selection/#evidence">部品選定と耐放射線保証</a>を参照してください。</p>
+    </section>
+    <p><a href="/guide/">技術解説の目次に戻る</a></p>
+    <section class="citations" aria-labelledby="sources">
+      <h2 id="sources">出典</h2>
+      <ol>
+        <li id="source-1"><a href="https://sma.jaxa.jp/techdoc.html">JAXA JERG-2-141（2010年制定、通知1）</a>。§9.4.2、§9.6 e（2026年12月21日確認）。 <a href="#cite-1" aria-label="出典 1 の引用箇所 1 へ戻る">引用箇所へ戻る</a></li>
+        <li id="source-2"><a href="https://sma.jaxa.jp/techdoc.html">JAXA JERG-2-143A（2023年A改定）</a>。§2.1.1、§2.2.1 (1)、§2.3.5 (1)–(4)・図2.3-5（2026年12月21日確認）。 <a href="#cite-2a" aria-label="出典 2 の引用箇所 1 へ戻る">引用箇所1へ戻る</a> ／ <a href="#cite-2b" aria-label="出典 2 の引用箇所 2 へ戻る">引用箇所2へ戻る</a> ／ <a href="#cite-2c" aria-label="出典 2 の引用箇所 3 へ戻る">引用箇所3へ戻る</a></li>
+        <li id="source-3"><a href="https://ecss.nl/standard/ecss-q-st-60-15c-rev-1-radiation-hardness-assurance-20-march-2025/">ECSS-Q-ST-60-15C Rev.1（2025年）</a>。§3.2、§5.1（2026年12月21日確認）。 <a href="#cite-3" aria-label="出典 3 の引用箇所 1 へ戻る">引用箇所へ戻る</a></li>
+      </ol>
+    </section>
+  </main>
+  <footer class="site-footer">
+    <div class="shell footer-inner">
+      <p class="footer-disclaimer">当サイトは現状有姿で提供し、いかなる保証も行いません。</p>
+      <nav aria-label="プロジェクト情報">
+        <a href="https://github.com/uist1idrju3i/radiation">GitHub</a>
+        <a href="https://deepwiki.com/uist1idrju3i/radiation">DeepWiki</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

@@ -36,6 +36,12 @@ const guideDiagrams = {
   '/guide/solar-cell-radiation-degradation/': ['/solar-cell-loss-paths.drawio.svg'],
   '/guide/material-degradation-atomic-oxygen-uv/': ['/material-exposure-paths.drawio.svg'],
   '/guide/spacecraft-charging/': ['/spacecraft-charge-balance.drawio.svg'],
+  '/guide/radiation-environment-specification/': ['/environment-specification-flow.drawio.svg'],
+  '/guide/tid-assessment-and-design-margin/': ['/tid-margin-comparison.drawio.svg'],
+  '/guide/see-rate-prediction/': ['/see-rate-folding.drawio.svg'],
+  '/guide/displacement-damage-and-solar-cell-prediction/': ['/displacement-prediction-flow.drawio.svg'],
+  '/guide/displacement-damage-testing/': ['/displacement-test-flow.drawio.svg'],
+  '/guide/radiation-test-report-reading/': ['/radiation-report-review.drawio.svg'],
   '/guide/tid-testing/': ['/tid-test-sequence.drawio.svg'],
   '/guide/see-testing/': ['/let-cross-section.drawio.svg', '/proton-cross-section.drawio.svg', '/see-test-geometry.drawio.svg', '/see-test-flow.drawio.svg'],
   '/guide/shielding/': ['/shielding-areal-density.drawio.svg', '/shielding-layout.drawio.svg'],
@@ -67,6 +73,12 @@ const sitePages = [
     ['solar-cell-radiation-degradation', '太陽電池の放射線劣化'],
     ['material-degradation-atomic-oxygen-uv', '材料の劣化、原子状酸素と紫外線'],
     ['spacecraft-charging', '宇宙機の帯電'],
+    ['radiation-environment-specification', '放射線環境仕様のつくり方'],
+    ['tid-assessment-and-design-margin', 'TID の評価と設計マージン'],
+    ['see-rate-prediction', 'SEE 発生率の予測'],
+    ['displacement-damage-and-solar-cell-prediction', '変位損傷と太陽電池劣化の予測'],
+    ['displacement-damage-testing', '変位損傷試験'],
+    ['radiation-test-report-reading', '試験報告の読み方'],
     ['tid-testing', 'TID 試験'],
     ['see-testing', 'SEE 試験（重イオン・陽子）'],
     ['shielding', '遮蔽による対策とその限界'],
@@ -506,8 +518,7 @@ try {
     'guide chapter navigation does not match its sections');
   const guideEntries = guideSections.locator('dl > div');
   const plannedEntries = guideEntries.filter({ hasText: '準備中' });
-  assert(await plannedEntries.count() === 6 && await plannedEntries.locator('dt a').count() === 0,
-    'unpublished guide topics must be marked and must not link to an article');
+  assert(await plannedEntries.count() === 0, 'the guide still has unpublished topics');
   assert(await guideEntries.locator('dd .source a[href^="#source-"]').count() === await guideEntries.count(),
     'guide topics are missing source information');
   for (const { route, heading } of sitePages.slice(6)) {
@@ -703,14 +714,22 @@ try {
     ['solar-cell-radiation-degradation', '太陽電池の放射線劣化', 'cover-materials', 'material-degradation-atomic-oxygen-uv'],
     ['material-degradation-atomic-oxygen-uv', '材料の劣化、原子状酸素と紫外線', 'atomic-oxygen', 'solar-cell-radiation-degradation'],
     ['spacecraft-charging', '宇宙機の帯電', 'surface-charging', 'see'],
+    ['radiation-environment-specification', '放射線環境仕様のつくり方', 'required', 'tid-assessment-and-design-margin'],
+    ['tid-assessment-and-design-margin', 'TID の評価と設計マージン', 'margin', 'radiation-environment-specification'],
+    ['see-rate-prediction', 'SEE 発生率の予測', 'rate', 'see-testing'],
+    ['displacement-damage-and-solar-cell-prediction', '変位損傷と太陽電池劣化の予測', 'equivalent-fluence', 'displacement-damage-testing'],
+    ['displacement-damage-testing', '変位損傷試験', 'beam', 'displacement-damage-and-solar-cell-prediction'],
+    ['radiation-test-report-reading', '試験報告の読み方', 'conditions', 'parts-selection#evidence'],
   ]) {
     const route = `/guide/${slug}/`;
     await page.getByRole('link', { name: heading, exact: true }).click();
     assert(page.url() === `${base}${route}` && await page.locator(`h2#${section}`).count() === 1,
       `guide table of contents did not reach ${route} offline`);
-    const relatedRoute = `/guide/${related}/`;
-    await page.locator(`main a[href="${relatedRoute}"]`).click();
-    assert(page.url() === `${base}${relatedRoute}`, `${route} did not reach ${relatedRoute} offline`);
+    const [relatedSlug, relatedAnchor] = related.split('#');
+    const relatedRoute = `/guide/${relatedSlug}/`;
+    const relatedHref = relatedAnchor ? `${relatedRoute}#${relatedAnchor}` : relatedRoute;
+    await page.locator(`main a[href="${relatedHref}"]`).click();
+    assert(page.url() === `${base}${relatedHref}`, `${route} did not reach ${relatedHref} offline`);
     await page.locator(`main a[href="${route}"]`).click();
     assert(page.url() === `${base}${route}`, `${relatedRoute} did not link back to ${route} offline`);
     await page.getByRole('link', { name: '技術解説の目次に戻る', exact: true }).click();
