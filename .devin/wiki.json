@@ -65,13 +65,13 @@
           "content": "用語と単位では放射化を解説し、放射能の性質・強さ（Bq）・放射線を区別します。TID 試験は線源と線量校正、要求線量と合否、照射中の線量率・バイアス・温度、測定時期・アニールと報告を扱います。tid-test-sequence.drawio.svg は時系列と架空の合否例であり、規格値や実測値と区別します。TID は非通電でも劣化し、SEE も非通電中の記憶誤りがあり得ます。SEL は保持条件を下回るまで電源レールを放電して解除し、過電流保護で見逃しや潜在損傷があり得ることを示しています。"
         },
         {
-          "content": "回路とシステムでの SEE 対策では、SEL の検知・遮断・残留電圧の確認、SEB・SEGR のディレーティング、SET の偽パルス抑制を分けます。sel-protection-timing.drawio.svg と memory-scrub-refresh.drawio.svg は模式図です。スクラビングと DRAM リフレッシュを区別し、定期再起動は一部の事象からの復旧手段として扱います。availability-series-parallel.drawio.svg の独立モデルと、共通原因故障や切り替え時間がある実機の評価を区別します。"
+          "content": "回路とシステムでの SEE 対策では、SEL の検知・遮断・残留電圧の確認、SEB・SEGR のディレーティング、SET の偽パルス抑制を分けます。sel-protection-timing.drawio.svg と memory-scrub-refresh.drawio.svg は模式図です。スクラビングと DRAM リフレッシュを区別し、定期再起動は一部の事象からの復旧手段として扱います。availability-series-parallel.drawio.svg の独立モデルと、共通原因故障や切り替え時間がある実機の評価を区別します。同じ部品を複数使うときの事象数と機能停止を分け、切り替え器・投票器・共有電源などの単一故障点を FMEA と FTA で確認します。"
         },
         {
           "content": "耐放射線化技術（RHBP／RHBD）では、ノードの新旧で耐性を順位付けせず、TID、SEU・MCU、SEL、SEB・SEGR、変位損傷を構造と試験条件ごとに比べます。基板と分離、レイアウト、DICE、TMR、誤り訂正の作用点・限界を説明します。hardening-*.drawio.svg の3枚は模式図です。"
         },
         {
-          "content": "部品選定と耐放射線保証では、JERG-2-141 の環境仕様と JERG-2-143A の耐量・設計評価を区別し、採用する部品とロットの照合方法を示します。フラッシュでは SLC と2ビット MLC の模式図、内蔵周辺回路と外付けコントローラの切り分け、消去・書き込みを含む動作モード別の SEE を扱います。用語の定義は terms-units の「部品とメモリの種類」を参照します。"
+          "content": "部品選定と耐放射線保証では、JERG-2-141 の環境仕様と JERG-2-143A の耐量・設計評価を区別し、採用する部品とロットの照合方法を示します。フラッシュでは SLC と2ビット MLC の模式図、内蔵周辺回路と外付けコントローラの切り分け、消去・書き込みを含む動作モード別の SEE を扱います。flight-heritage.drawio.svg は、飛行実績だけでは地上照射を置き換えられない理由と、照射データを再利用できる条件を示す模式図です。TID 試験と SEE 試験からこの節へ案内します。用語の定義は terms-units の「部品とメモリの種類」を参照します。"
         },
         {
           "content": "遮蔽と線量の見積もりでは、入力スペクトル、評価材料、遮蔽形状と方向別の質量分布を確認します。数値例は IRBEM の捕捉粒子モデルと SHIELDOSE-2 による計算値で、部品の設計値ではありません。絶対値を示す公開計算と、IRENE による将来の相対比較は区別します。再現手順は analysis/model-plots/README-dose.md を参照してください。"
@@ -86,7 +86,7 @@
           "content": "遮蔽による対策とその限界では、一定面密度と一定厚さ、電子の制動放射と積層順、陽子・GCR の核反応を区別します。shielding-layout.drawio.svg で局所板と配置変更を示し、質量と線量の架空例で候補を絞ります。TID、変位損傷、SEE、内部帯電は別に判定し、JERG-2-143A §2.5.5 の遮蔽厚に関する注意を示してください。"
         },
         {
-          "content": "用語と単位は定義と単位を示し、詳説へ案内します。阻止能・飛程・ブラッグピークは energy-loss、線量–深さ曲線は shielding-dose、試験条件は tid-testing と see-testing、材料比較は shielding、SEL 保護や可用性は see-mitigation に掲載します。参考資料ページを除き、技術解説の出典はページ末尾の番号付き一覧から確認できます。"
+          "content": "用語と単位は定義と単位を示し、詳説へ案内します。阻止能・飛程・ブラッグピークは energy-loss に掲載します。energy-loss の Geant4 ブラッグ曲線は Al・Si に入射する陽子・α 粒子の12条件の計算値です。NIST との照合は阻止能・CSDA 飛程であり、深さ曲線の実測ではありません。線量–深さ曲線は shielding-dose、試験条件は tid-testing と see-testing、材料比較は shielding、SEL 保護や可用性は see-mitigation に掲載します。参考資料ページを除き、技術解説の出典はページ末尾の番号付き一覧から確認できます。"
         },
         {
           "content": "Cloudflare Pages で公開する静的サイトであり、ビルド工程なしで docs/ をそのまま配信することを最初に示してください。本番 URL は https://radiation.moe/、Cloudflare Pages の本番ドメインは https://radiation-moe.pages.dev/ です。"

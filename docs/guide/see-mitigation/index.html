@@ -72,9 +72,20 @@
         <img src="/availability-series-parallel.drawio.svg" width="417" height="377" alt="直列・並列システムの模式図。各要素の可用性が独立に 0.99 なら、直列は両方の稼働が必要で 0.9801、並列は一方の稼働で十分なので 0.9999 です。">
         <figcaption>直列・並列システムの模式図。ブロックは必要な機能を表し、実際の配線や寸法は示していません。数値は独立を仮定した計算例で、実測値ではありません。</figcaption>
       </figure>
+      <h3 id="redundant-see">同じ部品を増やすと何が変わるか</h3>
+      <p>同じ放射線環境・動作条件で常時動かす部品1個に、対象の SEE が平均 <var>λ</var> 件/h 発生するとします。<var>N</var> 個で各部品の事象を数えれば、<var>t</var> 時間の期待件数は <var>Nλt</var> です。発生率が一定で事象が独立なポアソン過程なら、少なくとも1件起きる確率は 1 − exp(−<var>Nλt</var>) です。全部の部品が必要な直列構成で、各 SEE が直ちに機能を止めるなら、全系が正常な状態から最初の停止に至る率は <var>Nλ</var> です。訂正で吸収できる事象がある場合や、部品ごとに動作時間が違う場合は、この率を機器の停止頻度に使えません。 <a id="cite-12" href="#source-12" aria-label="出典 12">[12]</a></p>
+      <p>並列の能動冗長では、同じ条件で動く部品ごとの SEE は減りません。しかし、一つの系が正常なら機能を維持できる構成では、全系の停止が<strong>時間的に重なったとき</strong>に機能を失います。同じ瞬間に起きる必要はありません。2系のうち1系が停止した後、残る正常な系に率 <var>λ</var> で独立に事象が起き、冗長性を回復するまでの時間を <var>τ</var> 時間とすると、その間に残る系にも1件以上起きる確率は 1 − exp(−<var>λτ</var>) です。架空の例で <var>λ</var> = 0.01 件/h、<var>τ</var> = 1 h なら、最初の停止1回あたり約 0.995% です。これは任務全体の停止確率でも、切り替え中だけの出力断の確率でもありません。復旧できなければ、残りの任務期間を単系で過ごす場合のリスクを評価します。 <a id="cite-12a" href="#source-12" aria-label="出典 12a">[12a]</a></p>
+      <p>出力が元に戻る時刻と、停止した系を再起動・再同期して冗長性を取り戻す時刻は異なります。主系と冷待機の予備系では、待機中の潜在故障と、要求時に起動や切り替えが失敗する確率も分けます。3系の多数決は「2系が正しく、投票器も正常なら出力を守れる」構成であり、1系で足りる並列とは異なります。 <a id="cite-3e" href="#source-3" aria-label="出典 3e">[3e]</a> <a id="cite-13" href="#source-13" aria-label="出典 13">[13]</a></p>
       <h2 id="recovery-verification">共通原因と許容停止時間を試験で確かめる</h2>
       <p>両系統を止める共通電源・クロック・放射線事象、切り替え器の故障、待機中の予備系故障がある場合は、独立な並列の式をそのまま使えません。切り替えが毎回成功するとも限りません。修理・交換できない任務では定常値だけでなく、任務期間中に必要な機能を維持できる確率と、特定の運用区間で許容する中断を評価します。 <a id="cite-11" href="#source-11" aria-label="出典 11">[11]</a></p>
       <p>機能ごとに、許せる連続停止時間、失ってよいデータ、復帰後の正常判定を先に決めます。照射試験や機器試験では検知から遮断・切り替え、状態の再読込み、外部との同期、正常な出力に戻るまでの時間を測り、切り替え成功数と試行数、復旧できなかった事象も記録します。SEE の発生頻度と復帰時間を別々の入力とし、定期再起動による計画停止は故障による停止と区別して運用評価に含めます。同じ平均可用性でも、長い停止が一度起きる案と短い停止が頻発する案では任務への影響が異なります。</p>
+      <h3 id="single-point-failure">冗長にしても残る単一故障点（Single Point of Failure、SPOF）</h3>
+      <p>単一故障点は、その箇所が故障すると対象製品が復旧不能になる箇所です。どの機能と構成を対象にするかを先に決めます。予備系が健全でも、切り替え器が固着する、切り替え制御器が単一事象機能中断（SEFI）で止まる、多数決回路の誤出力がそのまま機器の出力になる、共有電源・クロックを失う、といった経路が残ります。共有電源の保護が一系の単一事象ラッチアップ（SEL）で両系を遮断するなら、共有電源喪失を一つの経路として評価します。独立に見える二系が同じ放射線事象や共通の設計欠陥で止まる共通原因故障も、独立な二件として掛け合わせません。一時停止から復旧できる故障をすべて SPOF とは呼びませんが、一つだけで任務の許容停止時間を超える場合は単独の経路として扱います。 <a id="cite-14" href="#source-14" aria-label="出典 14">[14]</a> <a id="cite-15" href="#source-15" aria-label="出典 15">[15]</a></p>
+      <ul>
+        <li><strong>故障モード影響解析（Failure Modes and Effects Analysis、FMEA）：</strong>部品・機能側から、故障モード、機器への伝搬、検出・隔離と復旧の可否を追います。例えば切り替え制御器の SEFI で指令が出なくなる場合は、独立した監視から復旧できるかを調べます。共有電源が SEL の過電流で落ちる場合は、故障した枝だけを遮断できるかを調べます。重大度に加えて発生の可能性まで扱うものが故障モード影響・致命度解析（FMECA）です。 <a id="cite-16" href="#source-16" aria-label="出典 16">[16]</a></li>
+        <li><strong>故障の木解析（Fault Tree Analysis、FTA）：</strong>「必要な機能を失う」などの頂上事象から逆にたどります。二系が同時に使えない経路は二つの停止条件を AND で結びます。一方、共有電源の喪失だけで機能を失うなら、頂上事象への OR の枝にします。単一の基本事象だけで頂上事象に至る経路を探し、同じ共有故障を別々の事象として二重計上しません。 <a id="cite-17" href="#source-17" aria-label="出典 17">[17]</a></li>
+      </ul>
+      <p>切り替えの信頼性は、異常を検知し、故障系を隔離し、健全な予備系に切り替え、許容時間内に正しい出力を確認できたかで評価します。通常の出力だけでは、予備系の故障や投票で隠れた不一致は見つかりません。独立した監視、切り替えの定期確認、機器での故障注入で、切り替え器・投票器・制御器自体の SEE や、見逃し、誤切り替えを含めて確かめます。単独の故障で止まる経路は、電源の分離や独立した復帰経路などで除去・隔離し、残るなら許容条件と承認を記録します。 <a id="cite-15a" href="#source-15" aria-label="出典 15a">[15a]</a></p>
     </section>
     <p><a href="/guide/">技術解説の目次に戻る</a></p>
     <section class="citations" aria-labelledby="sources">
@@ -82,7 +93,7 @@
       <ol>
         <li id="source-1">G. M. Swift, <a href="https://indico.esa.int/event/59/contributions/2725/">Overview of the XRTC Single-Event Test Results on the Xilinx 7-Series FPGAs</a>（2014年）、Latchup’s I-V Characteristics・Observed Characteristics（2026年12月20日確認）。 引用箇所へ戻る：<a href="#cite-1a" aria-label="出典 1a の引用箇所へ戻る">a</a>、<a href="#cite-1b" aria-label="出典 1b の引用箇所へ戻る">b</a></li>
         <li id="source-2">H. N. Becker ほか、<a href="https://ntrs.nasa.gov/citations/20210001824">Latent damage in CMOS devices from single-event latchup</a>（2002年、NASA NTRS 20210001824、2026年12月20日確認）。 <a href="#cite-2">引用箇所へ戻る</a></li>
-        <li id="source-3"><a href="https://sma.jaxa.jp/techdoc.html">JAXA JERG-2-143A 耐放射線設計標準</a>（2023年 A 改定）、§2.5.1、§2.5.3–5。 引用箇所へ戻る：<a href="#cite-3a" aria-label="出典 3a の引用箇所へ戻る">a</a>、<a href="#cite-3b" aria-label="出典 3b の引用箇所へ戻る">b</a>、<a href="#cite-3c" aria-label="出典 3c の引用箇所へ戻る">c</a>、<a href="#cite-3d" aria-label="出典 3d の引用箇所へ戻る">d</a></li>
+        <li id="source-3"><a href="https://sma.jaxa.jp/techdoc.html">JAXA JERG-2-143A 耐放射線設計標準</a>（2023年 A 改定）、§2.5.1、§2.5.3–5。 引用箇所へ戻る：<a href="#cite-3a" aria-label="出典 3a の引用箇所へ戻る">a</a>、<a href="#cite-3b" aria-label="出典 3b の引用箇所へ戻る">b</a>、<a href="#cite-3c" aria-label="出典 3c の引用箇所へ戻る">c</a>、<a href="#cite-3d" aria-label="出典 3d の引用箇所へ戻る">d</a>、<a href="#cite-3e" aria-label="出典 3e の引用箇所へ戻る">e</a></li>
         <li id="source-4"><a href="https://sma.jaxa.jp/techdoc.html">JAXA JERG-2-141 宇宙環境標準</a>（2010年制定・NOTICE-1）、§9.4.4、§9.6。 <a href="#cite-4">引用箇所へ戻る</a></li>
         <li id="source-5">R. Ladbury, <a href="https://ntrs.nasa.gov/citations/20140010782">System-Level Radiation Hardening</a>（2014年）、Mitigation Usually Focuses on Effects・Destructive SEE: SEL（2026年12月20日確認）。 <a href="#cite-5">引用箇所へ戻る</a></li>
         <li id="source-6">J. R. Schwank ほか、<a href="https://doi.org/10.1109/tns.2004.839301">Issues for single-event proton testing of SRAMs</a>（2004年、公開抄録）。 <a href="#cite-6">引用箇所へ戻る</a></li>
@@ -91,6 +102,12 @@
         <li id="source-9">Micron, <a href="https://www.micron.com/products/memory/dram-components/ddr4-sdram/part-catalog/part-detail/mt40a1g8sa-062e-r">8Gb: x4, x8, x16 DDR4 SDRAM</a>、Rev. N（2018年）、REFRESH・tREFI and tRFC Parameters（2026年12月20日確認）。 <a href="#cite-9">引用箇所へ戻る</a></li>
         <li id="source-10"><a href="https://electropedia.org/iev/iev.nsf/index?openform&amp;part=192">IEC 60050-192</a> 192-01-23・192-05-11・192-05-13・192-07-23（2026年12月20日確認）。 <a href="#cite-10">引用箇所へ戻る</a></li>
         <li id="source-11">NASA NTRS <a href="https://ntrs.nasa.gov/citations/20160005837">Common Cause Failures and Ultra Reliability</a>（2016年、2026年12月20日確認）。 <a href="#cite-11">引用箇所へ戻る</a></li>
+        <li id="source-12">NASA NESC、<a href="https://ntrs.nasa.gov/citations/20210018053">Avionics Radiation Hardness Assurance Guidelines</a>（2021年）、§7.2・§8。式は本文の仮定に基づく計算（2026年12月20日確認）。 <a href="#cite-12" aria-label="出典 12 の引用箇所へ戻る">引用箇所へ戻る</a>、<a href="#cite-12a" aria-label="出典 12a の引用箇所へ戻る">引用箇所へ戻る</a></li>
+        <li id="source-13">NASA、<a href="https://ntrs.nasa.gov/citations/20150018112">Using Classical Reliability Models and Single Event Upset (SEU) Data to Determine Optimum Implementation Schemes for Triple Modular Redundancy (TMR) in SRAM-Based Field Programmable Gate Array (FPGA) Devices</a>（2015年）、Mitigation Window Definition・Partitioning（2026年12月20日確認）。 <a href="#cite-13" aria-label="出典 13 の引用箇所へ戻る">引用箇所へ戻る</a></li>
+        <li id="source-14">ECSS、<a href="https://ecss.nl/standard/ecss-s-st-00-01c-rev-1-glossary-of-terms-11-october-2023/">ECSS-S-ST-00-01C Rev.1, Glossary of terms</a>（2023年）、§2.3.209（2026年12月21日確認）。 <a href="#cite-14" aria-label="出典 14 の引用箇所へ戻る">引用箇所へ戻る</a></li>
+        <li id="source-15">ECSS、<a href="https://ecss.nl/standard/ecss-q-st-30c-rev-1-space-product-assurance-dependability-15-february-2017/">ECSS-Q-ST-30C Rev.1, Dependability</a>（2017年）、§5.3.3–4・§6.4.2.2,5–6・付録L（2026年12月21日確認）。 <a href="#cite-15" aria-label="出典 15 の引用箇所へ戻る">引用箇所へ戻る</a>、<a href="#cite-15a" aria-label="出典 15a の引用箇所へ戻る">引用箇所へ戻る</a></li>
+        <li id="source-16">ECSS、<a href="https://ecss.nl/standard/ecss-q-st-30-02c-failure-modes-effects-and-criticality-analysis-fmeafmeca/">ECSS-Q-ST-30-02C, FMEA/FMECA</a>（2009年）、序文・§3.2.4–9・§4.2d・§4.3a（2026年12月21日確認）。 <a href="#cite-16" aria-label="出典 16 の引用箇所へ戻る">引用箇所へ戻る</a></li>
+        <li id="source-17">NASA、<a href="https://s3vi.ndc.nasa.gov/ssri-kb/topics/16/">Fault Tree Handbook with Aerospace Applications v1.1</a>（2002年）、§5.2・第6章；<a href="https://ntrs.nasa.gov/citations/20120001369">Probabilistic Risk Assessment Procedures Guide</a>（2011年、第2版）、§4.3.3・§9.3.1–2（2026年12月21日確認）。 <a href="#cite-17" aria-label="出典 17 の引用箇所へ戻る">引用箇所へ戻る</a></li>
       </ol>
     </section>
   </main>

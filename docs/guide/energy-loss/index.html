@@ -70,6 +70,15 @@
         <figcaption>単一エネルギーの粒子を一様な物質に入射させたときの模式図。位置や曲線の形は設計値ではありません。</figcaption>
       </figure>
       <p class="source"><a id="cite-4" href="#source-4" aria-label="出典 4">[4]</a></p>
+      <h3 id="geant4-bragg">Geant4 で計算したブラッグ曲線</h3>
+      <p>Geant4 11.5.0 の物理リスト QGSP_BIC_EMZ を使い、一様なアルミニウム（Al、2.699 g/cm³）とシリコン（Si、2.330 g/cm³）の平板に、真空から単一エネルギーの細いビームを垂直に入射させました。陽子は 10・30・60 MeV、α 粒子は 20・40・80 MeV で、2材料×2粒子種×3エネルギーの計12条件です。NIST の連続減速近似（CSDA）飛程を密度で割って長さ <var>R</var> とし、平板の厚さは 1.5<var>R</var>、半幅は 2<var>R</var>、深さの区間幅は <var>R</var>/100 としました。各条件の基準・細分・拡張の各設定で10万粒子を計算しました。 <a id="cite-6" href="#source-6" aria-label="出典 6">[6]</a></p>
+      <figure class="guide-diagram">
+        <img src="/geant4-bragg.drawio.svg" width="420" height="979" alt="Al と Si に入射する陽子とα粒子のエネルギー付与を示す4つの計算グラフ。各材料・粒子種で入射エネルギーが高いほどピークの位置が深くなります。">
+        <figcaption>各深さ区間で一次粒子と二次粒子が付与したエネルギーを加え、入射粒子数と区間幅で割った計算値です。縦軸は入射粒子1個あたりの MeV/mm で、吸収線量や LET ではありません。線は深さ区間の中央の値を結んでいます。</figcaption>
+      </figure>
+      <p>全12条件が事前に定めた照合基準を満たしました。入射点の全質量阻止能と、その逆数を積分した CSDA 飛程を NIST の陽子（PSTAR）・α 粒子（ASTAR）の表と照合し、相対差の絶対値はそれぞれ最大 1.16% と 0.90% でした。輸送計算では、ピーク高さの標準誤差は最大 0.191%。深さの区間幅、二次粒子の生成カット、最大ステップを半分にしたときのピーク位置の差は基準の区間幅の 0.25 倍でした。平板の厚さと半幅を倍にしても、元の深さ範囲で積分した付与エネルギーの差は最大 0.040% でした。 <a id="cite-7" href="#source-7" aria-label="出典 7">[7]</a></p>
+      <p>今回の合格基準は、NIST との相対差の絶対値が、陽子の CSDA 飛程で5%、全質量阻止能で8%、α 粒子の CSDA 飛程で8%、全質量阻止能で12% 以下です。輸送計算ではピークの標準誤差を2% 以下、細分化による位置の差を基準の区間幅以内、平板を拡張したときの積分差の絶対値を1% 以下としました。これらはこの計算で設定した基準であり、規格の要求ではありません。</p>
+      <p>NIST と照合したのは阻止能と飛程であり、この図の深さごとのエネルギー付与を測ったわけではありません。ピークの高さや幅が実測と一致したことは示しておらず、多層構造の部品や斜め入射にそのまま適用できる計算でもありません。</p>
       <h2 id="niel">非イオン化エネルギー損失（Non-Ionizing Energy Loss、NIEL）</h2>
       <p>粒子が電離以外の相互作用で失うエネルギーのうち、変位損傷の評価に使う量です。質量で規格化した値は MeV·cm²/g などで示します。入射粒子の種類とエネルギー、対象材料をそろえて参照します。NIEL は照射された粒子の総量ではありません。</p>
       <p>単一エネルギーでは、質量で規格化した NIEL（MeV·cm²/g）にフルエンス（cm⁻²）を掛けると、変位損傷線量（Displacement Damage Dose、DDD、MeV/g）になります。複数のエネルギーを含むときは、エネルギーごとの微分フルエンスと NIEL の積を積分します。DDD は損傷を比較するための計算量で、部品の特性変化そのものではありません。JERG-2-143A の CCD の例では、電荷輸送効率の変化と結び付ける係数を過去のデータまたは陽子照射試験で求めます。</p>
@@ -91,6 +100,8 @@
         <li id="source-3">出典：<a href="https://sma.jaxa.jp/techdoc.html">JAXA JERG-2-141（宇宙環境標準、2010年制定・NOTICE-1）</a> §3.1.14、<a href="https://sma.jaxa.jp/techdoc.html">JAXA JERG-2-143A（耐放射線設計標準、2023年A改定）</a> §1.4.1 (16)・§2.5.3。 <a href="#cite-3" aria-label="出典 3 の引用箇所へ戻る">引用箇所へ戻る</a></li>
         <li id="source-4">出典：Mohan・Grosshans、<a href="https://doi.org/10.1016/j.addr.2016.11.006">Proton Therapy – Present and Future</a>（2017年）§2・図1（2026年12月20日確認）、<a href="https://sma.jaxa.jp/techdoc.html">JAXA JERG-2-141（宇宙環境標準、2010年制定・NOTICE-1）</a> §3.1.14・§9.4.4、<a href="https://sma.jaxa.jp/techdoc.html">JAXA JERG-2-143A（耐放射線設計標準、2023年A改定）</a> §2.5.2–2.5.3・§2.5.5。 <a href="#cite-4" aria-label="出典 4 の引用箇所へ戻る">引用箇所へ戻る</a></li>
         <li id="source-5">出典：<a href="https://sma.jaxa.jp/techdoc.html">JAXA JERG-2-141（宇宙環境標準、2010年制定・NOTICE-1）</a> §9.4.7・図9-14、<a href="https://sma.jaxa.jp/techdoc.html">JAXA JERG-2-143A（耐放射線設計標準、2023年A改定）</a> §1.4.1 (20)・§2.6.2。 <a href="#cite-5" aria-label="出典 5 の引用箇所へ戻る">引用箇所へ戻る</a></li>
+        <li id="source-6">Geant4 Collaboration、<a href="https://geant4.web.cern.ch/download/11.5.0.html">Geant4 11.5.0</a>、<a href="https://geant4.web.cern.ch/documentation/pipelines/master/plg_html/PhysicsListGuide/physicslistguide.html">Physics List Guide</a>（QGSP_BIC、EM Option 4、2026年12月20日確認）。計算手順は本サイトの公開リポジトリの <code>analysis/model-plots/README.md</code> に掲載。 <a href="#cite-6" aria-label="出典 6 の引用箇所へ戻る">引用箇所へ戻る</a></li>
+        <li id="source-7">M. J. Berger ほか、<a href="https://doi.org/10.18434/T4NC7P">NIST Standard Reference Database 124</a> の PSTAR／ASTAR、<a href="https://physics.nist.gov/PhysRefData/Star/Text/programs.html">方法と定義</a>（2026年12月20日確認）。計算と照合の集計は公開リポジトリの <code>analysis/model-plots/results/summary.json</code> に掲載。 <a href="#cite-7" aria-label="出典 7 の引用箇所へ戻る">引用箇所へ戻る</a></li>
       </ol>
     </section>
   </main>
