@@ -221,6 +221,9 @@ try {
     assert(await disclaimer.isVisible(), 'footer disclaimer is missing');
     assert(await disclaimer.evaluate((notice) => notice.nextElementSibling?.matches('nav')),
       'footer disclaimer does not precede the project links');
+    assert(await footer.getByRole('link', { name: 'GitHub', exact: true }).getAttribute('href')
+      === 'https://github.com/uist1idrju3i/radiation', 'footer GitHub link is missing or incorrect');
+    assert(await footer.locator(`a[href="${deepWiki}"]`).count() === 0, 'footer still links to DeepWiki');
   };
   const pageImage = () => page.locator('main img').evaluate((img) => ({
     source: img.currentSrc ? new URL(img.currentSrc).pathname : null,
