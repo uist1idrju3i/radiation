@@ -5,6 +5,8 @@
 
 宇宙空間の放射線が半導体に与える影響を扱う技術サイトです。[技術解説の目次](https://radiation.moe/guide/)から、設計・試験の導入、試験報告などを読むための用語と単位、規格や報告を用途別に探せる参考資料へ進めます。ツールの公開状況は [ツールページ](https://radiation.moe/tools/) をご覧ください。
 
+全ページの上部メニューとトップページの本文には、「技術解説」「ツール」「[DeepWiki](https://deepwiki.com/uist1idrju3i/radiation)」が並びます。トップへ戻るには、上部のサイト名を選んでください。
+
 ## 公開環境
 
 本番は [radiation.moe](https://radiation.moe/) です。`main` の更新で Cloudflare Pages が自動でデプロイします。
