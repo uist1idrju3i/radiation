@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>太陽電池の放射線劣化 | 技術解説 | radiation.moe</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">本文へ移動</a>
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a class="brand" href="/">radiation.moe</a>
+      <nav aria-label="サイト内">
+        <a href="/guide/" aria-current="location">技術解説</a>
+        <a href="/tools/">ツール</a>
+      </nav>
+    </div>
+  </header>
+  <main id="main" class="shell prose" tabindex="-1">
+    <h1>太陽電池の放射線劣化</h1>
+    <p class="intro">宇宙で太陽電池の出力が下がるとき、セルが集められる電荷が減る場合と、カバーを通る光が減る場合があります。二つを分けると、セルの選定とパネルの設計で何を確かめるかが分かります。</p>
+    <section>
+      <h2 id="cell-output">セルの発電性能はなぜ落ちるか</h2>
+      <p>電子や陽子による<a href="/guide/displacement-damage/">変位損傷</a>で再結合が増えると、光で生じたキャリアが電極に届く前に失われやすくなります。電圧がゼロのときの短絡電流、電流がゼロのときの開放電圧、電流と電圧の積が最大になる点での最大出力は、別々の指標です。同じ照明・温度で照射前と比べます。直列の多接合セルでは、損傷がどの接合に集中するかで、どの層が電流を制限するかも変わります<a id="cite-1a" href="#source-1" aria-label="出典 1a">[1a]</a><a id="cite-3" href="#source-3" aria-label="出典 3">[3]</a>。</p>
+    </section>
+    <section>
+      <h2 id="cover-materials">カバーと接着層は何を変えるか</h2>
+      <p>前面のカバーガラスと接着層は粒子を減速させ、一部を止めます。背面の支持材も遮蔽になりますが、背面入射を無条件には無視できません<a id="cite-1b" href="#source-1" aria-label="出典 1b">[1b]</a><a id="cite-2a" href="#source-2" aria-label="出典 2a">[2a]</a>。一方、カバー材が紫外線などで着色すれば、セルに届く光が減ります。これはセル内部の損傷とは別です。JERG-2-143A は特に厳しい条件で透過率などを試験し、設計に反映するよう求めています。記載された材料や厚さの例は、どの任務にも使える値ではありません<a id="cite-1c" href="#source-1" aria-label="出典 1c">[1c]</a>。<a href="/guide/material-degradation-atomic-oxygen-uv/">材料の劣化</a>も参照してください。</p>
+      <figure class="guide-diagram">
+        <img src="/solar-cell-loss-paths.drawio.svg" width="392" height="312" alt="カバーを通った粒子がセルに欠陥を作る経路と、カバーや接着材の透過率が落ちる経路。パネル背面からの入射もありうる。">
+        <figcaption>カバーを通った粒子がセルに欠陥を作る経路と、カバーや接着材の透過率が落ちる経路。パネル背面からの入射もありうる。 矢印や図形の大きさは測定値を表しません。</figcaption>
+      </figure>
+    </section>
+    <section>
+      <h2 id="end-of-life">セルのデータを寿命末期の電力評価へどう渡すか</h2>
+      <p>寿命末期（End of Life、EOL）に必要な電力と比べるには、まずセルの短絡電流や最大出力などの残存率を求めます。パネルとして使える電力は、これに配線や温度、照明条件などを加味して評価します。143A は採用セルの予測に相対損傷係数（Relative Damage Coefficient、RDC）法か変位損傷線量（Displacement Damage Dose、DDD）法を使うよう求めています。どちらも採用するセルの照射による応答を必要とします<a id="cite-1d" href="#source-1" aria-label="出典 1d">[1d]</a>。</p>
+    </section>
+    <section>
+      <h2 id="evidence">別のセルの劣化曲線を使えるか</h2>
+      <p>セル材料、接合構造、照射粒子・エネルギーと評価する電気特性を照合します。照射後の出力測定は実測ですが、軌道の粒子環境から残存率への換算はモデルです。JERG-2-141 §9.4.5 の試験データがない場合の等価仮定は、指定された Si・GaAs セルと特性に限ります。背面無限遮蔽を仮定するモデルを使うなら、報告にその仮定を示し、パネルは別途背面入射も評価します<a id="cite-2b" href="#source-2" aria-label="出典 2b">[2b]</a>。</p>
+    </section>
+    <p><a href="/guide/">技術解説の目次に戻る</a></p>
+    <section class="citations" aria-labelledby="sources">
+      <h2 id="sources">出典</h2>
+      <ol>
+        <li id="source-1"><a href="https://sma.jaxa.jp/techdoc.html">JAXA JERG-2-143A（2023年A改定）</a>。§2.4.1–4、図2.4-1–2（2026年12月21日確認）。 <a href="#cite-1a" aria-label="出典 1 の引用箇所 1 へ戻る">引用箇所1へ戻る</a> ／ <a href="#cite-1b" aria-label="出典 1 の引用箇所 2 へ戻る">引用箇所2へ戻る</a> ／ <a href="#cite-1c" aria-label="出典 1 の引用箇所 3 へ戻る">引用箇所3へ戻る</a> ／ <a href="#cite-1d" aria-label="出典 1 の引用箇所 4 へ戻る">引用箇所4へ戻る</a></li>
+        <li id="source-2"><a href="https://sma.jaxa.jp/techdoc.html">JAXA JERG-2-141（2010年制定、通知1）</a>。§9.4.5（2026年12月21日確認）。 <a href="#cite-2a" aria-label="出典 2 の引用箇所 1 へ戻る">引用箇所1へ戻る</a> ／ <a href="#cite-2b" aria-label="出典 2 の引用箇所 2 へ戻る">引用箇所2へ戻る</a></li>
+        <li id="source-3"><a href="https://ntrs.nasa.gov/citations/19950014107">NASA NTRS 19950014107</a>。Summary、Discussion、図1–2。GaAs/Ge セルの出力低下の照射測定とモデル比較（2026年12月21日確認）。 <a href="#cite-3" aria-label="出典 3 の引用箇所 1 へ戻る">引用箇所へ戻る</a></li>
+      </ol>
+    </section>
+  </main>
+  <footer class="site-footer">
+    <div class="shell footer-inner">
+      <p class="footer-disclaimer">当サイトは現状有姿で提供し、いかなる保証も行いません。</p>
+      <nav aria-label="プロジェクト情報">
+        <a href="https://github.com/uist1idrju3i/radiation">GitHub</a>
+        <a href="https://deepwiki.com/uist1idrju3i/radiation">DeepWiki</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

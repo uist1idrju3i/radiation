@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>変位損傷 | 技術解説 | radiation.moe</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">本文へ移動</a>
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a class="brand" href="/">radiation.moe</a>
+      <nav aria-label="サイト内">
+        <a href="/guide/" aria-current="location">技術解説</a>
+        <a href="/tools/">ツール</a>
+      </nav>
+    </div>
+  </header>
+  <main id="main" class="shell prose" tabindex="-1">
+    <h1>変位損傷</h1>
+    <p class="intro">粒子が結晶格子の原子をはじき出すと、半導体の中に欠陥が残ることがあります。少数キャリアの寿命や信号電荷の輸送が変わり、撮像素子や光素子の特性の劣化につながります。</p>
+    <section>
+      <h2 id="lattice-defects">何が格子原子を動かすか</h2>
+      <p>変位損傷（Displacement Damage、DD）は、格子原子がエネルギーを受け取って定位置から移動し、欠陥が残ることで起きます。電子や陽子は原子核にエネルギーを渡し、中性子も核との散乱で反跳を起こします。飛び出した原子の跡には空孔ができ、原子は格子の間に入ることがあります。両者が再び結びつくことも、別の欠陥と集まることもあります<a id="cite-1a" href="#source-1" aria-label="出典 1a">[1a]</a>。一つの反跳が電離にも寄与しても、<a href="/guide/tid/">トータルドーズ効果</a>とは別に評価します。</p>
+      <figure class="guide-diagram">
+        <img src="/displacement-defects.drawio.svg" width="392" height="312" alt="反跳で格子原子が移動し、空孔と格子間原子ができる。残った欠陥は信号電荷の捕獲や再結合につながる。">
+        <figcaption>反跳で格子原子が移動し、空孔と格子間原子ができる。残った欠陥は信号電荷の捕獲や再結合につながる。 矢印や図形の大きさは測定値を表しません。</figcaption>
+      </figure>
+    </section>
+    <section>
+      <h2 id="carrier-effects">欠陥はなぜ電荷の輸送に効くか</h2>
+      <p>欠陥は、電子や正孔を捕まえたり放したりできる準位を作ります。再結合が増えると少数キャリアの寿命が短くなり、光で生じた電荷を電極まで集めにくくなります。光がないときに欠陥を介してキャリアが生成されると暗電流が増えます。撮像素子では、信号電荷の一部が捕獲されて後で放出されると、予定した画素への転送が不完全になることもあります<a id="cite-1b" href="#source-1" aria-label="出典 1b">[1b]</a>。</p>
+    </section>
+    <section>
+      <h2 id="device-indicators">どのデバイスで何を見るか</h2>
+      <p>電荷結合素子（Charge-Coupled Device、CCD）では電荷輸送効率（Charge Transfer Efficiency、CTE）と暗電流、光結合器なら伝達特性、<a href="/guide/solar-cell-radiation-degradation/">太陽電池</a>なら電流や最大出力を追います。電離損傷でも特性が変わるため、症状だけで原因を決めません。JERG-2-143A §2.6.3 は影響が大きいと考えられる素子の事前評価と軌道上の劣化予測を求め、TID・SEE は必要に応じて評価するとしています<a id="cite-1c" href="#source-1" aria-label="出典 1c">[1c]</a>。</p>
+    </section>
+    <section>
+      <h2 id="niel">NIEL で何が分かり、何は分からないか</h2>
+      <p><a href="/guide/energy-loss/#niel">非イオン化エネルギー損失</a>（Non-Ionizing Energy Loss、NIEL）は、材料・粒子種・エネルギーで変わる損傷の指標です。これをフルエンスと組み合わせた変位損傷線量（Displacement Damage Dose、DDD）も、欠陥の個数や劣化率そのものではありません。143A の CCD の予測式に使う係数は照射データから求めるもので、他の部品の値にできません<a id="cite-1d" href="#source-1" aria-label="出典 1d">[1d]</a>。JERG-2-141 が該当する CCD 等に求める 10 MeV 陽子等価フルエンスも、別材料の値や中性子試験の基準とは交換できません<a id="cite-2" href="#source-2" aria-label="出典 2">[2]</a>。</p>
+    </section>
+    <p><a href="/guide/">技術解説の目次に戻る</a></p>
+    <section class="citations" aria-labelledby="sources">
+      <h2 id="sources">出典</h2>
+      <ol>
+        <li id="source-1"><a href="https://sma.jaxa.jp/techdoc.html">JAXA JERG-2-143A（2023年A改定）</a>。§2.6.1–3、式(2.6-1)–(2.6-2)、表2.6-1（2026年12月21日確認）。 <a href="#cite-1a" aria-label="出典 1 の引用箇所 1 へ戻る">引用箇所1へ戻る</a> ／ <a href="#cite-1b" aria-label="出典 1 の引用箇所 2 へ戻る">引用箇所2へ戻る</a> ／ <a href="#cite-1c" aria-label="出典 1 の引用箇所 3 へ戻る">引用箇所3へ戻る</a> ／ <a href="#cite-1d" aria-label="出典 1 の引用箇所 4 へ戻る">引用箇所4へ戻る</a></li>
+        <li id="source-2"><a href="https://sma.jaxa.jp/techdoc.html">JAXA JERG-2-141（2010年制定、通知1）</a>。§9.4.7、図9-14（2026年12月21日確認）。 <a href="#cite-2" aria-label="出典 2 の引用箇所 1 へ戻る">引用箇所へ戻る</a></li>
+      </ol>
+    </section>
+  </main>
+  <footer class="site-footer">
+    <div class="shell footer-inner">
+      <p class="footer-disclaimer">当サイトは現状有姿で提供し、いかなる保証も行いません。</p>
+      <nav aria-label="プロジェクト情報">
+        <a href="https://github.com/uist1idrju3i/radiation">GitHub</a>
+        <a href="https://deepwiki.com/uist1idrju3i/radiation">DeepWiki</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

@@ -24,6 +24,7 @@
     <p class="intro">重イオンや陽子の照射ではどの条件を確かめ、結果をどう図に示すのでしょうか。<a href="/guide/terms-units/#see">シングルイベント効果（SEE）</a>と<a href="/guide/terms-units/#fluence">フルエンス</a>が前提です。<a href="/guide/radiation-detectors/#current">ビームの測り方</a>も参照できます。</p>
     <section>
       <h2 id="event-counting">何を1件と数えるか</h2>
+      <p>過渡パルスや反転、過電流が生じる仕組みは、<a href="/guide/see/">シングルイベント効果（SEE）</a>で説明します。</p>
       <p>照射の前に、どの信号がどの条件を満たしたら記録するか、事象を何当たりで報告するかを決めます。時刻、照射条件、アドレスや波形、電源電流、復帰操作と結果を同じ時系列に残します。 <a id="cite-10a" href="#source-10" aria-label="出典 10a">[10a]</a></p>
       <ul>
         <li><strong>ビット反転：</strong>シングルイベントアップセット（Single Event Upset、SEU）では、反転したビットを数えます。同じ事象で複数のセルが反転するマルチセルアップセット（Multiple Cell Upset、MCU）と、同じ論理ワード内のマルチビットアップセット（Multiple Bit Upset、MBU）は別に集計します。セル位置やワード境界、同時とみなす判定窓を記録します。</li>

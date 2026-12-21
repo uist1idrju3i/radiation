@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>トータルドーズ効果（TID） | 技術解説 | radiation.moe</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">本文へ移動</a>
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a class="brand" href="/">radiation.moe</a>
+      <nav aria-label="サイト内">
+        <a href="/guide/" aria-current="location">技術解説</a>
+        <a href="/tools/">ツール</a>
+      </nav>
+    </div>
+  </header>
+  <main id="main" class="shell prose" tabindex="-1">
+    <h1>トータルドーズ効果（TID）</h1>
+    <p class="intro">放射線による電離が積み重なると、半導体は動作を続けていても、漏れ電流やしきい値が変わります。原因が分かると、耐性を確かめるために何を測ればよいかが見えてきます。</p>
+    <section>
+      <h2 id="dose">何を積算するか</h2>
+      <p><a href="/guide/terms-units/#tid">全電離線量（Total Ionizing Dose、TID）</a>は、電離によって材料の単位質量に付与されたエネルギーを積算した量です。Gy(Si) と Gy(SiO₂) は評価材料が異なり、単位換算だけでは互いに置き換えられません。JERG-2-143A §2.3 冒頭は「トータルドーズ効果」を広く使い、<a href="/guide/displacement-damage/">変位損傷</a>も含めます。ここでは電離による累積影響を扱います<a id="cite-1a" href="#source-1" aria-label="出典 1a">[1a]</a>。</p>
+    </section>
+    <section>
+      <h2 id="charge-trapping">電荷と欠陥はどこに残るか</h2>
+      <p>シリコン酸化膜（SiO₂）が放射線からエネルギーを受け取ると、電子と正孔の対ができます。一部は再結合します。残った電子は比較的速く移動しますが、正孔の一部は酸化膜内に捕獲されます。別に、シリコンと酸化膜の境界には電荷を捕獲・放出できる界面準位が形成されます。膜に捕獲された電荷と界面準位は、できる場所だけでなく時間の経過による変化も異なります<a id="cite-2a" href="#source-2" aria-label="出典 2a">[2a]</a>。</p>
+      <figure class="guide-diagram">
+        <img src="/tid-charge-traps.drawio.svg" width="392" height="312" alt="酸化膜で生じた正孔の一部が膜内に捕獲され、別の経路でシリコンとの境界に界面準位ができる。">
+        <figcaption>酸化膜で生じた正孔の一部が膜内に捕獲され、別の経路でシリコンとの境界に界面準位ができる。 矢印や図形の大きさは測定値を表しません。</figcaption>
+      </figure>
+    </section>
+    <section>
+      <h2 id="device-response">回路のどの値が変わるか</h2>
+      <p>金属酸化膜半導体（Metal–Oxide–Semiconductor、MOS）では、捕獲電荷や界面準位がチャネルの形成に影響し、しきい値を変えます。変化の向きや大きさは構造と測定条件によります。素子を分離する酸化膜に電荷が残り、意図しない経路を電流が流れると、待機電流が増えることもあります<a id="cite-2b" href="#source-2" aria-label="出典 2b">[2b]</a>。バイポーラ素子では界面での再結合が増えると、同じコレクタ電流により大きなベース電流が必要になり、利得が落ちます。143A の表2.3-1 は変化の傾向で、部品の耐量を示す表ではありません<a id="cite-1b" href="#source-1" aria-label="出典 1b">[1b]</a>。</p>
+    </section>
+    <section>
+      <h2 id="conditions">同じ線量で応答が違うのはなぜか</h2>
+      <p>バイアスは酸化膜内の電界を変え、温度や経過時間は捕獲電荷の回復や界面準位の寄与に影響します。しきい値のずれが照射後に反対方向へ進むリバウンド（Rebound）や、一部のリニアバイポーラで低線量率ほど同じ線量での劣化が大きい低線量率増速劣化（Enhanced Low Dose Rate Sensitivity、ELDRS）がその例です<a id="cite-2c" href="#source-2" aria-label="出典 2c">[2c]</a><a id="cite-1c" href="#source-1" aria-label="出典 1c">[1c]</a>。無通電や高線量率を一律に厳しい条件とはみなせません。条件の決め方は<a href="/guide/tid-testing/">TID 試験</a>を参照してください。</p>
+    </section>
+    <section>
+      <h2 id="design-input">設計には何を渡すか</h2>
+      <p>JERG-2-141 の参照軌道の線量は、個別部品の耐量でも、実装位置の線量でもありません<a id="cite-3" href="#source-3" aria-label="出典 3">[3]</a>。143A の設計手順に沿って、部品位置と評価材料を示した予測線量、照射・測定条件が分かる耐性データ、回路として許容できる特性範囲をそろえます<a id="cite-1d" href="#source-1" aria-label="出典 1d">[1d]</a>。予測は<a href="/guide/shielding-dose/">遮蔽と線量の見積もり</a>、素子構造での対策は<a href="/guide/hardening/">耐放射線化技術</a>で扱います。</p>
+    </section>
+    <p><a href="/guide/">技術解説の目次に戻る</a></p>
+    <section class="citations" aria-labelledby="sources">
+      <h2 id="sources">出典</h2>
+      <ol>
+        <li id="source-1"><a href="https://sma.jaxa.jp/techdoc.html">JAXA JERG-2-143A（2023年A改定）</a>。§2.3、§2.3.3 (1)(a)・表2.3-1、§2.3.5・図2.3-5（2026年12月21日確認）。 <a href="#cite-1a" aria-label="出典 1 の引用箇所 1 へ戻る">引用箇所1へ戻る</a> ／ <a href="#cite-1b" aria-label="出典 1 の引用箇所 2 へ戻る">引用箇所2へ戻る</a> ／ <a href="#cite-1c" aria-label="出典 1 の引用箇所 3 へ戻る">引用箇所3へ戻る</a> ／ <a href="#cite-1d" aria-label="出典 1 の引用箇所 4 へ戻る">引用箇所4へ戻る</a></li>
+        <li id="source-2"><a href="https://www.osti.gov/biblio/1147853">Schwank ほか、Radiation Effects in MOS Oxides（2008年）</a>。DOI 10.1109/TNS.2008.2001040、§II・図1、§V（2026年12月21日確認）。 <a href="#cite-2a" aria-label="出典 2 の引用箇所 1 へ戻る">引用箇所1へ戻る</a> ／ <a href="#cite-2b" aria-label="出典 2 の引用箇所 2 へ戻る">引用箇所2へ戻る</a> ／ <a href="#cite-2c" aria-label="出典 2 の引用箇所 3 へ戻る">引用箇所3へ戻る</a></li>
+        <li id="source-3"><a href="https://sma.jaxa.jp/techdoc.html">JAXA JERG-2-141（2010年制定、通知1）</a>。§9.4.2–3（2026年12月21日確認）。 <a href="#cite-3" aria-label="出典 3 の引用箇所 1 へ戻る">引用箇所へ戻る</a></li>
+      </ol>
+    </section>
+  </main>
+  <footer class="site-footer">
+    <div class="shell footer-inner">
+      <p class="footer-disclaimer">当サイトは現状有姿で提供し、いかなる保証も行いません。</p>
+      <nav aria-label="プロジェクト情報">
+        <a href="https://github.com/uist1idrju3i/radiation">GitHub</a>
+        <a href="https://deepwiki.com/uist1idrju3i/radiation">DeepWiki</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

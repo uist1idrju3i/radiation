@@ -97,6 +97,66 @@
       ]
     },
     {
+      "title": "トータルドーズ効果（TID）",
+      "purpose": "酸化膜の捕獲電荷と界面準位を分け、線量率や通電条件の評価は TID 試験に分けます。",
+      "parent": "プロジェクト概要と現在の公開状態",
+      "page_notes": [
+        {
+          "content": "docs/guide/tid/index.html と docs/tid-charge-traps.drawio.svg を参照してください。図は模式図です。出典の該当節を参照し、要求、推奨、解説、例示を区別してください。"
+        }
+      ]
+    },
+    {
+      "title": "シングルイベント効果（SEE）",
+      "purpose": "一粒子による電荷生成・収集から、過渡、反転、機能中断、過電流・破壊までを説明します。事象の数え方と断面積は SEE 試験、保護は対策ページを参照します。",
+      "parent": "プロジェクト概要と現在の公開状態",
+      "page_notes": [
+        {
+          "content": "docs/guide/see/index.html と docs/see-charge-collection.drawio.svg を参照してください。図は模式図です。出典の該当節を参照し、要求、推奨、解説、例示を区別してください。"
+        }
+      ]
+    },
+    {
+      "title": "変位損傷",
+      "purpose": "格子欠陥が電荷の寿命・輸送に及ぼす影響と、NIEL を劣化率とみなせない理由を説明します。",
+      "parent": "プロジェクト概要と現在の公開状態",
+      "page_notes": [
+        {
+          "content": "docs/guide/displacement-damage/index.html と docs/displacement-defects.drawio.svg を参照してください。図は模式図です。出典の該当節を参照し、要求、推奨、解説、例示を区別してください。"
+        }
+      ]
+    },
+    {
+      "title": "太陽電池の放射線劣化",
+      "purpose": "セル内部の変位損傷と、カバーの透過率低下を区別します。RDC・DDD の評価は採用するセルの応答が前提です。",
+      "parent": "プロジェクト概要と現在の公開状態",
+      "page_notes": [
+        {
+          "content": "docs/guide/solar-cell-radiation-degradation/index.html と docs/solar-cell-loss-paths.drawio.svg を参照してください。図は模式図です。出典の該当節を参照し、要求、推奨、解説、例示を区別してください。"
+        }
+      ]
+    },
+    {
+      "title": "材料の劣化、原子状酸素と紫外線",
+      "purpose": "原子状酸素、紫外線、粒子照射の作用を分けます。MISSE の飛行後測定を別材料の保証値にしません。",
+      "parent": "プロジェクト概要と現在の公開状態",
+      "page_notes": [
+        {
+          "content": "docs/guide/material-degradation-atomic-oxygen-uv/index.html と docs/material-exposure-paths.drawio.svg を参照してください。図は模式図です。出典の該当節を参照し、要求、推奨、解説、例示を区別してください。"
+        }
+      ]
+    },
+    {
+      "title": "宇宙機の帯電",
+      "purpose": "表面の電流収支と機内への電子の堆積を分け、放電による影響を SEE と区別します。設計要求は JERG-2-211B を参照します。",
+      "parent": "プロジェクト概要と現在の公開状態",
+      "page_notes": [
+        {
+          "content": "docs/guide/spacecraft-charging/index.html と docs/spacecraft-charge-balance.drawio.svg を参照してください。図は模式図です。出典の該当節を参照し、要求、推奨、解説、例示を区別してください。"
+        }
+      ]
+    },
+    {
       "title": "公開コンテンツとdocs配下の役割",
       "purpose": "docs/ が公開対象のルートであり、どのファイルが配信され、どのファイルが公開対象外かを明確にする。",
       "parent": "プロジェクト概要と現在の公開状態",
