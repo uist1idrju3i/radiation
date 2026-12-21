@@ -308,4 +308,8 @@ li + li {
     flex-direction: column;
     gap: 0;
   }
+
+  .actions a {
+    padding-inline: 0.5rem;
+  }
 }

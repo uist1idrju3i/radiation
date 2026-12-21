@@ -17,6 +17,8 @@ const expectedPrecache = [...assetManifest.precache].sort();
 const runtimeSeedCount = cacheLimit + 10;
 const obsoleteCacheName = `${cachePrefix}obsolete-e2e`;
 const siteName = 'radiation.moe';
+const deepWiki = 'https://deepwiki.com/uist1idrju3i/radiation';
+const mainLinks = [['/guide/', '技術解説'], ['/tools/', 'ツール'], [deepWiki, 'DeepWiki']];
 const footerDisclaimer = '当サイトは現状有姿で提供し、いかなる保証も行いません。';
 const guideDiagrams = {
   '/guide/radiation-belts/': ['/spectra-belt.drawio.svg'],
@@ -51,8 +53,8 @@ const guideDiagrams = {
   '/guide/radiation-detectors/': ['/gas-detector-regions.drawio.svg', '/beam-measurement.drawio.svg'],
 };
 const sitePages = [
-  { route: '/guide/', heading: '技術解説の目次', nav: '技術解説' },
-  { route: '/tools/', heading: 'ツール', nav: 'ツール' },
+  { route: '/guide/', heading: '技術解説の目次' },
+  { route: '/tools/', heading: 'ツール' },
   { route: '/guide/introduction/', heading: '宇宙放射線の影響を知る', title: '宇宙放射線の影響を知る | 技術解説' },
   { route: '/guide/terms-units/', heading: '用語と単位', title: '用語と単位 | 技術解説' },
   { route: '/guide/radiation-detectors/', heading: '放射線の検出とビーム計測', title: '放射線の検出とビーム計測 | 技術解説' },
@@ -195,15 +197,33 @@ try {
 
   const bodyText = async () => (await page.locator('body').innerText()).trim();
   const hasHeading = (name) => page.getByRole('heading', { level: 1, name, exact: true }).count();
-  const assertSiteIdentity = async (title) => {
+  const globalNav = page.getByRole('navigation', { name: 'メインメニュー' });
+  const brand = page.locator('header .brand');
+  const assertMainLinks = async (area, description) => {
+    const links = await area.getByRole('link').evaluateAll((anchors) =>
+      anchors.map((anchor) => [anchor.getAttribute('href'), anchor.textContent.trim()]));
+    assert(JSON.stringify(links) === JSON.stringify(mainLinks), `${description} links are incorrect`);
+  };
+  const assertSiteIdentity = async (title, route) => {
     assert(await page.title() === `${title} | ${siteName}`, 'unexpected page title');
-    assert(await page.locator('header .brand').textContent() === siteName, 'incorrect header site name');
+    assert(await brand.textContent() === siteName && await brand.getAttribute('href') === '/', 'incorrect header home link');
+    assert(await brand.getAttribute('aria-current') === (route === '/' ? 'page' : null), 'incorrect home link current state');
+    await assertMainLinks(globalNav, `${title} main menu`);
+    const current = await globalNav.locator('[aria-current]').evaluateAll((links) =>
+      links.map((link) => [link.getAttribute('href'), link.getAttribute('aria-current')]));
+    const expectedCurrent = route === '/guide/' || route === '/tools/' ? [[route, 'page']]
+      : route?.startsWith('/guide/') ? [['/guide/', 'location']] : [];
+    assert(JSON.stringify(current) === JSON.stringify(expectedCurrent), `${title} has incorrect current menu state`);
+    if (route === '/') await assertMainLinks(page.locator('main .actions'), 'home actions');
     const footer = page.getByRole('contentinfo');
     assert(await footer.getByText(siteName, { exact: true }).count() === 0, 'site name still appears in the footer');
     const disclaimer = footer.getByText(footerDisclaimer, { exact: true });
     assert(await disclaimer.isVisible(), 'footer disclaimer is missing');
     assert(await disclaimer.evaluate((notice) => notice.nextElementSibling?.matches('nav')),
       'footer disclaimer does not precede the project links');
+    assert(await footer.getByRole('link', { name: 'GitHub', exact: true }).getAttribute('href')
+      === 'https://github.com/uist1idrju3i/radiation', 'footer GitHub link is missing or incorrect');
+    assert(await footer.locator(`a[href="${deepWiki}"]`).count() === 0, 'footer still links to DeepWiki');
   };
   const pageImage = () => page.locator('main img').evaluate((img) => ({
     source: img.currentSrc ? new URL(img.currentSrc).pathname : null,
@@ -283,7 +303,7 @@ try {
   assert(setupResponse?.status() === 200, 'initial page did not return HTTP 200');
   assert(results.checks.initial.language === 'ja', 'root document language was not Japanese');
   assert(await hasHeading('宇宙放射線と半導体') === 1, 'root heading is missing');
-  await assertSiteIdentity('宇宙放射線と半導体');
+  await assertSiteIdentity('宇宙放射線と半導体', '/');
   assert(await page.locator('meta[property="og:title"]').getAttribute('content') === await page.title(), 'incorrect Open Graph title');
   assert(await page.locator('meta[property="og:site_name"]').getAttribute('content') === siteName, 'incorrect Open Graph site name');
   const onlineImage = results.checks.initial.image;
@@ -333,13 +353,8 @@ try {
   };
   assert(offlineRootResponse?.status() === 200, 'offline root did not return HTTP 200');
   assert(await hasHeading('宇宙放射線と半導体') === 1, 'offline root heading is missing');
-  await assertSiteIdentity('宇宙放射線と半導体');
-  const globalNav = page.getByRole('navigation', { name: 'サイト内' });
-  const navLinks = () => globalNav.getByRole('link').evaluateAll((anchors) =>
-    anchors.map((anchor) => [new URL(anchor.href).pathname, anchor.textContent.trim()]));
-  const expectedNav = JSON.stringify(sitePages.filter(({ nav }) => nav).map(({ route, nav }) => [route, nav]));
-  assert(JSON.stringify(await navLinks()) === expectedNav, 'offline site navigation is incorrect');
-  for (const url of ['https://github.com/uist1idrju3i/radiation', 'https://deepwiki.com/uist1idrju3i/radiation']) {
+  await assertSiteIdentity('宇宙放射線と半導体', '/');
+  for (const url of ['https://github.com/uist1idrju3i/radiation', deepWiki]) {
     assert(results.checks.offlineRoot.links.includes(url), `offline root is missing ${url}`);
   }
   const { source, width, height } = results.checks.offlineRoot.image;
@@ -365,7 +380,7 @@ try {
   assert(offlineQueryResponse?.status() === 200, 'offline query URL did not return HTTP 200');
 
   results.checks.offlinePages = {};
-  for (const { route, heading, title = heading, nav } of sitePages) {
+  for (const { route, heading, title = heading } of sitePages) {
     const response = await page.goto(`${base}${route}`, { waitUntil: 'load' });
     results.checks.offlinePages[route] = { status: response?.status(), fromServiceWorker: response?.fromServiceWorker() };
     assert(response?.status() === 200 && response.fromServiceWorker(), `first visit to ${route} did not work offline`);
@@ -385,11 +400,7 @@ try {
       }));
       assert(notes.length > 0 && notes.every(Boolean), `${route} has missing or out-of-order source links`);
     }
-    await assertSiteIdentity(title);
-    assert(JSON.stringify(await navLinks()) === expectedNav, `${route} site navigation is incorrect`);
-    if (nav) {
-      assert(await globalNav.locator(`[aria-current="page"][href="${route}"]`).count() === 1, `${route} is not marked as the current page`);
-    }
+    await assertSiteIdentity(title, route);
     if (route === '/tools/') {
       assert((await bodyText()).includes('Coming soon'), 'tools page did not show its release status');
       assert(await page.locator('main a[href="/guide/"]').count() === 0, 'tools page repeats the guide navigation link');
@@ -771,6 +782,11 @@ try {
   await assertSiteIdentity('ページが見つかりません');
   await page.getByRole('link', { name: 'トップへ戻る' }).click();
   assert(await hasHeading('宇宙放射線と半導体') === 1, 'home recovery link did not work offline');
+  await globalNav.getByRole('link', { name: 'ツール' }).click();
+  await page.waitForURL(`${base}/tools/`);
+  await brand.click();
+  await page.waitForURL(`${base}/`);
+  assert(await hasHeading('宇宙放射線と半導体') === 1, 'header home link did not work offline');
 
   const removedRoute = `${base}/references/`;
   const removedOffline = await page.goto(removedRoute, { waitUntil: 'load' });
@@ -784,7 +800,7 @@ try {
     assert(response?.status() === 200 && page.url() === `${base}${route}`, `${route} is not served at its expected URL`);
     assert(await hasHeading(heading) === 1, `${route} heading is missing online`);
     await assertGuideDiagram(page, route);
-    await assertSiteIdentity(title);
+    await assertSiteIdentity(title, route);
   }
   await page.evaluate(async ({ runId: seedRunId, cacheName, seedCount }) => {
     const cache = await caches.open(cacheName);
