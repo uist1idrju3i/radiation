@@ -43,7 +43,7 @@ const guideDiagrams = {
   '/guide/displacement-damage-testing/': ['/displacement-test-flow.drawio.svg'],
   '/guide/radiation-test-report-reading/': ['/radiation-report-review.drawio.svg'],
   '/guide/tid-testing/': ['/tid-test-sequence.drawio.svg'],
-  '/guide/see-testing/': ['/let-cross-section.drawio.svg', '/proton-cross-section.drawio.svg', '/see-test-geometry.drawio.svg', '/see-test-flow.drawio.svg'],
+  '/guide/see-testing/': ['/let-cross-section.drawio.svg', '/proton-cross-section.drawio.svg', '/see-test-geometry.drawio.svg', '/see-test-flow.drawio.svg', '/see-alternative-methods.drawio.svg'],
   '/guide/shielding/': ['/shielding-areal-density.drawio.svg', '/shielding-layout.drawio.svg'],
   '/guide/see-mitigation/': ['/availability-series-parallel.drawio.svg', '/sel-protection-timing.drawio.svg', '/memory-scrub-refresh.drawio.svg'],
   '/guide/hardening/': ['/hardening-substrates.drawio.svg', '/hardening-layout.drawio.svg', '/hardening-dice-tmr.drawio.svg'],
@@ -395,6 +395,15 @@ try {
       assert(await page.locator('main a[href="/guide/"]').count() === 0, 'tools page repeats the guide navigation link');
     }
   }
+  await page.goto(`${base}/guide/see-testing/#alternative-methods`);
+  assert(await page.locator('#alternative-methods:target').count() === 1,
+    'SEE alternative methods anchor is missing offline');
+  await page.locator('#cite-32c').click();
+  assert(await page.locator('#source-32:target').count() === 1, 'SEE alternative methods source is missing');
+  await page.locator('#source-32 a[href="#cite-32c"]').click();
+  assert(await page.locator('#cite-32c:target').count() === 1, 'SEE source did not return to the laser citation');
+  await page.locator('a[href="/guide/see-mitigation/#recovery-verification"]').click();
+  await page.locator('#recovery-verification:target').waitFor({ state: 'attached' });
   await page.goto(`${base}/guide/tid-testing/`);
   const tidDestinations = await page.locator('main a[href]').evaluateAll((anchors) => [...new Set(anchors
     .filter((a) => a.origin === location.origin && a.pathname !== location.pathname)
@@ -606,9 +615,11 @@ try {
   }
   const seeTables = page.locator('main table');
   await page.setViewportSize({ width: 320, height: originalViewport.height });
-  assert(await seeTables.count() === 2 && await seeTables.evaluateAll((tables) =>
+  assert(await page.locator('#proton-activation ~ table:not(#local-irradiation-sources + table)').count() === 2 &&
+    await page.locator('#local-irradiation-sources + table').count() === 1 &&
+    await seeTables.evaluateAll((tables) =>
     tables.every((table) => table.getBoundingClientRect().right <= document.documentElement.clientWidth) &&
-    document.documentElement.scrollWidth === document.documentElement.clientWidth), 'SEE activation tables are missing or overflow on mobile');
+    document.documentElement.scrollWidth === document.documentElement.clientWidth), 'SEE activation or alternative-source tables are missing or overflow on mobile');
   await page.setViewportSize(originalViewport);
   const seeDestinations = await page.locator('main a[href]').evaluateAll((anchors) => [...new Set(anchors
     .filter((a) => a.origin === location.origin && a.pathname !== location.pathname).map((a) => a.href))]);

@@ -137,10 +137,38 @@
       </table>
       <p>例として EXFOR の天然 Si では、26 MeV で ²²Na の累積生成断面積は0.021 mb、²⁴Na は0.047 mbでした（1 mb = 10⁻²⁷ cm²）。これは生成の実測で、どの同位体・経路で生じたかの識別ではありません。天然 Al では30–38 MeVで両核種を測定しています。酸素の ¹⁶O(p,α)¹³N にも実験断面積があります。質量差から求めた下限で断面積が急増するとは限りません。クーロン障壁や競合反応が関わるほか、表は全反応・全同位体・二次中性子を網羅していません。 <a id="cite-18c" href="#source-18" aria-label="出典 18c">[18c]</a> <a id="cite-20c" href="#source-20" aria-label="出典 20c">[20c]</a> <a id="cite-28b" href="#source-28" aria-label="出典 28b">[28b]</a></p>
       <p>照射前に、ダイだけでなく、ねじ・治具、冷却板、ケーブル、コネクタ、めっき、はんだ、パッケージ、基板の材質と照射位置を施設へ伝えます。必要のない部材をビームから外せるか、照射後の待機・保管、取り外しと搬送を誰が確認するかも決めます。持ち出し可否は半減期やフルエンスだけでは決めず、施設の放射線管理者による測定と判定に従います。 <a id="cite-31" href="#source-31" aria-label="出典 31">[31]</a></p>
+      <h2 id="alternative-methods">加速器を使わない方法と局所照射</h2>
+      <p>重イオンや陽子の照射枠が限られるときは、本試験の前に別の線源で事象を起こし、監視回路やログが反応するかを確かめます。本試験で異常が見つかった後は、照射位置や動作モードを一つずつ変えると、故障を起こしやすい回路や条件を絞れます。ESCC 25100 はこうした補助用途を認めていますが、SEE の適格性確認では代替線源を重イオン・陽子の代わりに使わないとしています。 <a id="cite-32a" href="#source-32" aria-label="出典 32a">[32a]</a></p>
+      <h3 id="pulsed-laser">パルスレーザーで電荷を作る</h3>
+      <p>単一光子吸収（Single-Photon Absorption、SPA）では、一つの光子のエネルギーで電子・正孔対が生じます。電荷が生じる深さの分布は光の吸収と集光で決まります。二光子吸収（Two-Photon Absorption、TPA）では、一つではエネルギーが足りない光子を二つ吸収して電子・正孔対が生じます。この過程が起こりやすい焦点近傍に電荷生成を集中させ、照射位置や深さを変えながら反応を調べられます。NASA の試験報告には、計装増幅器に表面側から TPA で照射し、SET 波形を記録した例があります。 <a id="cite-32b" href="#source-32" aria-label="出典 32b">[32b]</a> <a id="cite-33" href="#source-33" aria-label="出典 33">[33]</a></p>
+      <p>表面側の金属配線が光を遮る場合、ESCC 25100 は裏面照射を推奨しています。基板側から光を入れれば表面の配線を避けられますが、基板での吸収、厚さ、焦点のずれ、パッケージや試料加工によって調べられる範囲は変わります。加工した供試品と実装品の同等性は別に確認します。 <a id="cite-32c" href="#source-32" aria-label="出典 32c">[32c]</a></p>
+      <figure class="guide-diagram">
+        <img src="/see-alternative-methods.drawio.svg" alt="表面の金属配線はレーザー光を遮る。裏面から入れた光は基板内で吸収され、二光子吸収は焦点付近で起きやすい。局所照射では反応する位置や波形、粒子照射では粒子フルエンスに対する事象数を調べる。">
+        <figcaption>レーザーの入射経路と試験で測る量の違い（模式図。深さ・広がりは実寸ではありません）。</figcaption>
+      </figure>
+      <p>レーザーのパルスエネルギーは粒子の LET ではありません。粒子が飛跡に沿って電離する場合と、光を吸収して電荷が生じる場合では、深さや半径方向の電荷分布が異なります。エピタキシャル Si ダイオードを重イオン・集束 X 線・レーザーで比較した実測では、同程度の電荷が生じても SET 波形は照射源によって異なりました。相当 LET を使う場合は、粒子照射で照合した部品、位置、動作条件、比較指標に限った経験的な対応として扱います。 <a id="cite-34a" href="#source-34" aria-label="出典 34a">[34a]</a></p>
+      <h3 id="local-irradiation-sources">ほかの線源と照射方法で何が分かるか</h3>
+      <table class="effects-table">
+        <thead><tr><th scope="col">手法</th><th scope="col">加速器の要否・得られる情報</th><th scope="col">見えない範囲</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">カリホルニウム252（Cf-252）</th><td>加速器は不要。自発核分裂で生じる重い核分裂片が Si を電離します。検出系の確認や供試品の相対比較に使えます。</td><td>粒子種・エネルギーを自由に選べず、飛程が短いため、深い感応領域やパッケージ越しの応答を見落とせます。線源は法令と施設の放射線管理に従って扱います。 <a id="cite-32d" href="#source-32" aria-label="出典 32d">[32d]</a></td></tr>
+          <tr><th scope="row">集束 X 線</th><td>原著の実例は放射光施設の加速器を使用。X 線の吸収で生じる電子を介して局所に電荷を作り、位置や波形を比較します。</td><td>配線の透過は材料、厚さ、X 線エネルギーに依存し、透過してもイオンと同じ電荷分布になるとは限りません。 <a id="cite-34b" href="#source-34" aria-label="出典 34b">[34b]</a></td></tr>
+          <tr><th scope="row">重イオンマイクロビーム</th><td>加速器が必要。絞ったイオンビームで実粒子を当て、反応した位置や過渡電流を調べます。</td><td>施設で選べる粒子・エネルギー・飛程に制約があります。走査した位置の分布だけでは全素子の断面積は分かりません。 <a id="cite-35" href="#source-35" aria-label="出典 35">[35]</a></td></tr>
+          <tr><th scope="row">α線源・中性子源</th><td>放射性 α 線源に加速器は不要。中性子源は発生方法によります。α粒子は直接電離し、中性子は反跳核などの二次荷電粒子を介して電離を起こします。</td><td>α粒子は到達距離が短く、中性子はスペクトルによって反応が異なります。狙った粒子環境を測れているかは別に確認します。 <a id="cite-32e" href="#source-32" aria-label="出典 32e">[32e]</a></td></tr>
+        </tbody>
+      </table>
+      <p>ESCC 25100 に記載された Cf-252 核分裂片の特性は、Si 中で平均 LET 43 MeV·cm²/mg、95% の粒子が 41–45 MeV·cm²/mg、平均飛程14.2 µm です。これは線源の範囲であり、感応領域での値ではありません。核分裂片ごとの情報を測り、SRAM の SEU 断面積を求めた報告もあります。その断面積が適用できるのは、測った粒子の範囲、照射配置、供試品と動作条件に限られます。 <a id="cite-32f" href="#source-32" aria-label="出典 32f">[32f]</a> <a id="cite-36" href="#source-36" aria-label="出典 36">[36]</a></p>
+      <h3 id="alternative-test-decisions">何を補助試験で確かめ、何を本試験に残すか</h3>
+      <ul>
+        <li>監視が働くか：想定する動作条件でログを確かめます。保護や再起動後の振る舞いは<a href="/guide/see-mitigation/#recovery-verification">回復の検証</a>で扱います。</li>
+        <li>どの位置や条件で反応するか：走査範囲と動作・監視条件を記録します。レーザー照射の0件は、光が届き、走査し、監視した範囲で検出されなかったという意味です。</li>
+        <li>適格性を満たすか：プロジェクトに適用する規格で試験を選びます。JERG-2-143A は、リニア IC の SET を評価するときに最悪条件、特定が困難なら少なくとも実際の使用条件での評価を示しています。これはレーザーによる代用を認める記述ではありません。 <a id="cite-37" href="#source-37" aria-label="出典 37">[37]</a></li>
+        <li>任務中にどれくらい起きるか：レーザーのパルス数や走査面積を粒子フルエンスに置き換えません。<a href="#cross-section">発生断面積</a>を調べた粒子、エネルギーまたは LET、動作条件を照合してから、<a href="/guide/see-rate-prediction/#rate">発生率の計算</a>に使います。</li>
+      </ul>
       <h2 id="orbital-see-rate">試験結果を軌道上の発生率につなぐ</h2>
       <p>単位のそろえ方と区間ごとの計算例は、<a href="/guide/see-rate-prediction/">SEE 発生率の予測</a>を参照してください。</p>
-      <p>JERG-2-141 §9.4.4・§9.6 は、環境のスペクトルと SEU の見積もり方法を示します。JERG-2-143A §2.5.2–2.5.5 は、ミッション要求から部品の耐性や対策を判断する手順を示します。重イオンなら部品位置での遮蔽後 LET スペクトルと断面積、陽子なら遮蔽後のエネルギースペクトルと陽子の断面積を別々に組み合わせます。たとえば入射方向の扱いをそろえた微分フラックスに対応する断面積を掛け、LET またはエネルギーで積分すると、部品あたりの発生率を見積もれます。測定範囲外で使った補間・外挿、方向の仮定、モデルや試験の不確かさを残します。 <a id="cite-32" href="#source-32" aria-label="出典 32">[32]</a> <a id="cite-33a" href="#source-33" aria-label="出典 33a">[33a]</a></p>
-      <p>陽子を評価に加える判断について、JERG-2-143A §2.5.3 の本文は LET<sub>th</sub> &lt; 10 MeV·cm²/mg の場合に陽子の発生率も算出し、陽子データがなければ照射試験を求めています。図2.5-1 は「LET<sub>th</sub> &gt; 10?」の No 側を陽子試験に送るため、ちょうど10の扱いは本文と図で一致しません。境界近くでは見積もりの不確かさを考慮し、試験の要否をプロジェクトで決めます。この値は陽子の直接・間接電離を分ける物理的なしきい値ではありません。 <a id="cite-33b" href="#source-33" aria-label="出典 33b">[33b]</a></p>
+      <p>JERG-2-141 §9.4.4・§9.6 は、環境のスペクトルと SEU の見積もり方法を示します。JERG-2-143A §2.5.2–2.5.5 は、ミッション要求から部品の耐性や対策を判断する手順を示します。重イオンなら部品位置での遮蔽後 LET スペクトルと断面積、陽子なら遮蔽後のエネルギースペクトルと陽子の断面積を別々に組み合わせます。たとえば入射方向の扱いをそろえた微分フラックスに対応する断面積を掛け、LET またはエネルギーで積分すると、部品あたりの発生率を見積もれます。測定範囲外で使った補間・外挿、方向の仮定、モデルや試験の不確かさを残します。 <a id="cite-38" href="#source-38" aria-label="出典 38">[38]</a> <a id="cite-39a" href="#source-39" aria-label="出典 39a">[39a]</a></p>
+      <p>陽子を評価に加える判断について、JERG-2-143A §2.5.3 の本文は LET<sub>th</sub> &lt; 10 MeV·cm²/mg の場合に陽子の発生率も算出し、陽子データがなければ照射試験を求めています。図2.5-1 は「LET<sub>th</sub> &gt; 10?」の No 側を陽子試験に送るため、ちょうど10の扱いは本文と図で一致しません。境界近くでは見積もりの不確かさを考慮し、試験の要否をプロジェクトで決めます。この値は陽子の直接・間接電離を分ける物理的なしきい値ではありません。 <a id="cite-39b" href="#source-39" aria-label="出典 39b">[39b]</a></p>
       <p>発生率は機器の被害の大きさを表しません。訂正できるビット反転、復帰が必要な機能停止、永久損傷を分け、使用時間・動作モードごとに、機能をどれだけ失うか、許容できるかを判断します。</p>
       <p>飛行ログの0件は、照射試験で求めた部品の断面積とは異なります。何をどれだけ監視した場合に発生率の上限を示せるかは、<a href="/guide/parts-selection/#flight-heritage">飛行実績と地上試験の採否</a>を参照してください。</p>
     </section>
@@ -179,10 +207,16 @@
         <li id="source-29"><a href="https://doi.org/10.1007/s10967-020-07334-y">Frosio ほか, On the holistic validation of electronic materials compound for irradiation study</a>（2020年）、図1・2。 <a href="#cite-29" aria-label="出典 29 の引用箇所へ戻る">引用箇所へ戻る</a></li>
         <li id="source-30"><a href="https://doi.org/10.1088/1674-1137/abddaf">Wang ほか, The AME 2020 atomic mass evaluation (II)</a>（2021年、表 I：基底状態の原子質量）。 <a href="#cite-30" aria-label="出典 30 の引用箇所へ戻る">引用箇所へ戻る</a></li>
         <li id="source-31"><a href="https://ntrs.nasa.gov/citations/20200000259">NASA, Domestic Proton Facilities for Radiation Testing of Electronics: Snapshot Report</a>（2020年）、Sample Considerations for Electronics Proton Testing at Cyclotrons。 <a href="#cite-31" aria-label="出典 31 の引用箇所へ戻る">引用箇所へ戻る</a></li>
-        <li id="source-32"><a href="https://sma.jaxa.jp/techdoc.html">JAXA JERG-2-141（宇宙環境標準、2010年制定・NOTICE-1）</a>§9.4.4・§9.6。 <a href="#cite-32" aria-label="出典 32 の引用箇所へ戻る">引用箇所へ戻る</a></li>
-        <li id="source-33"><a href="https://sma.jaxa.jp/techdoc.html">JAXA JERG-2-143A（耐放射線設計標準、2023年 A 改定）</a>§2.5.2–2.5.5、図2.5-1。 <a href="#cite-33a" aria-label="出典 33a の引用箇所へ戻る">引用箇所aへ戻る</a> <a href="#cite-33b" aria-label="出典 33b の引用箇所へ戻る">引用箇所bへ戻る</a></li>
+        <li id="source-32"><a href="https://escies.org/specification/listpubspecs?family=1&amp;pubcode=1">ESA ESCC 25100</a>（Issue 2、2014年）、§1.3–1.3.3。（2026年12月21日確認） <a href="#cite-32a" aria-label="出典 32a の引用箇所へ戻る">引用箇所aへ戻る</a> <a href="#cite-32b" aria-label="出典 32b の引用箇所へ戻る">引用箇所bへ戻る</a> <a href="#cite-32c" aria-label="出典 32c の引用箇所へ戻る">引用箇所cへ戻る</a> <a href="#cite-32d" aria-label="出典 32d の引用箇所へ戻る">引用箇所dへ戻る</a> <a href="#cite-32e" aria-label="出典 32e の引用箇所へ戻る">引用箇所eへ戻る</a> <a href="#cite-32f" aria-label="出典 32f の引用箇所へ戻る">引用箇所fへ戻る</a></li>
+        <li id="source-33">NASA GSFC / NRL、<a href="https://ntrs.nasa.gov/citations/20210026447">計装増幅器のレーザー SEE 試験報告</a>（TM-17-048）、§3 Test Facility。（2026年12月21日確認） <a href="#cite-33" aria-label="出典 33 の引用箇所へ戻る">引用箇所へ戻る</a></li>
+        <li id="source-34">Ryder ほか、<a href="https://www.osti.gov/biblio/1831046">重イオン・集束 X 線・パルスレーザーによる Si ダイオードの SET 比較</a>（2021年）、Experimental Conditions、<a href="https://ntrs.nasa.gov/citations/20210010229">原著要旨</a>。（2026年12月21日確認） <a href="#cite-34a" aria-label="出典 34a の引用箇所へ戻る">引用箇所aへ戻る</a> <a href="#cite-34b" aria-label="出典 34b の引用箇所へ戻る">引用箇所bへ戻る</a></li>
+        <li id="source-35"><a href="https://ntrs.nasa.gov/citations/20060051628">Comparison of Above Bandgap Laser and MeV Ion Induced Single Event Transients in High-Speed Si Photonic Devices</a>（公開要旨）。（2026年12月21日確認） <a href="#cite-35" aria-label="出典 35 の引用箇所へ戻る">引用箇所へ戻る</a></li>
+        <li id="source-36"><a href="https://ntrs.nasa.gov/citations/19910038424">A new method for using Cf-252 in SEU testing</a>（公開要旨）。（2026年12月21日確認） <a href="#cite-36" aria-label="出典 36 の引用箇所へ戻る">引用箇所へ戻る</a></li>
+        <li id="source-37"><a href="https://sma.jaxa.jp/techdoc.html">JAXA JERG-2-143A（2023年 A 改定）</a> §2.5.4 (1)。（2026年12月21日確認） <a href="#cite-37" aria-label="出典 37 の引用箇所へ戻る">引用箇所へ戻る</a></li>
+        <li id="source-38"><a href="https://sma.jaxa.jp/techdoc.html">JAXA JERG-2-141（宇宙環境標準、2010年制定・NOTICE-1）</a>§9.4.4・§9.6。 <a href="#cite-38" aria-label="出典 38 の引用箇所へ戻る">引用箇所へ戻る</a></li>
+        <li id="source-39"><a href="https://sma.jaxa.jp/techdoc.html">JAXA JERG-2-143A（耐放射線設計標準、2023年 A 改定）</a>§2.5.2–2.5.5、図2.5-1。 <a href="#cite-39a" aria-label="出典 39a の引用箇所へ戻る">引用箇所aへ戻る</a> <a href="#cite-39b" aria-label="出典 39b の引用箇所へ戻る">引用箇所bへ戻る</a></li>
       </ol>
-      <p class="source">出典10–33の公開資料・データの確認日：<time datetime="2026-12-20">2026年12月20日</time>。</p>
+      <p class="source">出典10–31・38–39の公開資料・データの確認日：<time datetime="2026-12-20">2026年12月20日</time>。</p>
     </section>
   </main>
   <footer class="site-footer">

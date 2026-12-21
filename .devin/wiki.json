@@ -1,723 +1,445 @@
 {
   "repo_notes": [
     {
-      "content": "radiation.moe は Cloudflare Pages プロジェクト radiation-moe から公開する静的 HTML サイトです。公開コンテンツにビルドシステムはなく、docs/ 配下をそのまま配信します。npm は本番 browser E2E 専用です。トップページから技術解説とツールへ移動できます。技術解説の目次から導入と参考資料へ移動できます。装飾画像は案内の後に置き、GitHub・DeepWiki へのリンクはフッターにまとめます。404 を含む全ページのフッターには、サイトを現状有姿で提供し、いかなる保証も行わないことを伝える免責文があります。"
+      "content": "Wiki の見出しと本文は日本語にする。引用するコード、コメント、ファイル名、コマンド、ヘッダ名と CI の識別子は原文を保つ。"
     },
     {
-      "content": "Wiki の本文と見出しは日本語で書いてください。引用するコードやコメントなどは原文のままとし、翻訳しません。コマンド、ファイル名、HTTP ヘッダ名、workflow 名、job 名、GitHub Actions の識別子もそのままにします。説明の近くに、その説明を裏付けるファイルや行へのソースリンクを付けてください。"
+      "content": "現行 main のファイルを根拠とし、説明の近くにソースリンクを付ける。変更される版・件数・時刻は根拠ファイルから読む。"
     },
     {
-      "content": "現行の main ブランチにあるファイルを根拠にしてください。AGENTS.md は作業規則、README.md はサイトと開発への案内、docs/ は公開コンテンツ、.github/ は CI と依存更新、vendor/yomiyasu は外部スキル、.devin/wiki.json は DeepWiki の設定です。"
+      "content": "公開サイトは docs/ 配下。開発・保守のファイルやリポジトリ外の設定は配信対象やリポジトリ内の実装と混同しない。"
     },
     {
-      "content": "公開対象は docs/ だけです。vendor/yomiyasu、エージェント用 symlink、GitHub Actions、README.md、AGENTS.md は公開コンテンツではなく、開発と運用の仕組みです。Cloudflare Pages、DNS、Access、通知などリポジトリ外の設定を、リポジトリ内で管理されている設定と混同しないでください。"
+      "content": "規格の要求、推奨、解説、実測、モデル計算、架空例を区別する。技術値には対象材料、粒子、単位、条件や不確かさを添える。"
     },
     {
-      "content": "このサイトは第三者 origin からの読み込みとアプリからの能動的なデータ送信を抑止する方針です。ページ本体の CSP は default-src 'none'、connect-src 'none'、object-src 'none'、base-uri 'none'、form-action 'none'、frame-ancestors 'none' を含みます。/sw.js には cache 更新のため connect-src 'self' の例外があり、利用者データの送信には使いません。方針と現在の実装を分けて説明してください。"
+      "content": "技術解説の目次と各担当ページをつなぐ。複数の記事をまとめたページでは、各記事を個別に案内し、仕組みから評価・設計判断へのつながりを示す。"
     },
     {
-      "content": "main への merge または push は本番デプロイを開始します。Pull Request やブランチへの push で作られるプレビューは認証なしで公開され、URL を知っていれば誰でも見られます。プレビュー確認なしで merge しない運用を、人間による公開前の確認として説明してください。"
-    },
-    {
-      "content": "ローカルの python3 -m http.server では Cloudflare Pages の _headers 処理を再現できません。ヘッダや 404 status の確認は PR プレビューで行います。build 成功、curl の成功、ブラウザ表示、セキュリティヘッダ確認はそれぞれ別の検証として区別してください。"
-    },
-    {
-      "content": "GitHub Actions は公開物のビルドではなく、workflow の静的検査、静的 security invariant、CodeQL、Dependency Review、OpenSSF Scorecard、Dependabot で監視できない固定版の更新確認、本番 deployment smoke と browser E2E を実行します。外部 action は full length SHA に固定し、workflow と job の permissions を必要最小限にする設計です。CI 成功をサイトの表示確認や本番公開済みの証拠に読み替えないでください。"
-    },
-    {
-      "content": "依存関係は vendor/yomiyasu の git submodule、GitHub Actions、本番 browser E2E 用の npm 依存です。Dependabot は月曜日の Asia/Tokyo 09:00 に submodule、09:30 に actions、10:00 に npm を週次確認し、7 日の cooldown があります。yomiyasu は v3.6.0 の commit d0cb703cbca12320bbd800bd7a3ec3fd35a03288 に固定されています。"
-    },
-    {
-      "content": "確認済みの事実、運用ルール、将来の方針、未確認事項を分けて書いてください。現在のサイトにある JavaScript は docs/app.js と docs/sw.js だけです。画像はリンク共有用の JPEG、保管用の元画像 PNG、トップページ表示用の WebP と PNG です。公開ページの配色とレイアウトは docs/style.css で設定します。ビルド生成物はありません。テスト基盤は本番 browser E2E 用で、公開コンテンツには使いません。存在しないものをあるものとして説明したり、計画を実装済みの機能として書いたりしないでください。"
+      "content": "現行の実装、運用上のルール、計画、未確認事項を区別する。ローカル検証、PR プレビュー、本番確認も別の結果として扱う。"
     }
   ],
   "pages": [
     {
-      "title": "プロジェクト概要と現在の公開状態",
-      "purpose": "radiation が何を公開するリポジトリか、現在のサイトがどの程度実装されているか、設計上の優先事項を最初に理解できるようにする。",
+      "title": "radiation.moe の概要",
+      "purpose": "README.md・docs/index.html・docs/guide/index.html・docs/tools/index.html。読者、公開範囲、記事と保守文書への入口。",
       "parent": null,
       "page_notes": [
         {
-          "content": "根拠は README.md、AGENTS.md、docs/index.html、docs/app.js、docs/sw.js、docs/_headers、SECURITY.md です。DeepWiki badge と OpenSSF Scorecard badge も README.md にあります。"
+          "content": "公開対象は docs/。静的 HTML をビルドせず配信し、npm はブラウザー E2E に使う。AGENTS.md と README.md で公開境界を確認する。"
         },
         {
-          "content": "SEE 試験の LET しきい値の節にある let-cross-section.drawio.svg は、重イオン照射試験での LET と SEE 発生断面積の関係を示す模式図です。LET しきい値と飽和断面積の違いを説明し、実測値や設計値を示す図としては扱わないでください。"
-        },
-        {
-          "content": "SEE 試験ページは、事象の数え方、照射角と飛程、停止と復帰、断面積と0件の上限、軌道上の発生率を扱います。陽子の二次粒子の LET では標的材料ごとの計算例と実測を区別します。放射化の表は材料ごとの核種・半減期の例で、持ち出しまでの待機時間や放射化の量を保証しません。"
-        },
-        {
-          "content": "SEE 試験データの作図では、断面積の算出、事象数のポアソン信頼区間、重イオンのワイブル近似を説明してください。陽子では横軸がエネルギーになり、非破壊 SEE、破壊が観測されない場合の上限、破壊が観測された SEB の断面積、低エネルギー陽子による直接電離を区別してください。proton-cross-section.drawio.svg は模式図です。"
-        },
-        {
-          "content": "このサイトは宇宙空間の放射線が半導体に与える影響を扱います。技術解説の書き方、図解、出典について AGENTS.md が定めている方針は、現在の公開状態と分けて説明してください。技術解説の目次は docs/guide/index.html を参照し、公開済みの解説の分担と読み進め方を説明してください。導入は docs/guide/introduction/index.html を参照し、放射線の発生源、半導体に起こる現象の比較、環境の見積もりから設計判断までの流れ、目的別の読み進め方を説明してください。用語と単位は docs/guide/terms-units/index.html を参照し、粒子スペクトルの微分・積分、CSDA 飛程と射影飛程、ブラッグピークと線量–深さ曲線、線量の対象材料、照射試験の指標を区別してください。参照資料の選び方は AGENTS.md、参考資料は docs/guide/references/index.html、ツールの公開状況は docs/tools/index.html を確認してください。"
-        },
-        {
-          "content": "導入の内部帯電と静電気放電の節は、外帯の電子が誘電体や浮遊導体に電荷を残し、放電が配線・回路に結合する経路を説明します。表面帯電、TID 効果、SEE と区別し、図は internal-charging.drawio.svg、接地や対策の根拠は節内の規格を参照してください。die-coat.drawio.svg では、コンフォーマルコーティングによる放電対策と、チップを覆うダイコートによるパッケージ由来の α 粒子対策を区別してください。"
-        },
-        {
-          "content": "用語と単位の particle-species.drawio.svg は、原子核と電子、陽子・中性子の電荷、陽子・α 粒子・重イオンの原子核の例を示す模式図です。粒子種と放射線源、直接電離と間接電離を区別し、電子ボルトとジュールの関係、MeV と核子あたりの MeV/nucleon の違いを説明してください。"
-        },
-        {
-          "content": "放射線の検出とビーム計測（docs/guide/radiation-detectors/index.html）は、検出方式と照射試験での計測を一つのページで説明しています。個人線量計の値と部品の吸収線量は別物です。電流とフラックスの換算には電荷状態、面積、一様性が必要で、pnA は面積あたりの値ではありません。docs/gas-detector-regions.drawio.svg と docs/beam-measurement.drawio.svg は実測図ではなく模式図です。"
-        },
-        {
-          "content": "用語と単位では放射化を解説し、放射能の性質・強さ（Bq）・放射線を区別します。TID 試験は線源と線量校正、要求線量と合否、照射中の線量率・バイアス・温度、測定時期・アニールと報告を扱います。tid-test-sequence.drawio.svg は時系列と架空の合否例であり、規格値や実測値と区別します。TID は非通電でも劣化し、SEE も非通電中の記憶誤りがあり得ます。SEL は保持条件を下回るまで電源レールを放電して解除し、過電流保護で見逃しや潜在損傷があり得ることを示しています。"
-        },
-        {
-          "content": "回路とシステムでの SEE 対策では、SEL の検知・遮断・残留電圧の確認、SEB・SEGR のディレーティング、SET の偽パルス抑制を分けます。sel-protection-timing.drawio.svg と memory-scrub-refresh.drawio.svg は模式図です。スクラビングと DRAM リフレッシュを区別し、定期再起動は一部の事象からの復旧手段として扱います。availability-series-parallel.drawio.svg の独立モデルと、共通原因故障や切り替え時間がある実機の評価を区別します。同じ部品を複数使うときの事象数と機能停止を分け、切り替え器・投票器・共有電源などの単一故障点を FMEA と FTA で確認します。"
-        },
-        {
-          "content": "耐放射線化技術（RHBP／RHBD）では、ノードの新旧で耐性を順位付けせず、TID、SEU・MCU、SEL、SEB・SEGR、変位損傷を構造と試験条件ごとに比べます。基板と分離、レイアウト、DICE、TMR、誤り訂正の作用点・限界を説明します。hardening-*.drawio.svg の3枚は模式図です。"
-        },
-        {
-          "content": "部品選定と耐放射線保証では、JERG-2-141 の環境仕様と JERG-2-143A の耐量・設計評価を区別し、採用する部品とロットの照合方法を示します。フラッシュでは SLC と2ビット MLC の模式図、内蔵周辺回路と外付けコントローラの切り分け、消去・書き込みを含む動作モード別の SEE を扱います。flight-heritage.drawio.svg は、飛行実績だけでは地上照射を置き換えられない理由と、照射データを再利用できる条件を示す模式図です。飛行実績の節では、軌道上で得られるフルエンス、飛行ログでの0件の意味、最初に異常が起きた部品を特定できる範囲も区別します。TID 試験と SEE 試験からこの節へ案内します。用語の定義は terms-units の「部品とメモリの種類」を参照します。"
-        },
-        {
-          "content": "遮蔽と線量の見積もりでは、入力スペクトル、評価材料、遮蔽形状と方向別の質量分布を確認します。数値例は IRBEM の捕捉粒子モデルと SHIELDOSE-2 による計算値で、部品の設計値ではありません。絶対値を示す公開計算と、IRENE による将来の相対比較は区別します。再現手順は analysis/model-plots/README-dose.md を参照してください。"
-        },
-        {
-          "content": "宇宙放射線環境の radiation-belts、galactic-cosmic-rays、solar-energetic-particles、orbit-environments は、捕捉粒子の全方向エネルギースペクトル、GCR・SEP の片面 LET、Al 平板を通った一次粒子の4軌道比較を区別します。ISO 15390 のモデルと観測との差、黒点系列感度、SEP の対象元素、輸送の限界は analysis/model-plots/README-spectra-validation.md と各ページを参照してください。geomagnetic-shielding は磁気硬度と位置・方向別の到達条件、secondary-radiation は大気・機体内で生じる中性子と部品応答、observation-data は観測製品の校正・欠測と比較条件を扱います。3ページの draw.io SVG は模式図であり、観測値・輸送計算・規格値ではありません。"
-        },
-        {
-          "content": "粒子が物質に与えるエネルギーでは、粒子のエネルギー損失、局所への付与、吸収線量、変位損傷線量を区別します。NIST の陽子・α 粒子の Si 中の飛程は計算による平均の目安であり、試験では各層を通過した後の粒子が感応領域に届くかを確認します。変位損傷線量の算術例は仮定値を使っています。"
-        },
-        {
-          "content": "遮蔽による対策とその限界では、一定面密度と一定厚さ、電子の制動放射と積層順、陽子・GCR の核反応を区別します。shielding-layout.drawio.svg で局所板と配置変更を示し、質量と線量の架空例で候補を絞ります。TID、変位損傷、SEE、内部帯電は別に判定し、JERG-2-143A §2.5.5 の遮蔽厚に関する注意を示してください。"
-        },
-        {
-          "content": "用語と単位は定義と単位を示し、詳説へ案内します。阻止能・飛程・ブラッグピークは energy-loss に掲載します。energy-loss の Geant4 ブラッグ曲線は Al・Si に入射する陽子・α 粒子の12条件の計算値です。NIST との照合は阻止能・CSDA 飛程であり、深さ曲線の実測ではありません。線量–深さ曲線は shielding-dose、試験条件は tid-testing と see-testing、材料比較は shielding、SEL 保護や可用性は see-mitigation に掲載します。参考資料ページを除き、技術解説の出典はページ末尾の番号付き一覧から確認できます。"
-        },
-        {
-          "content": "Cloudflare Pages で公開する静的サイトであり、ビルド工程なしで docs/ をそのまま配信することを最初に示してください。本番 URL は https://radiation.moe/、Cloudflare Pages の本番ドメインは https://radiation-moe.pages.dev/ です。"
-        },
-        {
-          "content": "トップページのリンクは利用者が選んだときだけ外部サイトへ遷移します。外部リソースを読み込まない方針と、service worker による offline cache を説明してください。"
+          "content": "docs/index.html、docs/guide/index.html、docs/tools/index.html から現在の入口を案内する。構想を公開済みとして書かない。"
         }
       ]
     },
     {
-      "title": "トータルドーズ効果（TID）",
-      "purpose": "酸化膜の捕獲電荷と界面準位を分け、線量率や通電条件の評価は TID 試験に分けます。",
-      "parent": "プロジェクト概要と現在の公開状態",
+      "title": "導入・用語・原典",
+      "purpose": "introduction、terms-units、references。導入から基礎、出典までの役割。",
+      "parent": "radiation.moe の概要",
       "page_notes": [
         {
-          "content": "docs/guide/tid/index.html と docs/tid-charge-traps.drawio.svg を参照してください。図は模式図です。出典の該当節を参照し、要求、推奨、解説、例示を区別してください。"
+          "content": "docs/guide/introduction/index.html を根拠に、放射線場・部品への影響・システムの影響を分ける。"
+        },
+        {
+          "content": "docs/guide/terms-units/index.html から吸収線量、LET、フルエンスの違いと材料・分母を案内する。"
+        },
+        {
+          "content": "docs/guide/references/index.html から発行元・規格・モデルの資料を案内し、AGENTS.md の執筆規則とは分ける。"
         }
       ]
     },
     {
-      "title": "シングルイベント効果（SEE）",
-      "purpose": "一粒子による電荷生成・収集から、過渡、反転、機能中断、過電流・破壊までを説明します。事象の数え方と断面積は SEE 試験、保護は対策ページを参照します。",
-      "parent": "プロジェクト概要と現在の公開状態",
+      "title": "宇宙放射線環境の読み方",
+      "purpose": "環境の索引。orbit-environments を主担当とし、軌道条件・遮蔽・一次粒子の限定を示す。",
+      "parent": "radiation.moe の概要",
       "page_notes": [
         {
-          "content": "docs/guide/see/index.html と docs/see-charge-collection.drawio.svg を参照してください。図は模式図です。出典の該当節を参照し、要求、推奨、解説、例示を区別してください。"
+          "content": "docs/guide/orbit-environments/index.html は軌道高度・傾斜・粒子・時間変動を比較する。軌道名だけから環境を決めない。"
+        },
+        {
+          "content": "docs/guide/index.html の環境章を起点に、捕捉粒子、太陽粒子、銀河宇宙線、二次粒子の担当へ案内する。"
+        },
+        {
+          "content": "入射環境、遮蔽後の輸送、部品位置での応答を順に切り分け、計算結果を観測値と区別する。"
         }
       ]
     },
     {
-      "title": "変位損傷",
-      "purpose": "格子欠陥が電荷の寿命・輸送に及ぼす影響と、NIEL を劣化率とみなせない理由を説明します。",
-      "parent": "プロジェクト概要と現在の公開状態",
+      "title": "捕捉放射線と地磁気遮蔽",
+      "purpose": "radiation-belts、geomagnetic-shielding。捕捉環境、地磁気硬度・入射条件を区別する。",
+      "parent": "宇宙放射線環境の読み方",
       "page_notes": [
         {
-          "content": "docs/guide/displacement-damage/index.html と docs/displacement-defects.drawio.svg を参照してください。図は模式図です。出典の該当節を参照し、要求、推奨、解説、例示を区別してください。"
+          "content": "docs/guide/radiation-belts/index.html から捕捉陽子・電子、南大西洋異常、モデルと観測の条件を説明する。"
+        },
+        {
+          "content": "docs/guide/geomagnetic-shielding/index.html から磁気硬度、位置・到来方向で変わるカットオフを説明する。"
+        },
+        {
+          "content": "地磁気による粒子の到達制限を、構体や材料の遮蔽と混同しない。"
         }
       ]
     },
     {
-      "title": "太陽電池の放射線劣化",
-      "purpose": "セル内部の変位損傷と、カバーの透過率低下を区別します。RDC・DDD の評価は採用するセルの応答が前提です。",
-      "parent": "プロジェクト概要と現在の公開状態",
+      "title": "銀河宇宙線と太陽粒子",
+      "purpose": "galactic-cosmic-rays、solar-energetic-particles。モデル・観測・元素・期間を区別する。",
+      "parent": "宇宙放射線環境の読み方",
       "page_notes": [
         {
-          "content": "docs/guide/solar-cell-radiation-degradation/index.html と docs/solar-cell-loss-paths.drawio.svg を参照してください。図は模式図です。出典の該当節を参照し、要求、推奨、解説、例示を区別してください。"
+          "content": "docs/guide/galactic-cosmic-rays/index.html は銀河宇宙線の核種と太陽活動による変調を扱う。元素範囲は本文で確かめる。"
+        },
+        {
+          "content": "docs/guide/solar-energetic-particles/index.html は SEP の粒子種と事象ごとの変動を扱う。"
+        },
+        {
+          "content": "期間を限定したフルエンス、モデル値、観測を区別する。単一事象を年平均へ読み替えない。"
         }
       ]
     },
     {
-      "title": "材料の劣化、原子状酸素と紫外線",
-      "purpose": "原子状酸素、紫外線、粒子照射の作用を分けます。MISSE の飛行後測定を別材料の保証値にしません。",
-      "parent": "プロジェクト概要と現在の公開状態",
+      "title": "二次放射線と観測データ",
+      "purpose": "secondary-radiation、observation-data。二次粒子が生じる場所と、観測の校正・欠測を説明する。",
+      "parent": "宇宙放射線環境の読み方",
       "page_notes": [
         {
-          "content": "docs/guide/material-degradation-atomic-oxygen-uv/index.html と docs/material-exposure-paths.drawio.svg を参照してください。図は模式図です。出典の該当節を参照し、要求、推奨、解説、例示を区別してください。"
+          "content": "docs/guide/secondary-radiation/index.html から大気・構体で生じる中性子と反跳核への流れを説明する。"
+        },
+        {
+          "content": "docs/guide/observation-data/index.html から帯域・方向・校正・欠測をそろえる手順を説明する。"
+        },
+        {
+          "content": "観測値と二次粒子輸送の計算結果を照合するときは、同じ粒子種・範囲・期間を比べる。"
         }
       ]
     },
     {
-      "title": "宇宙機の帯電",
-      "purpose": "表面の電流収支と機内への電子の堆積を分け、放電による影響を SEE と区別します。設計要求は JERG-2-211B を参照します。",
-      "parent": "プロジェクト概要と現在の公開状態",
+      "title": "エネルギー付与と線量計算",
+      "purpose": "energy-loss、shielding-dose。飛程・LET・吸収線量、Geant4 計算と線量–深さ例の境界。",
+      "parent": "radiation.moe の概要",
       "page_notes": [
         {
-          "content": "docs/guide/spacecraft-charging/index.html と docs/spacecraft-charge-balance.drawio.svg を参照してください。図は模式図です。出典の該当節を参照し、要求、推奨、解説、例示を区別してください。"
+          "content": "docs/guide/energy-loss/index.html で阻止能・飛程・局所付与を区別する。Geant4 の図は記録深さの範囲に限定する。"
+        },
+        {
+          "content": "docs/guide/shielding-dose/index.html で入力スペクトル・評価材料・遮蔽形状・線量深さ曲線をつなぐ。"
+        },
+        {
+          "content": "図の例を部品の耐量や任務一般の設計値にせず、モデル名・材料・形状を併記する。"
         }
       ]
     },
     {
-      "title": "放射線環境仕様のつくり方",
-      "purpose": "JERG-2-141 §9.6 の a–e は必須、f–i は必要に応じて含める。スペクトル例を仕様の代用にしない。",
-      "parent": "プロジェクト概要と現在の公開状態",
+      "title": "トータルドーズ効果",
+      "purpose": "tid。酸化膜・界面・累積劣化の仕組み。",
+      "parent": "radiation.moe の概要",
       "page_notes": [
         {
-          "content": "docs/guide/radiation-environment-specification/index.html と docs/environment-specification-flow.drawio.svg を参照する。図は模式図であり、規格値や実測値ではない。"
+          "content": "docs/guide/tid/index.html の酸化膜・界面の変化から、しきい値・漏れ電流などの変化へ説明をつなぐ。"
+        },
+        {
+          "content": "線量が同じでも応答が異なる条件を示し、試験条件と設計マージンは担当ページに任せる。"
         }
       ]
     },
     {
-      "title": "TID の評価と設計マージン",
-      "purpose": "部品位置の予測線量・用途に対応する耐量・マージンの内訳を照合する。",
-      "parent": "プロジェクト概要と現在の公開状態",
+      "title": "シングルイベント効果",
+      "purpose": "see。電荷生成・収集と事象分類、故障診断の限界。",
+      "parent": "radiation.moe の概要",
       "page_notes": [
         {
-          "content": "docs/guide/tid-assessment-and-design-margin/index.html と docs/tid-margin-comparison.drawio.svg を参照する。図は模式図であり、規格値や実測値ではない。"
+          "content": "docs/guide/see/index.html の電荷生成・収集から SET、SEU、SEFI、SEL、破壊の分類に進む。"
+        },
+        {
+          "content": "機器で見える症状には別原因もあり、症状だけでは部品での一次事象を断定できない。試験や対策は担当ページへ案内する。"
         }
       ]
     },
     {
-      "title": "SEE 発生率の予測",
-      "purpose": "重イオンと陽子の寄与、断面積の測定範囲、期待件数とシステムの可用性を区別する。",
-      "parent": "プロジェクト概要と現在の公開状態",
+      "title": "変位損傷と太陽電池の現象",
+      "purpose": "displacement-damage、solar-cell-radiation-degradation。格子欠陥、セル劣化と透過率低下を区別。",
+      "parent": "radiation.moe の概要",
       "page_notes": [
         {
-          "content": "docs/guide/see-rate-prediction/index.html と docs/see-rate-folding.drawio.svg を参照する。図は模式図であり、規格値や実測値ではない。"
+          "content": "docs/guide/displacement-damage/index.html から格子欠陥と電荷輸送・寿命のつながりを説明する。"
+        },
+        {
+          "content": "docs/guide/solar-cell-radiation-degradation/index.html からセルの出力低下と、カバー材の透過率低下を分ける。"
+        },
+        {
+          "content": "NIEL の材料依存性を明記し、予測・換算の手順は評価ページへ案内する。"
         }
       ]
     },
     {
-      "title": "変位損傷と太陽電池劣化の予測",
-      "purpose": "材料別 NIEL 換算と採用部品の照射曲線をつなぐ。太陽電池の RDC と DDD、セルとパネルを区別する。",
-      "parent": "プロジェクト概要と現在の公開状態",
+      "title": "表面環境と宇宙機の帯電",
+      "purpose": "material-degradation-atomic-oxygen-uv、spacecraft-charging。材料劣化、表面・内部帯電、放電の区別。",
+      "parent": "radiation.moe の概要",
       "page_notes": [
         {
-          "content": "docs/guide/displacement-damage-and-solar-cell-prediction/index.html と docs/displacement-prediction-flow.drawio.svg を参照する。図は模式図であり、規格値や実測値ではない。"
+          "content": "docs/guide/material-degradation-atomic-oxygen-uv/index.html で粒子、原子状酸素、紫外線と複合曝露を分ける。"
+        },
+        {
+          "content": "docs/guide/spacecraft-charging/index.html で表面の電流収支、内部の蓄積、放電を区別する。"
+        },
+        {
+          "content": "曝露条件の異なる例の材料値を一般化せず、帯電の要求は適用規格を本文で確かめる。"
         }
       ]
     },
     {
-      "title": "変位損傷試験",
-      "purpose": "段階照射と対照品を使い、複合影響や換算条件を記録して予測担当に返す。",
-      "parent": "プロジェクト概要と現在の公開状態",
+      "title": "放射線環境仕様",
+      "purpose": "radiation-environment-specification。§9.6 の必須 a–e と必要に応じた f–i、評価への引き渡し。",
+      "parent": "radiation.moe の概要",
       "page_notes": [
         {
-          "content": "docs/guide/displacement-damage-testing/index.html と docs/displacement-test-flow.drawio.svg を参照する。図は模式図であり、規格値や実測値ではない。"
+          "content": "docs/guide/radiation-environment-specification/index.html を根拠に軌道・期間・遮蔽から評価担当へ渡す仕様を組み立てる。"
+        },
+        {
+          "content": "JERG-2-141 §9.6 の必須 a–e と必要に応じて記す f–i を区別する。"
+        },
+        {
+          "content": "仕様書の任意項目という扱いと、個々の影響評価を省略してよいかという判断を分ける。"
         }
       ]
     },
     {
-      "title": "試験報告の読み方",
-      "purpose": "既存の照射報告にある供試品・照射条件・観測範囲を確認する。データ不足は合格ではない。",
-      "parent": "プロジェクト概要と現在の公開状態",
+      "title": "TID と SEE の定量評価",
+      "purpose": "tid-assessment-and-design-margin、see-rate-prediction。耐量と予測線量、事象率と期待件数を分ける。",
+      "parent": "放射線環境仕様",
       "page_notes": [
         {
-          "content": "docs/guide/radiation-test-report-reading/index.html と docs/radiation-report-review.drawio.svg を参照する。図は模式図であり、規格値や実測値ではない。"
+          "content": "docs/guide/tid-assessment-and-design-margin/index.html から部品位置の予測線量、試験耐量、不確かさの比較を説明する。"
+        },
+        {
+          "content": "docs/guide/see-rate-prediction/index.html から、重イオンは LET、陽子はエネルギーに対応する断面積とスペクトルを組み合わせる。"
+        },
+        {
+          "content": "見積もった率と任務期間の期待件数、対策後の影響を分ける。架空例の数値は設計値にしない。"
         }
       ]
     },
     {
-      "title": "公開コンテンツとdocs配下の役割",
-      "purpose": "docs/ が公開対象のルートであり、どのファイルが配信され、どのファイルが公開対象外かを明確にする。",
-      "parent": "プロジェクト概要と現在の公開状態",
+      "title": "変位損傷と太陽電池の予測",
+      "purpose": "displacement-damage-and-solar-cell-prediction。等価フルエンス、RDC・DDD、試験曲線からの予測。",
+      "parent": "放射線環境仕様",
       "page_notes": [
         {
-          "content": "根拠は AGENTS.md の「公開範囲と構成」「公開ページを追加・変更するとき」と、docs/index.html、docs/404.html、docs/app.js、docs/sw.js、docs/_headers です。"
+          "content": "docs/guide/displacement-damage-and-solar-cell-prediction/index.html から材料別 NIEL、DDD、等価フルエンスを説明する。"
         },
         {
-          "content": "docs/ に置くものは公開されるファイルだけです。HTML、CSS、JavaScript、画像、音声、_headers、将来の _redirects をここに置くルールを説明し、内部文書や検査記録を置く場所ではないことを示してください。"
+          "content": "RDC 法と DDD 法の入力・出力・基準粒子を分ける。"
         },
         {
-          "content": "docs/ のページは index.html、guide/index.html、guide/introduction/index.html、guide/terms-units/index.html、guide/radiation-detectors/index.html、guide/energy-loss/index.html、guide/shielding-dose/index.html、guide/tid-testing/index.html、guide/see-testing/index.html、guide/shielding/index.html、guide/see-mitigation/index.html、guide/hardening/index.html、guide/parts-selection/index.html、guide/references/index.html、tools/index.html、404.html です。その他のファイルは _headers、app.js、sw.js、asset-manifest.json、style.css、技術解説の編集可能な図解（*.drawio.svg）、social-preview-jpegli.jpg、social-preview-source.png、social-preview-cwebp.webp、social-preview-zopflipng.png です。_headers は配信時のレスポンスヘッダを設定します。共有用の social-preview-jpegli.jpg と保管用の social-preview-source.png はページに表示せず、precache にも含めません。AI 生成を示す C2PA メタデータは保管用の元画像だけに残しています。"
+          "content": "換算の仮定、照射データと対象セルの条件を照合し、例の等価性を全材料へ広げない。"
         }
       ]
     },
     {
-      "title": "docs/index.htmlの現状と編集上の注意",
-      "purpose": "トップページのリンクと共有プレビュー、favicon 指定、最小限の HTML 構造、編集時に確認すべき表示と配信上の影響を説明する。",
-      "parent": "公開コンテンツとdocs配下の役割",
+      "title": "放射線を測る方法",
+      "purpose": "radiation-detectors。検出器、ビーム計測と試験値の確からしさ。",
+      "parent": "radiation.moe の概要",
       "page_notes": [
         {
-          "content": "根拠は docs/index.html と AGENTS.md の「ローカル検証」「PR のプレビュー確認」です。"
+          "content": "docs/guide/radiation-detectors/index.html から電離や発光を測る検出器とビーム計測を案内する。"
         },
         {
-          "content": "本文にはサイトの紹介、技術解説へのリンク、装飾画像があります。GitHub・DeepWiki へのリンクはフッターにあります。picture 要素は social-preview-cwebp.webp を優先し、非対応のブラウザでは social-preview-zopflipng.png を使います。表示用画像は元画像に計算したブラッグピークの曲線を重ねたものです。style.css は画像の幅を制限し、利用者の配色設定に合わせてライトとダークを切り替えます。Open Graph の画像は同じ合成画像を共有用に切り抜いた https://radiation.moe/social-preview-jpegli.jpg で、X 向けには summary_large_image を指定しています。favicon 指定と app.js の読み込みは、ソースどおりに説明してください。"
-        },
-        {
-          "content": "index.html を変更した場合はローカル静的サーバーで HTTP 200 を確認し、ブラウザで表示を見て、Cloudflare Pages プレビューで最新コミットの表示を確認する流れを説明してください。"
+          "content": "何を検出したかと何を較正して得たかを分け、計測範囲や限界を示す。"
         }
       ]
     },
     {
-      "title": "docs/404.htmlとHTTP statusの意味",
-      "purpose": "404.html が存在しないパスを HTTP 404 で返すために果たす役割と、SPA fallback との違いを説明する。",
-      "parent": "公開コンテンツとdocs配下の役割",
+      "title": "TID 試験",
+      "purpose": "tid-testing。線量率・バイアス・測定時刻。LT1185CT は承認済みの原著供試品名としてのみ扱う。",
+      "parent": "放射線を測る方法",
       "page_notes": [
         {
-          "content": "根拠は docs/404.html、docs/_headers と AGENTS.md の「PR のプレビュー確認」です。"
+          "content": "docs/guide/tid-testing/index.html から照射源・線量率・バイアス・測定時刻と結果の関係を示す。"
         },
         {
-          "content": "404.html は日本語の案内と共通ナビゲーションを備え、トップや解説へ戻れます。存在しないパスが SPA fallback の HTTP 200 ではなく HTTP 404 で返ることを説明してください。"
-        },
-        {
-          "content": "リンク切れや存在しない asset を status code で検出できる利点を示し、404.html を変更した場合は / が HTTP 200、存在しないパスが HTTP 404 になることをプレビューで確認すると書いてください。"
+          "content": "LT1185CT は原著試験の供試品名として必要なときだけ示し、別型番へ結果を流用しない。"
         }
       ]
     },
     {
-      "title": "リポジトリ構成と公開・非公開の境界",
-      "purpose": "README、AGENTS、docs、.github、vendor、スキル symlink の役割を整理し、公開物と運用基盤の境界を示す。",
-      "parent": "プロジェクト概要と現在の公開状態",
+      "title": "SEE 試験",
+      "purpose": "see-testing。何を数えるか、LET やフルエンスと断面積、陽子と放射化。代替手法で分かることと適格性確認の違いも扱う。",
+      "parent": "放射線を測る方法",
       "page_notes": [
         {
-          "content": "根拠は README.md の「リポジトリ構成」、AGENTS.md の「公開範囲と構成」、docs/、scripts/、.github/、.gitmodules、.gitignore、.github/CODEOWNERS、.devin/wiki.json です。"
+          "content": "docs/guide/see-testing/index.html の事象の数え方、LET・飛程、フルエンスと断面積、陽子照射後の放射化を区別する。"
         },
         {
-          "content": "docs/ は公開対象、vendor/yomiyasu は公開対象外の submodule、.agents/skills/・.claude/skills/・.devin/skills/ は symlink、.devin/wiki.json は DeepWiki 設定、.github/ は CI と依存更新の設定です。SECURITY.md と LICENSE の役割も分けてください。"
+          "content": "docs/guide/see-testing/index.html#alternative-methods で、パルスレーザー、Cf-252、集束 X 線、マイクロビーム等の補助用途を案内する。放射光の実例とイオンマイクロビームは加速器不要としない。"
         },
         {
-          "content": ".yomiyasu/ は推敲記録を含むため .gitignore 済みで、コミットや公開をしません。機密情報を含む可能性のある状態ファイルと公開コンテンツの違いを明確にしてください。"
+          "content": "代替線源での故障位置・波形の調査と重イオン・陽子による適格性確認を区別する。レーザーのパルス数を粒子フルエンスや軌道上の率の根拠にしない。"
         }
       ]
     },
     {
-      "title": "service workerによるオフライン動作",
-      "purpose": "docs/app.js による登録、docs/sw.js の cache 対象、network-first の取得、offline 時の fallback を説明する。",
-      "parent": "オフライン自己完結サイト方針",
+      "title": "変位損傷試験と試験報告",
+      "purpose": "displacement-damage-testing、radiation-test-report-reading。応答曲線を得る試験と既存報告の監査を分ける。",
+      "parent": "放射線を測る方法",
       "page_notes": [
         {
-          "content": "根拠は docs/app.js、docs/sw.js、docs/index.html、docs/_headers、README.md、AGENTS.md です。"
+          "content": "docs/guide/displacement-damage-testing/index.html の対照品・段階照射・特性測定と、TID 等の複合効果を説明する。"
         },
         {
-          "content": "docs/app.js は serviceWorker 対応 browser で load 後に /sw.js を登録し、失敗時は console.warn に記録します。docs/sw.js は install 時に docs/asset-manifest.json の precache 一覧を読み、manifest version と assetManifestVersion の一致を確認して、版番号付きの cache へ入れます。トップ、技術解説の目次と個別ページ、参考資料、ツール、404 と共通の CSS・JS、表示用画像を precache し、オフライン時の表示に使います。キャッシュの上限は precache の件数を下回らないようにし、activate 時に radiation-static- prefix の古い cache だけを消して clients.claim() します。"
+          "content": "docs/guide/radiation-test-report-reading/index.html の供試品・線源・監視条件を照合する方法を説明する。"
         },
         {
-          "content": "fetch は同一 origin の GET だけを network-first で扱い、HTTP error status を含む response はそのまま返します。response.ok で query のない URL だけを cache へ保存し、件数に上限を付けます。cache 書き込みに失敗しても network response は返します。fetch が例外で失敗した場合だけ cache.match(request) を試します。ページ遷移ではクエリを除いた URL と、末尾が / のディレクトリ URL を順に探します。見つからなければ保存済み /404.html を返し、それもなければ元の error を再送出します。"
+          "content": "「0件」「未観測」「未報告」を区別し、条件が異なる報告をどこまで使えるか示す。"
         }
       ]
     },
     {
-      "title": "オフライン自己完結サイト方針",
-      "purpose": "第三者 origin に依存しない静的サイトを目指す方針、現状の実装範囲、将来の変更で守るべき制約を説明する。",
-      "parent": null,
+      "title": "部品選定と飛行実績",
+      "purpose": "parts-selection。証拠の適用範囲と、飛行実績で地上照射を置き換えられない理由。",
+      "parent": "radiation.moe の概要",
       "page_notes": [
         {
-          "content": "根拠は AGENTS.md の「絶対に守ること」、docs/_headers、docs/app.js、docs/sw.js、scripts/check-security.py です。"
+          "content": "docs/guide/parts-selection/index.html の #evidence を起点に、適用条件が合う証拠と追加試験の判断を案内する。"
         },
         {
-          "content": "第三者 origin の script、style、image、font、media、worker、manifest を追加しない方針を説明してください。同一 origin でも、利用者データを能動的に送信する仕組みはユーザー承認なしに追加しません。"
+          "content": "同記事の #flight-heritage で地上試験と軌道の粒子フルエンスの差、無検出の範囲、部品特定の限界を区別する。"
         },
         {
-          "content": "docs/app.js と docs/sw.js による offline cache は実装済みです。ただし network-first であり、最初に取得して cache された範囲が offline で使える基盤です。将来追加される資産まで自動的に offline 対応済みとは書かないでください。"
+          "content": "部品・ロット・動作条件・観測範囲を示す。運用上無傷だったことを部品の耐性と同一視しない。"
         }
       ]
     },
     {
-      "title": "外部通信を抑止する実装制約",
-      "purpose": "fetch、XMLHttpRequest、WebSocket、EventSource、sendBeacon、ping などの通信を CSP と設計方針で止める考え方を説明する。",
-      "parent": "オフライン自己完結サイト方針",
+      "title": "遮蔽・耐放射線化・運用",
+      "purpose": "shielding、see-mitigation、hardening。材料、回路、回復と可用性を分ける。",
+      "parent": "radiation.moe の概要",
       "page_notes": [
         {
-          "content": "根拠は docs/_headers の Content-Security-Policy と AGENTS.md の「絶対に守ること」です。"
+          "content": "docs/guide/shielding/index.html では入射粒子・材料・幾何に応じて遮蔽とその限界を説明する。"
         },
         {
-          "content": "ページ本体の connect-src 'none' が script interface による通信を止めることを、fetch()、XMLHttpRequest、WebSocket、EventSource、navigator.sendBeacon()、<a ping> の例とともに説明してください。/sw.js だけ cache 更新のため connect-src 'self' が許可されます。"
+          "content": "docs/guide/see-mitigation/index.html では SEL の保護、誤り訂正、再起動、回復・可用性を区別する。"
         },
         {
-          "content": "CSP は配信ヘッダとしての防御であり、アプリ側の設計制約と両輪です。service worker の同一 origin GET は cache 更新に限り、利用者データの送信へ使いません。CSP だけですべての情報流出や利用者操作を防げるとは書かないでください。"
+          "content": "docs/guide/hardening/index.html で RHBP・RHBD の対策を製造工程、レイアウト、回路、システムに分ける。"
+        },
+        {
+          "content": "発生を抑える手段と、発生後に影響・停止時間を減らす手段を分ける。"
         }
       ]
     },
     {
-      "title": "docs/_headersの全体構造",
-      "purpose": "Cloudflare Pages の _headers ファイルの記法、適用対象、セキュリティヘッダと noindex 指定の配置を説明する。",
-      "parent": "オフライン自己完結サイト方針",
+      "title": "計算と自作図の再現",
+      "purpose": "analysis/model-plots/README*.md・該当生成スクリプト。モデル条件、再現手順、実測との比較、公開できない入力の境界。",
+      "parent": "radiation.moe の概要",
       "page_notes": [
         {
-          "content": "根拠は docs/_headers と AGENTS.md の「PR のプレビュー確認」です。"
+          "content": "analysis/model-plots/README.md と README-dose.md から計算入力、値の再現、適用条件をたどる。"
         },
         {
-          "content": "先頭の /* ブロックが全パスに適用するセキュリティ系ヘッダです。/sw.js ブロックは CSP だけを差し替えて cache 更新用の同一 origin 通信を許可します。後半の https://:project.pages.dev/* は本番用の radiation-moe.pages.dev へ、https://:version.:project.pages.dev/* はコミットやブランチのプレビューホストへ、それぞれ X-Robots-Tag: noindex を付けることを示してください。"
+          "content": "analysis/model-plots/README-belt-spectra.md と README-spectra-validation.md にある比較や検証の範囲を区別する。"
         },
         {
-          "content": "_headers は Cloudflare Pages が配信時に処理する設定で、ローカル静的サーバーでは再現されません。HSTS はこのファイルになく、リポジトリ外の Cloudflare 側設定によるものとして区別してください。"
+          "content": "Geant4 等の計算・図の説明は再現手順と公開範囲に合わせ、未公開入力や実施予定を結果扱いしない。"
         }
       ]
     },
     {
-      "title": "Content Security Policy",
-      "purpose": "CSP の各 directive が何を許可し何を拒否するか、現在の静的サイトに合わせた意図を説明する。",
-      "parent": "docs/_headersの全体構造",
+      "title": "静的サイトの構成とオフライン",
+      "purpose": "docs/{index.html,404.html,app.js,sw.js,asset-manifest.json,style.css}。公開境界、キャッシュ、404、画像の役割。",
+      "parent": "radiation.moe の概要",
       "page_notes": [
         {
-          "content": "根拠は docs/_headers の /* と /sw.js にある Content-Security-Policy 行です。"
+          "content": "docs/index.html と docs/style.css でナビゲーション、表示用画像、配色を確認する。docs/404.html と HTTP 404 の意味を区別する。"
         },
         {
-          "content": "/* では default-src 'none' を基底に、script-src 'self'、style-src 'self'、img-src 'self' data:、font-src 'self'、media-src 'self'、manifest-src 'self'、worker-src 'self' を必要な種類だけ許可していることを説明してください。"
+          "content": "docs/app.js の登録と docs/sw.js の同一 origin GET・ネットワーク優先・オフライン時の応答を説明する。"
         },
         {
-          "content": "/* では connect-src、object-src、child-src、frame-src、base-uri、form-action、frame-ancestors が 'none' です。/sw.js では CSP が default-src 'none'; script-src 'self'; connect-src 'self'; object-src 'none'; upgrade-insecure-requests に差し替えられ、同一 origin への接続を許可します。GET と cache 更新への限定は docs/sw.js の fetch handler 側の条件として説明してください。"
+          "content": "docs/asset-manifest.json と docs/sw.js から版照合、事前取得、古いキャッシュの整理、上限を確認する。"
+        },
+        {
+          "content": "画像は用途で区別し、OGP、本文画像、技術解説の draw.io SVG に同じ扱いを仮定しない。"
         }
       ]
     },
     {
-      "title": "cross-origin分離と埋め込み制御",
-      "purpose": "COEP、COOP、CORP、X-Frame-Options、frame-ancestors が iframe や cross-origin 埋め込みをどう制限するかを説明する。",
-      "parent": "docs/_headersの全体構造",
+      "title": "CSP とブラウザの安全性",
+      "purpose": "docs/_headers・scripts/check-security.py。外部通信の制約、SW の例外、ヘッダの適用範囲。",
+      "parent": "静的サイトの構成とオフライン",
       "page_notes": [
         {
-          "content": "根拠は docs/_headers の Cross-Origin-Embedder-Policy、Cross-Origin-Opener-Policy、Cross-Origin-Resource-Policy、X-Frame-Options、CSP frame-ancestors です。"
+          "content": "docs/_headers と scripts/check-security.py を根拠に CSP、外部通信制約、/sw.js の cache 更新の例外を説明する。"
         },
         {
-          "content": "require-corp、same-origin、DENY、frame-ancestors 'none' の組み合わせを、外部へ埋め込まれることと外部資源を取り込むことの両方の制御として説明してください。"
+          "content": "同じヘッダが全パスで適用されると仮定せず、分離、埋め込み、権限、MIME、キャッシュの役割を分ける。"
         },
         {
-          "content": "cross-origin isolation の効果や制約を一般論だけで断定せず、現在の JavaScript が service worker 登録と cache 更新に限られることを添えてください。将来の実装ではヘッダと実装の両方を確認します。"
+          "content": "リポジトリ内の配信設定と Cloudflare 側の設定は、AGENTS.md に沿って区別する。"
         }
       ]
     },
     {
-      "title": "ブラウザ権限・Referrer・MIME・frame制御",
-      "purpose": "Permissions-Policy、Referrer-Policy、X-Content-Type-Options、X-Frame-Options の値と、不要な権限を無効化する方針を説明する。",
-      "parent": "docs/_headersの全体構造",
+      "title": "Cloudflare の公開とプレビュー",
+      "purpose": "AGENTS.md・README.md。本番/プレビュー、noindex と認証、ブラウザ検証と merge の停止条件。",
+      "parent": "静的サイトの構成とオフライン",
       "page_notes": [
         {
-          "content": "根拠は docs/_headers の Permissions-Policy、Referrer-Policy、X-Content-Type-Options、X-Frame-Options です。"
+          "content": "README.md と AGENTS.md を根拠に Cloudflare Pages の配信対象、main とプレビューの関係を示す。"
         },
         {
-          "content": "Permissions-Policy では accelerometer、bluetooth、camera、clipboard、display-capture、geolocation、gyroscope、hid、magnetometer、microphone、midi、payment、serial、usb が無効化されています。全ブラウザ機能の完全な列挙とは書かないでください。"
+          "content": "認証なしで公開するプレビューと noindex を区別し、対象コミットのプレビューかを確認する手順を示す。"
         },
         {
-          "content": "Referrer-Policy: no-referrer と X-Content-Type-Options: nosniff の意味を簡潔に説明し、これらのヘッダがプレビュー応答に含まれることを確認する運用へつなげてください。"
+          "content": "ヘッダ、HTTP ステータス、ブラウザー表示・操作を別々に確認し、プレビューなしでは merge しない。"
         }
       ]
     },
     {
-      "title": "Cache-ControlとAccess-Control-Allow-Origin除去",
-      "purpose": "Cache-Control: no-transform の目的、再検証の挙動、Access-Control-Allow-Origin を返さないようにする意図を説明する。",
-      "parent": "docs/_headersの全体構造",
+      "title": "CI と本番検証",
+      "purpose": ".github/workflows/・scripts/e2e-production.mjs。静的検査、CodeQL、依存差分、Scorecard、配信 smoke/E2E の役割。",
+      "parent": "radiation.moe の概要",
       "page_notes": [
         {
-          "content": "根拠は docs/_headers の Cache-Control と ! Access-Control-Allow-Origin、.github/workflows/deployment-smoke.yml です。"
+          "content": ".github/workflows/workflow-lint.yml、codeql.yml の構文・権限・解析の違いを説明する。"
         },
         {
-          "content": "Cache-Control は public, max-age=0, must-revalidate, no-transform です。no-transform は Cloudflare が HTML へスクリプトなどを自動挿入する機能への防御として説明してください。"
+          "content": "dependency-review.yml と scorecard.yml の結果と用途を区別する。"
         },
         {
-          "content": "Access-Control-Allow-Origin はこのサイトで必要ないため返さない方針です。CORS を広く許可しないことと、同一 origin の静的配信が使えることを混同しないでください。"
+          "content": "deployment-smoke.yml と scripts/e2e-production.mjs で本番の HTTP・ブラウザー・オフラインの検査を示す。"
+        },
+        {
+          "content": "CI の成功を PR プレビューの人による表示確認や本番反映の証拠に読み替えない。"
         }
       ]
     },
     {
-      "title": "ヘッダ変更時の確認とCloudflare設定の境界",
-      "purpose": "docs/_headers を変更したときに確認するヘッダ、リポジトリ外の Cloudflare 設定との責任分界、承認なしの設定変更禁止を説明する。",
-      "parent": "docs/_headersの全体構造",
+      "title": "依存更新と日本語執筆",
+      "purpose": ".github/dependabot.yml・.github/workflows/pins-check.yml・.gitmodules・AGENTS.md。更新元、固定、symlink、yomiyasu の用途。",
+      "parent": "CI と本番検証",
       "page_notes": [
         {
-          "content": "根拠は AGENTS.md の「PR のプレビュー確認」と「絶対に守ること」です。"
+          "content": ".github/dependabot.yml から依存の対象・時刻・cooldown を確認し、変更し得る値を固定して書かない。"
         },
         {
-          "content": "ヘッダ変更時は Content-Security-Policy、Permissions-Policy、COEP、COOP、CORP、X-Content-Type-Options、X-Frame-Options、Referrer-Policy が応答に含まれ、Access-Control-Allow-Origin が返らないことをプレビューで確認します。/sw.js の CSP 例外を変えた場合は service worker の登録と offline 応答も確認対象です。"
+          "content": "pins-check.yml と .gitmodules から固定版の追跡、submodule、更新責任を説明する。"
         },
         {
-          "content": "Pages、DNS、Access、通知などのダッシュボード設定は本番設定です。明示的なユーザー承認なしに変更せず、変更した場合は AGENTS.md と README.md を実態に合わせるルールを説明してください。"
+          "content": "AGENTS.md と実際の symlink から yomiyasu の配置・用途を確認する。推敲結果を技術内容の検証と同一視しない。"
         }
       ]
     },
     {
-      "title": "Cloudflare Pagesの公開構成",
-      "purpose": "GitHub 連携で Cloudflare Pages が本番とプレビューを作る構成、公開範囲、運用上の責任分界を説明する。",
-      "parent": null,
+      "title": "保守責任と報告窓口",
+      "purpose": ".github/CODEOWNERS、SECURITY.md、LICENSE、AGENTS.md。レビュー、脆弱性報告、公開・ライセンスの境界。",
+      "parent": "radiation.moe の概要",
       "page_notes": [
         {
-          "content": "根拠は README.md の「公開環境」と AGENTS.md の「公開範囲と構成」「PR のプレビュー確認」「本番デプロイの確認」です。"
+          "content": ".github/CODEOWNERS と AGENTS.md を根拠に変更のレビュー・公開の責任を説明する。"
         },
         {
-          "content": "Cloudflare Pages プロジェクト名は radiation-moe です。GitHub 連携により main への merge / push で本番デプロイ、Pull Request やブランチへの push でプレビューデプロイが始まることを説明してください。"
-        },
-        {
-          "content": "プレビューを含むすべてのデプロイは認証なしで公開されています。Cloudflare Access は設定されていないという現状と、将来設定された場合はドキュメントと実態を確認する運用を分けてください。"
-        }
-      ]
-    },
-    {
-      "title": "本番デプロイとドメイン",
-      "purpose": "本番ブランチ、公開 URL、redirect、merge 後の確認手順を説明する。",
-      "parent": "Cloudflare Pagesの公開構成",
-      "page_notes": [
-        {
-          "content": "根拠は README.md の「公開環境」と AGENTS.md の「本番デプロイの確認」です。"
-        },
-        {
-          "content": "main は本番ブランチで、merge または push が本番デプロイを開始します。公開先は https://radiation.moe/ と本番用 https://radiation-moe.pages.dev/ で、www.radiation.moe と http://radiation.moe は https://radiation.moe/ へ redirect されます。"
-        },
-        {
-          "content": "merge 後は Cloudflare Pages のデプロイ成功と本番の HTTP 応答を確認します。curl -fsSI https://radiation.moe/ と本文取得の例を示し、メール通知だけを根拠にしないことを書いてください。"
-        }
-      ]
-    },
-    {
-      "title": "プレビューデプロイの公開範囲とnoindex",
-      "purpose": "プレビュー URL の形式、認証なし公開、noindex、機密情報を置かない理由を説明する。",
-      "parent": "Cloudflare Pagesの公開構成",
-      "page_notes": [
-        {
-          "content": "根拠は README.md の「公開環境」、AGENTS.md の「絶対に守ること」「PR のプレビュー確認」、docs/_headers の noindex 設定です。"
-        },
-        {
-          "content": "プレビューは <hash>.radiation-moe.pages.dev 形式で、ブランチ名を使った <branch>.radiation-moe.pages.dev エイリアスでも開けます。URL を知っていれば誰でも閲覧できることを強調してください。"
-        },
-        {
-          "content": "X-Robots-Tag: noindex は検索エンジン登録の抑制であり、アクセス制御ではありません。機密情報や公開前提でない内容を commit しない理由として説明してください。"
-        }
-      ]
-    },
-    {
-      "title": "プレビューURL特定と最新性確認",
-      "purpose": "GitHub check からプレビュー URL を抽出し、PR の最新コミットに対応しているかを確認する方法を説明する。",
-      "parent": "プレビューデプロイの公開範囲とnoindex",
-      "page_notes": [
-        {
-          "content": "根拠は AGENTS.md の「PR のプレビュー確認」にある gh api コマンドです。"
-        },
-        {
-          "content": "gh pr checks --watch で Cloudflare Pages check の成功を待ち、commit の check-runs から cloudflare-workers-and-pages の output.summary に含まれる radiation-moe.pages.dev URL を抽出する流れを示してください。"
-        },
-        {
-          "content": "URL が見つからない、check が失敗する、古いコミットを指している場合は merge しません。追加 commit のたびに新しいデプロイを待ち、プレビュー確認をやり直すことを説明してください。"
-        }
-      ]
-    },
-    {
-      "title": "HTTP・ブラウザ確認とmerge停止条件",
-      "purpose": "curl とブラウザで何を確認し、どの状態で merge を止めるかを具体的に説明する。",
-      "parent": "Cloudflare Pagesの公開構成",
-      "page_notes": [
-        {
-          "content": "根拠は AGENTS.md の「PR のプレビュー確認」と「絶対に守ること」です。"
-        },
-        {
-          "content": "curl -fsSI と curl -fsS で HTTP 応答を確認し、変更内容にかかわらずブラウザでプレビューを開きます。HTML、CSS、JavaScript、画像を変更した場合は、見た目、リンク、console error も確認します。service worker や CSP を変えた場合は登録、online と offline での / の表示、offline で存在しないパスが HTTP 404 相当になることも確認し、curl の成功だけで視覚確認済みとしないでください。"
-        },
-        {
-          "content": "プレビューがログイン画面へ redirect した場合は Cloudflare Access などの設定変更を疑い、merge せずユーザーへ確認します。プレビューに問題がなくても、merge の明示指示がなければ PR で停止するルールを示してください。"
-        }
-      ]
-    },
-    {
-      "title": "GitHub Actions全体構成",
-      "purpose": "6 つの workflow の役割、実行契機、permissions の最小化、外部 action の SHA 固定を俯瞰できるようにする。",
-      "parent": null,
-      "page_notes": [
-        {
-          "content": "根拠は .github/workflows/ の workflow-lint.yml、codeql.yml、dependency-review.yml、scorecard.yml、pins-check.yml、deployment-smoke.yml です。"
-        },
-        {
-          "content": "Workflow Lint、CodeQL、Dependency Review、OpenSSF Scorecard、固定版の更新確認、Deployment Smoke の目的と実行契機を表で整理してください。Deployment Smoke には本番 browser E2E が含まれること、他 workflow は静的サイトのビルドやブラウザテストではないことを明記してください。"
-        },
-        {
-          "content": "各 workflow はトップレベル permissions: {} で始め、job ごとに必要な権限だけを付けます。actions/checkout など外部 action は full length SHA に固定され、persist-credentials: false が使われています。"
-        }
-      ]
-    },
-    {
-      "title": "actionlintによるworkflow構文検査",
-      "purpose": "Workflow Lint の actionlint job が workflow の構文や設定ミスをどう検査するかを説明する。",
-      "parent": "GitHub Actions全体構成",
-      "page_notes": [
-        {
-          "content": "根拠は .github/workflows/workflow-lint.yml の actionlint job です。"
-        },
-        {
-          "content": "actionlint はバージョン 1.7.12 のアーカイブを GitHub Releases から取得し、checksums.txt と sha256sum --check で検証してから実行します。この供給経路の確認を説明してください。"
-        },
-        {
-          "content": "runner label の例外設定は使わず、actionlint が認識する公開 label だけを使います。"
-        }
-      ]
-    },
-    {
-      "title": "zizmorによる権限と参照固定の監査",
-      "purpose": "zizmor job が GitHub Actions の権限、参照固定、危険な設定をどう監査するかを説明する。",
-      "parent": "GitHub Actions全体構成",
-      "page_notes": [
-        {
-          "content": "根拠は .github/workflows/workflow-lint.yml の zizmor job と AGENTS.md の workflow 権限ルールです。"
-        },
-        {
-          "content": "zizmorcore/zizmor-action は full length SHA に固定し、version: 1.33.1、persona: auditor、advanced-security: false、annotations: true、strict-collection: true で実行されます。"
-        },
-        {
-          "content": "zizmor、actionlint、CodeQL、dependency review、OpenSSF Scorecard の検査を無効化したり、警告を理由なく無視したりしないルールを説明してください。警告への対応は意味を確認して行います。"
-        }
-      ]
-    },
-    {
-      "title": "CodeQLによるworkflowとソース解析",
-      "purpose": "CodeQL workflow が対象言語を検出し、workflow と存在する場合の JavaScript / TypeScript / Python を解析する仕組みを説明する。",
-      "parent": "GitHub Actions全体構成",
-      "page_notes": [
-        {
-          "content": "根拠は .github/workflows/codeql.yml と .github/codeql/codeql-config.yml です。"
-        },
-        {
-          "content": "Detect languages ステップは常に actions を対象にし、git ls-files で .js、.jsx、.ts、.tsx、.mts、.cts があれば javascript-typescript を追加し、.py があれば python を追加します。現在は docs/app.js、docs/sw.js、.github/scripts/ の Python があるため、actions、javascript-typescript、python が対象です。"
-        },
-        {
-          "content": "CodeQL は build-mode: none、security-and-quality query suite で実行されます。default setup を勧める meta query actions/unnecessary-use-of-advanced-config だけを、advanced setup を使う方針である理由付きで除外しています。"
-        }
-      ]
-    },
-    {
-      "title": "Dependency Reviewによる依存差分検査",
-      "purpose": "Pull Request で追加・更新される依存に既知の脆弱性がないか確認する仕組みと適用範囲を説明する。",
-      "parent": "GitHub Actions全体構成",
-      "page_notes": [
-        {
-          "content": "根拠は .github/workflows/dependency-review.yml です。"
-        },
-        {
-          "content": "Dependency Review は pull_request のみで実行され、actions/dependency-review-action v5.0.1 を full length SHA で使います。job の permissions は contents: read だけです。"
-        },
-        {
-          "content": "この検査は PR で変わる依存差分を見るもので、公開コンテンツに依存がないことや、既存依存の現在の安全性を証明するものではありません。npm lockfile、GitHub Actions、submodule の差分と Dependabot の更新提案とは役割が違うことを説明してください。"
-        }
-      ]
-    },
-    {
-      "title": "OpenSSF Scorecardと結果公開",
-      "purpose": "OpenSSF Scorecard の実行契機、SARIF アップロード、公開 API への登録、badge の関係を説明する。",
-      "parent": "GitHub Actions全体構成",
-      "page_notes": [
-        {
-          "content": "根拠は .github/workflows/scorecard.yml と README.md の OpenSSF Scorecard バッジです。"
-        },
-        {
-          "content": "Scorecard は main への push、週次 schedule、workflow_dispatch で起動し、job は github.ref_name == 'main' の場合だけ実行されます。結果は SARIF として code scanning に登録され、OpenSSF API にも公開されます。"
-        },
-        {
-          "content": "id-token: write は結果公開のため、security-events: write は SARIF 登録のため、actions: read と contents: read は分析に必要な読み取りのために付いています。権限の目的をセットで説明してください。"
-        }
-      ]
-    },
-    {
-      "title": "Dependabotと依存更新のcooldown",
-      "purpose": "Dependabot が監視する ecosystem、時刻、timezone、cooldown、ラベル、更新判断の手順を説明する。",
-      "parent": "GitHub Actions全体構成",
-      "page_notes": [
-        {
-          "content": "根拠は .github/dependabot.yml と AGENTS.md の「更新と状態ファイル」です。"
-        },
-        {
-          "content": "gitsubmodule は月曜 09:00 Asia/Tokyo、github-actions は月曜 09:30、npm は月曜 10:00 に週次確認します。cooldown: default-days: 7 があり、公開直後のリリースをすぐ採用しません。"
-        },
-        {
-          "content": "github-actions と npm には open-pull-requests-limit: 5 があります。Dependabot PR でも upstream の CHANGELOG とリリースノートを確認し、tag、SHA、npm version の更新であることを確かめてから merge を判断してください。"
-        },
-        {
-          "content": "Dependabot は manifest や submodule を監視できますが、workflow 内の ACTIONLINT_VERSION、zizmor の version 入力、runner label は監視できません。これらは固定版の更新確認 workflow が週次で tracking issue へ反映します。"
-        }
-      ]
-    },
-    {
-      "title": "固定版の更新確認とtracking issue",
-      "purpose": "Dependabot で監視できない固定版を週次で確認し、更新や監視失敗を tracking issue へ反映する仕組みを説明する。",
-      "parent": "GitHub Actions全体構成",
-      "page_notes": [
-        {
-          "content": "根拠は .github/workflows/pins-check.yml、.github/scripts/check-pins.py、.github/scripts/tracking-issue.py です。"
-        },
-        {
-          "content": "check-pins.py は actionlint、zizmor、GitHub-hosted runner label、Node.js LTS を確認します。Node.js は本番 browser E2E で使うため .node-version に固定し、最新 LTS との差分を監視します。"
-        },
-        {
-          "content": "更新がある場合も scheduled job を失敗させず、tracking issue を作成または更新します。監視自体が失敗した場合だけ job を失敗させ、tracking issue へ失敗を記録します。workflow concurrency で tracking issue の同時更新を防いでいます。"
-        },
-        {
-          "content": "runner は軽量な lint・invariant・smoke job が ubuntu-slim、CodeQL / Scorecard / browser E2E と pins-check が ubuntu-latest です。check-pins.py は ubuntu-slim と ubuntu-latest を意図した rolling label として扱い、公開 runner image から消えた場合や versioned Ubuntu label が最新 GA でない場合を検出します。"
-        }
-      ]
-    },
-    {
-      "title": "本番browser E2E",
-      "purpose": "Deployment Smoke の browser-e2e job が公開サイトの service worker、offline 動作、cache、外部通信をどう検査するかを説明する。",
-      "parent": "GitHub Actions全体構成",
-      "page_notes": [
-        {
-          "content": "根拠は .github/workflows/deployment-smoke.yml の browser-e2e job、scripts/e2e-production.mjs、package.json、package-lock.json、.node-version です。"
-        },
-        {
-          "content": "browser-e2e は smoke job の後に直列実行されます。main push では smoke が Cloudflare Pages の対象 commit のデプロイ完了を待つため、古い本番を検査しません。週次と手動実行はその時点の本番を検査します。"
-        },
-        {
-          "content": "E2E は公開サイトへ GET だけを行い、service worker activation、precache、radiation-static- prefix の古い cache の削除、query 付き URL の非保存、online/offline の 200 と 404、第三者通信、console error、cache 上限と precache asset 保護を確認します。"
-        },
-        {
-          "content": "playwright-core は package-lock.json で固定し、Node.js は .node-version で固定します。npm ci --ignore-scripts と npm audit signatures を使い、system Chrome を使って browser binary の追加 download を避けます。evidence JSON と screenshot は artifact に7日間保存されます。"
-        }
-      ]
-    },
-    {
-      "title": "yomiyasu submoduleと固定更新",
-      "purpose": "yomiyasu の役割、固定バージョン、shallow submodule、ライセンス、更新時の確認を説明する。",
-      "parent": null,
-      "page_notes": [
-        {
-          "content": "根拠は .gitmodules、vendor/yomiyasu の gitlink と LICENSE、UNICODE-LICENSE.txt、AGENTS.md の「yomiyasu スキルの運用」です。"
-        },
-        {
-          "content": "yomiyasu は日本語推敲スキルで、upstream は nanaism/yomiyasu、v3.6.0（commit d0cb703cbca12320bbd800bd7a3ec3fd35a03288）に固定された shallow submodule です。vendor 内を直接編集しません。"
-        },
-        {
-          "content": "ライセンスは MIT License、同梱の Unicode 由来データは Unicode License V3 です。更新は upstream の CHANGELOG とリリースノートを確認し、tag 単位で gitlink を更新します。最新ブランチへ自動追従させないでください。"
-        }
-      ]
-    },
-    {
-      "title": "エージェント向けskill symlinkの配置",
-      "purpose": "Devin、Claude Code、Codex から同じ yomiyasu を使えるようにする symlink 構成と初期化、呼び出し名の違いを説明する。",
-      "parent": "yomiyasu submoduleと固定更新",
-      "page_notes": [
-        {
-          "content": "根拠は AGENTS.md の「配置と初期化」「呼び出し名と使用範囲」と、.devin/skills/yomiyasu、.claude/skills/yomiyasu、.agents/skills/yomiyasu です。"
-        },
-        {
-          "content": "3 つの symlink はいずれも vendor/yomiyasu/skills/yomiyasu への相対 symlink で、実体コピーではありません。clone 直後や symlink が壊れた場合は git submodule update --init --depth 1 vendor/yomiyasu を実行します。"
-        },
-        {
-          "content": "Devin と Claude Code では /yomiyasu、Codex ではプラグイン設定の影響で yomiyasu:yomiyasu と表示される場合があります。呼び出し名の違いはあっても参照する実体は同じです。"
-        }
-      ]
-    },
-    {
-      "title": "CODEOWNERS・SECURITY・LICENSEによる治理",
-      "purpose": "変更責任者、脆弱性報告、ライセンスの 3 つの治理ファイルがリポジトリをどう保護するかを説明する。",
-      "parent": null,
-      "page_notes": [
-        {
-          "content": "根拠は .github/CODEOWNERS、SECURITY.md、LICENSE です。"
-        },
-        {
-          "content": "CODEOWNERS は /.github/、/.gitmodules、/SECURITY.md、/docs/_headers、/vendor/yomiyasu を uist1idrju3i の領域として指定しています。セキュリティに関係する経路が所有者レビュー対象であることを説明してください。"
-        },
-        {
-          "content": "脆弱性は GitHub の非公開 advisory 窓口へ報告し、公開 Issue、PR、Discussion に詳細を書かないでください。リポジトリ本体のライセンスは BSD 3-Clause License、copyright は 2026 Y.Yamashiro です。"
-        }
-      ]
-    },
-    {
-      "title": "AGENTS.mdに基づく開発ワークフロー",
-      "purpose": "ブランチ作成からローカル検証、PR、プレビュー確認、merge 停止、本番確認までの標準手順を一通り説明する。",
-      "parent": null,
-      "page_notes": [
-        {
-          "content": "根拠は AGENTS.md の「絶対に守ること」「変更・検証・公開」と README.md の「開発に参加する方へ」です。"
-        },
-        {
-          "content": "main へ直接 commit / push せず、最新 main から作業ブランチを作ります。コミットメッセージ、PR タイトル、PR 本文は日本語で書き、プレビュー確認後でも merge の明示指示がなければ PR で停止します。"
-        },
-        {
-          "content": "公開コンテンツを変更した場合はローカルで python3 -m http.server 4173 --directory docs と curl を使って最低限を確認します。workflow または Dependabot 設定を変更した場合は actionlint と zizmor を実行します。ユーザーの未コミット変更を巻き込まないことも重要なルールです。"
+          "content": "SECURITY.md と LICENSE から報告窓口とライセンスの範囲を案内する。"
         }
       ]
     }

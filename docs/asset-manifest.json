@@ -1,5 +1,5 @@
 {
-  "version": 48,
+  "version": 49,
   "precache": [
     "/asset-manifest.json",
     "/",
@@ -83,6 +83,7 @@
     "/proton-cross-section.drawio.svg",
     "/see-test-geometry.drawio.svg",
     "/see-test-flow.drawio.svg",
+    "/see-alternative-methods.drawio.svg",
     "/spectra-belt.drawio.svg",
     "/spectra-gcr-let.drawio.svg",
     "/spectra-sep-let.drawio.svg",
