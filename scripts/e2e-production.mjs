@@ -22,6 +22,9 @@ const guideDiagrams = {
   '/guide/radiation-belts/': ['/spectra-belt.drawio.svg'],
   '/guide/solar-energetic-particles/': ['/spectra-sep-let.drawio.svg'],
   '/guide/galactic-cosmic-rays/': ['/spectra-gcr-let.drawio.svg'],
+  '/guide/geomagnetic-shielding/': ['/geomagnetic-cutoff.drawio.svg'],
+  '/guide/secondary-radiation/': ['/secondary-pathways.drawio.svg'],
+  '/guide/observation-data/': ['/observation-screening.drawio.svg'],
   '/guide/orbit-environments/': ['/spectra-shield-iss.drawio.svg', '/spectra-shield-sso-800.drawio.svg', '/spectra-shield-geo.drawio.svg', '/spectra-shield-outside.drawio.svg'],
   '/guide/introduction/': ['/radiation-design-flow.drawio.svg', '/semiconductor-effects.drawio.svg', '/internal-charging.drawio.svg', '/die-coat.drawio.svg'],
   '/guide/terms-units/': ['/particle-species.drawio.svg', '/flux-fluence.drawio.svg', '/energy-spectrum.drawio.svg'],
@@ -46,7 +49,10 @@ const sitePages = [
     ['radiation-belts', '放射線帯と南大西洋異常'],
     ['solar-energetic-particles', '太陽高エネルギー粒子'],
     ['galactic-cosmic-rays', '銀河宇宙線'],
+    ['geomagnetic-shielding', '地磁気による遮蔽'],
+    ['secondary-radiation', '二次放射線と中性子'],
     ['orbit-environments', '軌道ごとの放射線環境'],
+    ['observation-data', '観測データの読み方'],
     ['energy-loss', '粒子が物質に与えるエネルギー'],
     ['shielding-dose', '遮蔽と線量の見積もり'],
     ['tid-testing', 'TID 試験'],
@@ -488,7 +494,7 @@ try {
     'guide chapter navigation does not match its sections');
   const guideEntries = guideSections.locator('dl > div');
   const plannedEntries = guideEntries.filter({ hasText: '準備中' });
-  assert(await plannedEntries.count() === 15 && await plannedEntries.locator('dt a').count() === 0,
+  assert(await plannedEntries.count() === 12 && await plannedEntries.locator('dt a').count() === 0,
     'unpublished guide topics must be marked and must not link to an article');
   assert(await guideEntries.locator('dd .source a[href^="#source-"]').count() === await guideEntries.count(),
     'guide topics are missing source information');
@@ -673,6 +679,23 @@ try {
   await page.goBack({ waitUntil: 'load' });
   await page.getByRole('link', { name: '技術解説の目次に戻る', exact: true }).click();
   assert(page.url() === `${base}/guide/`, 'introduction did not lead back to the guide table of contents');
+
+  for (const [slug, heading, section, related] of [
+    ['geomagnetic-shielding', '地磁気による遮蔽', 'cutoff', 'galactic-cosmic-rays'],
+    ['secondary-radiation', '二次放射線と中性子', 'neutron-response', 'orbit-environments'],
+    ['observation-data', '観測データの読み方', 'quality', 'references'],
+  ]) {
+    const route = `/guide/${slug}/`;
+    await page.getByRole('link', { name: heading, exact: true }).click();
+    assert(page.url() === `${base}${route}` && await page.locator(`h2#${section}`).count() === 1,
+      `guide table of contents did not reach ${route} offline`);
+    const relatedRoute = `/guide/${related}/`;
+    await page.locator(`main a[href="${relatedRoute}"]`).click();
+    assert(page.url() === `${base}${relatedRoute}`, `${route} did not reach ${relatedRoute} offline`);
+    await page.getByRole('link', { name: heading, exact: true }).click();
+    assert(page.url() === `${base}${route}`, `${relatedRoute} did not link back to ${route} offline`);
+    await page.getByRole('link', { name: '技術解説の目次に戻る', exact: true }).click();
+  }
 
   results.checks.offlineAliases = {};
   for (const { route, heading } of sitePages) {

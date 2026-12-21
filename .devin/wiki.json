@@ -77,7 +77,7 @@
           "content": "遮蔽と線量の見積もりでは、入力スペクトル、評価材料、遮蔽形状と方向別の質量分布を確認します。数値例は IRBEM の捕捉粒子モデルと SHIELDOSE-2 による計算値で、部品の設計値ではありません。絶対値を示す公開計算と、IRENE による将来の相対比較は区別します。再現手順は analysis/model-plots/README-dose.md を参照してください。"
         },
         {
-          "content": "宇宙放射線環境の radiation-belts、galactic-cosmic-rays、solar-energetic-particles、orbit-environments は、捕捉粒子の全方向エネルギースペクトル、GCR・SEP の片面 LET、Al 平板を通った一次粒子の4軌道比較を区別します。ISO 15390 のモデルと観測との差、黒点系列感度、SEP の対象元素、輸送の限界は analysis/model-plots/README-spectra-validation.md と各ページを参照してください。"
+          "content": "宇宙放射線環境の radiation-belts、galactic-cosmic-rays、solar-energetic-particles、orbit-environments は、捕捉粒子の全方向エネルギースペクトル、GCR・SEP の片面 LET、Al 平板を通った一次粒子の4軌道比較を区別します。ISO 15390 のモデルと観測との差、黒点系列感度、SEP の対象元素、輸送の限界は analysis/model-plots/README-spectra-validation.md と各ページを参照してください。geomagnetic-shielding は磁気硬度と位置・方向別の到達条件、secondary-radiation は大気・機体内で生じる中性子と部品応答、observation-data は観測製品の校正・欠測と比較条件を扱います。3ページの draw.io SVG は模式図であり、観測値・輸送計算・規格値ではありません。"
         },
         {
           "content": "粒子が物質に与えるエネルギーでは、粒子のエネルギー損失、局所への付与、吸収線量、変位損傷線量を区別します。NIST の陽子・α 粒子の Si 中の飛程は計算による平均の目安であり、試験では各層を通過した後の粒子が感応領域に届くかを確認します。変位損傷線量の算術例は仮定値を使っています。"
@@ -169,7 +169,7 @@
           "content": "根拠は docs/app.js、docs/sw.js、docs/index.html、docs/_headers、README.md、AGENTS.md です。"
         },
         {
-          "content": "docs/app.js は serviceWorker 対応 browser で load 後に /sw.js を登録し、失敗時は console.warn に記録します。docs/sw.js は install 時に docs/asset-manifest.json の precache 一覧を読み、manifest version と assetManifestVersion の一致を確認して radiation-static-v18 cache へ入れます。トップ、技術解説の目次、導入、参考資料、ツール、404 と共通の CSS・JS、表示用画像を precache し、オフライン時の表示に使います。activate 時に radiation-static- prefix の古い cache だけを消して clients.claim() します。"
+          "content": "docs/app.js は serviceWorker 対応 browser で load 後に /sw.js を登録し、失敗時は console.warn に記録します。docs/sw.js は install 時に docs/asset-manifest.json の precache 一覧を読み、manifest version と assetManifestVersion の一致を確認して、版番号付きの cache へ入れます。トップ、技術解説の目次と個別ページ、参考資料、ツール、404 と共通の CSS・JS、表示用画像を precache し、オフライン時の表示に使います。キャッシュの上限は precache の件数を下回らないようにし、activate 時に radiation-static- prefix の古い cache だけを消して clients.claim() します。"
         },
         {
           "content": "fetch は同一 origin の GET だけを network-first で扱い、HTTP error status を含む response はそのまま返します。response.ok で query のない URL だけを cache へ保存し、件数に上限を付けます。cache 書き込みに失敗しても network response は返します。fetch が例外で失敗した場合だけ cache.match(request) を試します。ページ遷移ではクエリを除いた URL と、末尾が / のディレクトリ URL を順に探します。見つからなければ保存済み /404.html を返し、それもなければ元の error を再送出します。"

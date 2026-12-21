@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>二次放射線と中性子 | 技術解説 | radiation.moe</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">本文へ移動</a>
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a class="brand" href="/">radiation.moe</a>
+      <nav aria-label="サイト内">
+        <a href="/guide/" aria-current="location">技術解説</a>
+        <a href="/tools/">ツール</a>
+      </nav>
+    </div>
+  </header>
+  <main id="main" class="shell prose" tabindex="-1">
+    <h1>二次放射線と中性子</h1>
+    <p class="intro">部品の位置に届く放射線は、宇宙から入ってきた粒子だけではありません。大気や機体の材料との反応で、新しい粒子や光子が生じます。</p>
+    <section>
+      <h2 id="origins">どこで二次放射線が生じるか</h2>
+      <p>銀河宇宙線（Galactic Cosmic Rays、GCR）などが上層大気の原子核と反応すると、中性子が生じます。このうち大気から宇宙側へ出る中性子をアルベド中性子（Albedo Neutron）と呼びます。別に、機体へ入った高エネルギー粒子が筐体や遮蔽材などの原子核と反応し、機体側で中性子や核の破片を生じる経路もあります。JERG-2-141 §9.3.6 は、有人ミッションではこうした中性子を考慮するよう求め、検出器の背景にもなりうると説明しています<a id="cite-1" href="#source-1" aria-label="出典 1">[1]</a>。</p>
+      <p>二次放射線は中性子だけではありません。たとえば電子が材料中で原子核の電場により曲げられたり減速したりすると、制動放射（Bremsstrahlung）の光子が生じます。核反応で中性子が出る過程とは別です<a id="cite-2a" href="#source-2" aria-label="出典 2">[2]</a>。照射後に残った放射性核種が崩壊する話は<a href="/guide/terms-units/#activation">放射化</a>で扱います。</p>
+      <figure class="guide-diagram">
+        <img src="/secondary-pathways.drawio.svg" width="392" height="312" alt="大気から出るアルベド中性子と機体内で生じる中性子が部品に届き、散乱で反跳核を生じる。">
+        <figcaption>発生場所と部品への影響を示す模式図。矢印の長さや太さは飛程やフラックスを表しません。</figcaption>
+      </figure>
+    </section>
+    <section>
+      <h2 id="neutron-response">電荷がない中性子はなぜ部品に影響するか</h2>
+      <p>中性子は電荷を持ちませんが、材料の原子核と反応します。たとえばシリコン（Si）の原子核と弾性散乱すると、運動エネルギーの一部が Si の反跳核に移ります。反跳核は材料を電離し、格子原子をはじき出すこともあります。散乱、捕獲などの起こりやすさは入射エネルギーと材料によって変わります<a id="cite-2b" href="#source-2" aria-label="出典 2">[2]</a>。</p>
+      <p>感応領域で集まる電荷が十分大きければ、シングルイベント効果（Single Event Effects、SEE）につながることがあります。格子欠陥が蓄積して特性が変わる変位損傷（Displacement Damage、DD）とは評価が別です。陽子が部品内の Si や配線材と反応する例と二次イオンの LET は、<a href="/guide/see-testing/#proton-secondary-let">SEE 試験の二次粒子の節</a>を参照してください。</p>
+    </section>
+    <section>
+      <h2 id="transport-comparison">遮蔽案を比べるときに何を確かめるか</h2>
+      <p><a href="/guide/orbit-environments/">軌道ごとの Al 平板の比較</a>は透過した一次粒子の計算で、中性子や散乱・反跳を含む機器内部の輸送計算ではありません。一次粒子が減ったという結果だけでは、二次成分を含めた部品の影響がどう変わるかは判定できません。JERG-2-143A は、遮蔽を厚くしても SEE が減ると期待しないよう注意を促し、CCD では陽子と遮蔽材の反応による二次粒子が変位損傷に寄与する例を挙げています<a id="cite-3" href="#source-3" aria-label="出典 3">[3]</a>。</p>
+      <p>設計で比較するときは、入射スペクトルと方向、筐体や基板の材料・厚さ、部品位置をそろえ、一次・二次の粒子種とエネルギー分布をその位置で確認します。そのうえで吸収線量、変位損傷、SEE をそれぞれの評価量と部品データで比べます。遮蔽の配置や厚さの決め方は<a href="/guide/shielding/">遮蔽による対策とその限界</a>へ、材料中の線量の扱いは<a href="/guide/shielding-dose/">遮蔽と線量の見積もり</a>へ進んでください。</p>
+    </section>
+    <p><a href="/guide/">技術解説の目次に戻る</a></p>
+    <section class="citations" aria-labelledby="sources">
+      <h2 id="sources">出典</h2>
+      <ol>
+        <li id="source-1"><a href="https://sma.jaxa.jp/techdoc.html">JAXA JERG-2-141（宇宙環境標準、2010年制定、通知1）</a>。§9.1.2.5–6、§9.3.6「中性子」。 <a href="#cite-1" aria-label="出典 1 の引用箇所 1 へ戻る">引用箇所へ戻る</a></li>
+        <li id="source-2"><a href="https://geant4.web.cern.ch/documentation/dev/prm_html/PhysicsReferenceManual/">Geant4 Physics Reference Manual</a>。Bremsstrahlung、Low Energy Neutron Interactions（2026年12月21日確認）。 <a href="#cite-2a" aria-label="出典 2 の引用箇所 1 へ戻る">引用箇所1へ戻る</a> ／ <a href="#cite-2b" aria-label="出典 2 の引用箇所 2 へ戻る">引用箇所2へ戻る</a></li>
+        <li id="source-3"><a href="https://sma.jaxa.jp/techdoc.html">JAXA JERG-2-143A（耐放射線設計標準、2023年A改定）</a>。§2.5.5、§2.6.3 (1) CCD。 <a href="#cite-3" aria-label="出典 3 の引用箇所 1 へ戻る">引用箇所へ戻る</a></li>
+      </ol>
+    </section>
+  </main>
+  <footer class="site-footer">
+    <div class="shell footer-inner">
+      <p class="footer-disclaimer">当サイトは現状有姿で提供し、いかなる保証も行いません。</p>
+      <nav aria-label="プロジェクト情報">
+        <a href="https://github.com/uist1idrju3i/radiation">GitHub</a>
+        <a href="https://deepwiki.com/uist1idrju3i/radiation">DeepWiki</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

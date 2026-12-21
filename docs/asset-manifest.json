@@ -1,5 +1,5 @@
 {
-  "version": 45,
+  "version": 46,
   "precache": [
     "/asset-manifest.json",
     "/",
@@ -9,7 +9,10 @@
     "/guide/radiation-belts/",
     "/guide/solar-energetic-particles/",
     "/guide/galactic-cosmic-rays/",
+    "/guide/geomagnetic-shielding/",
+    "/guide/secondary-radiation/",
     "/guide/orbit-environments/",
+    "/guide/observation-data/",
     "/guide/terms-units/",
     "/guide/energy-loss/",
     "/guide/shielding-dose/",
@@ -34,6 +37,9 @@
     "/internal-charging.drawio.svg",
     "/die-coat.drawio.svg",
     "/energy-spectrum.drawio.svg",
+    "/geomagnetic-cutoff.drawio.svg",
+    "/secondary-pathways.drawio.svg",
+    "/observation-screening.drawio.svg",
     "/shielding-areal-density.drawio.svg",
     "/shielding-layout.drawio.svg",
     "/bragg-curve.drawio.svg",
