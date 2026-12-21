@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>宇宙機の帯電 | 技術解説 | radiation.moe</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">本文へ移動</a>
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a class="brand" href="/">radiation.moe</a>
+      <nav aria-label="サイト内">
+        <a href="/guide/" aria-current="location">技術解説</a>
+        <a href="/tools/">ツール</a>
+      </nav>
+    </div>
+  </header>
+  <main id="main" class="shell prose" tabindex="-1">
+    <h1>宇宙機の帯電</h1>
+    <p class="intro">周囲のプラズマとの電流の出入りで表面の電位が変わり、別の経路では高エネルギー電子が機体内部に電荷を残します。電荷がたまるだけの場合と、放電して機器に影響が及ぶ場合を分けて考えます。</p>
+    <section>
+      <h2 id="surface-charging">表面の電位は何で決まるか</h2>
+      <p>表面帯電（Surface Charging）では、周囲のプラズマから電子とイオンが入り、日光が当たる面からは光電子が、粒子が入射した面からは二次電子が出ます。入る電流と出る電流がつり合う電位は、日照、材料、周囲のプラズマで変わります。宇宙機全体のプラズマに対する電位と、隣り合う面どうしの電位差は別です。食の境界や機体後方のプラズマが薄い領域では、部位によって電流収支が変わります<a id="cite-1a" href="#source-1" aria-label="出典 1a">[1a]</a><a id="cite-2a" href="#source-2" aria-label="出典 2a">[2a]</a><a id="cite-3a" href="#source-3" aria-label="出典 3a">[3a]</a>。</p>
+      <figure class="guide-diagram">
+        <img src="/spacecraft-charge-balance.drawio.svg" width="392" height="312" alt="表面は電子とイオンの入射、光電子と二次電子の放出で電位が変わる。内部は堆積する電荷と漏れ出る電荷の差で蓄積が進む。">
+        <figcaption>表面は電子とイオンの入射、光電子と二次電子の放出で電位が変わる。内部は堆積する電荷と漏れ出る電荷の差で蓄積が進む。 矢印や図形の大きさは測定値を表しません。</figcaption>
+      </figure>
+    </section>
+    <section>
+      <h2 id="internal-charging">内部にはどこで電荷が残るか</h2>
+      <p>内部帯電（Internal Charging）では、構体を通った高エネルギー電子が、絶縁材の内部や電気的に浮いた導体に電荷を残します。同じ時間に漏れ出るより多くの電荷が堆積すると蓄積が進みます。材料の導電率は漏れに関わり、誘電率や形状は電界・静電容量に関わります。JERG-2-141 は電子のフラックスだけでなく、スペクトルと継続時間、材料と遮蔽が重要と説明しています<a id="cite-1b" href="#source-1" aria-label="出典 1b">[1b]</a><a id="cite-2b" href="#source-2" aria-label="出典 2b">[2b]</a>。</p>
+    </section>
+    <section>
+      <h2 id="discharge">帯電はいつ回路の問題になるか</h2>
+      <p>局所的に電界が強くなると絶縁破壊し、静電気放電（Electrostatic Discharge、ESD）が起きることがあります。放電電流や電磁的な結合で、近くの配線や回路に一時的な電圧・電流が生じます<a id="cite-2c" href="#source-2" aria-label="出典 2c">[2c]</a>。リセットなどの症状だけでは、放電か、粒子が回路へ直接作用した<a href="/guide/see/">SEE</a>かは決められません。放電経路と回路への影響は<a href="/guide/introduction/#internal-charging">導入の内部帯電の図</a>で確認できます。</p>
+    </section>
+    <section>
+      <h2 id="design-input">設計・運用で何を確認するか</h2>
+      <p>外表面では導通と材料、内部では浮遊導体の有無、絶縁材、遮蔽と配線を確認し、想定する放電経路と監視点を記録します。帯電・放電の設計要求は JERG-2-211B を参照します。たとえば未使用の浮遊導体は接地または除去を求めています。これとは別に、直接接地できない部品で高抵抗を介す場合の規定もあります。ケーブルに他の部品の遮蔽を利用することは同条の推奨です<a id="cite-3b" href="#source-3" aria-label="出典 3b">[3b]</a>。粒子を止める遮蔽と、電荷を逃がす接地・導通は役割が異なります。</p>
+    </section>
+    <p><a href="/guide/">技術解説の目次に戻る</a></p>
+    <section class="citations" aria-labelledby="sources">
+      <h2 id="sources">出典</h2>
+      <ol>
+        <li id="source-1"><a href="https://sma.jaxa.jp/techdoc.html">JAXA JERG-2-141（2010年制定、通知1）</a>。§8.2.2、§9.4.6（2026年12月21日確認）。 <a href="#cite-1a" aria-label="出典 1 の引用箇所 1 へ戻る">引用箇所1へ戻る</a> ／ <a href="#cite-1b" aria-label="出典 1 の引用箇所 2 へ戻る">引用箇所2へ戻る</a></li>
+        <li id="source-2"><a href="https://standards.nasa.gov/standard/nasa/nasa-hdbk-4002">NASA-HDBK-4002B</a>。§4.3.1–2、§4.4.1–2、§4.5.3。技術指針（2026年12月21日確認）。 <a href="#cite-2a" aria-label="出典 2 の引用箇所 1 へ戻る">引用箇所1へ戻る</a> ／ <a href="#cite-2b" aria-label="出典 2 の引用箇所 2 へ戻る">引用箇所2へ戻る</a> ／ <a href="#cite-2c" aria-label="出典 2 の引用箇所 3 へ戻る">引用箇所3へ戻る</a></li>
+        <li id="source-3"><a href="https://sma.jaxa.jp/techdoc.html">JAXA JERG-2-211B（2022年B改訂）</a>。§3.1.6・§3.1.14、§5.2、§5.6.2.1–2、付録Ⅰ.4・Ⅰ.6（2026年12月21日確認）。 <a href="#cite-3a" aria-label="出典 3 の引用箇所 1 へ戻る">引用箇所1へ戻る</a> ／ <a href="#cite-3b" aria-label="出典 3 の引用箇所 2 へ戻る">引用箇所2へ戻る</a></li>
+      </ol>
+    </section>
+  </main>
+  <footer class="site-footer">
+    <div class="shell footer-inner">
+      <p class="footer-disclaimer">当サイトは現状有姿で提供し、いかなる保証も行いません。</p>
+      <nav aria-label="プロジェクト情報">
+        <a href="https://github.com/uist1idrju3i/radiation">GitHub</a>
+        <a href="https://deepwiki.com/uist1idrju3i/radiation">DeepWiki</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

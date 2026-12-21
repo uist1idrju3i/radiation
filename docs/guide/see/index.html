@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>シングルイベント効果（SEE） | 技術解説 | radiation.moe</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">本文へ移動</a>
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a class="brand" href="/">radiation.moe</a>
+      <nav aria-label="サイト内">
+        <a href="/guide/" aria-current="location">技術解説</a>
+        <a href="/tools/">ツール</a>
+      </nav>
+    </div>
+  </header>
+  <main id="main" class="shell prose" tabindex="-1">
+    <h1>シングルイベント効果（SEE）</h1>
+    <p class="intro">一つの粒子が回路に入り、短いパルスを作るだけで終わることもあれば、記憶の反転や部品の破壊につながることもあります。粒子が作った電荷のうち、どこにどれだけ集まるかが出発点です。</p>
+    <section>
+      <h2 id="charge-collection">一粒子からどう電流が生じるか</h2>
+      <p>シングルイベント効果（Single Event Effects、SEE）の起点には、重イオンなどの直接電離と、陽子や中性子の反応で生じた反跳核などによる電離があります。陽子自身の直接電離も感度の高い素子では起点になりえます<a id="cite-1a" href="#source-1" aria-label="出典 1a">[1a]</a><a id="cite-2" href="#source-2" aria-label="出典 2">[2]</a>。電子と正孔の一部は電界で移動したり拡散したりして感応領域に集まり、過渡電流を生じます。同じ線エネルギー付与（Linear Energy Transfer、LET）でも、飛跡と接合部の位置関係や回路状態によって収集量と応答は変わります<a id="cite-1b" href="#source-1" aria-label="出典 1b">[1b]</a><a id="cite-3" href="#source-3" aria-label="出典 3">[3]</a>。粒子が生じる場所は<a href="/guide/secondary-radiation/">二次放射線と中性子</a>を参照してください。</p>
+      <figure class="guide-diagram">
+        <img src="/see-charge-collection.drawio.svg" width="392" height="312" alt="粒子が作った電荷の一部が接合部に集まって電流になる。動作条件によってパルス、反転、機能中断、過電流や破壊につながる。">
+        <figcaption>粒子が作った電荷の一部が接合部に集まって電流になる。動作条件によってパルス、反転、機能中断、過電流や破壊につながる。 矢印や図形の大きさは測定値を表しません。</figcaption>
+      </figure>
+    </section>
+    <section>
+      <h2 id="non-destructive">短いパルスはどう誤りになるか</h2>
+      <p>シングルイベント過渡（Single Event Transient、SET）は短いパルスです。後段に取り込まれると状態が変わることがあります。一方、記憶ノードに直接電荷が集まって起こる反転も、シングルイベントアップセット（Single Event Upset、SEU）です。複数セルの反転（Multiple Cell Upset、MCU）は、同じ論理語の複数ビットかどうかとは別に数えます。シングルイベント機能中断（Single Event Functional Interrupt、SEFI）は機器に組み込んだ部品の機能が中断するもので、復帰に再初期化などが必要な場合があります<a id="cite-1c" href="#source-1" aria-label="出典 1c">[1c]</a><a id="cite-4" href="#source-4" aria-label="出典 4">[4]</a>。</p>
+    </section>
+    <section>
+      <h2 id="damage">過電流と素子破壊はどう違うか</h2>
+      <p>シングルイベントラッチアップ（Single Event Latch-up、SEL）は寄生経路が導通し、粒子が去っても過電流が続く現象です。電源遮断で解除できる場合も、発熱で壊れる場合もあります。シングルイベント焼損（Single Event Burnout、SEB）は主にパワー素子の破壊、シングルイベントゲート破壊（Single Event Gate Rupture、SEGR）はゲート絶縁膜の破壊です。起こりやすさは素子構造、電圧、温度などで変わります<a id="cite-1d" href="#source-1" aria-label="出典 1d">[1d]</a>。保護は<a href="/guide/see-mitigation/">回路とシステムでの SEE 対策</a>で扱います。</p>
+    </section>
+    <section>
+      <h2 id="diagnosis">同じ症状をどう切り分けるか</h2>
+      <p>リセットや過電流だけでは、起点の部品も SEE だったかどうかも分かりません。電源やソフトウェアの異常、<a href="/guide/spacecraft-charging/">帯電から起きる放電</a>も候補です。事象の前後の動作モードと部品ごとの監視点をそろえ、記録できない範囲も残します。JERG-2-143A §2.5.4 はアナログ IC 全般で SET の可能性を検討するよう求めています<a id="cite-1e" href="#source-1" aria-label="出典 1e">[1e]</a>。断面積と事象の数え方は<a href="/guide/see-testing/">SEE 試験</a>を参照してください。</p>
+    </section>
+    <p><a href="/guide/">技術解説の目次に戻る</a></p>
+    <section class="citations" aria-labelledby="sources">
+      <h2 id="sources">出典</h2>
+      <ol>
+        <li id="source-1"><a href="https://sma.jaxa.jp/techdoc.html">JAXA JERG-2-143A（2023年A改定）</a>。§2.5.1 (1)–(5)、§2.5.2–5、表2.5-1（2026年12月21日確認）。 <a href="#cite-1a" aria-label="出典 1 の引用箇所 1 へ戻る">引用箇所1へ戻る</a> ／ <a href="#cite-1b" aria-label="出典 1 の引用箇所 2 へ戻る">引用箇所2へ戻る</a> ／ <a href="#cite-1c" aria-label="出典 1 の引用箇所 3 へ戻る">引用箇所3へ戻る</a> ／ <a href="#cite-1d" aria-label="出典 1 の引用箇所 4 へ戻る">引用箇所4へ戻る</a> ／ <a href="#cite-1e" aria-label="出典 1 の引用箇所 5 へ戻る">引用箇所5へ戻る</a></li>
+        <li id="source-2"><a href="https://sma.jaxa.jp/techdoc.html">JAXA JERG-2-141（2010年制定、通知1）</a>。§9.1.3、§9.4.4（2026年12月21日確認）。 <a href="#cite-2" aria-label="出典 2 の引用箇所 1 へ戻る">引用箇所へ戻る</a></li>
+        <li id="source-3"><a href="https://ntrs.nasa.gov/citations/20210010229">NASA NTRS 20210010229</a>。公開抄録。照射源を変えた Si エピタキシャルダイオードの収集電荷・過渡の比較（2026年12月21日確認）。 <a href="#cite-3" aria-label="出典 3 の引用箇所 1 へ戻る">引用箇所へ戻る</a></li>
+        <li id="source-4"><a href="https://ecss.nl/standard/ecss-e-st-10-12c-methods-for-the-calculation-of-radiation-received-and-its-effects-and-a-policy-for-design-margins/">ECSS-E-ST-10-12C（2008年、訂正1：2017年）</a>。§3.2.36–37・§3.2.58（2026年12月21日確認）。 <a href="#cite-4" aria-label="出典 4 の引用箇所 1 へ戻る">引用箇所へ戻る</a></li>
+      </ol>
+    </section>
+  </main>
+  <footer class="site-footer">
+    <div class="shell footer-inner">
+      <p class="footer-disclaimer">当サイトは現状有姿で提供し、いかなる保証も行いません。</p>
+      <nav aria-label="プロジェクト情報">
+        <a href="https://github.com/uist1idrju3i/radiation">GitHub</a>
+        <a href="https://deepwiki.com/uist1idrju3i/radiation">DeepWiki</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>
