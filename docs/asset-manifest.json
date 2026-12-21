@@ -1,5 +1,5 @@
 {
-  "version": 44,
+  "version": 45,
   "precache": [
     "/asset-manifest.json",
     "/",
@@ -37,6 +37,7 @@
     "/shielding-areal-density.drawio.svg",
     "/shielding-layout.drawio.svg",
     "/bragg-curve.drawio.svg",
+    "/geant4-bragg.drawio.svg",
     "/particle-range.drawio.svg",
     "/dose-depth-curve.drawio.svg",
     "/irbem-dose-depth.drawio.svg",
@@ -61,6 +62,7 @@
     "/spectra-shield-outside.drawio.svg",
     "/flash-slc-mlc.drawio.svg",
     "/flash-failure-paths.drawio.svg",
+    "/flight-heritage.drawio.svg",
     "/social-preview-cwebp.webp",
     "/social-preview-zopflipng.png"
   ]

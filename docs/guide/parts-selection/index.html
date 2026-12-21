@@ -45,6 +45,65 @@
           <tr><th scope="row">採否と変更</th><td>報告番号と試料の対応、足りない条件、適用できる範囲を記録します。差が重要なら対象ロットで追加試験するか代替品を選びます。同じ型名でも製造変更後は影響を見直します。</td></tr>
         </tbody>
       </table>
+      <h3 id="flight-heritage">飛行実績で地上の TID・SEE 試験を省けるか</h3>
+      <p><strong>飛行実績（Flight Heritage）だけでは、地上試験の代わりにはなりません。</strong> 飛行実績には、同じ型番の部品が搭載されたという記録から、同じ構成で線量や異常を記録した運用データまであります。どれも候補選びには役立ちますが、装置が動いたことと、部品の耐量や発生断面積を測ったことは別です。対象部品・ロット・使い方を代表し、新しい任務を同等以上に厳しい条件で評価できる既存の照射データがあり、適用規格の受入要件を満たすなら、同じ地上試験を繰り返す必要はありません。飛行中の計測は、対象要求を検証できる範囲で、適用規格がその方法を認めるか、要求の調整が承認された場合に使います。残るリスクを承認して採用することは、耐性を実証したこととは異なります。</p>
+      <h4>なぜ飛行実績が重視されてきたか</h4>
+      <p>NASA の記録では、宇宙開発初期には市販・軍用の部品に追加の選別試験を行っていました。1962年には推奨部品表が作られ、1968年の MIL-STD-883 ではマイクロ回路の試験方法が、1969年の MIL-M-38510 ではマイクロ回路の仕様が整えられました。信頼できる選定・製造・試験の記録が増えると、後の任務で使える根拠も増えます。NASA の深宇宙探査5案件の調査では、実績のある設計を再利用する狙いはリスクや費用を抑えることでしたが、5案件のうち4件では継承や技術成熟度の楽観的な見積もりが費用や日程の超過に関わっていました。照射試験にも費用と準備時間がかかるため、流用できる証拠と、追加で確かめる条件を早めに分けます。 <a id="cite-14" href="#source-14" aria-label="出典 14">[14]</a> <a id="cite-15" href="#source-15" aria-label="出典 15">[15]</a> <a id="cite-16" href="#source-16" aria-label="出典 16">[16]</a></p>
+      <p>NASA GSFC の部品指示書 EEE-INST-002 の信頼性レベルは、製造管理や選別・適格性評価の水準です。耐放射線性の等級ではありません。ECSS の装置の類似性認定は、既認定品の設計・製造条件と、新しい任務の要求・環境との差を調べる手続きです。装置に実績があっても、適用する部品の耐放射線保証（RHA）の要求がなくなるわけではありません。 <a id="cite-17" href="#source-17" aria-label="出典 17">[17]</a> <a id="cite-18" href="#source-18" aria-label="出典 18">[18]</a></p>
+      <h4>前の飛行と新しい任務で何を比べるか</h4>
+      <table class="effects-table">
+        <caption>旧任務と新任務で照合する記録</caption>
+        <thead><tr><th scope="col">記録</th><th scope="col">差があると確かめ直すこと</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">部品と実装</th><td>型番だけでなく、製造元、ダイ・マスク、工程、ウエハ製造拠点、拡散ロット、パッケージ、改版・変更通知を照合します。</td></tr>
+          <tr><th scope="row">環境と遮蔽</th><td>軌道・移行区間、期間、太陽活動、部品位置の遮蔽と材料を照合します。TID は対象材料の線量と線量率、SEE は粒子種と重イオンの LET または陽子のエネルギー、フルエンスを確認します。</td></tr>
+          <tr><th scope="row">使い方と観測</th><td>通電・バイアス・温度、回路やファームウェア、動作モードを比べます。監視対象、観測できない時間、ログ欠損、訂正や再起動で見えなくなった事象も記録します。</td></tr>
+        </tbody>
+      </table>
+      <p>各項目を「一致」「旧任務・既存試験で新要求まで評価できる」「差あり」「不明」に分けます。未使用のモードや監視していない故障は「不明」です。差や不明点が採否に影響するときは、その項目を分析・追加試験で確かめるか、部品や使い方を変えます。 <a id="cite-16a" href="#source-16" aria-label="出典 16a">[16a]</a></p>
+      <figure class="guide-diagram">
+        <img src="/flight-heritage.drawio.svg" width="400" height="326" alt="前の飛行で使った部品・環境・観測を新任務の要求と照合し、TID の耐量・ロットと SEE の事象別感度を別々に評価します。適合する既存照射データで満たせない要求には、追加試験や設計変更が必要です。">
+        <figcaption>過去の飛行と既存データを、地上試験や対策の要否につなげる判断の模式図。</figcaption>
+      </figure>
+      <h4>TID：飛行中に動き続けた線量は、耐量ではない</h4>
+      <p>架空の例として、旧任務で部品位置の推定線量が 20 Gy(Si) で装置が動作し、新任務ではマージンを加える前の予測が 45 Gy(Si) とします。旧任務の結果は 45 Gy(Si) での耐量を示さず、20 Gy(Si) までに測っていない特性の劣化も否定できません。<a href="/guide/tid-testing/#reporting">TID 試験の報告</a>から、線量率による低線量率増大効果（ELDRS）、バイアス・温度、測定とアニールの時期、許容値・個体差を確認します。JERG-2-143A は耐放射線特性が不明なら試験で劣化データを取得し、耐量がロットに依存し用途上クリティカルならロットごとの照射確認を求めています。 <a id="cite-20a" href="#source-20" aria-label="出典 20a">[20a]</a></p>
+      <p>ECSS-Q-ST-60-15C Rev.1 を適用する場合、TID の既存試験データには指定の試験方法、同じ工程・拡散マスク・ウエハ製造拠点、同等以上に厳しいバイアスなどの条件があります。許容できるデータがなければ地上試験が必要です。試験した拡散ロットと飛行品の拡散ロットが違う場合、光電子部品は全ロット、それ以外は TID の放射線設計マージン（耐量と予測線量の比）が 2 未満なら、飛行ロットの放射線確認試験（Radiation Verification Test、RVT）が必要です。これは ECSS の当該条項の条件で、JERG のロット確認の条件とは区別します。 <a id="cite-3a" href="#source-3" aria-label="出典 3a">[3a]</a></p>
+      <h4>SEE：飛行中に0件でも、発生率は0とは限らない</h4>
+      <p>架空の例で、同じ構成・モードを合計 6,000 機器・時、欠測なく監視し、対象の事象が0件だったとします。発生率が一定のポアソン過程とみなせるなら、片側95%信頼上限は −ln(0.05) ÷ 6,000 ≈ 5.0 × 10<sup>−4</sup> 件/(機器・時) です。これは、同じ曝露・モード・検知条件での機器単位の率の上限です。部品の断面積曲線や、新任務での発生率ではありません。訂正可能な誤りしか監視していなければ、機能中断や破壊事象の上限には使えません。<a href="/guide/see-testing/#maximum-test-let">照射試験で0件だった場合</a>や、<a href="/guide/see-testing/#orbital-see-rate">軌道上の発生率の推定</a>とは分母と証拠を区別します。</p>
+      <p>JERG-2-143A は SEE 耐性のデータがなければ照射試験を行い、粒子スペクトルと耐性データを用いて発生率と機器への影響を評価する手順を示します。ECSS も、指定方法、同じ工程・マスク、同等以上の試験条件を満たすデータを求めます。対象となる重イオンや陽子のデータがなければ地上試験が必要です。特定のアナログ回路・光結合器に使える過渡波形のテンプレートは、致命度解析に限る選択肢です。 <a id="cite-20b" href="#source-20" aria-label="出典 20b">[20b]</a> <a id="cite-3b" href="#source-3" aria-label="出典 3b">[3b]</a></p>
+      <h5 id="flight-observation">「0件」が指すのは、どこまで観測できたか</h5>
+      <p>軌道上の「0件」は、多くの場合、<strong>検出して記録できた事象が0件</strong>という意味です。テレメトリの項目・採取間隔、機上ログの保存期間、ダウンリンクの欠損や監視が止まった時間を確認します。誤り検出訂正（Error Detection and Correction、EDAC）やスクラブがメモリを直し、ウォッチドッグや単一事象ラッチアップ（Single-Event Latch-up、SEL）保護が電源を再投入しても、訂正回数や復帰の履歴を記録しなければ地上からは分かりません。未使用のモードや監視していない機能も、0件には数えられません。</p>
+      <p>探査機カッシーニの記録装置は、約9分ごとにスクラブし、訂正した単一ビット誤りの回数を工学テレメトリで送りました。研究者は平常時に約280件/日、1997年11月6日にはその約4倍を記録しました。一方、訂正不能カウンタは、上書きされていない同じ誤りをスクラブのたびに数えるため、増分を新たな事象数とはみなせません。 <a id="cite-21" href="#source-21" aria-label="出典 21">[21]</a></p>
+      <p>地上では各供試品に測定器をつなぎ、対象の動作と異常を連続監視しながら、入射した粒子のフルエンスを測れます。飛行では訂正回数や保護回路の作動履歴を機上に残し、リセットで消えないか、地上で読み出せるかを試験します。観測していた時間とモード、検出対象、欠測を記録して初めて、飛行中の0件をその範囲で使えます。監視を強化しても、センサーが拾わない事象や未使用のモードの耐性は分かりません。</p>
+      <h5 id="flight-fluence">飛行中に地上試験と同じフルエンスが積み上がるか</h5>
+      <p>フルエンスは単位面積を通過した粒子数で、フラックスを時間で積分した値です。しきい値を高くすると、遮蔽を抜けた粒子のうちシリコン内で単位距離あたりに多くのエネルギーを与える粒子だけが残ります。地上試験は狙った LET のビームを当てられますが、軌道上ではその条件を満たす粒子を待つため、フラックスが小さいと同じフルエンスには届きにくくなります。</p>
+      <p><a href="/guide/orbit-environments/">軌道と遮蔽の比較</a>と同じモデルで、天頂向きの Al 2.54 mm 平板の片面を通過した一次粒子から、Si 中の電子的 LET がしきい値以上のものを数えました。銀河宇宙線（Galactic Cosmic Rays、GCR）は ISO 15390:2004 の太陽活動極小期を固定し、日あたりのフラックスに365.25日または3,652.5日を掛けました。太陽高エネルギー粒子（Solar Energetic Particles、SEP）は2003年10月28日に始まった33時間の事象平均に33/24日を掛けた<strong>1事象分</strong>です。発生頻度を仮定していないので、SEP を1年・10年に引き延ばしません。同じ事象が任務中に1回あったと仮定するときだけ、該当期間の GCR に右列を足せます。 <a id="cite-22" href="#source-22" aria-label="出典 22">[22]</a></p>
+      <table class="effects-table fluence-table">
+        <caption>Al 2.54 mm 通過後の片面積算フルエンス（cm⁻²）。LET の単位は MeV·cm²/mg（Si）。</caption>
+        <thead><tr><th scope="col">軌道・LET 以上</th><th scope="col">GCR<br>1年</th><th scope="col">GCR<br>10年</th><th scope="col">SEP<br>33時間</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">GEO ≥1</th><td>1.37×10⁴</td><td>1.37×10⁵</td><td>4.27×10³</td></tr>
+          <tr><th scope="row">GEO ≥10</th><td>54.6</td><td>546</td><td>0</td></tr>
+          <tr><th scope="row">GEO ≥30</th><td>0.885</td><td>8.85</td><td>—</td></tr>
+          <tr><th scope="row">GEO ≥60</th><td>0</td><td>0</td><td>—</td></tr>
+          <tr><th scope="row">LEO ≥1</th><td>3.89×10³</td><td>3.89×10⁴</td><td>52.9</td></tr>
+          <tr><th scope="row">LEO ≥10</th><td>1.86</td><td>18.6</td><td>0</td></tr>
+          <tr><th scope="row">LEO ≥30</th><td>0.0234</td><td>0.234</td><td>—</td></tr>
+          <tr><th scope="row">LEO ≥60</th><td>0</td><td>0</td><td>—</td></tr>
+          <tr><th scope="row">SSO ≥1</th><td>7.23×10³</td><td>7.23×10⁴</td><td>1.33×10³</td></tr>
+          <tr><th scope="row">SSO ≥10</th><td>19.1</td><td>191</td><td>0</td></tr>
+          <tr><th scope="row">SSO ≥30</th><td>0.302</td><td>3.02</td><td>—</td></tr>
+          <tr><th scope="row">SSO ≥60</th><td>0</td><td>0</td><td>—</td></tr>
+        </tbody>
+      </table>
+      <p>GEO は静止軌道、LEO は高度400 km の低軌道、SSO は高度800 km の太陽同期軌道です。「0」は対象成分と計算範囲で該当粒子が集計されなかったこと、「—」は対象のしきい値が SEP 出力の範囲外であることを示します。GCR は H〜Ni（Z＝1〜28）に限り、Z≥29 は含めません。SEP はこの1事象の H・He・O だけで、Fe などは含めません。捕捉陽子や核反応の二次粒子、実機の角度や遮蔽分布、実際の太陽活動の推移は含まれません。高 LET 側が0でも、実環境に粒子が存在しないとは言えません。</p>
+      <p>ESCC 25100 Issue 2 §4.3 は、感度の低い部品を重イオンで評価する場合に <strong>10<sup>7</sup> ions/cm²</strong> を推奨し、垂直入射での LET 60 MeV·cm²/mg を例に挙げています。すべての試験点に一律に課す値ではありません。この1点の目安に比べ、表で正の値を得た GCR のフルエンスは、1年で約3〜9桁、10年で約2〜8桁少なくなりました。たとえば GEO の LET ≥30 では、10年でも 8.85 cm⁻² で約6桁少ない値です。軌道上の値はしきい値以上の広い分布の合計であり、単一 LET の試験結果と同じものではありません。 <a id="cite-23" href="#source-23" aria-label="出典 23">[23]</a></p>
+      <p>あるモードで対象事象を漏れなく検出し、対象の既知のフルエンス <var>Φ</var> に対する期待件数を <var>σΦ</var> と置けるとします。独立なポアソン過程で0件なら、片側95%の上限は <var>σ</var><sub>95</sub>＝−ln(0.05)/<var>Φ</var> です。架空の無検出例として GEO の LET ≥30 の10年分を当てはめると、上限は約 0.34 cm²/device。地上試験で 10<sup>7</sup> cm⁻² を照射して0件なら、その試験条件で約 3.0×10<sup>−7</sup> cm²/device です。飛行側の値は仮定した粒子分布に対する実効断面積の上限であり、LET 30 での部品の断面積や耐性の証明ではありません。部品を特定できない症状や観測の欠落があるときは、この式を部品の上限に使えません。</p>
+      <p>月周回探査機の Lunar Reconnaissance Orbiter（LRO）では、最初の19日間に記録装置で観測した誤り率を、重イオン試験の断面積と GCR モデルから求めた値と比較しました。メモリの反転は計算とよく一致しましたが、他の誤りには観測数の少ないものもありました。任務では部品位置の遮蔽と動作時間に合わせて曝露を推定し、飛行ログを地上試験から予測した誤り率の照合に使えます。ただし、長く運用しても粒子が不足する条件や未使用モードが残るなら、必要な粒子種・LET・動作条件を地上試験で補います。 <a id="cite-24" href="#source-24" aria-label="出典 24">[24]</a></p>
+      <h5 id="flight-attribution">異常が見えても、最初に起きた部品は分かるか</h5>
+      <p>観測するのが機器のリセットや出力断だけなら、最初の異常が起きた部品は特定できません。たとえば、電源の瞬断、制御回路の信号の乱れ、ソフトウェアの停止がいずれも同じ再起動を引き起こす構成では、リセットが1件記録されても、3つの候補のどれかは分かりません。帯電・放電や温度異常も候補です。南大西洋異常帯の通過や太陽粒子事象との時間相関は手がかりですが、SEE の種類や発生部品を確定するものではありません。</p>
+      <p>1997年2月、ハッブル宇宙望遠鏡に取り付けた観測機器で、南大西洋異常帯の通過中に異常が起きました。対象部品は当初、総線量以外の放射線影響を評価していませんでした。部品表と回路を調べ、同年3月の地上陽子照射で候補の光結合器に単一事象過渡（Single-Event Transient、SET）が出ることを確かめました。過渡信号の発生は入射角でも変わりました。運用では同領域の通過中の観測を控えました。望遠鏡がそれまで稼働していたことは、新しい観測機器の SEE 耐性の証明にはなりません。 <a id="cite-19" href="#source-19" aria-label="出典 19">[19]</a></p>
+      <p>部品ごとの誤りカウンタや電源遮断の履歴に時刻を付け、機器の異常記録と照合すれば候補を絞れます。候補部品を実機と同じ動作条件で照射し、部品の異常が下流の回路にどう伝わるかも確かめます。地上で同じ症状が出ても、飛行中の個々の事象を直接観測したわけではありません。部品ごとの発生率を推定するには部品単位でどんな事象を検出したかが必要です。そこまで区別できない飛行ログは、機器単位の発生状況や設計の確認に限って使います。</p>
       <h3 id="device-comparison">ノード名ではなく部品と試験結果を比較する</h3>
       <p>TID では酸化膜と界面、単一事象でのデータ反転（Single-Event Upset、SEU）では反転に要する電荷と集まる電荷、複数セルの反転（Multiple Cell Upset、MCU）ではセル間の電荷共有と配置が関係します。ラッチアップ（Single-Event Latch-up、SEL）では基板・ウェルの寄生経路、パワー素子の焼損（Single-Event Burnout、SEB）やゲート破壊（Single-Event Gate Rupture、SEGR）では素子構造とバイアスを比べます。公称ノードが同じでも、エピタキシャル層、ウェル、回路の耐放射線化、製造ロットは同じとは限りません。 <a id="cite-2b" href="#source-2" aria-label="出典 2b">[2b]</a> <a id="cite-5" href="#source-5" aria-label="出典 5">[5]</a> <a id="cite-6" href="#source-6" aria-label="出典 6">[6]</a> <a id="cite-7" href="#source-7" aria-label="出典 7">[7]</a></p>
       <p>例えば、65 nm のコアトランジスタの X 線 TID 試験、28・40・65 nm の SRAM で異なるウェル構造を比較した重イオン試験、炭化ケイ素（SiC）のパワー素子を電圧別に試験した結果は、それぞれ比較すべき条件を示す例です。候補ロットの保証値にはなりません。飛行実績も、当時の部品構成、遮蔽、期間、動作、何を監視していたかが分かる範囲で使います。</p>
@@ -93,7 +152,7 @@
       <ol>
         <li id="source-1"><a href="https://sma.jaxa.jp/techdoc.html">JAXA JERG-2-141 宇宙環境標準</a>（2010年制定・NOTICE-1）、§9.4.2・§9.4.4・§9.4.7・§9.6。 <a href="#cite-1">引用箇所へ戻る</a></li>
         <li id="source-2"><a href="https://sma.jaxa.jp/techdoc.html">JAXA JERG-2-143A 耐放射線設計標準</a>（2023年 A 改定）、§2.1.1–2・§2.3.3・§2.3.5・§2.5.2–5・§2.6.3。 引用箇所へ戻る：<a href="#cite-2a" aria-label="出典 2a の引用箇所へ戻る">a</a>、<a href="#cite-2b" aria-label="出典 2b の引用箇所へ戻る">b</a></li>
-        <li id="source-3">ECSS, <a href="https://ecss.nl/standard/ecss-q-st-60-15c-rev-1-radiation-hardness-assurance-20-march-2025/">ECSS-Q-ST-60-15C Rev.1, Radiation hardness assurance</a>（2025年3月20日）、§1・§5・Annex A–B。 <a href="#cite-3">引用箇所へ戻る</a></li>
+        <li id="source-3">ECSS, <a href="https://ecss.nl/standard/ecss-q-st-60-15c-rev-1-radiation-hardness-assurance-20-march-2025/">ECSS-Q-ST-60-15C Rev.1, Radiation hardness assurance</a>（2025年3月20日）、§1・§5.1g–i,y・§5.3d–i,l–q・Annex A–B。 <a href="#cite-3">引用箇所へ戻る</a>、<a href="#cite-3a" aria-label="出典 3a の引用箇所へ戻る">引用箇所へ戻る</a>、<a href="#cite-3b" aria-label="出典 3b の引用箇所へ戻る">引用箇所へ戻る</a></li>
         <li id="source-4">NASA NESC, <a href="https://ntrs.nasa.gov/citations/20210018053">Avionics Radiation Hardness Assurance (RHA) Guidelines</a>（2021年、NTRS 20210018053）、§3.6 ほか。 引用箇所へ戻る：<a href="#cite-4a" aria-label="出典 4a の引用箇所へ戻る">a</a>、<a href="#cite-4b" aria-label="出典 4b の引用箇所へ戻る">b</a>、<a href="#cite-4c" aria-label="出典 4c の引用箇所へ戻る">c</a></li>
         <li id="source-5">M. Menouni ほか、<a href="https://doi.org/10.1088/1748-0221/10/05/C05009">1-Grad total dose evaluation of 65 nm CMOS technology for the HL-LHC upgrades</a>（2015年）、§3–5。 <a href="#cite-5">引用箇所へ戻る</a></li>
         <li id="source-6">I. Chatterjee ほか、<a href="https://doi.org/10.1109/TNS.2014.2365546">Impact of Technology Scaling on SRAM Soft Error Rates</a>（2014年、公開抄録）。 <a href="#cite-6">引用箇所へ戻る</a></li>
@@ -104,6 +163,17 @@
         <li id="source-11">T. R. Oldham、E. P. Wilcox、M. R. Friendlich、<a href="https://doi.org/10.1109/REDW.2013.6658212">16 Gbit NAND フラッシュの重イオン試験</a>（2013年、IEEE REDW）、§II–IV・図2。 <a href="#cite-11">引用箇所へ戻る</a></li>
         <li id="source-12">T. R. Oldham ほか、<a href="https://doi.org/10.1109/REDW.2009.5336305">MMS 用4 Gbit NAND フラッシュの TID・SEE 試験</a>（2009年、IEEE REDW）、§IV、図8–9。 引用箇所へ戻る：<a href="#cite-12a" aria-label="出典 12a の引用箇所へ戻る">a</a>、<a href="#cite-12b" aria-label="出典 12b の引用箇所へ戻る">b</a></li>
         <li id="source-13">T. R. Oldham ほか、<a href="https://ntrs.nasa.gov/citations/20110015262">Investigation of current spike phenomena during heavy ion irradiation of NAND flash memories</a>（2011年、NTRS 20110015262）、試験モード・結果・結論。 <a href="#cite-13">引用箇所へ戻る</a></li>
+        <li id="source-14">NASA NEPP、M. Sampson、<a href="https://nepp.nasa.gov/workshops/etw2019/talks/">Electrical, Electronic and Electromechanical (EEE) Parts for Spaceflight Applications</a>（2019年6月17日 08:45）、The 1960s（2026年12月20日確認）。 <a href="#cite-14" aria-label="出典 14 の引用箇所へ戻る">引用箇所へ戻る</a></li>
+        <li id="source-15">B. Barley、A. Bacskay、M. Newhouse、<a href="https://ntrs.nasa.gov/citations/20100040532">Heritage and Advanced Technology Systems Engineering Lessons Learned from NASA Deep Space Missions</a>（2010年）、要旨・§II–V（2026年12月20日確認）。 <a href="#cite-15" aria-label="出典 15 の引用箇所へ戻る">引用箇所へ戻る</a></li>
+        <li id="source-16">NASA NESC、<a href="https://ntrs.nasa.gov/citations/20210018053">Avionics Radiation Hardness Assurance Guidelines</a>（2021年）、§9.3・付録 E.4.3（2026年12月20日確認）。 <a href="#cite-16" aria-label="出典 16 の引用箇所へ戻る">引用箇所へ戻る</a>、<a href="#cite-16a" aria-label="出典 16a の引用箇所へ戻る">引用箇所へ戻る</a></li>
+        <li id="source-17">NASA GSFC、<a href="https://nepp.nasa.gov/pages/EEE-INST-002.cfm">EEE-INST-002</a>（2008年、Addendum 1）、§1–3；NASA NESC、<a href="https://ntrs.nasa.gov/citations/20205011579">Recommendations on Use of Commercial-Off-The-Shelf EEE Parts for NASA Missions</a>（2020年）、§7.10.7（2026年12月20日確認）。 <a href="#cite-17" aria-label="出典 17 の引用箇所へ戻る">引用箇所へ戻る</a></li>
+        <li id="source-18">ECSS、<a href="https://ecss.nl/standard/ecss-e-st-10-02c-rev-1-verification-1-february-2018/">ECSS-E-ST-10-02C Rev.1, Verification</a>（2018年）、§5.2.2.3c–e、§5.2.4.2・表5-1；<a href="https://ecss.nl/standard/ecss-q-st-60c-rev-4-electrical-electronic-and-electromechanical-eee-components-30-april-2025/">ECSS-Q-ST-60C Rev.4</a>（2025年）、§4.2.2.4・§5.2.2.4・§6.2.2.4（2026年12月20日確認）。 <a href="#cite-18" aria-label="出典 18 の引用箇所へ戻る">引用箇所へ戻る</a></li>
+        <li id="source-19">K. A. LaBel ほか、<a href="https://ieeexplore.ieee.org/document/658957/">Proton-induced transients in optocouplers: in-flight anomalies, ground irradiation test, mitigation and implications</a>（1997年、公開要旨）；NASA NEPP、LaBel、Radiation Requirements and Requirements Flowdown（HEART 2003）、スライド「HST Optocouplers」（2026年12月20日確認）。 <a href="#cite-19" aria-label="出典 19 の引用箇所へ戻る">引用箇所へ戻る</a></li>
+        <li id="source-20"><a href="https://sma.jaxa.jp/techdoc.html">JAXA JERG-2-143A 耐放射線設計標準</a>（2023年 A 改定）、§2.3.5（TID）・§2.5.2（SEE、2026年12月20日確認）。 引用箇所へ戻る：<a href="#cite-20a" aria-label="出典 20a の引用箇所へ戻る">a</a>、<a href="#cite-20b" aria-label="出典 20b の引用箇所へ戻る">b</a></li>
+        <li id="source-21">G. M. Swift、S. M. Guertin、<a href="https://doi.org/10.1109/23.903781">In-flight observations of multiple-bit upset in DRAMs</a>（2000年）、§II.C・§III、図5（2026年12月21日確認）。 <a href="#cite-21" aria-label="出典 21 の引用箇所へ戻る">引用箇所へ戻る</a></li>
+        <li id="source-22"><a href="https://www.iso.org/standard/37095.html">ISO 15390:2004</a> §4.3・表1；R. A. Mewaldt ほか、<a href="https://doi.org/10.1029/2005JA011038">Solar energetic particle energy spectra during the large events of October–November 2003</a>（2005年）；<a href="https://izw1.caltech.edu/sampex/DataCenter/DATA/EventSpectra/index_ace.html">Caltech、ACE の事象スペクトル公開データ</a>、2003年10月28日。計算条件・積算手順：公開リポジトリの <code>analysis/model-plots/README-spectra-validation.md</code>（2026年12月21日確認）。 <a href="#cite-22" aria-label="出典 22 の引用箇所へ戻る">引用箇所へ戻る</a></li>
+        <li id="source-23"><a href="https://escies.org/specification/listpubspecs?family=1&amp;pubcode=1">ESCC Basic Specification No. 25100, Single Event Effects Test Method and Guidelines</a>（Issue 2、2014年）、§4.2.7・§4.3・Appendix A。本文の上限は片側ポアソン上限の計算例（2026年12月21日確認）。 <a href="#cite-23" aria-label="出典 23 の引用箇所へ戻る">引用箇所へ戻る</a></li>
+        <li id="source-24">R. Ladbury ほか、<a href="https://doi.org/10.1109/TNS.2009.2033690">TPA Laser and Heavy-Ion SEE Testing: Complementary Techniques for SDRAM Single-Event Evaluation</a>（2009年）、§IX・表II（2026年12月21日確認）。 <a href="#cite-24" aria-label="出典 24 の引用箇所へ戻る">引用箇所へ戻る</a></li>
       </ol>
       <p>公開資料は2026年12月20日に確認しました。</p>
     </section>

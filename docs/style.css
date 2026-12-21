@@ -248,6 +248,11 @@ li + li {
   background: var(--surface);
 }
 
+.fluence-table td {
+  white-space: nowrap;
+  font-size: 0.8125rem;
+}
+
 .source, .caption {
   color: var(--muted);
 }

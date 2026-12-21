@@ -29,6 +29,30 @@
   },
   "checks": {
     "csda_ok": 12,
-    "stopping_ok": 12
+    "stopping_ok": 12,
+    "peak_ok": 12,
+    "geometry_ok": 12
+  },
+  "transport": {
+    "peak_se_pct": {
+      "min": 0.061,
+      "max": 0.191
+    },
+    "peak_diff_bins": {
+      "min": 0.25,
+      "max": 0.25
+    },
+    "geometry_diff_pct": {
+      "min": -0.03,
+      "max": 0.04
+    },
+    "escaped_kinetic_pct": {
+      "min": 0.04,
+      "max": 0.682
+    },
+    "energy_balance_residual_pct": {
+      "min": -1.164,
+      "max": 0.011
+    }
   }
 }

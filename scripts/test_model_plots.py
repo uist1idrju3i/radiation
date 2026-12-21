@@ -1,3 +1,4 @@
+import csv
 import importlib.util
 import io
 import math
@@ -5,6 +6,7 @@ import sys
 import unittest
 from pathlib import Path
 from unittest.mock import patch
+from xml.etree import ElementTree as ET
 
 
 MODULE = Path(__file__).resolve().parents[1] / "analysis" / "model-plots" / "measure.py"
@@ -32,6 +34,39 @@ with patch.object(sys, "path", [str(MODULE.parent), *sys.path]):
 
 
 class ModelPlotsTests(unittest.TestCase):
+    def test_published_bragg_polylines_match_all_depth_bins(self):
+        totals = {}
+        with (MODULE.parent / "results/bins.csv").open(newline="") as source:
+            for row in csv.DictReader(source):
+                if row["mode"] != "base":
+                    continue
+                key = row["particle"], row["material"], float(row["incident_MeV"])
+                bin_key = float(row["bin_mid_mm"]), float(row["bin_width_mm"])
+                total = totals.setdefault(key, {}).setdefault(bin_key, [0., 0.])
+                total[0] += float(row["sum_MeV"])
+                total[1] += float(row["events"])
+
+        svg = ET.parse(MODULE.parents[2] / "docs/geant4-bragg.drawio.svg")
+        paths = [node for node in svg.iter(f"{{{plots.SVG_NS}}}path")
+                 if node.get("stroke") in plots.COLORS and len(node.get("d", "").split()) > 6]
+        panels = (("proton", "Al"), ("proton", "Si"), ("alpha", "Al"), ("alpha", "Si"))
+        self.assertEqual(len(paths), len(totals))
+        self.assertEqual(len(paths), 12)
+        for i, (particle, material) in enumerate(panels):
+            depth_max, edep_max = (30, 60) if particle == "proton" else (4, 300)
+            for j, key in enumerate(sorted(key for key in totals if key[:2] == (particle, material))):
+                with self.subTest(case=key):
+                    path = paths[i * 3 + j].attrib["d"]
+                    self.assertTrue(path.startswith("M "))
+                    points = [tuple(map(float, pair.split())) for pair in path[2:].split(" L ")]
+                    expected = [(76 + 314 * depth / depth_max,
+                                 241 + 226 * i - 121 * energy / (count * width * edep_max))
+                                for (depth, width), (energy, count) in sorted(totals[key].items())]
+                    self.assertEqual(len(points), len(expected))
+                    for actual, coordinates in zip(points, expected, strict=True):
+                        self.assertAlmostEqual(actual[0], coordinates[0], places=5)
+                        self.assertAlmostEqual(actual[1], coordinates[1], places=5)
+
     def test_let_plot_groups_keep_every_gcr_ion_and_outside_only(self):
         columns = [f"z{z}_flux_per_cm2_day" for z in range(1, 29)]
         self.assertEqual([col for group in spectra_plots.GCR_IONS.values() for col in group],

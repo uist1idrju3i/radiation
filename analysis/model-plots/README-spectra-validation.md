@@ -180,3 +180,7 @@ python3 analysis/model-plots/spectra_plots.py --gcr "$work/gcr-let-h-ni.csv" \
   --sep-shield "$work/sep-shield.csv" --belt-shield "$work/belt-shield.csv" \
   --work "$work" --drawio "$drawio" --out "$work"
 ```
+
+### 飛行実績との比較に使うフルエンス
+
+部品選定ページの表は、上で生成した GCR・SEP の遮蔽後 CSV の `al_mm = 2.54`、`orbit = geo / iss / sso-800`、GCR は `period = solar-min` の `total_flux_per_cm2_day` を使う。使用した出力は `gcr-shielded-v1.csv`（SHA-256: `792a432af62d79a1e186376190a024e36334a0eda56fa541fbfbd53d75cc10da`）、`sep-shielded-common-incident.csv`（`a54480ac48de37db7c94bb34c84c6a9f5df8f621128f882f310200680bb625a7`）。LET が格子上にない 30 と 60 は、出力範囲内で隣接2点を LET に対し線形補間する。SEP の出力上限は 10 なので30・60は補外しない。GCR は 365.25 日または 3,652.5 日、SEP は事象の33/24日を掛ける。正の値は有効数字3桁。桁差は `log10(1e7 / fluence)`。例として GEO の LET ≥30 は 0.00242172040069774 cm⁻² day⁻¹ × 3,652.5 day ＝ 8.845333763548496 cm⁻²、0件の片側95%上限は `-ln(0.05) / 8.845333763548496 ≈ 0.339` cm²/device。

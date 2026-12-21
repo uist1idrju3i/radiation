@@ -25,14 +25,14 @@ const guideDiagrams = {
   '/guide/orbit-environments/': ['/spectra-shield-iss.drawio.svg', '/spectra-shield-sso-800.drawio.svg', '/spectra-shield-geo.drawio.svg', '/spectra-shield-outside.drawio.svg'],
   '/guide/introduction/': ['/radiation-design-flow.drawio.svg', '/semiconductor-effects.drawio.svg', '/internal-charging.drawio.svg', '/die-coat.drawio.svg'],
   '/guide/terms-units/': ['/particle-species.drawio.svg', '/flux-fluence.drawio.svg', '/energy-spectrum.drawio.svg'],
-  '/guide/energy-loss/': ['/bragg-curve.drawio.svg', '/particle-range.drawio.svg'],
+  '/guide/energy-loss/': ['/bragg-curve.drawio.svg', '/particle-range.drawio.svg', '/geant4-bragg.drawio.svg'],
   '/guide/shielding-dose/': ['/dose-depth-curve.drawio.svg', '/irbem-dose-depth.drawio.svg'],
   '/guide/tid-testing/': ['/tid-test-sequence.drawio.svg'],
   '/guide/see-testing/': ['/let-cross-section.drawio.svg', '/proton-cross-section.drawio.svg', '/see-test-geometry.drawio.svg', '/see-test-flow.drawio.svg'],
   '/guide/shielding/': ['/shielding-areal-density.drawio.svg', '/shielding-layout.drawio.svg'],
   '/guide/see-mitigation/': ['/availability-series-parallel.drawio.svg', '/sel-protection-timing.drawio.svg', '/memory-scrub-refresh.drawio.svg'],
   '/guide/hardening/': ['/hardening-substrates.drawio.svg', '/hardening-layout.drawio.svg', '/hardening-dice-tmr.drawio.svg'],
-  '/guide/parts-selection/': ['/flash-slc-mlc.drawio.svg', '/flash-failure-paths.drawio.svg'],
+  '/guide/parts-selection/': ['/flash-slc-mlc.drawio.svg', '/flash-failure-paths.drawio.svg', '/flight-heritage.drawio.svg'],
   '/guide/radiation-detectors/': ['/gas-detector-regions.drawio.svg', '/beam-measurement.drawio.svg'],
 };
 const sitePages = [
@@ -382,6 +382,13 @@ try {
         `TID article has a missing internal link fragment: ${href}`);
     }
   }
+  for (const [article, anchor] of [['tid-testing', 'reporting'], ['see-testing', 'orbital-see-rate']]) {
+    await page.goto(`${base}/guide/${article}/#${anchor}`);
+    const section = page.locator('section', { has: page.locator(`#${anchor}`) });
+    await section.locator('a[href="/guide/parts-selection/#flight-heritage"]').click();
+    assert(await page.locator('h3#flight-heritage:target').count() === 1,
+      `${article} did not reach the flight heritage section offline`);
+  }
   await page.goto(`${base}/guide/hardening/`);
   for (const id of ['rhbp-rhbd', 'process', 'layout', 'circuit', 'architecture', 'system']) {
     assert(await page.locator(`h2#${id}`).count() === 1, `hardening is missing section ${id}`);
@@ -413,10 +420,15 @@ try {
     }
   }
   await page.goto(`${base}/guide/parts-selection/`);
-  for (const id of ['mission-rha', 'evidence', 'device-comparison', 'system-assurance',
+  for (const id of ['mission-rha', 'evidence', 'flight-heritage', 'device-comparison', 'system-assurance',
     'slc-tid', 'peripherals', 'flash-see']) {
     assert(await page.locator(`h3#${id}`).count() === 1, `parts selection is missing section ${id}`);
   }
+  for (const id of ['flight-observation', 'flight-fluence', 'flight-attribution']) {
+    assert(await page.locator(`h5#${id}`).count() === 1, `flight heritage is missing subsection ${id}`);
+  }
+  assert(await page.locator('#flight-fluence ~ table').first().locator('tbody tr').count() === 12,
+    'flight heritage is missing orbit or LET rows');
   await page.setViewportSize({ width: 320, height: desktop.height });
   const assertNoOverflow = () => page.evaluate(() => document.documentElement.scrollWidth === document.documentElement.clientWidth);
   assert(await assertNoOverflow(), 'parts selection overflowed on mobile');
@@ -526,6 +538,7 @@ try {
     table.getBoundingClientRect().right <= document.documentElement.clientWidth &&
     document.documentElement.scrollWidth === document.documentElement.clientWidth), 'glossary overflowed on mobile');
   await page.goto(`${base}/guide/energy-loss/#range`);
+  assert(await page.locator('h3#geant4-bragg').count() === 1, 'energy-loss is missing the Geant4 comparison');
   assert(await page.locator('#range:target').count() === 1, 'energy-loss did not preserve the range anchor');
   assert(await page.getByRole('heading', { level: 3, name: '感応領域まで届くか', exact: true }).count() === 1,
     'energy-loss did not include the range guidance');
@@ -599,6 +612,10 @@ try {
   await page.goto(`${base}/guide/see-mitigation/`);
   for (const id of ['sel-protection', 'seb-segr-set', 'restart', 'scrubbing', 'refresh', 'availability', 'recovery-verification']) {
     assert(await page.locator(`h2#${id}`).count() === 1, `SEE mitigation section is missing: ${id}`);
+  }
+  for (const id of ['redundant-see', 'single-point-failure']) {
+    await page.goto(`${base}/guide/see-mitigation/#${id}`);
+    assert(await page.locator(`h3#${id}:target`).count() === 1, `SEE mitigation section is missing: ${id}`);
   }
   await page.setViewportSize({ width: 320, height: originalViewport.height });
   assert(await page.evaluate(() => document.documentElement.scrollWidth === document.documentElement.clientWidth),

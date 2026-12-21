@@ -27,6 +27,7 @@ class Drawing:
         model = ET.SubElement(ET.SubElement(self.doc, "diagram", name=name), "mxGraphModel",
                               page="1", pageWidth=str(width), pageHeight=str(height))
         self.root = ET.SubElement(model, "root")
+        self.exact_lines = {}
         ET.SubElement(self.root, "mxCell", id="0")
         ET.SubElement(self.root, "mxCell", id="1", parent="0")
         self.box(0, 0, width - 2, height - 2, "", "fillColor=#ffffff;strokeColor=#dce3eb;")
@@ -44,9 +45,12 @@ class Drawing:
                  f"align={align};verticalAlign=middle;spacing=0;fontFamily=sans-serif;"
                  f"fontSize={size};fontColor={color};fontStyle={int(bold)};")
 
-    def line(self, points, color, width=1, dash=""):
+    def line(self, points, color, width=1, dash="", *, exact=False):
         cell = self.cell(edge="1", style=f"strokeColor={color};strokeWidth={width};"
                          f"dashed={int(bool(dash))};dashPattern={dash};endArrow=none;startArrow=none;")
+        if exact:
+            cell.set("style", cell.get("style") + "rounded=0;edgeStyle=none;")
+            self.exact_lines[cell.get("id")] = points
         geometry = ET.SubElement(cell, "mxGeometry", relative="1", attrib={"as": "geometry"})
         via = ET.SubElement(geometry, "Array", attrib={"as": "points"})
         for i, (x, y) in enumerate(points):
@@ -142,7 +146,8 @@ def figure(work, metric):
             drawing.text(5, y(tick) - 11, 63, f"{tick:g}", 12, "right")
         drawing.line([(left, ceiling), (left, floor), (right, floor)], INK, 1.5)
         for j, line in enumerate(lines):
-            drawing.line([(x(a), y(b)) for a, b in line], COLORS[j], 2, DASHES[j])
+            drawing.line([(x(a), y(b)) for a, b in line], COLORS[j], 2, DASHES[j],
+                         exact=metric == "bragg")
         if metric != "bragg":
             key = "stopping_MeV_cm2_g" if metric == "stopping" else "csda_g_cm2"
             for row in data:
@@ -152,7 +157,7 @@ def figure(work, metric):
     return drawing
 
 
-def sanitized(path, target):
+def sanitized(path, target, *, exact_lines=None):
     ET.register_namespace("", SVG_NS)
     svg = ET.parse(path).getroot()
     if svg.tag != f"{{{SVG_NS}}}svg" or not svg.get("content"):
@@ -177,6 +182,13 @@ def sanitized(path, target):
             if not color:
                 raise ValueError(f"未対応の SVG スタイル: {declaration}")
             node.set(color[1], "#" + "".join(f"{int(c):02x}" for c in color.groups()[1:]))
+    for cell, points in (exact_lines or {}).items():
+        group = svg.find(f".//{{{SVG_NS}}}g[@data-cell-id='{cell}']")
+        paths = [] if group is None else group.findall(f".//{{{SVG_NS}}}path")
+        if len(paths) != 1:
+            raise ValueError(f"折れ線に対応する SVG パスが一意でない: {cell}")
+        # draw.io は書き出し時に近接した頂点を省くため、計算した座標を戻す。
+        paths[0].set("d", "M " + " L ".join(f"{x:.6f} {y:.6f}" for x, y in points))
     ET.ElementTree(svg).write(target, encoding="utf-8")
 
 
@@ -190,7 +202,7 @@ def export(drawing, drawio, work, target):
     if not os.environ.get("DISPLAY"):
         command = ["xvfb-run", "-a", *command]
     subprocess.run(command, check=True)
-    sanitized(exported, target)
+    sanitized(exported, target, exact_lines=drawing.exact_lines)
 
 
 def main():
