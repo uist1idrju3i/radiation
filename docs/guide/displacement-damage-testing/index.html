@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>変位損傷試験 | 技術解説 | radiation.moe</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">本文へ移動</a>
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a class="brand" href="/">radiation.moe</a>
+      <nav aria-label="サイト内">
+        <a href="/guide/" aria-current="location">技術解説</a>
+        <a href="/tools/">ツール</a>
+      </nav>
+    </div>
+  </header>
+  <main id="main" class="shell prose" tabindex="-1">
+    <h1>変位損傷試験</h1>
+    <p class="intro">照射して特性が落ちたことだけでは、軌道での劣化を予測できません。どんな粒子がどれだけ素子に届き、どの特性をいつ測ったかを残します。</p>
+    <section>
+      <h2 id="response-metric">試験で再現する劣化は何か</h2>
+      <p>必要な機能と許容値を決めてから、電荷結合素子（Charge-Coupled Device、CCD）の電荷輸送効率・暗電流、光素子の出力などを選びます。太陽電池では電流、電圧、最大出力と照明・温度を記録します。供試品と照射しない対照品の型式・ロットを把握し、照射前、各段階、照射後の測定条件と時刻を決めます。JERG-2-143A の CCD やセルの例は、すべての部品に共通の照射点数や手順ではありません<a id="cite-1a" href="#source-1" aria-label="出典 1a">[1a]</a>。</p>
+      <figure class="guide-diagram">
+        <img src="/displacement-test-flow.drawio.svg" width="392" height="312" alt="供試品は初期測定後に段階照射し、各段階で特性を測る。照射しない対照品と比べて、予測に使えるデータをまとめる。">
+        <figcaption>供試品は初期測定後に段階照射し、各段階で特性を測る。照射しない対照品と比べて、予測に使えるデータをまとめる。 矢印や図形の大きさは測定値を表しません。</figcaption>
+      </figure>
+    </section>
+    <section>
+      <h2 id="beam">陽子・中性子などはどう選ぶか</h2>
+      <p>軌道の粒子と試験で再現したい劣化に照らし、線源とエネルギーを選びます。治具やパッケージで粒子が減速するので、施設の設定値と感応部でのエネルギー・広がりを区別します。照射方向、フラックス、積算フルエンス、照射場の均一性、温度と計測の不確かさを記録します。中性子場の等価フルエンスは、測ったスペクトルと材料に対応する損傷関数から、指定の参照条件に換算します。JERG-2-141 §9.4.7 の 10 MeV 陽子等価は該当する素子の環境評価上の表現で、中性子等価値にそのまま置き換えられません<a id="cite-2" href="#source-2" aria-label="出典 2">[2]</a>。<a href="/guide/radiation-detectors/">放射線の検出とビーム計測</a>も参照してください。</p>
+    </section>
+    <section>
+      <h2 id="mixed-effects">変位損傷と同時に何が起きるか</h2>
+      <p>陽子照射では全電離線量（Total Ionizing Dose、TID）の影響も重なります。単発の異常、照射後の回復、温度による変化を区別するため、対照品を同じ測定条件で追い、必要なら別照射を行います。分離できなければ、変位損傷だけの応答ではなく複合影響として報告します<a id="cite-1b" href="#source-1" aria-label="出典 1b">[1b]</a>。照射後の試料は施設の放射線管理に従います。<a href="/guide/see-testing/#proton-activation">陽子照射後の放射化</a>も参照してください。</p>
+    </section>
+    <section>
+      <h2 id="handoff">予測担当に何を返すか</h2>
+      <p>個体ごとの初期値と各段階の特性、各区間の粒子・エネルギー、実測フルエンスと不確かさ、測定時刻、未評価範囲を渡します。等価換算した値には、材料、基準粒子とエネルギー、使った関数と版を付け、照射場で測った量とは分けます。ECSS の適用時は全非電離線量（Total Non-Ionizing Dose、TNID）の耐性データに関する要求を参照します<a id="cite-3" href="#source-3" aria-label="出典 3">[3]</a>。データからの換算と外挿は<a href="/guide/displacement-damage-and-solar-cell-prediction/">変位損傷と太陽電池劣化の予測</a>で扱います。</p>
+    </section>
+    <section>
+      <h2 id="worked-record">個体の測定値と換算値をどう分けるか</h2>
+      <p>Si 撮像素子に 10 MeV の陽子が届くと仮定した記録例です。表の値と照射条件は架空で、不確かさは設定していません。暗電流は同じ温度・読み出し条件の同一画素で比較します。</p>
+      <table class="effects-table">
+        <caption>個体別の暗電流（架空、e⁻/s）</caption>
+        <thead><tr><th scope="col">個体</th><th scope="col">照射前</th><th scope="col">第1段階後</th><th scope="col">第2段階後</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">供試品 A</th><td>2</td><td>4</td><td>6</td></tr>
+          <tr><th scope="row">対照品 B</th><td>2</td><td>2</td><td>2</td></tr>
+        </tbody>
+      </table>
+      <p>照射粒子と基準粒子がともに Si 中の 10 MeV 陽子なので、この例では NIEL の比は1です。照射中に計測する積算フルエンスと、そこから求める等価フルエンスを別の列に残します。</p>
+      <table class="effects-table">
+        <caption>供試品 A のフルエンス（架空、cm⁻²）</caption>
+        <thead><tr><th scope="col">段階</th><th scope="col">照射の積算</th><th scope="col">10 MeV 陽子等価</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">第1段階</th><td>1 × 10⁶</td><td>1 × 10⁶</td></tr>
+          <tr><th scope="row">第2段階</th><td>2 × 10⁶</td><td>2 × 10⁶</td></tr>
+        </tbody>
+      </table>
+    </section>
+    <p><a href="/guide/">技術解説の目次に戻る</a></p>
+    <section class="citations" aria-labelledby="sources">
+      <h2 id="sources">出典</h2>
+      <ol>
+        <li id="source-1"><a href="https://sma.jaxa.jp/techdoc.html">JAXA JERG-2-143A（2023年A改定）</a>。§2.4.1、§2.6.2–3（2026年12月21日確認）。 <a href="#cite-1a" aria-label="出典 1 の引用箇所 1 へ戻る">引用箇所1へ戻る</a> ／ <a href="#cite-1b" aria-label="出典 1 の引用箇所 2 へ戻る">引用箇所2へ戻る</a></li>
+        <li id="source-2"><a href="https://sma.jaxa.jp/techdoc.html">JAXA JERG-2-141（2010年制定、通知1）</a>。§9.4.7・図9-14、§9.6 g（2026年12月21日確認）。 <a href="#cite-2" aria-label="出典 2 の引用箇所 1 へ戻る">引用箇所へ戻る</a></li>
+        <li id="source-3"><a href="https://ecss.nl/standard/ecss-q-st-60-15c-rev-1-radiation-hardness-assurance-20-march-2025/">ECSS-Q-ST-60-15C Rev.1（2025年）</a>。§5.2（2026年12月21日確認）。 <a href="#cite-3" aria-label="出典 3 の引用箇所 1 へ戻る">引用箇所へ戻る</a></li>
+      </ol>
+    </section>
+  </main>
+  <footer class="site-footer">
+    <div class="shell footer-inner">
+      <p class="footer-disclaimer">当サイトは現状有姿で提供し、いかなる保証も行いません。</p>
+      <nav aria-label="プロジェクト情報">
+        <a href="https://github.com/uist1idrju3i/radiation">GitHub</a>
+        <a href="https://deepwiki.com/uist1idrju3i/radiation">DeepWiki</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

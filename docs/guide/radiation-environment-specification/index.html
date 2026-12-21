@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>放射線環境仕様のつくり方 | 技術解説 | radiation.moe</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">本文へ移動</a>
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a class="brand" href="/">radiation.moe</a>
+      <nav aria-label="サイト内">
+        <a href="/guide/" aria-current="location">技術解説</a>
+        <a href="/tools/">ツール</a>
+      </nav>
+    </div>
+  </header>
+  <main id="main" class="shell prose" tabindex="-1">
+    <h1>放射線環境仕様のつくり方</h1>
+    <p class="intro">設計に必要なのは、軌道の名前だけではありません。どの粒子が、どの期間に、どの条件で機体に届くかを、評価に使える形にまとめます。</p>
+    <section>
+      <h2 id="mission">仕様を作る前に何を決めるか</h2>
+      <p>適用する標準と版、打上げ時期、遷移・運用の軌道、各区間の期間、姿勢条件を記録します。自然変動や軌道制御に伴う軌道変化、同期軌道での運用も考慮します。採用する環境モデルと太陽活動の条件を決め、軌道・期間・モデルが変わったときの再評価と承認の手順を残します<a id="cite-1a" href="#source-1" aria-label="出典 1a">[1a]</a>。</p>
+      <figure class="guide-diagram">
+        <img src="/environment-specification-flow.drawio.svg" width="392" height="312" alt="任務条件から必須の a–e と必要に応じた f–i に分け、機器担当へ条件とともに渡す。">
+        <figcaption>任務条件から必須の a–e と必要に応じた f–i に分け、機器担当へ条件とともに渡す。 矢印や図形の大きさは測定値を表しません。</figcaption>
+      </figure>
+    </section>
+    <section>
+      <h2 id="required">フェーズ A の仕様書に何が必須か</h2>
+      <p>JERG-2-141 §9.6 は、フェーズ A に宇宙機システムの放射線環境仕様書を作り、次の a–e を含むよう求めています。ここで無遮蔽とは物質遮蔽なしを指し、地磁気遮蔽とは別です<a id="cite-1b" href="#source-1" aria-label="出典 1b">[1b]</a>。</p>
+      <ol type="a">
+        <li>捕捉陽子・電子の無遮蔽のミッション平均エネルギースペクトル。</li>
+        <li>ミッション期間中の太陽陽子フルエンススペクトル。物質遮蔽なしで、適切な地磁気遮蔽を適用します。</li>
+        <li>捕捉電子・陽子、地磁気遮蔽を適用した太陽高エネルギー陽子の、物質遮蔽なしの最悪状態における瞬時エネルギースペクトル。内部帯電やセンサー干渉などに使います。</li>
+        <li>太陽活動周期に対応する重イオンの線エネルギー付与（Linear Energy Transfer、LET）スペクトルと、規格のいう「10%の最悪状態」の LET スペクトル。後者には太陽高エネルギー粒子（Solar Energetic Particles、SEP）の LET スペクトルと平均組成を含めます。原子番号 1〜92 の全イオンを含め、地磁気遮蔽と物質遮蔽を適用します。別の値に正当な理由がない場合は Al 1 g/cm² を使います。「10%」の統計上の意味は使用モデルで確認します。</li>
+        <li>捕捉電子・陽子、太陽陽子、電子の制動放射を含む、Al 球中心のミッション線量–深さ曲線、または線量表。</li>
+      </ol>
+      <p>サイトの<a href="/guide/galactic-cosmic-rays/">銀河宇宙線</a>や<a href="/guide/orbit-environments/">軌道ごとの放射線環境</a>は元素・軌道・遮蔽を限った例で、d の全条件を満たす仕様データではありません。</p>
+    </section>
+    <section>
+      <h2 id="optional">何を必要に応じて加えるか</h2>
+      <p>同じ §9.6 の f–i は、必要に応じて仕様書に含めてもよい項目です。仕様書への記載と、影響を受ける機器に対する個別評価の要否は別です<a id="cite-1c" href="#source-1" aria-label="出典 1c">[1c]</a>。</p>
+      <ol type="a" start="6">
+        <li>採用セルとカバー条件に対応する、1 MeV 電子・10 MeV 陽子の等価フルエンス。</li>
+        <li>電荷結合素子（Charge-Coupled Device、CCD）などについて、球体遮蔽厚ごとの非イオン化エネルギー損失（Non-Ionizing Energy Loss、NIEL）による等価フルエンス。§9.4.7 の基準粒子は 10 MeV 陽子です。</li>
+        <li>背景放射線に感受性があるセンサー向けの、捕捉放射線、宇宙線、太陽高エネルギー粒子のフラックスの時間変化。</li>
+        <li>搭載線源が放出する、上記以外の放射線。</li>
+      </ol>
+    </section>
+    <section>
+      <h2 id="handoff">受け取った担当者は何を照合するか</h2>
+      <p>平均フラックス、積算フルエンス、瞬時スペクトルを区別し、粒子種・帯域・方向・単位、対象材料、位置、遮蔽、モデルの版、不確かさと既に入れたマージンを成果物ごとに付けます。JERG-2-143A は、プロジェクトがマージンの取り方を確立したうえで評価するよう求めています<a id="cite-2" href="#source-2" aria-label="出典 2">[2]</a>。ECSS の適用時は、その規範附属書に従います。JERG の a–i を ECSS の項目で置き換える意味ではありません<a id="cite-3" href="#source-3" aria-label="出典 3">[3]</a>。部品位置の線量を受け取った後は<a href="/guide/tid-assessment-and-design-margin/">TID の評価と設計マージン</a>を参照してください。</p>
+    </section>
+    <p><a href="/guide/">技術解説の目次に戻る</a></p>
+    <section class="citations" aria-labelledby="sources">
+      <h2 id="sources">出典</h2>
+      <ol>
+        <li id="source-1"><a href="https://sma.jaxa.jp/techdoc.html">JAXA JERG-2-141（2010年制定、通知1）</a>。§9.4.2、§9.4.5–7、§9.6 a–i（2026年12月21日確認）。 <a href="#cite-1a" aria-label="出典 1 の引用箇所 1 へ戻る">引用箇所1へ戻る</a> ／ <a href="#cite-1b" aria-label="出典 1 の引用箇所 2 へ戻る">引用箇所2へ戻る</a> ／ <a href="#cite-1c" aria-label="出典 1 の引用箇所 3 へ戻る">引用箇所3へ戻る</a></li>
+        <li id="source-2"><a href="https://sma.jaxa.jp/techdoc.html">JAXA JERG-2-143A（2023年A改定）</a>。§2.1.1–2、§2.2.1 (1)、§2.3.5 (1)–(2)、§2.5.2（2026年12月21日確認）。 <a href="#cite-2" aria-label="出典 2 の引用箇所 1 へ戻る">引用箇所へ戻る</a></li>
+        <li id="source-3"><a href="https://ecss.nl/standard/ecss-q-st-60-15c-rev-1-radiation-hardness-assurance-20-march-2025/">ECSS-Q-ST-60-15C Rev.1（2025年）</a>。附属書 A.2.1–2（2026年12月21日確認）。 <a href="#cite-3" aria-label="出典 3 の引用箇所 1 へ戻る">引用箇所へ戻る</a></li>
+      </ol>
+    </section>
+  </main>
+  <footer class="site-footer">
+    <div class="shell footer-inner">
+      <p class="footer-disclaimer">当サイトは現状有姿で提供し、いかなる保証も行いません。</p>
+      <nav aria-label="プロジェクト情報">
+        <a href="https://github.com/uist1idrju3i/radiation">GitHub</a>
+        <a href="https://deepwiki.com/uist1idrju3i/radiation">DeepWiki</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

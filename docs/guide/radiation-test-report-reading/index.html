@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>試験報告の読み方 | 技術解説 | radiation.moe</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">本文へ移動</a>
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a class="brand" href="/">radiation.moe</a>
+      <nav aria-label="サイト内">
+        <a href="/guide/" aria-current="location">技術解説</a>
+        <a href="/tools/">ツール</a>
+      </nav>
+    </div>
+  </header>
+  <main id="main" class="shell prose" tabindex="-1">
+    <h1>試験報告の読み方</h1>
+    <p class="intro">試験報告の「合格」や「0件」は、書かれた照射条件と観測範囲での結論です。設計に使える範囲を知るため、結論から試験条件と観測記録にさかのぼります。</p>
+    <section>
+      <h2 id="identity">誰が何を試験したか</h2>
+      <p>報告の番号・版・発行元、試験所と実施日、目的、適用規格の版と手順からの逸脱を確認します。供試品の型式、工程・ロット、個数、実装条件を採用予定品と照合します。カタログの要約では個体ごとのばらつきや試験途中の脱落を確認できません。ECSS の適用時は各現象の試験報告を顧客レビューに提出する要求があり、附属書 B の放射線解析報告とは別です<a id="cite-1" href="#source-1" aria-label="出典 1">[1]</a>。</p>
+      <figure class="guide-diagram">
+        <img src="/radiation-report-review.drawio.svg" width="392" height="312" alt="報告の出所、供試品、照射条件、観測範囲を順に確かめ、使える条件と情報がない条件を分ける。">
+        <figcaption>報告の出所、供試品、照射条件、観測範囲を順に確かめ、使える条件と情報がない条件を分ける。 矢印や図形の大きさは測定値を表しません。</figcaption>
+      </figure>
+    </section>
+    <section>
+      <h2 id="conditions">何を照射し、何を観測したか</h2>
+      <p>線源と計測方法、温度、電気条件、サンプル数を確認し、試験装置の設定値と供試品位置で測った値を区別します。全電離線量（Total Ionizing Dose、TID）では対象材料・線量率・バイアス・測定時刻、シングルイベント効果（Single Event Effects、SEE）では線エネルギー付与（Linear Energy Transfer、LET）またはエネルギー、フルエンス、事象の定義と監視範囲を見ます。変位損傷では粒子スペクトル、基準粒子、換算方法と劣化指標を照合します。JERG-2-143A の評価・試験条件や、JERG-2-141 の発生率計算に必要な情報を照合しても、それ自体がすべての試験に共通する報告様式にはなりません<a id="cite-2" href="#source-2" aria-label="出典 2">[2]</a><a id="cite-3" href="#source-3" aria-label="出典 3">[3]</a>。</p>
+    </section>
+    <section>
+      <h2 id="results">表とグラフの結論を再現できるか</h2>
+      <p>個体、動作モード、各試験点のばらつきと、試験を止めた理由を確かめます。最後に合格した点は破壊しきい値ではありません。観測範囲で0件、監視していない、記録がない、を区別します。フルエンスが報告されていない0件から断面積の上限は求められません。元データがなく数値が丸められている場合は、再計算できる精度も記録します。断面積の求め方は<a href="/guide/see-testing/#cross-section">SEE 試験</a>、軌道での「0件」は<a href="/guide/parts-selection/#flight-heritage">飛行実績</a>を参照してください。</p>
+    </section>
+    <section>
+      <h2 id="reuse">どの条件で使え、何を取り直すか</h2>
+      <p>架空の報告に「通電・読出しモードで異常なし」とだけあるとします。動作モードは確認できますが、フルエンスと誤りの監視範囲が記載されていなければ、断面積の上限を設計に使う判断は保留します。書込みモードは別条件です。報告元に照射・監視記録を照会し、不足したままなら必要なモードで試験し直します。公開された SEE 試験報告では施設やイオンを明示している例がありますが、報告を読む手がかりであり、別ロットの保証ではありません<a id="cite-4" href="#source-4" aria-label="出典 4">[4]</a>。どの証拠を採用するかは<a href="/guide/parts-selection/#evidence">部品選定と耐放射線保証</a>で扱います。</p>
+    </section>
+    <table class="effects-table">
+      <caption>架空の報告から判断できる範囲</caption>
+      <thead><tr><th scope="col">照合項目</th><th scope="col">判断</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">通電・読出し</th><td>試験したモードとして記録する。</td></tr>
+        <tr><th scope="row">フルエンス・監視範囲</th><td>未報告のため上限の計算を保留する。</td></tr>
+        <tr><th scope="row">書込み</th><td>別条件。必要なら照射試験を追加する。</td></tr>
+      </tbody>
+    </table>
+    <p><a href="/guide/">技術解説の目次に戻る</a></p>
+    <section class="citations" aria-labelledby="sources">
+      <h2 id="sources">出典</h2>
+      <ol>
+        <li id="source-1"><a href="https://ecss.nl/standard/ecss-q-st-60-15c-rev-1-radiation-hardness-assurance-20-march-2025/">ECSS-Q-ST-60-15C Rev.1（2025年）</a>。§5.1 bb、§5.2 cc、§5.3 jj、附属書 B.2.1（2026年12月21日確認）。 <a href="#cite-1" aria-label="出典 1 の引用箇所 1 へ戻る">引用箇所へ戻る</a></li>
+        <li id="source-2"><a href="https://sma.jaxa.jp/techdoc.html">JAXA JERG-2-143A（2023年A改定）</a>。§2.3.5 (3)、§2.5.2–3、§2.6.3（2026年12月21日確認）。 <a href="#cite-2" aria-label="出典 2 の引用箇所 1 へ戻る">引用箇所へ戻る</a></li>
+        <li id="source-3"><a href="https://sma.jaxa.jp/techdoc.html">JAXA JERG-2-141（2010年制定、通知1）</a>。§9.4.4、§9.6（2026年12月21日確認）。 <a href="#cite-3" aria-label="出典 3 の引用箇所 1 へ戻る">引用箇所へ戻る</a></li>
+        <li id="source-4"><a href="https://ntrs.nasa.gov/citations/20160013225">NASA GSFC、NTRS 20160013225（2016年）</a>。B. Test Method、試験イオン表（2026年12月21日確認）。 <a href="#cite-4" aria-label="出典 4 の引用箇所 1 へ戻る">引用箇所へ戻る</a></li>
+      </ol>
+    </section>
+  </main>
+  <footer class="site-footer">
+    <div class="shell footer-inner">
+      <p class="footer-disclaimer">当サイトは現状有姿で提供し、いかなる保証も行いません。</p>
+      <nav aria-label="プロジェクト情報">
+        <a href="https://github.com/uist1idrju3i/radiation">GitHub</a>
+        <a href="https://deepwiki.com/uist1idrju3i/radiation">DeepWiki</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

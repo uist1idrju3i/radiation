@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>変位損傷と太陽電池劣化の予測 | 技術解説 | radiation.moe</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">本文へ移動</a>
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a class="brand" href="/">radiation.moe</a>
+      <nav aria-label="サイト内">
+        <a href="/guide/" aria-current="location">技術解説</a>
+        <a href="/tools/">ツール</a>
+      </nav>
+    </div>
+  </header>
+  <main id="main" class="shell prose" tabindex="-1">
+    <h1>変位損傷と太陽電池劣化の予測</h1>
+    <p class="intro">部品に届く粒子の種類とエネルギーは一つではありません。それぞれの粒子が作る損傷を換算し、照射データを使って特性の変化を予測します。</p>
+    <section>
+      <h2 id="inputs">計算はどの位置・材料から始まるか</h2>
+      <p>地磁気による遮蔽と機体・カバーによる輸送を反映した、部品位置での粒子別の微分フルエンスを使います。エネルギー帯、方向、粒子種、評価材料を記録します。セル前面のカバーで減速した後と背面から入射した後のスペクトルは別に求めます。JERG-2-141 §9.6 f–g の仕様書への記載は必要に応じたもので、採用素子の個別評価を代替しません<a id="cite-1a" href="#source-1" aria-label="出典 1a">[1a]</a>。</p>
+      <figure class="guide-diagram">
+        <img src="/displacement-prediction-flow.drawio.svg" width="392" height="312" alt="遮蔽後の粒子スペクトルを等価フルエンスまたは変位損傷線量に換算し、それぞれに対応する照射曲線で特性を読む。">
+        <figcaption>遮蔽後の粒子スペクトルを等価フルエンスまたは変位損傷線量に換算し、それぞれに対応する照射曲線で特性を読む。 矢印や図形の大きさは測定値を表しません。</figcaption>
+      </figure>
+    </section>
+    <section>
+      <h2 id="equivalent-fluence">NIEL で損傷線量と等価フルエンスをどう得るか</h2>
+      <p>エネルギー区間ごとの積算フルエンスに、対象材料でその粒子に対応する質量非イオン化エネルギー損失（Non-Ionizing Energy Loss、NIEL）を掛けて足すと、変位損傷線量（Displacement Damage Dose、DDD）を得ます。MeV·cm²/g × cm⁻² の結果は MeV/g です。同じ材料の基準粒子・基準エネルギーの質量 NIEL で割ると、等価フルエンス（cm⁻²）になります。材料、変位しきいエネルギー、NIEL 関数と版を固定し、異なる基準の等価値を足し合わせません<a id="cite-1b" href="#source-1" aria-label="出典 1b">[1b]</a><a id="cite-3a" href="#source-3" aria-label="出典 3a">[3a]</a>。</p>
+      <p>架空の単位確認では、Si に入射した陽子の二つのエネルギー区間について、仮のフルエンスを 2 × 10⁶、1 × 10⁶ cm⁻²、対応する仮の質量 NIEL を 0.01、0.02 MeV·cm²/g とすると、和は 4 × 10⁴ MeV/g です。基準粒子の仮の質量 NIEL が 0.01 MeV·cm²/g なら等価フルエンスは 4 × 10⁶ cm⁻² です。実際のエネルギーや不確かさは設定しておらず、Si の物性値や設計値には使えません。</p>
+    </section>
+    <section>
+      <h2 id="response">損傷量を素子特性にどう変換するか</h2>
+      <p>同じ構造の素子について、<a href="/guide/displacement-damage-testing/">変位損傷試験</a>で得た特性の変化を当てはめます。電荷結合素子（Charge-Coupled Device、CCD）の電荷輸送効率を予測する JERG-2-143A の係数は照射データで求めます。試験範囲外への外挿、別粒子との換算差、温度、照射後時間、同時に生じた全電離線量の影響には別の不確かさがあり、DDD だけで寿命は決まりません<a id="cite-2a" href="#source-2" aria-label="出典 2a">[2a]</a><a id="cite-3b" href="#source-3" aria-label="出典 3b">[3b]</a>。</p>
+    </section>
+    <section>
+      <h2 id="solar-cells">太陽電池の RDC 法と DDD 法はどう違うか</h2>
+      <p>143A は採用セルに相対損傷係数（Relative Damage Coefficient、RDC）法か DDD 法を使うよう求めています。RDC 法は採用セルの照射データから、粒子とエネルギーごとの損傷を基準照射に対する等価フルエンスへ換算します。基準と換算の定義が異なる値は分けて扱います。DDD 法は NIEL で換算した線量と、同じセルの照射データで求めた応答曲線から特性を読みます<a id="cite-2b" href="#source-2" aria-label="出典 2b">[2b]</a>。JERG-2-141 の試験データがない場合の等価仮定は Si・GaAs の指定条件に限り、背面無限遮蔽を仮定したモデルではその仮定を報告し、パネルの背面入射は別途評価します<a id="cite-1c" href="#source-1" aria-label="出典 1c">[1c]</a>。カバーの透過率、温度、配線の影響は、セルの残存率と分けて<a href="/guide/solar-cell-radiation-degradation/">寿命末期の電力評価</a>へ渡します。</p>
+    </section>
+    <p><a href="/guide/">技術解説の目次に戻る</a></p>
+    <section class="citations" aria-labelledby="sources">
+      <h2 id="sources">出典</h2>
+      <ol>
+        <li id="source-1"><a href="https://sma.jaxa.jp/techdoc.html">JAXA JERG-2-141（2010年制定、通知1）</a>。§9.4.5、§9.4.7・図9-14、§9.6 f–g（2026年12月21日確認）。 <a href="#cite-1a" aria-label="出典 1 の引用箇所 1 へ戻る">引用箇所1へ戻る</a> ／ <a href="#cite-1b" aria-label="出典 1 の引用箇所 2 へ戻る">引用箇所2へ戻る</a> ／ <a href="#cite-1c" aria-label="出典 1 の引用箇所 3 へ戻る">引用箇所3へ戻る</a></li>
+        <li id="source-2"><a href="https://sma.jaxa.jp/techdoc.html">JAXA JERG-2-143A（2023年A改定）</a>。§2.4.1・図2.4-1–2、§2.4.3–4、§2.6.2–3（2026年12月21日確認）。 <a href="#cite-2a" aria-label="出典 2 の引用箇所 1 へ戻る">引用箇所1へ戻る</a> ／ <a href="#cite-2b" aria-label="出典 2 の引用箇所 2 へ戻る">引用箇所2へ戻る</a></li>
+        <li id="source-3"><a href="https://ecss.nl/standard/ecss-e-st-10-12c-methods-for-the-calculation-of-radiation-received-and-its-effects-and-a-policy-for-design-margins/">ECSS-E-ST-10-12C（2008年、訂正1：2017年）</a>。§8.2、§8.5–8.7（2026年12月21日確認）。 <a href="#cite-3a" aria-label="出典 3 の引用箇所 1 へ戻る">引用箇所1へ戻る</a> ／ <a href="#cite-3b" aria-label="出典 3 の引用箇所 2 へ戻る">引用箇所2へ戻る</a></li>
+      </ol>
+    </section>
+  </main>
+  <footer class="site-footer">
+    <div class="shell footer-inner">
+      <p class="footer-disclaimer">当サイトは現状有姿で提供し、いかなる保証も行いません。</p>
+      <nav aria-label="プロジェクト情報">
+        <a href="https://github.com/uist1idrju3i/radiation">GitHub</a>
+        <a href="https://deepwiki.com/uist1idrju3i/radiation">DeepWiki</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

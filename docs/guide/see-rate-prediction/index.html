@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SEE 発生率の予測 | 技術解説 | radiation.moe</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">本文へ移動</a>
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a class="brand" href="/">radiation.moe</a>
+      <nav aria-label="サイト内">
+        <a href="/guide/" aria-current="location">技術解説</a>
+        <a href="/tools/">ツール</a>
+      </nav>
+    </div>
+  </header>
+  <main id="main" class="shell prose" tabindex="-1">
+    <h1>SEE 発生率の予測</h1>
+    <p class="intro">照射試験で分かるのは、測った条件での事象の起きやすさです。軌道でどれほどの頻度になるかは、部品に届く粒子の分布と組み合わせて見積もります。</p>
+    <section>
+      <h2 id="spectrum">計算に渡すスペクトルは何か</h2>
+      <p>シングルイベント効果（Single Event Effects、SEE）を評価する部品の位置で、遮蔽後の分布を使います。重イオンは試験と同じ材料の線エネルギー付与（Linear Energy Transfer、LET）、陽子はエネルギーで照合します。累積フラックスは二つの区間端の値の差を取り、微分フラックスは区間で積分します。立体角、片面・全方向、入射と投影面積の定義を照合します。sr を単位から取り除くだけでは面に入射するフラックスに換算できません<a id="cite-1" href="#source-1" aria-label="出典 1">[1]</a><a id="cite-3a" href="#source-3" aria-label="出典 3a">[3a]</a>。</p>
+      <figure class="guide-diagram">
+        <img src="/see-rate-folding.drawio.svg" width="392" height="312" alt="重イオンの LET 区間と陽子のエネルギー区間で、それぞれ環境と試験断面積を掛け合わせる。">
+        <figcaption>重イオンの LET 区間と陽子のエネルギー区間で、それぞれ環境と試験断面積を掛け合わせる。 矢印や図形の大きさは測定値を表しません。</figcaption>
+      </figure>
+    </section>
+    <section>
+      <h2 id="rate">何を掛けて足すと率になるか</h2>
+      <p>断面積を区間内で一定と近似でき、環境フラックスの方向の扱いも断面積と整合するなら、各区間のフラックスに対応する断面積を掛けて足します。重イオンの直接電離と、陽子試験から得た断面積や陽子反応のモデルは別の経路です。同じ事象を、陽子の試験断面積と陽子が作る二次粒子の計算から重ねて数えないようにします<a id="cite-3b" href="#source-3" aria-label="出典 3b">[3b]</a>。</p>
+      <p>架空の重イオン二区間の例です。Si の LET 区間を 10 以上 30 未満、30 以上 60 未満 MeV·cm²/mg とし、部品に入射する区間フラックスを順に 20、5 cm⁻²/day、試験に対応する仮の断面積を 10⁻⁵、4 × 10⁻⁵ cm²/device とします。和は 20 × 10⁻⁵ + 5 × 4 × 10⁻⁵ = 4 × 10⁻⁴ events/device/day です。入力が期間積算フルエンスなら、結果は率ではなく期待件数です。この例は区間内や方向による応答の変化、不確かさ、範囲外の寄与を含めていません。</p>
+    </section>
+    <section>
+      <h2 id="unmeasured">データのない領域はどう扱うか</h2>
+      <p><a href="/guide/see-testing/">SEE 試験</a>の実測点と、補間・外挿した部分を区別します。試験で0件だった条件も断面積がゼロとはいえません。JERG-2-143A §2.5.3 の破壊モードを1回発生と仮定する見積手順は、観測された1件でも片側95%上限でもありません。陽子の追加評価条件は本文と図2.5-1で境界の扱いが一致しないため、適用文書とプロジェクトで照合し、安全境界とみなしません<a id="cite-2" href="#source-2" aria-label="出典 2">[2]</a>。</p>
+    </section>
+    <section>
+      <h2 id="mission-count">任務・機器の判断には何を渡すか</h2>
+      <p>平均率と短時間の太陽粒子事象に対する率は分け、評価した動作モードと滞在時間、部品数、断面積が部品当たりかビット当たりかを添えます。独立な事象をポアソン過程と近似できる場合、期待件数 λ に対し1件以上の確率は 1 − exp(−λ) です。相関のある同時事象や、機器の停止確率に読み替えることはできません。停止や復帰時間の評価は<a href="/guide/see-mitigation/">回路とシステムでの SEE 対策</a>で扱います。</p>
+    </section>
+    <p><a href="/guide/">技術解説の目次に戻る</a></p>
+    <section class="citations" aria-labelledby="sources">
+      <h2 id="sources">出典</h2>
+      <ol>
+        <li id="source-1"><a href="https://sma.jaxa.jp/techdoc.html">JAXA JERG-2-141（2010年制定、通知1）</a>。§9.4.4、§9.6 d（2026年12月21日確認）。 <a href="#cite-1" aria-label="出典 1 の引用箇所 1 へ戻る">引用箇所へ戻る</a></li>
+        <li id="source-2"><a href="https://sma.jaxa.jp/techdoc.html">JAXA JERG-2-143A（2023年A改定）</a>。§2.5.2–3・図2.5-1、§2.5.5（2026年12月21日確認）。 <a href="#cite-2" aria-label="出典 2 の引用箇所 1 へ戻る">引用箇所へ戻る</a></li>
+        <li id="source-3"><a href="https://ecss.nl/standard/ecss-e-st-10-12c-methods-for-the-calculation-of-radiation-received-and-its-effects-and-a-policy-for-design-margins/">ECSS-E-ST-10-12C（2008年、訂正1：2017年）</a>。§9.5.1–3（2026年12月21日確認）。 <a href="#cite-3a" aria-label="出典 3 の引用箇所 1 へ戻る">引用箇所1へ戻る</a> ／ <a href="#cite-3b" aria-label="出典 3 の引用箇所 2 へ戻る">引用箇所2へ戻る</a></li>
+      </ol>
+    </section>
+  </main>
+  <footer class="site-footer">
+    <div class="shell footer-inner">
+      <p class="footer-disclaimer">当サイトは現状有姿で提供し、いかなる保証も行いません。</p>
+      <nav aria-label="プロジェクト情報">
+        <a href="https://github.com/uist1idrju3i/radiation">GitHub</a>
+        <a href="https://deepwiki.com/uist1idrju3i/radiation">DeepWiki</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

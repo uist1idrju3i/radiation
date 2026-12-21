@@ -50,7 +50,7 @@
           "content": "SEE 試験データの作図では、断面積の算出、事象数のポアソン信頼区間、重イオンのワイブル近似を説明してください。陽子では横軸がエネルギーになり、非破壊 SEE、破壊が観測されない場合の上限、破壊が観測された SEB の断面積、低エネルギー陽子による直接電離を区別してください。proton-cross-section.drawio.svg は模式図です。"
         },
         {
-          "content": "このサイトは宇宙空間の放射線が半導体に与える影響を扱います。技術解説の書き方、図解、出典について AGENTS.md が定めている方針は、現在の公開状態と分けて説明してください。技術解説の目次は docs/guide/index.html を参照し、公開済みの導入・用語と単位・参考資料と準備中の項目を区別してください。導入は docs/guide/introduction/index.html を参照し、放射線の発生源、半導体に起こる現象の比較、環境の見積もりから設計判断までの流れ、目的別の読み進め方を説明してください。用語と単位は docs/guide/terms-units/index.html を参照し、粒子スペクトルの微分・積分、CSDA 飛程と射影飛程、ブラッグピークと線量–深さ曲線、線量の対象材料、照射試験の指標を区別してください。参照資料の選び方は AGENTS.md、参考資料は docs/guide/references/index.html、ツールの公開状況は docs/tools/index.html を確認してください。"
+          "content": "このサイトは宇宙空間の放射線が半導体に与える影響を扱います。技術解説の書き方、図解、出典について AGENTS.md が定めている方針は、現在の公開状態と分けて説明してください。技術解説の目次は docs/guide/index.html を参照し、公開済みの解説の分担と読み進め方を説明してください。導入は docs/guide/introduction/index.html を参照し、放射線の発生源、半導体に起こる現象の比較、環境の見積もりから設計判断までの流れ、目的別の読み進め方を説明してください。用語と単位は docs/guide/terms-units/index.html を参照し、粒子スペクトルの微分・積分、CSDA 飛程と射影飛程、ブラッグピークと線量–深さ曲線、線量の対象材料、照射試験の指標を区別してください。参照資料の選び方は AGENTS.md、参考資料は docs/guide/references/index.html、ツールの公開状況は docs/tools/index.html を確認してください。"
         },
         {
           "content": "導入の内部帯電と静電気放電の節は、外帯の電子が誘電体や浮遊導体に電荷を残し、放電が配線・回路に結合する経路を説明します。表面帯電、TID 効果、SEE と区別し、図は internal-charging.drawio.svg、接地や対策の根拠は節内の規格を参照してください。die-coat.drawio.svg では、コンフォーマルコーティングによる放電対策と、チップを覆うダイコートによるパッケージ由来の α 粒子対策を区別してください。"
@@ -153,6 +153,66 @@
       "page_notes": [
         {
           "content": "docs/guide/spacecraft-charging/index.html と docs/spacecraft-charge-balance.drawio.svg を参照してください。図は模式図です。出典の該当節を参照し、要求、推奨、解説、例示を区別してください。"
+        }
+      ]
+    },
+    {
+      "title": "放射線環境仕様のつくり方",
+      "purpose": "JERG-2-141 §9.6 の a–e は必須、f–i は必要に応じて含める。スペクトル例を仕様の代用にしない。",
+      "parent": "プロジェクト概要と現在の公開状態",
+      "page_notes": [
+        {
+          "content": "docs/guide/radiation-environment-specification/index.html と docs/environment-specification-flow.drawio.svg を参照する。図は模式図であり、規格値や実測値ではない。"
+        }
+      ]
+    },
+    {
+      "title": "TID の評価と設計マージン",
+      "purpose": "部品位置の予測線量・用途に対応する耐量・マージンの内訳を照合する。",
+      "parent": "プロジェクト概要と現在の公開状態",
+      "page_notes": [
+        {
+          "content": "docs/guide/tid-assessment-and-design-margin/index.html と docs/tid-margin-comparison.drawio.svg を参照する。図は模式図であり、規格値や実測値ではない。"
+        }
+      ]
+    },
+    {
+      "title": "SEE 発生率の予測",
+      "purpose": "重イオンと陽子の寄与、断面積の測定範囲、期待件数とシステムの可用性を区別する。",
+      "parent": "プロジェクト概要と現在の公開状態",
+      "page_notes": [
+        {
+          "content": "docs/guide/see-rate-prediction/index.html と docs/see-rate-folding.drawio.svg を参照する。図は模式図であり、規格値や実測値ではない。"
+        }
+      ]
+    },
+    {
+      "title": "変位損傷と太陽電池劣化の予測",
+      "purpose": "材料別 NIEL 換算と採用部品の照射曲線をつなぐ。太陽電池の RDC と DDD、セルとパネルを区別する。",
+      "parent": "プロジェクト概要と現在の公開状態",
+      "page_notes": [
+        {
+          "content": "docs/guide/displacement-damage-and-solar-cell-prediction/index.html と docs/displacement-prediction-flow.drawio.svg を参照する。図は模式図であり、規格値や実測値ではない。"
+        }
+      ]
+    },
+    {
+      "title": "変位損傷試験",
+      "purpose": "段階照射と対照品を使い、複合影響や換算条件を記録して予測担当に返す。",
+      "parent": "プロジェクト概要と現在の公開状態",
+      "page_notes": [
+        {
+          "content": "docs/guide/displacement-damage-testing/index.html と docs/displacement-test-flow.drawio.svg を参照する。図は模式図であり、規格値や実測値ではない。"
+        }
+      ]
+    },
+    {
+      "title": "試験報告の読み方",
+      "purpose": "既存の照射報告にある供試品・照射条件・観測範囲を確認する。データ不足は合格ではない。",
+      "parent": "プロジェクト概要と現在の公開状態",
+      "page_notes": [
+        {
+          "content": "docs/guide/radiation-test-report-reading/index.html と docs/radiation-report-review.drawio.svg を参照する。図は模式図であり、規格値や実測値ではない。"
         }
       ]
     },
