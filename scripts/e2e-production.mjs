@@ -424,6 +424,11 @@ try {
     'slc-tid', 'peripherals', 'flash-see']) {
     assert(await page.locator(`h3#${id}`).count() === 1, `parts selection is missing section ${id}`);
   }
+  for (const id of ['flight-observation', 'flight-fluence', 'flight-attribution']) {
+    assert(await page.locator(`h5#${id}`).count() === 1, `flight heritage is missing subsection ${id}`);
+  }
+  assert(await page.locator('#flight-fluence ~ table').first().locator('tbody tr').count() === 12,
+    'flight heritage is missing orbit or LET rows');
   await page.setViewportSize({ width: 320, height: desktop.height });
   const assertNoOverflow = () => page.evaluate(() => document.documentElement.scrollWidth === document.documentElement.clientWidth);
   assert(await assertNoOverflow(), 'parts selection overflowed on mobile');

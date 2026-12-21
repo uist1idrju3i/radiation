@@ -71,8 +71,39 @@
       <h4>SEE：飛行中に0件でも、発生率は0とは限らない</h4>
       <p>架空の例で、同じ構成・モードを合計 6,000 機器・時、欠測なく監視し、対象の事象が0件だったとします。発生率が一定のポアソン過程とみなせるなら、片側95%信頼上限は −ln(0.05) ÷ 6,000 ≈ 5.0 × 10<sup>−4</sup> 件/(機器・時) です。これは、同じ曝露・モード・検知条件での機器単位の率の上限です。部品の断面積曲線や、新任務での発生率ではありません。訂正可能な誤りしか監視していなければ、機能中断や破壊事象の上限には使えません。<a href="/guide/see-testing/#maximum-test-let">照射試験で0件だった場合</a>や、<a href="/guide/see-testing/#orbital-see-rate">軌道上の発生率の推定</a>とは分母と証拠を区別します。</p>
       <p>JERG-2-143A は SEE 耐性のデータがなければ照射試験を行い、粒子スペクトルと耐性データを用いて発生率と機器への影響を評価する手順を示します。ECSS も、指定方法、同じ工程・マスク、同等以上の試験条件を満たすデータを求めます。対象となる重イオンや陽子のデータがなければ地上試験が必要です。特定のアナログ回路・光結合器に使える過渡波形のテンプレートは、致命度解析に限る選択肢です。 <a id="cite-20b" href="#source-20" aria-label="出典 20b">[20b]</a> <a id="cite-3b" href="#source-3" aria-label="出典 3b">[3b]</a></p>
-      <h4>飛行中の異常例：総線量の評価で過渡信号は分からない</h4>
-      <p>1997年、ハッブル宇宙望遠鏡に取り付けた観測機器で、南大西洋異常帯の通過中に異常が起きました。NASA の報告によると、対象部品は当初、総線量以外の放射線影響をレビューしていませんでした。その後の地上陽子照射で光結合器の単一事象過渡（Single-Event Transient、SET）が観測され、入射角による違いも確認されました。運用では同領域の通過中の観測を控えました。望遠鏡がそれまで稼働していたことは、新しい観測機器の SEE 耐性の証明にはなりません。 <a id="cite-19" href="#source-19" aria-label="出典 19">[19]</a></p>
+      <h5 id="flight-observation">「0件」が指すのは、どこまで観測できたか</h5>
+      <p>軌道上の「0件」は、多くの場合、<strong>検出して記録できた事象が0件</strong>という意味です。テレメトリの項目・採取間隔、機上ログの保存期間、ダウンリンクの欠損や監視が止まった時間を確認します。誤り検出訂正（Error Detection and Correction、EDAC）やスクラブがメモリを直し、ウォッチドッグや単一事象ラッチアップ（Single-Event Latch-up、SEL）保護が電源を再投入しても、訂正回数や復帰の履歴を記録しなければ地上からは分かりません。未使用のモードや監視していない機能も、0件には数えられません。</p>
+      <p>探査機カッシーニの記録装置は、約9分ごとにスクラブし、訂正した単一ビット誤りの回数を工学テレメトリで送りました。研究者は平常時に約280件/日、1997年11月6日にはその約4倍を記録しました。一方、訂正不能カウンタは、上書きされていない同じ誤りをスクラブのたびに数えるため、増分を新たな事象数とはみなせません。 <a id="cite-21" href="#source-21" aria-label="出典 21">[21]</a></p>
+      <p>地上では各供試品に測定器をつなぎ、対象の動作と異常を連続監視しながら、入射した粒子のフルエンスを測れます。飛行では訂正回数や保護回路の作動履歴を機上に残し、リセットで消えないか、地上で読み出せるかを試験します。観測していた時間とモード、検出対象、欠測を記録して初めて、飛行中の0件をその範囲で使えます。監視を強化しても、センサーが拾わない事象や未使用のモードの耐性は分かりません。</p>
+      <h5 id="flight-fluence">飛行中に地上試験と同じフルエンスが積み上がるか</h5>
+      <p>フルエンスは単位面積を通過した粒子数で、フラックスを時間で積分した値です。しきい値を高くすると、遮蔽を抜けた粒子のうちシリコン内で単位距離あたりに多くのエネルギーを与える粒子だけが残ります。地上試験は狙った LET のビームを当てられますが、軌道上ではその条件を満たす粒子を待つため、フラックスが小さいと同じフルエンスには届きにくくなります。</p>
+      <p><a href="/guide/orbit-environments/">軌道と遮蔽の比較</a>と同じモデルで、天頂向きの Al 2.54 mm 平板の片面を通過した一次粒子から、Si 中の電子的 LET がしきい値以上のものを数えました。銀河宇宙線（Galactic Cosmic Rays、GCR）は ISO 15390:2004 の太陽活動極小期を固定し、日あたりのフラックスに365.25日または3,652.5日を掛けました。太陽高エネルギー粒子（Solar Energetic Particles、SEP）は2003年10月28日に始まった33時間の事象平均に33/24日を掛けた<strong>1事象分</strong>です。発生頻度を仮定していないので、SEP を1年・10年に引き延ばしません。同じ事象が任務中に1回あったと仮定するときだけ、該当期間の GCR に右列を足せます。 <a id="cite-22" href="#source-22" aria-label="出典 22">[22]</a></p>
+      <table class="effects-table fluence-table">
+        <caption>Al 2.54 mm 通過後の片面積算フルエンス（cm⁻²）。LET の単位は MeV·cm²/mg（Si）。</caption>
+        <thead><tr><th scope="col">軌道・LET 以上</th><th scope="col">GCR<br>1年</th><th scope="col">GCR<br>10年</th><th scope="col">SEP<br>33時間</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">GEO ≥1</th><td>1.37×10⁴</td><td>1.37×10⁵</td><td>4.27×10³</td></tr>
+          <tr><th scope="row">GEO ≥10</th><td>54.6</td><td>546</td><td>0</td></tr>
+          <tr><th scope="row">GEO ≥30</th><td>0.885</td><td>8.85</td><td>—</td></tr>
+          <tr><th scope="row">GEO ≥60</th><td>0</td><td>0</td><td>—</td></tr>
+          <tr><th scope="row">LEO ≥1</th><td>3.89×10³</td><td>3.89×10⁴</td><td>52.9</td></tr>
+          <tr><th scope="row">LEO ≥10</th><td>1.86</td><td>18.6</td><td>0</td></tr>
+          <tr><th scope="row">LEO ≥30</th><td>0.0234</td><td>0.234</td><td>—</td></tr>
+          <tr><th scope="row">LEO ≥60</th><td>0</td><td>0</td><td>—</td></tr>
+          <tr><th scope="row">SSO ≥1</th><td>7.23×10³</td><td>7.23×10⁴</td><td>1.33×10³</td></tr>
+          <tr><th scope="row">SSO ≥10</th><td>19.1</td><td>191</td><td>0</td></tr>
+          <tr><th scope="row">SSO ≥30</th><td>0.302</td><td>3.02</td><td>—</td></tr>
+          <tr><th scope="row">SSO ≥60</th><td>0</td><td>0</td><td>—</td></tr>
+        </tbody>
+      </table>
+      <p>GEO は静止軌道、LEO は高度400 km の低軌道、SSO は高度800 km の太陽同期軌道です。「0」は対象成分と計算範囲で該当粒子が集計されなかったこと、「—」は対象のしきい値が SEP 出力の範囲外であることを示します。GCR は H〜Ni（Z＝1〜28）に限り、Z≥29 は含めません。SEP はこの1事象の H・He・O だけで、Fe などは含めません。捕捉陽子や核反応の二次粒子、実機の角度や遮蔽分布、実際の太陽活動の推移は含まれません。高 LET 側が0でも、実環境に粒子が存在しないとは言えません。</p>
+      <p>ESCC 25100 Issue 2 §4.3 は、感度の低い部品を重イオンで評価する場合に <strong>10<sup>7</sup> ions/cm²</strong> を推奨し、垂直入射での LET 60 MeV·cm²/mg を例に挙げています。すべての試験点に一律に課す値ではありません。この1点の目安に比べ、表で正の値を得た GCR のフルエンスは、1年で約3〜9桁、10年で約2〜8桁少なくなりました。たとえば GEO の LET ≥30 では、10年でも 8.85 cm⁻² で約6桁少ない値です。軌道上の値はしきい値以上の広い分布の合計であり、単一 LET の試験結果と同じものではありません。 <a id="cite-23" href="#source-23" aria-label="出典 23">[23]</a></p>
+      <p>あるモードで対象事象を漏れなく検出し、対象の既知のフルエンス <var>Φ</var> に対する期待件数を <var>σΦ</var> と置けるとします。独立なポアソン過程で0件なら、片側95%の上限は <var>σ</var><sub>95</sub>＝−ln(0.05)/<var>Φ</var> です。架空の無検出例として GEO の LET ≥30 の10年分を当てはめると、上限は約 0.34 cm²/device。地上試験で 10<sup>7</sup> cm⁻² を照射して0件なら、その試験条件で約 3.0×10<sup>−7</sup> cm²/device です。飛行側の値は仮定した粒子分布に対する実効断面積の上限であり、LET 30 での部品の断面積や耐性の証明ではありません。部品を特定できない症状や観測の欠落があるときは、この式を部品の上限に使えません。</p>
+      <p>月周回探査機の Lunar Reconnaissance Orbiter（LRO）では、最初の19日間に記録装置で観測した誤り率を、重イオン試験の断面積と GCR モデルから求めた値と比較しました。メモリの反転は計算とよく一致しましたが、他の誤りには観測数の少ないものもありました。任務では部品位置の遮蔽と動作時間に合わせて曝露を推定し、飛行ログを地上試験から予測した誤り率の照合に使えます。ただし、長く運用しても粒子が不足する条件や未使用モードが残るなら、必要な粒子種・LET・動作条件を地上試験で補います。 <a id="cite-24" href="#source-24" aria-label="出典 24">[24]</a></p>
+      <h5 id="flight-attribution">異常が見えても、最初に起きた部品は分かるか</h5>
+      <p>観測するのが機器のリセットや出力断だけなら、最初の異常が起きた部品は特定できません。たとえば、電源の瞬断、制御回路の信号の乱れ、ソフトウェアの停止がいずれも同じ再起動を引き起こす構成では、リセットが1件記録されても、3つの候補のどれかは分かりません。帯電・放電や温度異常も候補です。南大西洋異常帯の通過や太陽粒子事象との時間相関は手がかりですが、SEE の種類や発生部品を確定するものではありません。</p>
+      <p>1997年2月、ハッブル宇宙望遠鏡に取り付けた観測機器で、南大西洋異常帯の通過中に異常が起きました。対象部品は当初、総線量以外の放射線影響を評価していませんでした。部品表と回路を調べ、同年3月の地上陽子照射で候補の光結合器に単一事象過渡（Single-Event Transient、SET）が出ることを確かめました。過渡信号の発生は入射角でも変わりました。運用では同領域の通過中の観測を控えました。望遠鏡がそれまで稼働していたことは、新しい観測機器の SEE 耐性の証明にはなりません。 <a id="cite-19" href="#source-19" aria-label="出典 19">[19]</a></p>
+      <p>部品ごとの誤りカウンタや電源遮断の履歴に時刻を付け、機器の異常記録と照合すれば候補を絞れます。候補部品を実機と同じ動作条件で照射し、部品の異常が下流の回路にどう伝わるかも確かめます。地上で同じ症状が出ても、飛行中の個々の事象を直接観測したわけではありません。部品ごとの発生率を推定するには部品単位でどんな事象を検出したかが必要です。そこまで区別できない飛行ログは、機器単位の発生状況や設計の確認に限って使います。</p>
       <h3 id="device-comparison">ノード名ではなく部品と試験結果を比較する</h3>
       <p>TID では酸化膜と界面、単一事象でのデータ反転（Single-Event Upset、SEU）では反転に要する電荷と集まる電荷、複数セルの反転（Multiple Cell Upset、MCU）ではセル間の電荷共有と配置が関係します。ラッチアップ（Single-Event Latch-up、SEL）では基板・ウェルの寄生経路、パワー素子の焼損（Single-Event Burnout、SEB）やゲート破壊（Single-Event Gate Rupture、SEGR）では素子構造とバイアスを比べます。公称ノードが同じでも、エピタキシャル層、ウェル、回路の耐放射線化、製造ロットは同じとは限りません。 <a id="cite-2b" href="#source-2" aria-label="出典 2b">[2b]</a> <a id="cite-5" href="#source-5" aria-label="出典 5">[5]</a> <a id="cite-6" href="#source-6" aria-label="出典 6">[6]</a> <a id="cite-7" href="#source-7" aria-label="出典 7">[7]</a></p>
       <p>例えば、65 nm のコアトランジスタの X 線 TID 試験、28・40・65 nm の SRAM で異なるウェル構造を比較した重イオン試験、炭化ケイ素（SiC）のパワー素子を電圧別に試験した結果は、それぞれ比較すべき条件を示す例です。候補ロットの保証値にはなりません。飛行実績も、当時の部品構成、遮蔽、期間、動作、何を監視していたかが分かる範囲で使います。</p>
@@ -139,6 +170,10 @@
         <li id="source-18">ECSS、<a href="https://ecss.nl/standard/ecss-e-st-10-02c-rev-1-verification-1-february-2018/">ECSS-E-ST-10-02C Rev.1, Verification</a>（2018年）、§5.2.2.3c–e、§5.2.4.2・表5-1；<a href="https://ecss.nl/standard/ecss-q-st-60c-rev-4-electrical-electronic-and-electromechanical-eee-components-30-april-2025/">ECSS-Q-ST-60C Rev.4</a>（2025年）、§4.2.2.4・§5.2.2.4・§6.2.2.4（2026年12月20日確認）。 <a href="#cite-18" aria-label="出典 18 の引用箇所へ戻る">引用箇所へ戻る</a></li>
         <li id="source-19">K. A. LaBel ほか、<a href="https://ieeexplore.ieee.org/document/658957/">Proton-induced transients in optocouplers: in-flight anomalies, ground irradiation test, mitigation and implications</a>（1997年、公開要旨）；NASA NEPP、LaBel、Radiation Requirements and Requirements Flowdown（HEART 2003）、スライド「HST Optocouplers」（2026年12月20日確認）。 <a href="#cite-19" aria-label="出典 19 の引用箇所へ戻る">引用箇所へ戻る</a></li>
         <li id="source-20"><a href="https://sma.jaxa.jp/techdoc.html">JAXA JERG-2-143A 耐放射線設計標準</a>（2023年 A 改定）、§2.3.5（TID）・§2.5.2（SEE、2026年12月20日確認）。 引用箇所へ戻る：<a href="#cite-20a" aria-label="出典 20a の引用箇所へ戻る">a</a>、<a href="#cite-20b" aria-label="出典 20b の引用箇所へ戻る">b</a></li>
+        <li id="source-21">G. M. Swift、S. M. Guertin、<a href="https://doi.org/10.1109/23.903781">In-flight observations of multiple-bit upset in DRAMs</a>（2000年）、§II.C・§III、図5（2026年12月21日確認）。 <a href="#cite-21" aria-label="出典 21 の引用箇所へ戻る">引用箇所へ戻る</a></li>
+        <li id="source-22"><a href="https://www.iso.org/standard/37095.html">ISO 15390:2004</a> §4.3・表1；R. A. Mewaldt ほか、<a href="https://doi.org/10.1029/2005JA011038">Solar energetic particle energy spectra during the large events of October–November 2003</a>（2005年）；<a href="https://izw1.caltech.edu/sampex/DataCenter/DATA/EventSpectra/index_ace.html">Caltech、ACE の事象スペクトル公開データ</a>、2003年10月28日。計算条件・積算手順：公開リポジトリの <code>analysis/model-plots/README-spectra-validation.md</code>（2026年12月21日確認）。 <a href="#cite-22" aria-label="出典 22 の引用箇所へ戻る">引用箇所へ戻る</a></li>
+        <li id="source-23"><a href="https://escies.org/specification/listpubspecs?family=1&amp;pubcode=1">ESCC Basic Specification No. 25100, Single Event Effects Test Method and Guidelines</a>（Issue 2、2014年）、§4.2.7・§4.3・Appendix A。本文の上限は片側ポアソン上限の計算例（2026年12月21日確認）。 <a href="#cite-23" aria-label="出典 23 の引用箇所へ戻る">引用箇所へ戻る</a></li>
+        <li id="source-24">R. Ladbury ほか、<a href="https://doi.org/10.1109/TNS.2009.2033690">TPA Laser and Heavy-Ion SEE Testing: Complementary Techniques for SDRAM Single-Event Evaluation</a>（2009年）、§IX・表II（2026年12月21日確認）。 <a href="#cite-24" aria-label="出典 24 の引用箇所へ戻る">引用箇所へ戻る</a></li>
       </ol>
       <p>公開資料は2026年12月20日に確認しました。</p>
     </section>
