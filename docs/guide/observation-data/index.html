@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>観測データの読み方 | 技術解説 | radiation.moe</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">本文へ移動</a>
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a class="brand" href="/">radiation.moe</a>
+      <nav aria-label="サイト内">
+        <a href="/guide/" aria-current="location">技術解説</a>
+        <a href="/tools/">ツール</a>
+      </nav>
+    </div>
+  </header>
+  <main id="main" class="shell prose" tabindex="-1">
+    <h1>観測データの読み方</h1>
+    <p class="intro">同じ「フラックス」という名前でも、粒子種やエネルギー帯、見ていた方向、観測時間が違えば、数値をそのまま比べることはできません。データ本体と一緒に、製品の説明を確認します。</p>
+    <section>
+      <h2 id="metadata">何を観測した数値か</h2>
+      <p>最初に、衛星・機器名、観測時刻（UTC かどうか）、軌道上の位置、粒子種、検出器が見ていた向きを記録します。エネルギーの列では、帯域の下端・上端、単位、微分量か積分量かを確認します。微分フラックス（Differential Flux）はエネルギー幅当たりの量です。積分フラックス（Integral Flux）には、あるしきい値以上をまとめた製品があります。方向当たりの値と方向を積分した値も区別します。</p>
+      <p>たとえば NOAA の静止気象衛星シリーズ GOES-R の宇宙環境その場観測装置（Space Environment In Situ Suite、SEISS）では、陽子センサーの Level-1b 製品に、1–500 MeV の範囲の13帯域の微分陽子フラックスと、500 MeV 超の積分陽子フラックスがあります。これは製品仕様の例で、観測したフラックスの値ではありません。積分チャンネルと微分チャンネルの数値をそのまま引き比べることはできません<a id="cite-1a" href="#source-1" aria-label="出典 1">[1]</a>。用語は<a href="/guide/terms-units/">用語と単位</a>を参照してください。</p>
+    </section>
+    <section>
+      <h2 id="quality">欠測と低い観測値をどう分けるか</h2>
+      <p>同じ機器でも、処理レベル、版、校正、集計時間の異なる製品があります。NOAA の例では Level-1b は校正済みの物理量で、Level-2+ は機器によって異なる高次製品です<a id="cite-1b" href="#source-1" aria-label="出典 1">[1]</a>。このレベルの呼び方はすべての配布元で共通とは限りません。速報を確定値の代わりに用いた場合はその旨を記録し、比較前に品質フラグ、欠測の充填値、有効な観測時間を製品の説明で確認します。</p>
+      <figure class="guide-diagram">
+        <img src="/observation-screening.drawio.svg" width="392" height="312" alt="粒子種・帯域・方向・時刻を確認し、品質フラグで有効値を選び、欠測をゼロにせず比較する。">
+        <figcaption>観測製品を比較する前の手順。実測グラフではありません。</figcaption>
+      </figure>
+      <p>欠測は粒子が来なかったという意味ではありません。欠測をゼロに置き換えると、たとえば通信が途切れた期間を含めた平均や積算を過小に見積もります。解析では有効区間と欠測区間を分け、使った時間と全期間に占める割合を残します。何を数えて物理量に直すかは<a href="/guide/radiation-detectors/">放射線の検出とビーム計測</a>を参照してください。</p>
+    </section>
+    <section>
+      <h2 id="comparison">時間積算とモデル比較では何をそろえるか</h2>
+      <p>時間積算では、その区間の平均フラックスに有効な時間幅を掛け、比較したい粒子種・エネルギー・方向の条件で足し合わせます。<strong>架空例：</strong>天頂を向く平面を横切る 10 MeV 超の陽子の平均フラックスが、観測できた60秒で 20 cm⁻² s⁻¹ なら、その区間の陽子フルエンスは 20 × 60 = 1,200 cm⁻² です。次の60秒が欠測なら、前半の値は求まりますが、120秒全体は求まりません。</p>
+      <p>モデルと比べるときも、同じ位置・時刻・方向・エネルギー範囲にそろえます。磁気圏外のモデル値を、<a href="/guide/geomagnetic-shielding/">地磁気による遮蔽</a>を受ける軌道上の値と直接比べないようにします。また、検出器で求めたフラックスは、それだけでは別の部品の位置の線量や耐性を示しません。環境から設計量への評価は JERG-2-141 §9.4 が別に扱います<a id="cite-2" href="#source-2" aria-label="出典 2">[2]</a>。モデルと観測の照合例は<a href="/guide/galactic-cosmic-rays/">銀河宇宙線</a>、データの入手先は<a href="/guide/references/">参考資料</a>を参照してください。</p>
+    </section>
+    <p>集計期間が異なる例は、事象平均を示す<a href="/guide/solar-energetic-particles/">太陽高エネルギー粒子</a>と、期間平均を示す<a href="/guide/radiation-belts/">放射線帯と南大西洋異常</a>で確認できます。どちらの図もモデルによる計算です。</p>
+    <p><a href="/guide/">技術解説の目次に戻る</a></p>
+    <section class="citations" aria-labelledby="sources">
+      <h2 id="sources">出典</h2>
+      <ol>
+        <li id="source-1"><a href="https://www.ncei.noaa.gov/products/goes-r-space-environment-in-situ">NOAA NCEI, GOES-R Space Environment In Situ Suite</a>。データ概要の Level-1b／Level-2+、Level-1b の Solar and Galactic Proton Sensor（2026年12月21日確認）。 <a href="#cite-1a" aria-label="出典 1 の引用箇所 1 へ戻る">引用箇所1へ戻る</a> ／ <a href="#cite-1b" aria-label="出典 1 の引用箇所 2 へ戻る">引用箇所2へ戻る</a></li>
+        <li id="source-2"><a href="https://sma.jaxa.jp/techdoc.html">JAXA JERG-2-141（宇宙環境標準、2010年制定、通知1）</a>。§9.4「導出量の分析方法」。 <a href="#cite-2" aria-label="出典 2 の引用箇所 1 へ戻る">引用箇所へ戻る</a></li>
+      </ol>
+    </section>
+  </main>
+  <footer class="site-footer">
+    <div class="shell footer-inner">
+      <p class="footer-disclaimer">当サイトは現状有姿で提供し、いかなる保証も行いません。</p>
+      <nav aria-label="プロジェクト情報">
+        <a href="https://github.com/uist1idrju3i/radiation">GitHub</a>
+        <a href="https://deepwiki.com/uist1idrju3i/radiation">DeepWiki</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

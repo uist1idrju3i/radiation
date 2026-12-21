@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>地磁気による遮蔽 | 技術解説 | radiation.moe</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">本文へ移動</a>
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a class="brand" href="/">radiation.moe</a>
+      <nav aria-label="サイト内">
+        <a href="/guide/" aria-current="location">技術解説</a>
+        <a href="/tools/">ツール</a>
+      </nav>
+    </div>
+  </header>
+  <main id="main" class="shell prose" tabindex="-1">
+    <h1>地磁気による遮蔽</h1>
+    <p class="intro">宇宙から来る荷電粒子は地磁気で進む向きが変わります。同じ粒子でも、宇宙機の位置や粒子が来る向きによって届く場合と届かない場合があります。</p>
+    <section>
+      <h2 id="rigidity">磁場は何を変えるか</h2>
+      <p>磁場の力は荷電粒子の進行方向に垂直に働きます。静磁場だけなら、粒子の運動エネルギーは変わりません。地磁気遮蔽（Geomagnetic Shielding）は、粒子が機体の材料中で減速することではなく、軌跡が曲がって観測点に届く粒子が選別されることです<a id="cite-1a" href="#source-1" aria-label="出典 1">[1]</a>。</p>
+      <p>磁気硬度（Magnetic Rigidity）<var>R</var> は <var>pc</var>/|<var>q</var>| です。<var>p</var> は粒子全体の運動量、<var>c</var> は光速、<var>q</var> は電荷で、<var>R</var> は GV で表します。同じ運動量なら電荷の絶対値が大きい粒子ほど硬度が低く、同じ磁場で強く曲がります。<a href="/guide/terms-units/">MeV と MeV/核子</a>は硬度の単位ではありません。エネルギーを硬度に直すときは粒子の質量と電荷状態が必要です。
+    </section>
+    <section>
+      <h2 id="cutoff">カットオフは何で変わるか</h2>
+      <p>ある位置・方向に宇宙から届く条件を、硬度のしきい値で表したものがカットオフ硬度（Cutoff Rigidity）です。双極子磁場の垂直入射近似では、同じ高度なら磁気赤道の近くで高く、磁極に近づくと低くなります。実際の条件は高度、入射方向、磁場の状態でも変わります。正のイオンでは東からと西からで到達条件が異なり、磁気圏の擾乱でカットオフが下がる場合もあります<a id="cite-1b" href="#source-1" aria-label="出典 1">[1]</a>。</p>
+      <figure class="guide-diagram">
+        <img src="/geomagnetic-cutoff.drawio.svg" width="392" height="312" alt="磁気赤道付近と磁極付近では、同じ硬度でも到達条件が異なる。入射方向と磁場の状態でも変わる。">
+        <figcaption>地磁気遮蔽の模式図。地理的な境界や実際の粒子の軌跡を示すものではありません。</figcaption>
+      </figure>
+      <p>方向ごとに軌跡を逆にたどると、磁気圏の外から到達できる軌道とできない軌道を分けられます。切り替わり付近には、硬度を上げる途中で許容域と禁止域が交互に現れる範囲（Penumbra）があります<a id="cite-2" href="#source-2" aria-label="出典 2">[2]</a>。垂直入射のしきい値一つで全天の粒子を選別する近似では、この構造と方向による差を表せません。</p>
+    </section>
+    <section>
+      <h2 id="orbit-use">軌道の環境評価にどう使うか</h2>
+      <p>磁気圏外の入射スペクトルから求める場合は、軌道上の位置・時刻、入射方向と粒子種を分けて到達条件を適用し、任務期間について集計します。計算では磁場モデルの版・基準時期や、静穏時と擾乱時のどちらを扱ったかを記録します。ESA の環境解析サービスでは、粒子エネルギーと電荷状態、磁場の基準時期、磁気圏の状態を設定できます<a id="cite-3" href="#source-3" aria-label="出典 3">[3]</a>。現地の<a href="/guide/observation-data/">観測データ</a>にはすでに地磁気の影響が含まれるので、同じ遮蔽をもう一度かけません。</p>
+      <p>この選別は外から来る<a href="/guide/galactic-cosmic-rays/">銀河宇宙線</a>や<a href="/guide/solar-energetic-particles/">太陽高エネルギー粒子</a>の話です。地磁気に捕捉された<a href="/guide/radiation-belts/">放射線帯の粒子</a>を同じしきい値で除くわけではありません。また地磁気を通過した後に機体の材料を通る過程は、<a href="/guide/orbit-environments/">軌道ごとの放射線環境</a>で別に扱います。</p>
+    </section>
+    <p><a href="/guide/">技術解説の目次に戻る</a></p>
+    <section class="citations" aria-labelledby="sources">
+      <h2 id="sources">出典</h2>
+      <ol>
+        <li id="source-1"><a href="https://sma.jaxa.jp/techdoc.html">JAXA JERG-2-141（宇宙環境標準、2010年制定、通知1）</a>。§9.3.4「地磁気遮蔽」。 <a href="#cite-1a" aria-label="出典 1 の引用箇所 1 へ戻る">引用箇所1へ戻る</a> ／ <a href="#cite-1b" aria-label="出典 1 の引用箇所 2 へ戻る">引用箇所2へ戻る</a></li>
+        <li id="source-2"><a href="https://www.spenvis.oma.be/help/background/creme/creme.html#CUT">ESA SPENVIS, Cosmic Ray Effects on Micro-Electronics</a>。Effects of the Earth's shadow（2026年12月21日確認）。 <a href="#cite-2" aria-label="出典 2 の引用箇所へ戻る">引用箇所へ戻る</a></li>
+        <li id="source-3"><a href="https://www.spenvis.oma.be/help/models/cutoff.html">ESA SPENVIS, Geomagnetic cut-off</a>。Model parameters：粒子エネルギー・電荷状態、静穏／擾乱磁気圏、IGRF epoch（2026年12月21日確認）。 <a href="#cite-3" aria-label="出典 3 の引用箇所へ戻る">引用箇所へ戻る</a></li>
+      </ol>
+    </section>
+  </main>
+  <footer class="site-footer">
+    <div class="shell footer-inner">
+      <p class="footer-disclaimer">当サイトは現状有姿で提供し、いかなる保証も行いません。</p>
+      <nav aria-label="プロジェクト情報">
+        <a href="https://github.com/uist1idrju3i/radiation">GitHub</a>
+        <a href="https://deepwiki.com/uist1idrju3i/radiation">DeepWiki</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>
