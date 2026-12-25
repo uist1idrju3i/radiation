@@ -33,6 +33,46 @@
         <li><strong>シングルイベント効果（Single Event Effects、SEE）：</strong>モード別の断面積と環境から発生頻度を見積もり、訂正不能な誤り、許容停止時間、復帰できない故障を別々に判定します。過電流や破壊については、粒子条件と使用電圧で試験が何を実証したかを確認します。</li>
       </ul>
       <p>環境・設計の担当は要求とマージン、試験の担当は試料・条件・判定、調達の担当は納入品と試験品の対応と変更通知を管理します。放射線保証の責任者は根拠を照合し、未確認事項や例外を承認者に示します。 <a id="cite-4a" href="#source-4" aria-label="出典 4a">[4a]</a></p>
+      <h3 id="rt-plastic">プラスチックのRT品と気密セラミックのRH品</h3>
+      <p>プラスチック封止マイクロ回路（Plastic Encapsulated Microcircuit、PEM）は、ダイとボンディングを樹脂で封止した非気密品です。有機基板、フリップチップのボールグリッドアレイ（Ball Grid Array、BGA）、蓋やヒートスプレッダを使う実装は厳密にはPEMと同じではありませんが、外部と気密で隔てられない点では同じ問題を確認します。セラミック気密封止品はセラミックや金属の筐体を封止し、内部を外部の湿気や化学物質から隔てます。RT（Radiation-Tolerant、耐放射線性をうたう品）やRH（Radiation-Hardened、耐放射線化品）という表示は封止材料の名前ではありません。全電離線量（TID）、変位損傷（DD）、シングルイベント効果（SEE）の耐放射線保証と、信頼性・品質保証の証拠を分けて読みます。 <a id="cite-25a" href="#source-25" aria-label="出典 25a">[25a]</a> <a id="cite-27a" href="#source-27" aria-label="出典 27a">[27a]</a></p>
+      <p>近年の公開ラインアップには量産の市販既製品（Commercial Off-The-Shelf、COTS）からRT plasticへ、RT plasticからRH plasticへ、またはプラスチックからセラミック気密へ移る間に、ピン配置、フットプリント、命令・レジスタ、開発環境の一部をそろえた系列があります。複数の供給者が品質、信頼性、放射線耐性、費用の水準を分けた強化プラスチック品を提供していますが、その試験フローは完全には統一されていません。互換性は系列と改版ごとの仕様で確かめ、すべてのRT plasticに共通の性質とは考えません。 <a id="cite-26" href="#source-26" aria-label="出典 26">[26a]</a></p>
+      <p>互換性の表示は、何が同じかを分解して読みます。</p>
+      <table class="effects-table">
+        <caption>互換性の表示を分けて読む欄</caption>
+        <thead><tr><th scope="col">表示</th><th scope="col">再利用できるもの</th><th scope="col">残る確認</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">ソフトウェア互換</th><td>命令、レジスタ、ペリフェラル、開発環境、評価基板の一部</td><td>メモリ構成、ブート手順、タイミング、誤り訂正、エラッタ、消費電力、放射線に対する応答</td></tr>
+          <tr><th scope="row">ピン互換</th><td>同名信号の端子位置</td><td>電圧、電流容量、サーマルパッド、端子仕上げ、実装条件、未使用端子の扱い</td></tr>
+          <tr><th scope="row">フットプリント互換</th><td>基板のランドパターン</td><td>パッケージ高さ、ボール材、共面性、はんだ接合の信頼性、ピン機能</td></tr>
+          <tr><th scope="row">品質・放射線保証</th><td>同一ダイや同一工程という手がかり</td><td>バーンイン、温度試験、シリアル化、ロット受入、放射線ロット受入試験、データパック、変更管理</td></tr>
+        </tbody>
+      </table>
+      <p>NASA GSFCのPEM基準は、形状・実装・機能が同じ高信頼気密品がある用途にPEMを単純置換しないこと、PEMの放射線ロット受入試験を同等の気密品のデータに依存せず行うこと、飛行実績や類似性だけでPEMを認定しないことを示します。互換性の表示は開発環境や基板レイアウトの再作業を減らせても、試験や保証をそのまま移す根拠ではありません。 <a id="cite-25b" href="#source-25" aria-label="出典 25b">[25b]</a></p>
+      <p>MIL-PRF-38535Mでは、Class Pは非気密PEMに関する製品保証の等級です。宇宙用途の付属書を含む適用要求を満たす枠組みですが、Class Pという表示だけではTIDやSEEの値は分かりません。正式なQML Class Pと、供給者が独自に定義した「Class P相当」「Class P類似」「AS6294/1を参照したフロー」は区別します。監査主体、規格からの偏差、試験項目、納入データを個別に確認します。 <a id="cite-27b" href="#source-27" aria-label="出典 27b">[27b]</a> <a id="cite-31" href="#source-31" aria-label="出典 31">[31]</a></p>
+      <p>パッケージ形式の違いは主に環境への耐久性、実装、入手できるデバイス、品質保証に出ます。 <a id="cite-25c" href="#source-25" aria-label="出典 25c">[25c]</a> <a id="cite-28a" href="#source-28" aria-label="出典 28a">[28a]</a> <a id="cite-30a" href="#source-30" aria-label="出典 30a">[30a]</a></p>
+      <table class="effects-table">
+        <caption>プラスチック／有機の非気密品とセラミック気密封止品の比較</caption>
+        <thead><tr><th scope="col">観点</th><th scope="col">プラスチック／有機の非気密品</th><th scope="col">セラミック気密封止品</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">構造</th><td>樹脂、有機基板、ボンドワイヤ、バンプ、アンダーフィルなどでダイを保持する</td><td>セラミックや金属のキャビティを封止する</td></tr>
+          <tr><th scope="row">水分・化学物質</th><td>吸湿、洗浄液、イオン汚染による腐食やはく離を評価する。保管とリフロー条件を管理する</td><td>外部からの侵入を抑える。内部の残留ガス、水分、リーク、遊離粒子を別に検査する</td></tr>
+          <tr><th scope="row">アウトガス</th><td>封止樹脂、接着剤、基板、アンダーフィルの材料試験と、汚染敏感面への影響を確認する</td><td>無機材料が主体でも、接着剤、封止ガラス、めっき、内部材料は個別に確認する</td></tr>
+          <tr><th scope="row">熱機械・実装</th><td>小型・軽量で高集積品を使いやすい。熱膨張差、微細ピッチ、はんだ接合、アンダーフィル、温度サイクルを評価する</td><td>高信頼用途で実績がある。大型・重厚になりやすく、端子数や実装密度に制約が出る場合がある。熱抵抗は個別に比較する</td></tr>
+          <tr><th scope="row">放射線試験</th><td>封止材やフリップチップ基板で重イオンが届きにくい場合があり、開封、薄化、ビーム到達時LETを記録する</td><td>蓋や基板の除去が要る場合がある。試験時の開封状態と飛行状態を記録する</td></tr>
+          <tr><th scope="row">品質保証</th><td>車載品質系、PEM-INST-001系、AS6294/1系、QML Class P、供給者独自フローがある。項目は系列ごとに違う</td><td>QML Class VやESCC系など、気密品を前提に整えられた流れがある。等級だけで放射線耐量は分からない</td></tr>
+          <tr><th scope="row">供給・性能</th><td>先端プロセス、高速I/O、大容量メモリ、高ピン数FPGA/SoCを得やすい場合がある</td><td>長寿命・厳環境向けの実績があるが、最新の高集積品が少ない場合がある</td></tr>
+        </tbody>
+      </table>
+      <p>非金属材料が真空にさらされる場合、NASA-STD-6016C §4.2.3.6は ASTM E595-15 を用い、収集揮発性凝縮物（Collected Volatile Condensable Materials、CVCM）0.1%以下、全質量損失（Total Mass Loss、TML）から水蒸気回収率（Water Vapor Recovery、WVR）を差し引いた値1.0%以下を基準にします。材料の近くに汚染敏感な光学面や放射冷却面がある用途では、より厳しい条件や堆積量の評価が必要になる場合があります。この基準は材料の宇宙環境への適性を調べるもので、部品の放射線耐性や長期信頼性を保証するものではありません。 <a id="cite-29" href="#source-29" aria-label="出典 29">[29]</a></p>
+      <p>ECSS-Q-ST-60-13C Rev.2は、商用EEE部品の選定・調達・使用に放射線評価を適用し、プラスチック封止品の保管条件を定めます。調達時は次を記録します。 <a id="cite-28b" href="#source-28" aria-label="出典 28b">[28b]</a></p>
+      <ul>
+        <li>正式なQML Class Pか、供給者独自の相当フローか。</li>
+        <li>TID、DD、SEEの値が保証値、典型値、特性評価、ロット受入結果のどれか。</li>
+        <li>同一ダイ、同一マスク、同一ウエハ製造拠点か。</li>
+        <li>バーンイン、温度試験、シリアル化、破壊的物理解析（Destructive Physical Analysis、DPA）、走査型音響顕微鏡（C-SAM）、高加速温湿度ストレス試験（HAST）、温度サイクルの有無。</li>
+        <li>試験ロットと飛行ロットの対応。</li>
+      </ul>
+      <p>重イオン試験では開封や薄化の有無、ビームがダイに届いたときのLETと残存飛程も確認します。パッケージの違いを確かめても、TID、DD、SEEの採否は部品の応答データとミッション要求で判断します。 <a id="cite-30b" href="#source-30" aria-label="出典 30b">[30b]</a></p>
       <h3 id="evidence">メーカーの表示・既存データ・追加試験</h3>
       <p>すでにある照射報告の個体・照射条件・観測範囲を照合する手順は、<a href="/guide/radiation-test-report-reading/">試験報告の読み方</a>で説明します。</p>
       <p>耐放射線化品（Radiation-Hardened、RadHard）、耐放射線性をうたう品（Radiation-Tolerant、RadTolerant）、市販既製品（Commercial Off-The-Shelf、COTS）は、同じ試験や合否基準を意味しません。表示から候補は探せますが、採否は部品と条件を特定できるデータで判断します。カタログの典型値と、仕様書で保証する条件・限界を区別します。 <a id="cite-4b" href="#source-4" aria-label="出典 4b">[4b]</a></p>
@@ -176,8 +216,15 @@
         <li id="source-22"><a href="https://www.iso.org/standard/37095.html">ISO 15390:2004</a> §4.3・表1；R. A. Mewaldt ほか、<a href="https://doi.org/10.1029/2005JA011038">Solar energetic particle energy spectra during the large events of October–November 2003</a>（2005年）；<a href="https://izw1.caltech.edu/sampex/DataCenter/DATA/EventSpectra/index_ace.html">Caltech、ACE の事象スペクトル公開データ</a>、2003年10月28日。計算条件・積算手順：公開リポジトリの <code>analysis/model-plots/README-spectra-validation.md</code>（2026年12月21日確認）。 <a href="#cite-22" aria-label="出典 22 の引用箇所へ戻る">引用箇所へ戻る</a></li>
         <li id="source-23"><a href="https://escies.org/specification/listpubspecs?family=1&amp;pubcode=1">ESCC Basic Specification No. 25100, Single Event Effects Test Method and Guidelines</a>（Issue 2、2014年）、§4.2.7・§4.3・Appendix A。本文の上限は片側ポアソン上限の計算例（2026年12月21日確認）。 <a href="#cite-23" aria-label="出典 23 の引用箇所へ戻る">引用箇所へ戻る</a></li>
         <li id="source-24">R. Ladbury ほか、<a href="https://doi.org/10.1109/TNS.2009.2033690">TPA Laser and Heavy-Ion SEE Testing: Complementary Techniques for SDRAM Single-Event Evaluation</a>（2009年）、§IX・表II（2026年12月21日確認）。 <a href="#cite-24" aria-label="出典 24 の引用箇所へ戻る">引用箇所へ戻る</a></li>
+        <li id="source-25">NASA GSFC、<a href="https://nepp.nasa.gov/pages/EEE-INST-002.cfm">EEE-INST-002, Instructions for EEE Parts Selection, Screening, Qualification, and Derating</a>（2003年、2008年 Addendum 1、2016年 Web Updates）、NASA/GSFC PEMS Policy・Table 1 notes（2026年12月25日確認）。 引用箇所へ戻る：<a href="#cite-25a" aria-label="出典 25a の引用箇所へ戻る">a</a>、<a href="#cite-25b" aria-label="出典 25b の引用箇所へ戻る">b</a>、<a href="#cite-25c" aria-label="出典 25c の引用箇所へ戻る">c</a></li>
+        <li id="source-26">S. Agarwal、NASA EEE Parts Bulletin、<a href="https://nepp.nasa.gov/docs/tasks/EEE-Parts-Bulletin/EEE-PartsBltn_2020V12-No1-201119-PEMs-Part2-CL20-6169.pdf">Non-Hermetic and Plastic-Encapsulated Microcircuits, Part 2</a>（Vol. 12 Issue 1、2020年、2021年4月改訂）、導入・AS6294/1の節（2026年12月25日確認）。 <a href="#cite-26" aria-label="出典 26 の引用箇所へ戻る">引用箇所へ戻る</a></li>
+        <li id="source-27">DLA、<a href="https://quicksearch.dla.mil/qsDocDetails.aspx?ident_number=69354">MIL-PRF-38535M, Integrated Circuits (Microcircuits) Manufacturing, General Specification for</a>（2022年11月1日）、§1.1・§3.6.2.1・§6.4.35・§6.4.41・Appendix B・Appendix C（2026年12月25日確認）。 引用箇所へ戻る：<a href="#cite-27a" aria-label="出典 27a の引用箇所へ戻る">a</a>、<a href="#cite-27b" aria-label="出典 27b の引用箇所へ戻る">b</a></li>
+        <li id="source-28">ECSS、<a href="https://ecss.nl/standard/ecss-q-st-60-13c-rev-2-commercial-electrical-electronic-and-electromechanical-eee-components-30-april-2025/">ECSS-Q-ST-60-13C Rev.2, Commercial electrical, electronic and electromechanical (EEE) components</a>（2025年4月30日）、§1・§4.4i・表8-6（2026年12月25日確認）。 引用箇所へ戻る：<a href="#cite-28a" aria-label="出典 28a の引用箇所へ戻る">a</a>、<a href="#cite-28b" aria-label="出典 28b の引用箇所へ戻る">b</a></li>
+        <li id="source-29">NASA、<a href="https://standards.nasa.gov/standard/nasa/nasa-std-6016">NASA-STD-6016, Standard Materials and Processes Requirements for Spacecraft</a>（現行 C w/Change 2、2025年変更。公開全文は C w/Change 1）、§4.2.3.6（2026年12月25日確認）。 <a href="#cite-29" aria-label="出典 29 の引用箇所へ戻る">引用箇所へ戻る</a></li>
+        <li id="source-30">K. A. LaBel、L. M. Cohn、<a href="https://ntrs.nasa.gov/citations/20050243591">Radiation Testing and Evaluation Issues for Modern Integrated Circuits</a>（2005年、NTRS 20050243591）、§3.3・§5.1（2026年12月25日確認）。 引用箇所へ戻る：<a href="#cite-30a" aria-label="出典 30a の引用箇所へ戻る">a</a>、<a href="#cite-30b" aria-label="出典 30b の引用箇所へ戻る">b</a></li>
+        <li id="source-31">SAE CE-12 Solid State Devices、<a href="https://doi.org/10.4271/as6294/1">AS6294/1, Requirements for Plastic Encapsulated Microcircuits in Space Applications</a>（2017年11月21日、公開抄録）（2026年12月25日確認）。 <a href="#cite-31" aria-label="出典 31 の引用箇所へ戻る">引用箇所へ戻る</a></li>
       </ol>
-      <p>公開資料は2026年12月20日に確認しました。</p>
+      <p>確認日を記していない公開資料は2026年12月20日に確認しました。</p>
     </section>
   </main>
   <footer class="site-footer">
