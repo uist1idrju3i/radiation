@@ -32,6 +32,12 @@ const guideDiagrams = {
   '/guide/terms-units/': ['/particle-species.drawio.svg', '/flux-fluence.drawio.svg', '/energy-spectrum.drawio.svg'],
   '/guide/energy-loss/': ['/bragg-curve.drawio.svg', '/particle-range.drawio.svg', '/geant4-bragg.drawio.svg'],
   '/guide/shielding-dose/': ['/dose-depth-curve.drawio.svg', '/irbem-dose-depth.drawio.svg'],
+  '/guide/irene-dose-results/': [
+    '/irene-absolute-dose.drawio.svg', '/irene-relative-dose.drawio.svg', '/irene-dose-percentiles.drawio.svg',
+    '/irene-orbit-ratios.drawio.svg', '/irene-model-ratios.drawio.svg', '/irene-geometry-ratios.drawio.svg',
+    '/irene-electron-share.drawio.svg', '/irene-annual-fluence.drawio.svg',
+    '/irene-one-day-statistics.drawio.svg', '/irbem-sso-time-step.drawio.svg',
+  ],
   '/guide/tid/': ['/tid-charge-traps.drawio.svg'],
   '/guide/see/': ['/see-charge-collection.drawio.svg'],
   '/guide/displacement-damage/': ['/displacement-defects.drawio.svg'],
@@ -69,6 +75,7 @@ const sitePages = [
     ['observation-data', '観測データの読み方'],
     ['energy-loss', '粒子が物質に与えるエネルギー'],
     ['shielding-dose', '遮蔽と線量の見積もり'],
+    ['irene-dose-results', 'IRENE の捕捉粒子線量の比較'],
     ['tid', 'トータルドーズ効果（TID）'],
     ['see', 'シングルイベント効果（SEE）'],
     ['displacement-damage', '変位損傷'],
@@ -608,6 +615,22 @@ try {
     'shielding-dose did not include the GEO dose example');
   assert(await doseTable.evaluate(() => document.documentElement.scrollWidth === document.documentElement.clientWidth),
     'shielding-dose overflowed on mobile');
+  await page.getByRole('link', { name: 'IRENE の捕捉粒子線量の比較', exact: true }).click();
+  assert(page.url() === `${base}/guide/irene-dose-results/`, 'shielding-dose did not lead to IRENE results offline');
+  await assertGuideDiagram(page, '/guide/irene-dose-results/');
+  const irene = page.locator('main');
+  const ratios = irene.getByRole('table', { name: /年間 Mean の比/ });
+  assert(await ratios.getByRole('row', { name: /陽子・GEO/ }).getByRole('cell', { name: '—' }).count() === 3,
+    'IRENE comparison did not mask GEO AP9');
+  assert(await irene.getByRole('table', { name: /年間累積線量の百分位/ }).getByRole('row').count() === 7,
+    'IRENE percentile table is incomplete');
+  await irene.locator('#cite-1a').click();
+  assert(await page.locator('#source-1:target').count() === 1, 'IRENE source did not resolve');
+  await page.locator('#source-1 a[href="#cite-1a"]').click();
+  assert(await page.locator('#cite-1a:target').count() === 1, 'IRENE source return did not resolve');
+  assert(await ratios.evaluate(() => document.documentElement.scrollWidth === document.documentElement.clientWidth),
+    'IRENE results overflowed on mobile');
+  await page.goto(`${base}/guide/shielding-dose/`);
   await page.getByRole('link', { name: 'TID 試験', exact: true }).click();
   assert(page.url() === `${base}/guide/tid-testing/`, 'shielding-dose did not lead to TID testing offline');
   await page.setViewportSize(originalViewport);

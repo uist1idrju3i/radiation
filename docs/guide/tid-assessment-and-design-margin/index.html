@@ -25,6 +25,7 @@
     <p class="intro">放射線に耐えるという表示だけでは、部品を採用できるかは決まりません。部品の位置で見積もった線量と、その用途に対して裏づけのある耐量を比べます。</p>
     <section>
       <h2 id="predicted-dose">部品位置の予測線量をどう受け取るか</h2>
+      <p><a href="/guide/irene-dose-results/#irene-relative-percentiles">年間累積線量の Mean と百分位の計算例</a>で、同じ軌道・遮蔽でも統計の選び方で値が変わることを確認できます。例の値を部品位置の予測線量やマージンに転用しません。</p>
       <p><a href="/guide/radiation-environment-specification/">放射線環境仕様</a>にある Al 球中心の線量–深さ曲線は比較用の規定条件で、実装した部品の線量ではありません<a id="cite-1" href="#source-1" aria-label="出典 1">[1]</a>。<a href="/guide/shielding-dose/">遮蔽と線量の見積もり</a>から、ミッション積算の全電離線量（Total Ionizing Dose、TID）を受け取ります。位置、遮蔽の形状・材料、評価材料、期間、環境・輸送モデルと版、計算済みのマージンを確認します。Gy(Si) と Gy(SiO₂) の比較には材料の違いも考慮します。</p>
       <figure class="guide-diagram">
         <img src="/tid-margin-comparison.drawio.svg" width="392" height="312" alt="部品位置の予測線量と用途に対応する試験耐量を別々に求め、マージンの内訳を確かめて比べる。">
