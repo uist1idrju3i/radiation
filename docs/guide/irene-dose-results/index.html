@@ -114,7 +114,7 @@
     </section>
     <section>
       <h2 id="time-step">800 km の別計算で時間刻みを比べる</h2>
-      <p><a href="https://github.com/uist1idrju3i/radiation/blob/main/analysis/model-plots/README-belt-spectra.md">IRBEM 5.1.1 の 800 km SSO 計算</a>では、傾斜角98.6°の円軌道を使い、AE8 MAX と AP8 MIN のフラックスを2023年の通算日15、106、197、288の4日で比べました。30秒の11,520点を基準に、60秒の5,760点との差の絶対値を求め、30秒の値で割って百分率にしました。この比較は 600 km SSO の IRENE 年間計算、線量や百分位、GEO の刻みの精度を検証するものではありません。<a id="cite-2" href="#source-2" aria-label="出典 2">[2]</a></p>
+      <p><a href="https://github.com/uist1idrju3i/radiation/blob/main/analysis/model-plots/README-belt-spectra.md">IRBEM 5.1.1 の 800 km SSO 計算</a>では、傾斜角98.6°の円軌道を使い、AE8 MAX と AP8 MIN のフラックスを2023年の通算日15、106、197、288の4日で比べました。各エネルギーで非負のモデル値を足し、有効値の件数ではなく全標本数（30秒で11,520点、60秒で5,760点）で割りました。未定義や負の出力は足しませんが、そのとき実際のフラックスがゼロだったという意味ではありません。この二つの平均の差の絶対値を30秒の平均で割り、百分率で示します。この比較は 600 km SSO の IRENE 年間計算、線量や百分位、GEO の刻みの精度を検証するものではありません。<a id="cite-2" href="#source-2" aria-label="出典 2">[2]</a></p>
       <figure class="guide-diagram">
         <img src="/irbem-sso-time-step.drawio.svg" alt="IRBEM の 800 km 太陽同期軌道で、4日間の30秒刻みと60秒刻みの差を運動エネルギーに対して表示。">
         <figcaption>800 km の例におけるフラックスの絶対相対差。両方の平均が正の点だけを掲載しました。AE8 MAX の中央値は0.55%、最大1.4%、AP8 MIN は中央値0.39%、最大1.4%です。</figcaption>

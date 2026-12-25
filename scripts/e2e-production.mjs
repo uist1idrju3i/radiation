@@ -26,12 +26,12 @@ const guideDiagrams = {
   '/guide/galactic-cosmic-rays/': ['/spectra-gcr-let.drawio.svg'],
   '/guide/geomagnetic-shielding/': ['/geomagnetic-cutoff.drawio.svg'],
   '/guide/secondary-radiation/': ['/secondary-pathways.drawio.svg'],
-  '/guide/observation-data/': ['/observation-screening.drawio.svg'],
+  '/guide/observation-data/': ['/observation-screening.drawio.svg', '/goes16-sgps-screening.drawio.svg'],
   '/guide/orbit-environments/': ['/spectra-shield-iss.drawio.svg', '/spectra-shield-sso-800.drawio.svg', '/spectra-shield-geo.drawio.svg', '/spectra-shield-outside.drawio.svg'],
   '/guide/introduction/': ['/radiation-design-flow.drawio.svg', '/semiconductor-effects.drawio.svg', '/internal-charging.drawio.svg', '/die-coat.drawio.svg'],
   '/guide/terms-units/': ['/particle-species.drawio.svg', '/flux-fluence.drawio.svg', '/energy-spectrum.drawio.svg'],
   '/guide/energy-loss/': ['/bragg-curve.drawio.svg', '/particle-range.drawio.svg', '/geant4-bragg.drawio.svg'],
-  '/guide/shielding-dose/': ['/dose-depth-curve.drawio.svg', '/irbem-dose-depth.drawio.svg'],
+  '/guide/shielding-dose/': ['/dose-depth-curve.drawio.svg', '/irbem-dose-depth.drawio.svg', '/dose-sector-comparison.drawio.svg'],
   '/guide/irene-dose-results/': [
     '/irene-absolute-dose.drawio.svg', '/irene-relative-dose.drawio.svg', '/irene-dose-percentiles.drawio.svg',
     '/irene-orbit-ratios.drawio.svg', '/irene-model-ratios.drawio.svg', '/irene-geometry-ratios.drawio.svg',
@@ -46,7 +46,7 @@ const guideDiagrams = {
   '/guide/spacecraft-charging/': ['/spacecraft-charge-balance.drawio.svg'],
   '/guide/radiation-environment-specification/': ['/environment-specification-flow.drawio.svg'],
   '/guide/tid-assessment-and-design-margin/': ['/tid-margin-comparison.drawio.svg'],
-  '/guide/see-rate-prediction/': ['/see-rate-folding.drawio.svg'],
+  '/guide/see-rate-prediction/': ['/see-rate-folding.drawio.svg', '/see-rate-unmeasured.drawio.svg'],
   '/guide/displacement-damage-and-solar-cell-prediction/': ['/displacement-prediction-flow.drawio.svg'],
   '/guide/displacement-damage-testing/': ['/displacement-test-flow.drawio.svg'],
   '/guide/radiation-test-report-reading/': ['/radiation-report-review.drawio.svg'],
@@ -780,6 +780,11 @@ try {
     await page.getByRole('link', { name: '技術解説の目次に戻る', exact: true }).click();
   }
 
+  for (const route of ['/guide/observation-data/', '/guide/shielding-dose/', '/guide/see-rate-prediction/']) {
+    const response = await page.goto(`${base}${route}`, { waitUntil: 'load' });
+    assert(response?.status() === 200 && response.fromServiceWorker(), `${route} did not load from the service worker`);
+    await assertGuideDiagram(page, route);
+  }
   results.checks.offlineAliases = {};
   for (const { route, heading } of sitePages) {
     for (const alias of [route.slice(0, -1), `${route}index.html${query}`]) {

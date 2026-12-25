@@ -41,6 +41,13 @@
       <h2 id="comparison">時間積算とモデル比較では何をそろえるか</h2>
       <p>時間積算では、その区間の平均フラックスに有効な時間幅を掛け、比較したい粒子種・エネルギー・方向の条件で足し合わせます。<strong>架空例：</strong>天頂を向く平面を横切る 10 MeV 超の陽子の平均フラックスが、観測できた60秒で 20 cm⁻² s⁻¹ なら、その区間の陽子フルエンスは 20 × 60 = 1,200 cm⁻² です。次の60秒が欠測なら、前半の値は求まりますが、120秒全体は求まりません。</p>
       <p>モデルと比べるときも、同じ位置・時刻・方向・エネルギー範囲にそろえます。磁気圏外のモデル値を、<a href="/guide/geomagnetic-shielding/">地磁気による遮蔽</a>を受ける軌道上の値と直接比べないようにします。また、検出器で求めたフラックスは、それだけでは別の部品の位置の線量や耐性を示しません。環境から設計量への評価は JERG-2-141 §9.4 が別に扱います<a id="cite-2" href="#source-2" aria-label="出典 2">[2]</a>。モデルと観測の照合例は<a href="/guide/galactic-cosmic-rays/">銀河宇宙線</a>、データの入手先は<a href="/guide/references/">参考資料</a>を参照してください。</p>
+      <h3 id="goes16-screening">GOES-16 の1日を品質フラグで選別する</h3>
+      <p>2017年9月28日 00:00–24:00 UTC の GOES-16 を例にします。NOAA の科学再処理版 Level 2 の5分平均を使い、直立時に西を向く −X 側の P1（陽子、1.02–1.86 MeV）に限ります。各平均フラックスに、その平均に使われた有効な1秒標本数を掛けます。エネルギー幅や立体角は掛けないので、結果も単位エネルギー・単位立体角当たりです。<a id="cite-3" href="#source-3" aria-label="出典 3">[3]</a></p>
+      <figure class="guide-diagram">
+        <img src="/goes16-sgps-screening.drawio.svg" width="420" height="508" alt="2017年9月28日の GOES-16 −X・P1 を4時間ごとに比較。採用時間、品質で除外した時間、欠測を分け、品質選別の有無で陽子の微分フルエンスを比べる。">
+        <figcaption>NOAA の公開観測を集計。下段の各点は4時間全体の推定値ではなく、その区間で観測した分の積算です。</figcaption>
+      </figure>
+      <p>予定の86,400秒のうち、チャンネルの平均に使われたのは83,339秒です。品質条件を満たさない5分枠を除くと75,239秒（87.1%）が残り、微分フルエンスは約955 cm⁻² sr⁻¹ keV⁻¹（品質選別なしでは約972）でした。この日の品質除外は動的誤差のフラグが付いた27枠です。公開値は5分平均なので、フラグの付いた秒だけを除いた平均は作れません。欠測や品質除外の時間に入射がなかったとは言えず、残った観測だけで24時間全体のフルエンスは求められません。</p>
     </section>
     <p>集計期間が異なる例は、事象平均を示す<a href="/guide/solar-energetic-particles/">太陽高エネルギー粒子</a>と、期間平均を示す<a href="/guide/radiation-belts/">放射線帯と南大西洋異常</a>で確認できます。どちらの図もモデルによる計算です。</p>
     <p><a href="/guide/">技術解説の目次に戻る</a></p>
@@ -49,6 +56,7 @@
       <ol>
         <li id="source-1"><a href="https://www.ncei.noaa.gov/products/goes-r-space-environment-in-situ">NOAA NCEI, GOES-R Space Environment In Situ Suite</a>。データ概要の Level-1b／Level-2+、Level-1b の Solar and Galactic Proton Sensor（2026年12月21日確認）。 <a href="#cite-1a" aria-label="出典 1 の引用箇所 1 へ戻る">引用箇所1へ戻る</a> ／ <a href="#cite-1b" aria-label="出典 1 の引用箇所 2 へ戻る">引用箇所2へ戻る</a></li>
         <li id="source-2"><a href="https://sma.jaxa.jp/techdoc.html">JAXA JERG-2-141（宇宙環境標準、2010年制定、通知1）</a>。§9.4「導出量の分析方法」。 <a href="#cite-2" aria-label="出典 2 の引用箇所 1 へ戻る">引用箇所へ戻る</a></li>
+        <li id="source-3">NOAA NCEI, <a href="https://www.ngdc.noaa.gov/stp/space-weather/satellite-data/satellite-systems/goesr/solar_proton_events/sgps_sep2017_event_data/">L2 SEISS/SGPS — 5-minute Flux Averages; Sept. 2017 Special Event Data</a>（v2.0.0、2017年9月28日 UTC を集計、2026年12月25日確認）。NetCDF の品質カウンターは、平均に含まれた有効な1秒標本のうち、不感時間補正がしきい値を超えたもの（DiffDQFdtcSum）、帯域外の混入がしきい値を超えたもの（DiffDQFoobSum）、動的誤差がしきい値を超えたもの（DiffDQFerrSum）の件数です。ここでは三つとも0の枠だけ採用しました。充填値、非有限値、負の値、有効標本0の枠は積算から除外しました。 <a href="#cite-3" aria-label="出典 3 の引用箇所へ戻る">引用箇所へ戻る</a></li>
       </ol>
     </section>
   </main>
