@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>IRENE の捕捉粒子線量の比較 | 技術解説 | radiation.moe</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">本文へ移動</a>
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a class="brand" href="/">radiation.moe</a>
+      <nav aria-label="メインメニュー">
+        <a href="/guide/" aria-current="location">技術解説</a>
+        <a href="/tools/">ツール</a>
+        <a href="https://deepwiki.com/uist1idrju3i/radiation">DeepWiki</a>
+      </nav>
+    </div>
+  </header>
+  <main id="main" class="shell prose" tabindex="-1">
+    <h1>IRENE の捕捉粒子線量の比較</h1>
+    <p class="intro">同じ軌道でも、遮蔽の厚さや形状、環境モデル、採用する統計によって線量の見積もりは変わります。ここでは条件をそろえて、その違いを比べます。計算方法の前提は<a href="/guide/shielding-dose/#dose-depth-curve">線量–深さ曲線の解説</a>を参照してください。</p>
+    <ul>
+      <li><a href="#irene-relative-dose">年間線量と遮蔽厚</a></li>
+      <li><a href="#irene-relative-percentiles">Mean と百分位</a></li>
+      <li><a href="#irene-relative-geometry">軌道・モデル・形状の比較</a></li>
+      <li><a href="#incident-fluence">入射フルエンス</a></li>
+      <li><a href="#one-day-statistics">1日計算の統計モード比較</a></li>
+      <li><a href="#time-step">時間刻みを半分にしたときの差</a></li>
+    </ul>
+    <section>
+      <h2 id="irene-relative-dose">AE9/AP9-IRENE の年間線量と遮蔽厚</h2>
+      <p>AE9/AP9-IRENE v1.58.001 を使って当サイトで計算した相対値と、比較に用いた年間累積吸収線量を示します。図と表は捕捉粒子のモデル値であり、観測値・部品の設計値・規格の要求値ではありません。太陽粒子と銀河宇宙線は含みません。<a id="cite-1a" href="#source-1" aria-label="出典 1、引用箇所 a">[1a]</a></p>
+      <p>元期・開始は2023年1月1日 00:00 UTC、期間は365日です。ISS 類似は円軌道の高度400 km・傾斜角51.6°・初期昇交点赤経0°、SSO 類似は600 km・97.787669525°・78.693634017°です。両者は初期位相0°、Kepler＋J2、60秒刻み。GEO は東経140°の静止軌道を Kepler・J2 なし、3,600秒刻みとしました。特定の実機や2023年の宇宙天気を再現した計算ではありません。</p>
+      <p>AE9 は電子0.04〜10 MeV、AP9 は陽子0.1〜2,000 MeV の全方向微分フラックスを、それぞれ41対数点で扱います。ShieldDose2 で Al 遮蔽、Si 検出器の累積線量を求めます。電子には制動放射、陽子には核反応と中性子輸送の補正を含みます。半球（<code>spherical2pi</code>）は反対側半球からの入射を含まず、全方向入射の球（<code>spherical4pi</code>）とは異なります。出力の原単位は rad(Si) で、100 rad(Si) = 1 Gy(Si) と換算しました。図と表の値は有効数字2桁に丸めています。<a id="cite-1b" href="#source-1" aria-label="出典 1、引用箇所 b">[1b]</a></p>
+      <h3>年間 Mean の絶対値と、減り方の違い</h3>
+      <figure class="guide-diagram">
+        <img src="/irene-absolute-dose.drawio.svg" width="420" height="558" alt="3軌道の年間累積吸収線量を Gy(Si) で表示。AE9 と AP9 を分け、GEO の AP9 は 0.3 mm Al まで。">
+        <figcaption>年間 Mean の絶対値。両軸は対数目盛りで、縦軸の範囲は粒子ごとに異なります。記号は 0.1、0.2、0.3、0.5、1、3、10 mm Al の計算点で、線は点を見比べるためのものです。</figcaption>
+      </figure>
+      <figure class="guide-diagram">
+        <img src="/irene-relative-dose.drawio.svg" width="420" height="558" alt="同じ軌道・粒子の 0.1 mm Al の年間線量を 1 とした比。別の軌道や粒子との線量の大小は表さない。">
+        <figcaption>同じ軌道・粒子の 0.1 mm Al の年間 Mean を1とした比。比で比べられるのは厚さを変えたときの減り方で、軌道・粒子間の線量の大小ではありません。0.1 mm Al は遮蔽なしではありません。</figcaption>
+      </figure>
+      <p>GEO の AP9 では中性子輸送補正の数値的な影響で、0.4 mm Al 以上の微小な線量をモデルで区別できません。半球と平板の両方について、その範囲の値は図にも比較表にも載せていません。半球の出力がちょうど0になる場合も、物理的に線量が0である根拠にはなりません。</p>
+      <h3 id="irene-relative-percentiles">Mean と百分位は何が違うか</h3>
+      <p>Mean はモデルの平均フラックスで求めた線量で、40件の Perturbed Mean の線量を算術平均した値でも、必ず P50 と一致する値でもありません。下の P50・P75・P95 は、各厚さの累積線量を40シナリオで集約した百分位です。時々刻々の変動を扱う Monte Carlo とは異なり、観測の信頼区間や設計マージンではありません。電子と陽子の百分位を足しても、全成分の同じ百分位にはなりません。<a id="cite-1c" href="#source-1" aria-label="出典 1、引用箇所 c">[1c]</a></p>
+      <figure class="guide-diagram">
+        <img src="/irene-dose-percentiles.drawio.svg" width="420" height="537" alt="ISS 類似軌道、1・3・10 mm Al で P50・P75・P95 を同じ厚さの Mean で割った点。AE9 と AP9 を分けて表示。">
+        <figcaption>ISS 類似軌道・半球での百分位と Mean の比。縦軸は対数目盛りです。横方向の記号のずれは、同じ厚さの3点を見分けるためのものです。</figcaption>
+      </figure>
+      <table class="effects-table">
+        <caption>ISS 類似軌道・半球での年間累積線量の百分位（Gy(Si)）</caption>
+        <thead><tr><th scope="col">モデル</th><th scope="col">mm Al</th><th scope="col">P50</th><th scope="col">P75</th><th scope="col">P95</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">AE9</th><td>1</td><td>17</td><td>33</td><td>140</td></tr>
+          <tr><th scope="row">AE9</th><td>3</td><td>0.95</td><td>2.2</td><td>13</td></tr>
+          <tr><th scope="row">AE9</th><td>10</td><td>0.0097</td><td>0.016</td><td>0.070</td></tr>
+          <tr><th scope="row">AP9</th><td>1</td><td>0.80</td><td>1.0</td><td>1.5</td></tr>
+          <tr><th scope="row">AP9</th><td>3</td><td>0.35</td><td>0.48</td><td>0.74</td></tr>
+          <tr><th scope="row">AP9</th><td>10</td><td>0.16</td><td>0.23</td><td>0.40</td></tr>
+        </tbody>
+      </table>
+      <h3 id="irene-relative-geometry">軌道・環境モデル・遮蔽形状を変えたときの比</h3>
+      <p>1 mm Al で条件を一つずつ変えます。「対 ISS 類似」は同じ粒子・モデル・半球の ISS 類似軌道が分母、「対旧モデル」は同じ軌道・半球の IRENE 内蔵 AE8 MAX または AP8 MIN が分母です。「平板 ÷ 半球」は同じ軌道・モデルの有限平板と半球を比べます。数値は丸め前の線量から求めました。</p>
+      <table class="effects-table">
+        <caption>1 mm Al における年間 Mean の比（無次元）</caption>
+        <thead><tr><th scope="col">粒子・軌道</th><th scope="col">対 ISS 類似</th><th scope="col">対旧モデル</th><th scope="col">平板 ÷ 半球</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">電子・ISS 類似</th><td>1</td><td>2.9</td><td>0.20</td></tr>
+          <tr><th scope="row">電子・SSO 類似</th><td>2.0</td><td>1.1</td><td>0.19</td></tr>
+          <tr><th scope="row">電子・GEO</th><td>2.0 × 10<sup>2</sup></td><td>0.60</td><td>0.21</td></tr>
+          <tr><th scope="row">陽子・ISS 類似</th><td>1</td><td>1.2</td><td>0.53</td></tr>
+          <tr><th scope="row">陽子・SSO 類似</th><td>4.4</td><td>1.5</td><td>0.58</td></tr>
+          <tr><th scope="row">陽子・GEO</th><td>—</td><td>—</td><td>—</td></tr>
+        </tbody>
+      </table>
+      <p>「—」は値を示さない箇所で、零ではありません。旧モデルも IRENE 内で計算しました。AE8 MAX は0.04〜8 MeV、AP8 MIN は0.1〜250 MeV の各41点を使用し、旧モデルの元期固定と南大西洋異常域の位置補正を有効にしました。新旧の比には入力エネルギー範囲やモデル条件の差も含まれ、MAX・MIN は統計の上下限ではありません。有限平板と半球の比も、この厚さ・軌道・粒子に限った結果です。別の厚さや実機の配置に同じ係数を使いません。</p>
+      <figure class="guide-diagram">
+        <img src="/irene-orbit-ratios.drawio.svg" alt="GEO と SSO 類似の年間線量を、同じ厚さの ISS 類似で割った比。">
+        <figcaption>軌道の比。細線の基準は1です。GEO と SSO 類似の成分は、同じ厚さ・粒子の ISS 類似を基準にします。</figcaption>
+      </figure>
+      <figure class="guide-diagram">
+        <img src="/irene-model-ratios.drawio.svg" alt="年間線量の新旧モデル比。3軌道で AE9 ÷ AE8 MAX、AP9 ÷ AP8 MIN を表示。">
+        <figcaption>新旧モデルの比。1より上なら、この計算条件では新モデルの線量の方が大きいことを示します。GEO の AP9 ÷ AP8 は、薄い側でも分母が正でないため表示しません。</figcaption>
+      </figure>
+      <figure class="guide-diagram">
+        <img src="/irene-geometry-ratios.drawio.svg" alt="年間線量の有限平板 ÷ 半球。AE9 と AP9 を分け、3軌道を表示。">
+        <figcaption>形状の比。どちらも同じ厚さの Al、同じ軌道、同じ粒子で求めた線量です。</figcaption>
+      </figure>
+      <figure class="guide-diagram">
+        <img src="/irene-electron-share.drawio.svg" alt="捕捉電子と陽子の線量の合計に対する、電子と制動放射の割合。">
+        <figcaption>電子側の割合。AE9（制動放射込み）を AE9 と AP9 の Mean の和で割っています。太陽粒子や銀河宇宙線を含めた全線量の内訳ではありません。</figcaption>
+      </figure>
+    </section>
+    <section>
+      <h2 id="incident-fluence">運動エネルギーごとに入射量を見る</h2>
+      <p>フルエンスは期間中に積算した入射量です。ここでは単位面積・単位エネルギー当たりの値を示します。吸収線量ではなく、Al と Si での輸送・エネルギー付与を計算する前の量です。同じフルエンスの比がそのまま線量比になるわけではありません。</p>
+      <figure class="guide-diagram">
+        <img src="/irene-annual-fluence.drawio.svg" alt="年間の捕捉電子・陽子の微分フルエンス。軌道ごとに運動エネルギーに対して表示。">
+        <figcaption>運動エネルギーごとの年間微分フルエンス。図にない点には、出力が正ではない点を含みます。線を範囲外へ延長しません。</figcaption>
+      </figure>
+    </section>
+    <section>
+      <h2 id="one-day-statistics">1日だけの計算で統計モードを比べる</h2>
+      <p>Perturbed Mean はモデルの不確かさを扱います。Monte Carlo ではそれに加えて、フラックスの時間変動を扱います。同じ ISS 類似軌道の1日について、両方の累積線量の百分位を比べます。<a id="cite-1d" href="#source-1" aria-label="出典 1、引用箇所 d">[1d]</a></p>
+      <figure class="guide-diagram">
+        <img src="/irene-one-day-statistics.drawio.svg" alt="ISS 類似軌道で1日だけ計算したときの、同じ百分位における Monte Carlo と Perturbed Mean の線量比。">
+        <figcaption>2023年1月1日だけの計算。分子と分母は同じ材料、厚さ、粒子、百分位で、それぞれ40シナリオの出力です。年間線量の比には換算できません。</figcaption>
+      </figure>
+    </section>
+    <section>
+      <h2 id="time-step">800 km の別計算で時間刻みを比べる</h2>
+      <p><a href="https://github.com/uist1idrju3i/radiation/blob/main/analysis/model-plots/README-belt-spectra.md">IRBEM 5.1.1 の 800 km SSO 計算</a>では、傾斜角98.6°の円軌道を使い、AE8 MAX と AP8 MIN のフラックスを2023年の通算日15、106、197、288の4日で比べました。30秒の11,520点を基準に、60秒の5,760点との差の絶対値を求め、30秒の値で割って百分率にしました。この比較は 600 km SSO の IRENE 年間計算、線量や百分位、GEO の刻みの精度を検証するものではありません。<a id="cite-2" href="#source-2" aria-label="出典 2">[2]</a></p>
+      <figure class="guide-diagram">
+        <img src="/irbem-sso-time-step.drawio.svg" alt="IRBEM の 800 km 太陽同期軌道で、4日間の30秒刻みと60秒刻みの差を運動エネルギーに対して表示。">
+        <figcaption>800 km の例におけるフラックスの絶対相対差。両方の平均が正の点だけを掲載しました。AE8 MAX の中央値は0.55%、最大1.4%、AP8 MIN は中央値0.39%、最大1.4%です。</figcaption>
+      </figure>
+    </section>
+    <p><a href="/guide/">技術解説の目次に戻る</a></p>
+    <section class="citations" aria-labelledby="sources">
+      <h2 id="sources">出典</h2>
+      <ol>
+        <li id="source-1">出典：AFRL VDL の <a href="https://www.vdl.afrl.af.mil/programs/ae9ap9/documents.php">IRENE-AE9/AP9/SPM 文書一覧</a>。V1.58.001 利用者ガイド（AFRL-2024-0843）の Flux Data Modes、Aggregate、Dose Model Parameters および同版のライセンス（AFRL-2024-0984）を参照（2026年12月25日確認）。ライセンスはソフトウェアの配布・改変などを定め、同梱 GPL 第2条は出力の内容そのものが対象著作物に当たる場合に限り、その出力を対象とします。掲載した図・表は当サイトが計算結果を整理したもので、配布物や生の出力は同梱していません。 <a href="#cite-1a" aria-label="出典 1 の IRENE 計算例へ戻る">↩a</a> <a href="#cite-1b" aria-label="出典 1 の線量計算条件へ戻る">↩b</a> <a href="#cite-1c" aria-label="出典 1 の百分位の説明へ戻る">↩c</a> <a href="#cite-1d" aria-label="出典 1 の1日計算の説明へ戻る">↩d</a></li>
+        <li id="source-2">計算ツール：<a href="https://github.com/PRBEM/IRBEM/tree/IRBEM-5.1.1">IRBEM 5.1.1</a>（AE8 MAX・AP8 MIN、2026年12月25日確認）。<a href="#cite-2" aria-label="出典 2 の引用箇所へ戻る">引用箇所へ戻る</a></li>
+      </ol>
+    </section>
+  </main>
+  <footer class="site-footer">
+    <div class="shell footer-inner">
+      <p class="footer-disclaimer">当サイトは現状有姿で提供し、いかなる保証も行いません。</p>
+      <nav aria-label="プロジェクト情報">
+        <a href="https://github.com/uist1idrju3i/radiation">GitHub</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

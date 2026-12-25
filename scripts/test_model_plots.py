@@ -342,15 +342,20 @@ class ModelPlotsTests(unittest.TestCase):
         source = [{
             "batch": "annual-geo" if orbit == "geo" else "annual-leo",
             "orbit": orbit, "model": model, "geometry": "spherical2pi", "detector": "Si",
-            "brems": "1", "stat": "mean", "mjd_end": "60310",
+            "brems": "1", "stat": "mean", "mjd_start": "59945", "mjd_end": "60310",
             **{f"rad_at_{z:g}_mm_Al": str(42 / z) for z in legacy_dose.DEPTHS},
         } for model in dose_plots.MODELS for orbit in dose_plots.ORBITS]
         source[0]["rad_at_10_mm_Al"] = ""
         result = list(dose_plots.annual_ratios(source))
-        self.assertEqual(len(result), 6 * 34)
-        self.assertIn(("AE9", "geo", 1, 1), result)
+        self.assertEqual(len(result), 6 * 7)
+        self.assertIn(("AE9", "geo", .1, 1), result)
         self.assertIn(("AE9", "geo", 10, ""), result)
-        self.assertIn(("AP9", "sso", 10, .1), result)
+        self.assertIn(("AP9", "geo", 1, ""), result)
+        self.assertIn(("AP9", "sso", 10, .01), result)
+        self.assertIsNone(dose_plots.annual_dose(source, "geo", "AP9", .4, "finiteslab"))
+        self.assertIsNone(dose_plots.annual_dose(source, "geo", "AP9", .4, stat="perturbed_percent95"))
+        ae9, _ = dose_plots.irene_absolute_panels(source)
+        self.assertEqual(ae9[1]["geo", .1], 4.2)
         source[0]["batch"] = "baseline-annual"
         with self.assertRaises(ValueError):
             list(dose_plots.annual_ratios(source))

@@ -32,6 +32,7 @@
 | `/guide/terms-units/` | `docs/guide/terms-units/index.html` | 技術解説で使う用語と単位 |
 | `/guide/energy-loss/` | `docs/guide/energy-loss/index.html` | 粒子の阻止能と飛程 |
 | `/guide/shielding-dose/` | `docs/guide/shielding-dose/index.html` | 線量–深さ曲線と計算例 |
+| `/guide/irene-dose-results/` | `docs/guide/irene-dose-results/index.html` | IRENE による捕捉粒子線量の条件別比較 |
 | `/guide/tid-testing/` | `docs/guide/tid-testing/index.html` | TID の照射条件とアニール |
 | `/guide/see-testing/` | `docs/guide/see-testing/index.html` | SEE の試験条件と断面積の作図 |
 | `/guide/shielding/` | `docs/guide/shielding/index.html` | 遮蔽厚・面密度と材料の比較 |
