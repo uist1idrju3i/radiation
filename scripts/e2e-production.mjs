@@ -470,7 +470,7 @@ try {
     }
   }
   await page.goto(`${base}/guide/parts-selection/`);
-  for (const id of ['mission-rha', 'evidence', 'flight-heritage', 'device-comparison', 'system-assurance',
+  for (const id of ['mission-rha', 'rt-plastic', 'evidence', 'flight-heritage', 'device-comparison', 'system-assurance',
     'slc-tid', 'peripherals', 'flash-see']) {
     assert(await page.locator(`h3#${id}`).count() === 1, `parts selection is missing section ${id}`);
   }
