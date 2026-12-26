@@ -94,6 +94,39 @@ def sector_drawing(rows):
     return plot
 
 
+def sector_thickness_drawing():
+    plot = Drawing("遮蔽厚の断面模式図", WIDTH, 316)
+    plot.text(18, 7, 390, "遮蔽厚の断面模式図", 22, bold=True)
+    plot.text(18, 34, 390, "どちらも立体角で平均すると 5 mm Al", 16)
+    plot.text(25, 63, 150, "一様な遮蔽", 18, "center", bold=True)
+    plot.text(204, 63, 176, "厚さが異なる遮蔽", 18, "center", bold=True)
+    y, cavity, scale = 166, 37, 5
+
+    def disk(x, radius, color):
+        plot.box(x - radius, y - radius, 2 * radius, 2 * radius, "",
+                 f"ellipse;fillColor={color};strokeColor=none;")
+
+    disk(100, cavity + scale * 5, COLORS[0])
+    outer = cavity + scale * 9
+    disk(292, outer, COLORS[0])
+    plot.box(292 - outer, y - outer, outer, 2 * outer, "",
+             "fillColor=#ffffff;strokeColor=none;")
+    disk(292, cavity + scale, COLORS[0])
+    for x in (100, 292):
+        disk(x, cavity, "#ffffff")
+        point(plot, x, y, INK, "ellipse")
+        plot.text(x - 35, 173, 70, "評価点", 16, "center")
+
+    for x, label, end in [(45, "5 mm Al", (82, 213)), (226, "1 mm Al", (263, 193)),
+                          (338, "9 mm Al", (350, 222))]:
+        plot.line([(x + 31, 249), (x + 31, 234), end], INK, 1.4)
+        plot.text(x, 250, 70, label, 16, "center")
+    plot.text(226, 271, 70, "50%", 16, "center")
+    plot.text(338, 271, 70, "50%", 16, "center")
+    plot.text(18, 289, 382, "GEO の例：薄い 1 mm 側が線量の大半を占める", 16, "center")
+    return plot
+
+
 def see_drawing():
     known = 20 * 1e-5 + 5 * 4e-5
     additional = 5 * 8e-5
@@ -125,6 +158,7 @@ def main():
     for name, drawing in [
         ("goes16-sgps-screening", observation_drawing(read(RESULTS / "goes16-sgps-2017-09-28.csv"))),
         ("dose-sector-comparison", sector_drawing(read(RESULTS / "legacy-depth.csv"))),
+        ("dose-sector-thickness", sector_thickness_drawing()),
         ("see-rate-unmeasured", see_drawing()),
     ]:
         export(drawing, args.drawio, args.work, args.out / f"{name}.drawio.svg")

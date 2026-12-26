@@ -1,5 +1,5 @@
 {
-  "version": 54,
+  "version": 55,
   "precache": [
     "/asset-manifest.json",
     "/",
@@ -72,6 +72,7 @@
     "/irene-one-day-statistics.drawio.svg",
     "/irbem-sso-time-step.drawio.svg",
     "/dose-sector.drawio.svg",
+    "/dose-sector-thickness.drawio.svg",
     "/dose-sector-comparison.drawio.svg",
     "/tid-charge-traps.drawio.svg",
     "/see-charge-collection.drawio.svg",

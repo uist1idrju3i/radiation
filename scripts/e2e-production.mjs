@@ -31,7 +31,7 @@ const guideDiagrams = {
   '/guide/introduction/': ['/radiation-design-flow.drawio.svg', '/semiconductor-effects.drawio.svg', '/internal-charging.drawio.svg', '/die-coat.drawio.svg'],
   '/guide/terms-units/': ['/particle-species.drawio.svg', '/flux-fluence.drawio.svg', '/energy-spectrum.drawio.svg'],
   '/guide/energy-loss/': ['/bragg-curve.drawio.svg', '/particle-range.drawio.svg', '/geant4-bragg.drawio.svg'],
-  '/guide/shielding-dose/': ['/dose-depth-curve.drawio.svg', '/irbem-dose-depth.drawio.svg', '/dose-sector-comparison.drawio.svg'],
+  '/guide/shielding-dose/': ['/dose-depth-curve.drawio.svg', '/irbem-dose-depth.drawio.svg', '/dose-sector-thickness.drawio.svg', '/dose-sector-comparison.drawio.svg'],
   '/guide/irene-dose-results/': [
     '/irene-absolute-dose.drawio.svg', '/irene-relative-dose.drawio.svg', '/irene-dose-percentiles.drawio.svg',
     '/irene-orbit-ratios.drawio.svg', '/irene-model-ratios.drawio.svg', '/irene-geometry-ratios.drawio.svg',

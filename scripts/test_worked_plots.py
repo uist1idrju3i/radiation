@@ -25,14 +25,14 @@ def point(x, y, color):
 
 
 class WorkedPlotTests(unittest.TestCase):
-    def assert_geometry(self, name, expected):
+    def assert_geometry(self, name, expected, colors=(BLUE, ORANGE, GRAY)):
         svg = ET.parse(ROOT / "docs" / f"{name}.drawio.svg").getroot()
         graph = ET.fromstring(svg.attrib["content"])
         actual = []
         for cell in graph.findall(".//mxCell"):
             style = dict(entry.split("=", 1) for entry in cell.get("style", "").split(";") if "=" in entry)
             color = style.get("fillColor")
-            if color not in (BLUE, ORANGE, GRAY):
+            if color not in colors:
                 continue
             geo = cell.find("mxGeometry")
             coords = tuple(float(geo.get(k, "0")) for k in ("x", "y", "width", "height"))
@@ -75,11 +75,29 @@ class WorkedPlotTests(unittest.TestCase):
                 expected.append(point(x + dx, 451 - .4 * float(row[key]), color))
         self.assert_geometry("goes16-sgps-screening", expected)
 
+    def test_sector_thickness(self):
+        white, ink = "#ffffff", "#1e293b"
+
+        def disk(x, radius, color):
+            return color, x - radius, 166 - radius, 2 * radius, 2 * radius
+
+        thickness = {mm: 37 + 5 * mm for mm in (1, 5, 9)}
+        self.assert_geometry("dose-sector-thickness", [
+            (white, 0, 0, 418, 314),
+            disk(100, thickness[5], BLUE),
+            disk(292, thickness[9], BLUE),
+            (white, 292 - thickness[9], 166 - thickness[9], thickness[9], 2 * thickness[9]),
+            disk(292, thickness[1], BLUE),
+            disk(100, 37, white), disk(100, 5, ink),
+            disk(292, 37, white), disk(292, 5, ink),
+        ], colors=(white, ink, BLUE))
+
     def test_sector_comparison(self):
         values = {int(float(row["depth_mm_Al"])): float(row["total_Gy_Si"])
                   for row in records("legacy-depth.csv")
                   if row["orbit"] == "geo" and float(row["depth_mm_Al"]) in (1, 5, 9)}
         uniform, mixed = values[5], math.fsum([.5 * values[1], .5 * values[9]])
+        self.assertGreater(.5 * values[1] / mixed, .999)
         self.assertEqual((1 + 9) / 2, 5)
         self.assertAlmostEqual(mixed / uniform, 112, delta=.2)
         self.assert_geometry("dose-sector-comparison", [
