@@ -34,6 +34,10 @@
     <section>
       <h2 id="non-destructive">短いパルスはどう誤りになるか</h2>
       <p>シングルイベント過渡（Single Event Transient、SET）は短いパルスです。後段に取り込まれると状態が変わることがあります。一方、記憶ノードに直接電荷が集まって起こる反転も、シングルイベントアップセット（Single Event Upset、SEU）です。複数セルの反転（Multiple Cell Upset、MCU）は、同じ論理語の複数ビットかどうかとは別に数えます。シングルイベント機能中断（Single Event Functional Interrupt、SEFI）は機器に組み込んだ部品の機能が中断するもので、復帰に再初期化などが必要な場合があります<a id="cite-1c" href="#source-1" aria-label="出典 1c">[1c]</a><a id="cite-4" href="#source-4" aria-label="出典 4">[4]</a>。</p>
+      <figure class="guide-diagram">
+        <img src="/see-set-capture.drawio.svg" alt="同じ幅の入力パルスでも、後段の取り込み時点がパルス終了後なら出力は0のまま、パルス中なら出力が1に変わる模式図">
+        <figcaption>デジタル回路の模式例です。この例では、後段は取り込み時点の入力を次の取り込みまで保持します。パルス幅や回路の遅延の実測値は示していません。</figcaption>
+      </figure>
     </section>
     <section>
       <h2 id="damage">過電流と素子破壊はどう違うか</h2>
