@@ -554,6 +554,8 @@ try {
   for (const href of ['#environment', '#effects', '/guide/radiation-environment-specification/', '/guide/radiation-test-report-reading/']) {
     assert(await readingPaths.locator(`a[href="${href}"]`).count() === 1, `guide reading paths are missing ${href}`);
   }
+  assert(await readingPaths.getByRole('link', { name: '許容停止時間を満たすか確かめる', exact: true }).getAttribute('href') ===
+    '/guide/see-mitigation/#recovery-verification', 'guide reading paths did not link to recovery verification');
   const plannedEntries = guideEntries.filter({ hasText: '準備中' });
   assert(await plannedEntries.count() === 0, 'the guide still has unpublished topics');
   assert(await guideEntries.locator('dd .source a[href^="#source-"]').count() === await guideEntries.count(),
