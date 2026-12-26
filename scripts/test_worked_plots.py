@@ -25,6 +25,18 @@ def point(x, y, color, radius=5):
 
 
 class WorkedPlotTests(unittest.TestCase):
+    def test_set_output_changes_at_capture(self):
+        svg = ET.parse(ROOT / "docs/see-set-capture.drawio.svg").getroot()
+        paths = svg.findall(".//{*}path")
+        _, capture = [node for node in paths if node.get("stroke") == "#08746d"]
+        _, output = [node for node in paths if node.get("stroke") == "#984000"]
+        capture_x = float(capture.attrib["d"].split()[1])
+        self.assertEqual(capture_x, 270)
+        coords = output.attrib["d"].split()
+        self.assertEqual(coords[::3], ["M", "L", "L", "L"])
+        points = list(zip(map(float, coords[1::3]), map(float, coords[2::3]), strict=True))
+        self.assertEqual(points, [(100, 301), (capture_x, 301), (capture_x, 281), (400, 281)])
+
     def test_guide_solar_cell_iv(self):
         v_peak = 1 / math.sqrt(math.sqrt(5))
         marker = "#984000"

@@ -40,7 +40,7 @@ def timing():
         d.line([(100,y),(start,y),(start,y-20),(start+64,y-20),(start+64,y),(400,y)], BLUE, 2)
         y = top+103
         points = [(100,y),(270,y),(270,y-20),(400,y-20)] if captured else [(100,y),(400,y)]
-        d.line(points, ORANGE, 2)
+        d.line(points, ORANGE, 2, exact=True)
     arrow(d, [(100, 327), (400, 327)])
     label(d, 14, 316, 74, "時間")
     return d
