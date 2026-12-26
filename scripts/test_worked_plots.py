@@ -20,11 +20,57 @@ def rectangle(x, bottom, top, color):
     return color, x - 16, top, 32, bottom - top
 
 
-def point(x, y, color):
-    return color, x - 5, y - 5, 10, 10
+def point(x, y, color, radius=5):
+    return color, x - radius, y - radius, 2*radius, 2*radius
 
 
 class WorkedPlotTests(unittest.TestCase):
+    def test_set_output_changes_at_capture(self):
+        svg = ET.parse(ROOT / "docs/see-set-capture.drawio.svg").getroot()
+        paths = svg.findall(".//{*}path")
+        _, capture = [node for node in paths if node.get("stroke") == "#08746d"]
+        _, output = [node for node in paths if node.get("stroke") == "#984000"]
+        capture_x = float(capture.attrib["d"].split()[1])
+        self.assertEqual(capture_x, 270)
+        coords = output.attrib["d"].split()
+        self.assertEqual(coords[::3], ["M", "L", "L", "L"])
+        points = list(zip(map(float, coords[1::3]), map(float, coords[2::3]), strict=True))
+        self.assertEqual(points, [(100, 301), (capture_x, 301), (capture_x, 281), (400, 281)])
+
+    def test_guide_solar_cell_iv(self):
+        v_peak = 1 / math.sqrt(math.sqrt(5))
+        marker = "#984000"
+        self.assert_geometry("solar-cell-iv", [
+            point(82, 45, marker, 4), point(362, 325, marker, 4),
+            point(82 + 280*v_peak, 101, marker, 4),
+        ], colors=(marker,))
+        svg = ET.parse(ROOT / "docs/solar-cell-iv.drawio.svg").getroot()
+        curve, = [node for node in svg.findall(".//{*}path") if node.get("stroke") == BLUE]
+        coords = curve.attrib["d"].split()
+        points = list(zip(map(float, coords[1::3]), map(float, coords[2::3]), strict=True))
+        self.assertEqual(len(points), 82)
+        self.assertEqual(points[0], (82, 45))
+        self.assertEqual(points[-1], (362, 325))
+        for x, y in points:
+            self.assertAlmostEqual((325-y)/280, 1-((x-82)/280)**4, delta=1e-8)
+
+    def test_guide_oblique_path(self):
+        svg = ET.parse(ROOT / "docs/slab-oblique-incidence.drawio.svg").getroot()
+        paths = [node for node in svg.findall(".//{*}path") if node.get("stroke") == "#984000"]
+        self.assertEqual(len(paths), 2)
+        for path, theta in zip(paths, (0, math.pi/4), strict=True):
+            _, x0, y0, _, x1, y1 = path.attrib["d"].split()
+            dx, dy = float(x1)-float(x0), float(y1)-float(y0)
+            self.assertEqual(dy, 44)
+            self.assertAlmostEqual(math.atan2(dx, dy), theta)
+            self.assertAlmostEqual(math.hypot(dx, dy), 44/math.cos(theta))
+
+    def test_guide_misse_yields(self):
+        self.assert_geometry("misse-atomic-oxygen", [
+            point(122 + 48*(value/1e-24), y, BLUE, 4)
+            for value, y in ((1.98e-25, 107), (1.09e-24, 166), (5.05e-24, 225))
+        ], colors=(BLUE,))
+
     def assert_geometry(self, name, expected, colors=(BLUE, ORANGE, GRAY)):
         svg = ET.parse(ROOT / "docs" / f"{name}.drawio.svg").getroot()
         graph = ET.fromstring(svg.attrib["content"])

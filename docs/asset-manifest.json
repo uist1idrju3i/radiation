@@ -1,5 +1,5 @@
 {
-  "version": 59,
+  "version": 60,
   "precache": [
     "/asset-manifest.json",
     "/",
@@ -84,9 +84,12 @@
     "/dose-sector-comparison.drawio.svg",
     "/tid-charge-traps.drawio.svg",
     "/see-charge-collection.drawio.svg",
+    "/see-set-capture.drawio.svg",
     "/displacement-defects.drawio.svg",
     "/solar-cell-loss-paths.drawio.svg",
+    "/solar-cell-iv.drawio.svg",
     "/material-exposure-paths.drawio.svg",
+    "/misse-atomic-oxygen.drawio.svg",
     "/spacecraft-charge-balance.drawio.svg",
     "/environment-specification-flow.drawio.svg",
     "/tid-margin-comparison.drawio.svg",
@@ -113,6 +116,7 @@
     "/spectra-shield-iss.drawio.svg",
     "/spectra-shield-sso-800.drawio.svg",
     "/spectra-shield-geo.drawio.svg",
+    "/slab-oblique-incidence.drawio.svg",
     "/spectra-shield-outside.drawio.svg",
     "/flash-slc-mlc.drawio.svg",
     "/flash-failure-paths.drawio.svg",
