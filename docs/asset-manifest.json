@@ -1,5 +1,5 @@
 {
-  "version": 53,
+  "version": 55,
   "precache": [
     "/asset-manifest.json",
     "/",
@@ -53,6 +53,7 @@
     "/geomagnetic-cutoff.drawio.svg",
     "/secondary-pathways.drawio.svg",
     "/observation-screening.drawio.svg",
+    "/goes16-sgps-screening.drawio.svg",
     "/shielding-areal-density.drawio.svg",
     "/shielding-layout.drawio.svg",
     "/bragg-curve.drawio.svg",
@@ -71,6 +72,8 @@
     "/irene-one-day-statistics.drawio.svg",
     "/irbem-sso-time-step.drawio.svg",
     "/dose-sector.drawio.svg",
+    "/dose-sector-thickness.drawio.svg",
+    "/dose-sector-comparison.drawio.svg",
     "/tid-charge-traps.drawio.svg",
     "/see-charge-collection.drawio.svg",
     "/displacement-defects.drawio.svg",
@@ -80,6 +83,7 @@
     "/environment-specification-flow.drawio.svg",
     "/tid-margin-comparison.drawio.svg",
     "/see-rate-folding.drawio.svg",
+    "/see-rate-unmeasured.drawio.svg",
     "/displacement-prediction-flow.drawio.svg",
     "/displacement-test-flow.drawio.svg",
     "/radiation-report-review.drawio.svg",
