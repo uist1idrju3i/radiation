@@ -393,6 +393,20 @@ try {
     assert(response?.status() === 200 && response.fromServiceWorker(), `first visit to ${route} did not work offline`);
     assert(await hasHeading(heading) === 1, `${route} heading is missing offline`);
     await assertGuideDiagram(page, route);
+    const decisionTables = {
+      '/guide/radiation-environment-specification/': ['環境仕様の成果物と引渡し先', 9],
+      '/guide/tid-assessment-and-design-margin/': ['架空例：TID 評価記録への転記', 3],
+      '/guide/see-rate-prediction/': ['SEE 発生率の入力に使える範囲', 4],
+      '/guide/see-testing/': ['SEE 試験で記録する0件・未評価・上限', 4],
+      '/guide/radiation-detectors/': ['測りたい量から計測方法を選ぶ', 5],
+      '/guide/radiation-test-report-reading/': ['0件と観測できなかった条件の記録', 3],
+      '/guide/see-mitigation/': ['SEE 対策で何を確かめるか', 4],
+    };
+    if (decisionTables[route]) {
+      const [name, count] = decisionTables[route];
+      const table = page.getByRole('table', { name, exact: true });
+      assert(await table.locator('tbody th[scope="row"]').count() === count, `${route} is missing decision rows offline`);
+    }
     if (route.startsWith('/guide/') && route !== '/guide/references/') {
       const notes = await page.locator('#sources + ol > li').evaluateAll((items) => items.map((item, i) => {
         const n = i + 1;
@@ -792,7 +806,8 @@ try {
     const [relatedSlug, relatedAnchor] = related.split('#');
     const relatedRoute = `/guide/${relatedSlug}/`;
     const relatedHref = relatedAnchor ? `${relatedRoute}#${relatedAnchor}` : relatedRoute;
-    await page.locator(`main a[href="${relatedHref}"]`).click();
+    const relatedLink = page.locator(`main a[href="${relatedHref}"]`);
+    await (relatedAnchor ? relatedLink.filter({ hasText: '部品選定と耐放射線保証' }) : relatedLink).click();
     assert(page.url() === `${base}${relatedHref}`, `${route} did not reach ${relatedHref} offline`);
     await page.locator(`main a[href="${route}"]`).click();
     assert(page.url() === `${base}${route}`, `${relatedRoute} did not link back to ${route} offline`);

@@ -23,6 +23,16 @@
   <main id="main" class="shell prose" tabindex="-1">
     <h1>回路とシステムでの SEE 対策</h1>
     <p class="intro">粒子1個によるシングルイベント効果（Single-Event Effects、SEE）が起きたとき、何を検知し、どう復帰させるのでしょうか。回路の破損、データの損失、機器の停止は別々に考えます。<a href="/guide/terms-units/#see">SEE の種類</a>と<a href="/guide/see-testing/#test-conditions">試験条件の決め方</a>も参照できます。</p>
+      <table class="effects-table">
+        <caption>SEE 対策で何を確かめるか</caption>
+        <thead><tr><th scope="col">判断</th><th scope="col">確認する記録</th></tr></thead>
+        <tbody>
+          <tr><th scope="row"><a href="#sel-protection">検知・隔離</a></th><td>過電流や出力異常を何で検知し、遮断・放電で故障を健全系から隔離できたか。</td></tr>
+          <tr><th scope="row"><a href="#restart">機能の復旧</a></th><td>再起動・予備系への切り替えで、正常出力と必要なデータが戻るまでの時間。予備系が使えない時間は別に記録。</td></tr>
+          <tr><th scope="row"><a href="#scrubbing">記憶内容の回復</a></th><td>読み出しの訂正だけか、書き戻して巡回するか。訂正能力超過、固着、処理負荷を確認。</td></tr>
+          <tr><th scope="row"><a href="#recovery-verification">機器試験</a></th><td>切り替えの成否、検知から正常出力までの時間、共通原因や単一故障点。発生頻度・平均可用性・許容停止時間を別々に照合。</td></tr>
+        </tbody>
+      </table>
     <section>
       <h2 id="sel-protection">SEL の解除と保護</h2>
       <p><a href="/guide/terms-units/#sel">シングルイベント・ラッチアップ（Single-Event Latchup、SEL）</a>が続いている間は、ソフトウェアのリセットだけでは解除できません。電源を遮断し、寄生構造が導通を維持するために必要な電圧・電流の条件を外れるまで電源レールを放電します。遮断スイッチの上流ではなく、デバイスの端子で確認します。バイパスコンデンサの残留電荷や、別電源・信号線からの逆給電があると、遮断しても導通が続く場合があります。電荷を厳密にゼロにすることが目的ではありません。 <a id="cite-1a" href="#source-1" aria-label="出典 1a">[1a]</a></p>
@@ -47,7 +57,7 @@
       </ul>
       <p>定期再起動では異常がなくても動作を止めます。再起動で確実に消える異常なら、残留時間の上限は次の再起動までの間隔と復帰時間の和です。一方、監視タイマ（Watchdog Timer）などで異常を検知してから復帰する方式では、正常時の計画停止は不要ですが、検知できない異常は残ります。設定の読込み、データ欠落、外部機器との同期まで含めて両方式の中断を比較します。 <a id="cite-5" href="#source-5" aria-label="出典 5">[5]</a></p>
       <h2 id="scrubbing">TID で劣化した RAM のスクラビング</h2>
-      <p>誤り検出・訂正（Error Detection and Correction、EDAC）は、誤り訂正符号（Error-Correcting Code、ECC）で読み出し値の誤りを検出し、能力の範囲で訂正します。正しい値を処理側に返すだけではメモリ上の誤りが残ります。スクラビング（Scrubbing）では読み出し、訂正、書き戻しまで行い、通常のアクセスで使われないワードも順に巡回します。</p>
+      <p>誤り検出・訂正（Error Detection and Correction、EDAC）は、誤り訂正符号（Error-Correcting Code、ECC）で読み出し値の誤りを検出し、能力の範囲で訂正します。正しい値を処理側に返すだけではメモリ上の誤りが残ります。スクラビング（Scrubbing）では読み出し、訂正、書き戻しまで行い、通常のアクセスで使われないワードも順に巡回します。<a href="/guide/hardening/#ecc">ECC が訂正できる範囲</a>と、書き戻す運用は別に確認します。</p>
       <p>Schwank らは市販 SRAM 6社品の試験（陽子 8–500 MeV、総線量 0–1,000 Gy(Si)〔0–100 krad(Si)〕）で、一部の SRAM のシングルイベントアップセット（Single-Event Upset、SEU）断面積が TID 後に増えることを報告しました。増え方は照射中のバイアスに依存し、同じグループの別報ではデータパターンによる違いも示されています。照射後の運用条件で別々の SEU が同一 ECC ワードに蓄積する場合、訂正・書き戻しを早めると、訂正能力を超える前に誤りを除ける機会が増えます。 <a id="cite-6" href="#source-6" aria-label="出典 6">[6]</a> <a id="cite-7" href="#source-7" aria-label="出典 7">[7]</a></p>
       <p>1事象で複数の物理セルが反転するマルチセルアップセット（Multiple-Cell Upset、MCU）のうち、同じ論理ワード内に複数の誤りが入るものがマルチビットアップセット（Multiple-Bit Upset、MBU）です。一度に訂正能力を超えると、巡回間隔を短くしても訂正できません。物理的に近いセルを異なる ECC ワードに割り当てるインターリーブ（Interleaving）を使う場合は、実際のセル配置と事象の広がりに対して分散が効くかを確かめます。 <a id="cite-3d" href="#source-3" aria-label="出典 3d">[3d]</a></p>
       <p>書き換えても直らない固着ビットは、スクラビングでは修復できません。1 ビット訂正の ECC では、固着が誤りとして現れているワードの別のビットに SEU が重なると訂正できません。より強い ECC を選ぶか、故障位置を識別して使わず、予備の領域に置き換えます。</p>

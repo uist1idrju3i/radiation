@@ -42,6 +42,17 @@
       </ul>
     </nav>
     <p class="source"><a id="cite-1" href="#source-1" aria-label="出典 1">[1]</a></p>
+      <table class="effects-table">
+        <caption>測りたい量から計測方法を選ぶ</caption>
+        <thead><tr><th scope="col">欲しい量</th><th scope="col">測る位置・校正</th><th scope="col">その値だけでは分からないこと</th></tr></thead>
+        <tbody>
+          <tr><th scope="row"><a href="#current">荷電粒子の総粒子数率</a></th><td>カップなどで測った電流を電荷数で換算。二次電子の逃げを抑える。</td><td>電流だけでは試料面の粒子密度・一様性は分からない。中性子には電流換算を使わない。</td></tr>
+          <tr><th scope="row"><a href="#profile">試料面のフルエンス・一様性</a></th><td>試料面で粒子数と面内分布を測り、透過モニターなどを照合。</td><td>総粒子数だけでは局所の照射量や LET は分からない。</td></tr>
+          <tr><th scope="row"><a href="#energy-let">試料に届くエネルギー・LET</a></th><td>試料位置でのエネルギーを確認し、窓などの損失を反映。LET は対象材料の阻止能で評価。</td><td>加速器の設定値だけでは試料内の LET や飛程を決められない。</td></tr>
+          <tr><th scope="row"><a href="#neutrons">中性子場の線量当量率</a></th><td>評価位置で測定し、中性子のエネルギー応答と校正条件を確認。</td><td>線量当量率から試料材料の吸収線量やフルエンスを直接求めない。</td></tr>
+          <tr><th scope="row"><a href="#tid">対象材料の積算吸収線量</a></th><td>試料近傍で測定し、線質と基準材料（水など）を確認。必要なら根拠を示して対象材料へ換算。</td><td>線量計の読みがそのまま Gy(Si) になるとは限らない。</td></tr>
+        </tbody>
+      </table>
     <section id="gas">
       <h2>気体の電離</h2>
       <p>放射線が気体を電離して作った電子とイオンを、電極に電圧をかけて集めます。電圧を上げると、回収できる電荷や気体中で起こる増幅が変わります。動作する電圧の範囲は気体、圧力、電極の形に依存します。</p>
@@ -173,7 +184,7 @@
     </section>
     <section id="tid">
       <h2>積算線量の測定（TID）</h2>
-      <p>総電離線量（Total Ionizing Dose、TID）試験で評価したいのは、試料の対象材料の<a href="/guide/terms-units/#absorbed-dose">吸収線量</a>です。検出器や校正の基準材料がシリコンと異なれば、その読みをそのまま Gy(Si) とはみなしません。線質と材料をそろえるか、根拠のある換算を使います。</p>
+      <p>全電離線量（Total Ionizing Dose、TID）試験で評価したいのは、試料の対象材料の<a href="/guide/terms-units/#absorbed-dose">吸収線量</a>です。検出器や校正の基準材料がシリコンと異なれば、その読みをそのまま Gy(Si) とはみなしません。線質と材料をそろえるか、根拠のある換算を使います。</p>
       <ul>
         <li><strong>電離箱：</strong>気体の電離電流を測り、線量率を監視します。積算電荷を校正した条件に当てはめると積算線量の評価に使えます。気温・気圧（通気型の場合）、電荷の再結合、校正の基準材料に注意します。 <a id="cite-26" href="#source-26" aria-label="出典 26">[26]</a></li>
         <li><strong>熱ルミネセンス線量計（Thermoluminescent Dosimeter、TLD）：</strong>放射線によって材料内に捕まった電子を加熱で解放し、そのときの発光から線量を読みます。試料近傍の積算値の確認に使えますが、照射後に読み出す方式で、保存中に信号が低下することがあります。 <a id="cite-27" href="#source-27" aria-label="出典 27">[27]</a></li>

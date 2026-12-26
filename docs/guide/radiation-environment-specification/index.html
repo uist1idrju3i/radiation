@@ -55,6 +55,22 @@
     </section>
     <section>
       <h2 id="handoff">受け取った担当者は何を照合するか</h2>
+      <p>次の表は §9.6 の成果物と使い道の対応例です。担当の分け方は規格の要求ではありません。a–e は必須、f–i は必要に応じて記載する項目です。</p>
+      <table class="effects-table">
+        <caption>環境仕様の成果物と引渡し先</caption>
+        <thead><tr><th scope="col">項目・成果物</th><th scope="col">担当の例 → 利用先</th><th scope="col">公開例で代用できない点</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">a 捕捉粒子の平均スペクトル</th><td>環境 → 輸送・線量評価</td><td><a href="/guide/radiation-belts/">放射線帯</a>の例は対象軌道と期間を限定。</td></tr>
+          <tr><th scope="row">b 太陽陽子の期間フルエンス</th><td>環境 → 線量・部品評価</td><td><a href="/guide/solar-energetic-particles/">太陽高エネルギー粒子</a>の事象例は任務期間全体ではない。</td></tr>
+          <tr><th scope="row">c 最悪状態の瞬時スペクトル</th><td>環境 → 帯電・センサー担当</td><td>期間平均や事象積算量を瞬時量に読み替えない。</td></tr>
+          <tr><th scope="row">d 重イオンの LET スペクトル</th><td>環境・輸送 → SEE 評価</td><td>元素 Z=1〜92、太陽活動と最悪状態、地磁気と物質遮蔽を照合。</td></tr>
+          <tr><th scope="row">e Al 球中心の線量曲線・表</th><td>環境・輸送 → TID 評価</td><td><a href="/guide/irene-dose-results/">IRENE</a> の捕捉粒子線量には太陽陽子がなく、半球・平板の結果も全方向入射の球中心とは異なる。</td></tr>
+          <tr><th scope="row">f セルの等価フルエンス</th><td>太陽電池 → 寿命末期電力の評価</td><td>採用セルとカバーに対応する応答が必要。</td></tr>
+          <tr><th scope="row">g CCD などの等価フルエンス</th><td>輸送・素子 → 変位損傷評価</td><td>対象材料、基準粒子と遮蔽厚を合わせる。</td></tr>
+          <tr><th scope="row">h 背景フラックスの時間変化</th><td>環境 → センサー運用</td><td>平均スペクトルだけでは時間変化が分からない。</td></tr>
+          <tr><th scope="row">i 搭載線源からの放射線</th><td>搭載機器 → 近傍機器の環境評価</td><td>自然放射線モデルは搭載線源の情報を含まない。</td></tr>
+        </tbody>
+      </table>
       <p>平均フラックス、積算フルエンス、瞬時スペクトルを区別し、粒子種・帯域・方向・単位、対象材料、位置、遮蔽、モデルの版、不確かさと既に入れたマージンを成果物ごとに付けます。JERG-2-143A は、プロジェクトがマージンの取り方を確立したうえで評価するよう求めています<a id="cite-2" href="#source-2" aria-label="出典 2">[2]</a>。ECSS の適用時は、その規範附属書に従います。JERG の a–i を ECSS の項目で置き換える意味ではありません<a id="cite-3" href="#source-3" aria-label="出典 3">[3]</a>。部品位置の線量を受け取った後は<a href="/guide/tid-assessment-and-design-margin/">TID の評価と設計マージン</a>を参照してください。</p>
     </section>
     <p><a href="/guide/">技術解説の目次に戻る</a></p>
