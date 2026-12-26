@@ -120,21 +120,9 @@
     </section>
     <section>
       <h2 id="internal-charging">内部帯電と静電気放電</h2>
-      <p>表面の電流収支と内部への電荷の蓄積の違いは、<a href="/guide/spacecraft-charging/">宇宙機の帯電</a>を参照してください。</p>
-      <p><strong>内部帯電（Internal Charging）</strong>は、高エネルギーの荷電粒子が宇宙機の構体などを貫通し、内部の材料に電荷を残す現象です。誘電体の内部に電荷がたまる場合を、JERG-2-211B は<strong>深誘電体帯電（Deep Dielectric Charging）</strong>と呼んでいます。外部プラズマや光電子放出などで機体の外表面が帯電する表面帯電（Surface Charging）とは区別します。内部帯電は、半導体素子に粒子が直接作用する TID 効果や SEE とも別に評価します。</p>
-      <p>主な原因は、地球の放射線帯の外帯に捕捉された高エネルギー電子です。静止軌道（Geostationary Earth Orbit、GEO）や外帯を通る中軌道（Medium Earth Orbit、MEO）などで注意します。JERG-2-211B は一般的な目安として0.5 MeV 以上、NASA は GEO で評価上注目する範囲の例として100 keV～1.5 MeV を挙げています。固定のしきい値ではなく、どの電子が届くかは遮蔽の厚さや材料で変わります。</p>
-      <p class="source"><a id="cite-10" href="#source-10" aria-label="出典 10">[10]</a></p>
-      <figure class="guide-diagram">
-        <img src="/internal-charging.drawio.svg" width="420" height="599" alt="高エネルギー電子が構体の遮蔽を貫通し、誘電体の内部や接地されていない浮遊導体に電荷がたまります。放電すると、過渡電流が直接流れ込むか、電磁結合を通じて配線や回路に伝わり、誤動作や損傷につながることがあります。">
-        <figcaption>内部帯電から静電気放電を経て、回路に影響が及ぶまでの模式図。電子が通る経路と、放電の影響が回路へ伝わる経路は別です。</figcaption>
-      </figure>
-      <p>金属製ヒートシンクでも、絶縁シートや取付部で宇宙機の接地系から絶縁されていれば、<strong>浮遊導体（Floating Conductor）</strong>として電荷がたまり得ます。熱が伝わることは、電気的につながっていることを意味しません。基準となる接地点との電位差が大きくなり、絶縁体が耐えられなくなると、<strong>静電気放電（Electrostatic Discharge、ESD）</strong>が起こり得ます。接地されていないスポットシールドも同様です。</p>
-      <p>放電の過渡電流が直接回路に流れ込む場合と、近くの配線や回路に電磁結合する場合があります。回路がパルスを信号として受け取ると誤ったコマンドが発生することがあり、リセットや部品の損傷も起こり得ます。NASA のハンドブックは、ESD 対策で CMOS 回路のラッチアップ感受性にも注意を求めています。ただし、放電による過渡入力に対するラッチアップと、粒子が素子に作用する<a href="/guide/terms-units/#sel">シングルイベントラッチアップ（SEL）</a>は、引き金が異なります。</p>
-      <p class="source"><a id="cite-11" href="#source-11" aria-label="出典 11">[11]</a></p>
-      <p>JERG-2-211B §5.6.2.1 は、金属製コンポーネントは原則として接地路を備え、未使用の浮遊導体は必ず接地または除去しなければならないとしています。直接接地できない場合は高抵抗体を介して接続し、帯電緩和時間が軌道周回時間以下になるよう抵抗値を選定しなければなりません。ECSS の規格には金属部品の独立した2本の接地経路の要求と、浮遊導体を許容できる条件があります。設計では適用する規格を確認し、遮蔽による入射電子の低減、放電源と配線の分離、配線のシールドや回路入口でのフィルタによる結合の低減を検討します。</p>
-      <p class="source"><a id="cite-12" href="#source-12" aria-label="出典 12">[12]</a></p>
-      <p id="conformal-coating"><strong>コンフォーマルコーティング（Conformal Coating）：</strong>一般的な絶縁性の被膜は誘電体なので、被膜自体にも電荷がたまり得ます。一方、適度に電気を通す被膜を構体に接地すれば、電荷を逃がせます。NASA は宇宙機内部の誘電体に、回路動作を妨げない範囲で電荷を逃がせる材料を推奨し、体積抵抗率の目安に 10⁴～10¹¹ Ω·cm を挙げています。基板では 10¹⁰ Ω·cm の被膜で、放電による過渡電圧が実験で低下した例があります。スポットシールドなどの浮遊導体で別の接地線を省く場合、NASA の手引きでは、被膜を通じて接地できることに加え、体積抵抗率が約 10¹⁰ Ω·cm 以下で、縁で被膜が途切れていないことを検査し、想定される放射線・温度・長期真空環境で抵抗率が上昇しないことを確かめます。これは NASA の手引きであり、外表面に露出する高抵抗体を対象とする JERG-2-211B §5.2.8 を内部基板に適用したものではありません。</p>
-      <p class="source"><a id="cite-13" href="#source-13" aria-label="出典 13">[13]</a></p>
+      <p>高エネルギー電子が宇宙機の内部に電荷を残すと、放電の電流や電磁結合で回路が誤動作することがあります。表面帯電や、粒子が素子に直接作用する TID 効果・SEE とは区別します。<a href="/guide/spacecraft-charging/#internal-charging">内部帯電の条件</a>と<a href="/guide/spacecraft-charging/#discharge">放電が回路へ伝わる図</a>は「宇宙機の帯電」で確認できます。</p>
+      <p><a href="/guide/spacecraft-charging/#internal-charging">評価する電子のエネルギー範囲</a>は遮蔽条件で変わります。浮遊導体の扱いと接地の要求は、<a href="/guide/spacecraft-charging/#design-input">帯電の設計と運用</a>で確認できます。<a id="cite-10" href="#source-10" aria-label="出典 10">[10]</a> <a id="cite-11" href="#source-11" aria-label="出典 11">[11]</a> <a id="cite-12" href="#source-12" aria-label="出典 12">[12]</a></p>
+      <p id="conformal-coating">帯電を抑えるコンフォーマルコーティングは、電荷を接地へ逃がすための対策です。<a href="/guide/spacecraft-charging/#conformal-coating">被膜の導電性と接地の条件</a>は帯電の記事で扱います。 <a id="cite-13" href="#source-13" aria-label="出典 13">[13]</a></p>
       <p id="die-coat"><strong>ダイコート（Die Coat）：</strong>チップの表面を直接覆う被膜です。被膜より外側にあるパッケージ材料の放射性不純物から出た α 粒子が、メモリのデータを反転させることがあります。線源とチップの間にポリイミドなどの被膜を置き、α 粒子を止めたり減速させたりして、ソフトエラーを減らした例があります。</p>
       <p>これに対し、基板や部品の外側に塗るコンフォーマルコーティングをこの節で使う目的は、粒子を止めることではなく、電荷を接地へ逃がして放電を抑えることです。内部帯電を起こす貫通性の高い電子は被膜を通り抜けることがあります。α 粒子対策のダイコートも、宇宙の高エネルギー陽子・重イオンに対する遮蔽としては当てにできません。また、飛程が短い二次粒子でも、陽子の核反応で素子内の感応領域の近くに生じれば、外側の被膜を通らずに SEE を起こし得ます。被膜で粒子を止められるかは、線源の位置、粒子の種類とエネルギー、被膜の材質と厚さによります。</p>
       <figure class="guide-diagram">
@@ -194,14 +182,8 @@
     </section>
     <section>
       <h2>読み進め方</h2>
-      <p>知りたいことに合わせて、目次の章を選んでください。個別の記事がまだない項目は「準備中」と表示しています。</p>
-      <ul>
-        <li>試験報告や環境モデルの単位を確認したい：<a href="/guide/terms-units/">用語と単位</a></li>
-        <li>軌道ごとの環境を知りたい：<a href="/guide/#environment">宇宙放射線環境</a></li>
-        <li>部品選定で何を確かめるか知りたい：<a href="/guide/#effects">半導体と材料で起こる現象</a>、<a href="/guide/#testing">照射試験と結果の読み方</a>、<a href="/guide/#mitigation">設計と運用での対策</a></li>
-        <li>手元の試験報告を読みたい：<a href="/guide/#testing">照射試験と結果の読み方</a></li>
-        <li>発生率や劣化を見積もりたい：<a href="/guide/#assessment">評価と予測</a></li>
-      </ul>
+      <p>初めて学ぶ方は、<a href="/guide/terms-units/">用語と単位</a>を手元に置き、<a href="/guide/#environment">放射線環境</a>、<a href="/guide/#transport">物質中の相互作用</a>、<a href="/guide/#effects">半導体・材料の影響</a>の順に進みます。</p>
+      <p>設計・試験を進める方は、目次の<a href="/guide/#reading-paths">目的に合わせた読み方</a>から、環境仕様、部品・遮蔽の評価、試験報告、停止時間の確認へ進めます。</p>
     </section>
     <section>
       <h2>参考資料</h2>
@@ -224,7 +206,7 @@
         <li id="source-11">出典：JERG-2-211B §3.1.4–3.1.5・§5.6.1・付録Ⅰ.6.2・Ⅰ.6.7、NASA-HDBK-4002B §5.1.1.2–5.1.1.3・§5.2.1.7・§5.2.1.9、NASA NESC <a href="https://www.nasa.gov/centers-and-facilities/nesc/understanding-the-potential-dangers-of-spacecraft-charging/">Understanding the Potential Dangers of Spacecraft Charging</a>（2017年、2026年12月20日確認）。 <a href="#cite-11" aria-label="出典 11 の引用箇所へ戻る">引用箇所へ戻る</a></li>
         <li id="source-12">出典：JERG-2-211B §4.6・§5.6.2.1–5.6.2.2、NASA-HDBK-4002B §5.1.1.2・§5.2.1.7、<a href="https://ecss.nl/standard/ecss-e-st-20-06c-rev-1-spacecraft-charging-15-may-2019/">ECSS-E-ST-20-06C Rev.1、Spacecraft charging（2019年）</a> §9.2・附属書B.3（2026年12月20日確認）。 <a href="#cite-12" aria-label="出典 12 の引用箇所へ戻る">引用箇所へ戻る</a></li>
         <li id="source-13">出典：<a href="https://standards.nasa.gov/standard/NASA/NASA-HDBK-4002">NASA-HDBK-4002B、Mitigating In-Space Charging Effects—A Guideline（2022年）</a> §4.1.4・§5.2.1.5–5.2.1.6・§5.2.1.10・§5.2.3.2.5、JERG-2-211B §5.2.8（2026年12月20日確認）。 <a href="#cite-13" aria-label="出典 13 の引用箇所へ戻る">引用箇所へ戻る</a></li>
-        <li id="source-14">出典：May・Woods、<a href="https://doi.org/10.1109/T-ED.1979.19370">Alpha-particle-induced soft errors in dynamic memories</a>（1979年、公開抄録）、Yoshihara ほか、<a href="https://doi.org/10.1002/ecja.4410650414">Analysis of soft error in MOS dynamic RAM</a>（1982年、公開抄録）、Sloan ほか、<a href="https://patents.google.com/patent/US4468411A/en">米国特許 US 4,468,411、Method for Providing Alpha Particle Protection for an Integrated Circuit Die</a>（1984年、明細書）、Johnston、NASA NEPP <a href="https://nepp.nasa.gov/files/19773/06_301_Task%2014%20-%20Charge%20Generation%20and%20Collection%20from%20Heavy%20Ions%20and%20Protons%20-%20102197.3.14.4%20Johnston.pdf">Charge Generation and Collection from Heavy Ions and Protons</a>（Introduction、図1–2）、NASA-HDBK-4002B §4.1.2・図5・§5.2.1.10（2026年12月20日確認）。 <a href="#cite-14" aria-label="出典 14 の引用箇所へ戻る">引用箇所へ戻る</a></li>
+        <li id="source-14">出典：May・Woods、<a href="https://doi.org/10.1109/T-ED.1979.19370">Alpha-particle-induced soft errors in dynamic memories</a>（1979年、公開抄録）、Yoshihara ほか、<a href="https://doi.org/10.1002/ecja.4410650414">Analysis of soft error in MOS dynamic RAM</a>（1982年、公開抄録）、Sloan ほか、<a href="https://patents.google.com/patent/US4468411A/en">米国特許 US 4,468,411、Method for Providing Alpha Particle Protection for an Integrated Circuit Die</a>（1984年、明細書）、Johnston、NASA NEPP 「Charge Generation and Collection from Heavy Ions and Protons」（Introduction、図1–2）、NASA-HDBK-4002B §4.1.2・図5・§5.2.1.10（2026年12月20日確認）。 <a href="#cite-14" aria-label="出典 14 の引用箇所へ戻る">引用箇所へ戻る</a></li>
         <li id="source-15">出典：<a href="https://sma.jaxa.jp/techdoc.html">JAXA JERG-2-141 宇宙環境標準（2010年制定、NOTICE-1）</a> §9.2・§9.3.4–9.3.5・§9.6、<a href="https://sma.jaxa.jp/techdoc.html">JAXA JERG-2-143A 耐宇宙環境設計標準（耐放射線設計標準、2023年A改定）</a> §2.1・§2.3.5・§2.5.2。 <a href="#cite-15" aria-label="出典 15 の引用箇所へ戻る">引用箇所へ戻る</a></li>
         <li id="source-16">出典：<a href="https://sma.jaxa.jp/techdoc.html">JAXA JERG-2-143A 耐宇宙環境設計標準（耐放射線設計標準、2023年A改定）</a> §2.5.5。 <a href="#cite-16" aria-label="出典 16 の引用箇所へ戻る">引用箇所へ戻る</a></li>
         <li id="source-17">出典：<a href="https://sma.jaxa.jp/techdoc.html">JAXA JERG-2-143A 耐宇宙環境設計標準（耐放射線設計標準、2023年A改定）</a> §2.3.3・§2.3.5。 <a href="#cite-17" aria-label="出典 17 の引用箇所へ戻る">引用箇所へ戻る</a></li>

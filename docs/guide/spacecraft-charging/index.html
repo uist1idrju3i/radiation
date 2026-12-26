@@ -34,14 +34,28 @@
     <section>
       <h2 id="internal-charging">内部にはどこで電荷が残るか</h2>
       <p>内部帯電（Internal Charging）では、構体を通った高エネルギー電子が、絶縁材の内部や電気的に浮いた導体に電荷を残します。同じ時間に漏れ出るより多くの電荷が堆積すると蓄積が進みます。材料の導電率は漏れに関わり、誘電率や形状は電界・静電容量に関わります。JERG-2-141 は電子のフラックスだけでなく、スペクトルと継続時間、材料と遮蔽が重要と説明しています<a id="cite-1b" href="#source-1" aria-label="出典 1b">[1b]</a><a id="cite-2b" href="#source-2" aria-label="出典 2b">[2b]</a>。</p>
+      <p><strong>内部帯電（Internal Charging）</strong>は、高エネルギーの荷電粒子が宇宙機の構体などを貫通し、内部の材料に電荷を残す現象です。誘電体の内部に電荷がたまる場合を、JERG-2-211B は<strong>深誘電体帯電（Deep Dielectric Charging）</strong>と呼んでいます。外部プラズマや光電子放出などで機体の外表面が帯電する表面帯電（Surface Charging）とは区別します。内部帯電は、半導体素子に粒子が直接作用する TID 効果や SEE とも別に評価します。</p>
+      <p>主な原因は、地球の放射線帯の外帯に捕捉された高エネルギー電子です。静止軌道（Geostationary Earth Orbit、GEO）や外帯を通る中軌道（Medium Earth Orbit、MEO）などで注意します。JERG-2-211B は一般的な目安として0.5 MeV 以上、NASA は GEO で評価上注目する範囲の例として100 keV～1.5 MeV を挙げています。固定のしきい値ではなく、どの電子が届くかは遮蔽の厚さや材料で変わります。</p>
+      <p class="source"><a id="cite-4" href="#source-4" aria-label="出典 4">[4]</a></p>
     </section>
     <section>
       <h2 id="discharge">帯電はいつ回路の問題になるか</h2>
-      <p>局所的に電界が強くなると絶縁破壊し、静電気放電（Electrostatic Discharge、ESD）が起きることがあります。放電電流や電磁的な結合で、近くの配線や回路に一時的な電圧・電流が生じます<a id="cite-2c" href="#source-2" aria-label="出典 2c">[2c]</a>。リセットなどの症状だけでは、放電か、粒子が回路へ直接作用した<a href="/guide/see/">SEE</a>かは決められません。放電経路と回路への影響は<a href="/guide/introduction/#internal-charging">導入の内部帯電の図</a>で確認できます。</p>
+      <p>局所的に電界が強くなると絶縁破壊し、静電気放電（Electrostatic Discharge、ESD）が起きることがあります。放電電流や電磁的な結合で、近くの配線や回路に一時的な電圧・電流が生じます<a id="cite-2c" href="#source-2" aria-label="出典 2c">[2c]</a>。リセットなどの症状だけでは、放電か、粒子が回路へ直接作用した<a href="/guide/see/">SEE</a>かは決められません。</p>
+      <figure class="guide-diagram">
+        <img src="/internal-charging.drawio.svg" width="420" height="599" alt="高エネルギー電子が構体の遮蔽を貫通し、誘電体の内部や接地されていない浮遊導体に電荷がたまります。放電すると、過渡電流が直接流れ込むか、電磁結合を通じて配線や回路に伝わり、誤動作や損傷につながることがあります。">
+        <figcaption>内部帯電から静電気放電を経て、回路に影響が及ぶまでの模式図。電子が通る経路と、放電の影響が回路へ伝わる経路は別です。</figcaption>
+      </figure>
+      <p>金属製ヒートシンクでも、絶縁シートや取付部で宇宙機の接地系から絶縁されていれば、<strong>浮遊導体（Floating Conductor）</strong>として電荷がたまり得ます。熱が伝わることは、電気的につながっていることを意味しません。基準となる接地点との電位差が大きくなり、絶縁体が耐えられなくなると、<strong>静電気放電（Electrostatic Discharge、ESD）</strong>が起こり得ます。接地されていないスポットシールドも同様です。</p>
+      <p>放電の過渡電流が直接回路に流れ込む場合と、近くの配線や回路に電磁結合する場合があります。回路がパルスを信号として受け取ると誤ったコマンドが発生することがあり、リセットや部品の損傷も起こり得ます。NASA のハンドブックは、ESD 対策で CMOS 回路のラッチアップ感受性にも注意を求めています。ただし、放電による過渡入力に対するラッチアップと、粒子が素子に作用する<a href="/guide/terms-units/#sel">シングルイベントラッチアップ（SEL）</a>は、引き金が異なります。</p>
+      <p class="source"><a id="cite-5" href="#source-5" aria-label="出典 5">[5]</a></p>
     </section>
     <section>
       <h2 id="design-input">設計・運用で何を確認するか</h2>
       <p>外表面では導通と材料、内部では浮遊導体の有無、絶縁材、遮蔽と配線を確認し、想定する放電経路と監視点を記録します。帯電・放電の設計要求は JERG-2-211B を参照します。たとえば未使用の浮遊導体は接地または除去を求めています。これとは別に、直接接地できない部品で高抵抗を介す場合の規定もあります。ケーブルに他の部品の遮蔽を利用することは同条の推奨です<a id="cite-3b" href="#source-3" aria-label="出典 3b">[3b]</a>。粒子を止める遮蔽と、電荷を逃がす接地・導通は役割が異なります。</p>
+      <p>JERG-2-211B §5.6.2.1 は、金属製コンポーネントは原則として接地路を備え、未使用の浮遊導体は必ず接地または除去しなければならないとしています。直接接地できない場合は高抵抗体を介して接続し、帯電緩和時間が軌道周回時間以下になるよう抵抗値を選定しなければなりません。ECSS の規格には金属部品の独立した2本の接地経路の要求と、浮遊導体を許容できる条件があります。設計では適用する規格を確認し、遮蔽による入射電子の低減、放電源と配線の分離、配線のシールドや回路入口でのフィルタによる結合の低減を検討します。</p>
+      <p class="source"><a id="cite-6" href="#source-6" aria-label="出典 6">[6]</a></p>
+      <p id="conformal-coating"><strong>コンフォーマルコーティング（Conformal Coating）：</strong>一般的な絶縁性の被膜は誘電体なので、被膜自体にも電荷がたまり得ます。一方、適度に電気を通す被膜を構体に接地すれば、電荷を逃がせます。NASA は宇宙機内部の誘電体に、回路動作を妨げない範囲で電荷を逃がせる材料を推奨し、体積抵抗率の目安に 10⁴～10¹¹ Ω·cm を挙げています。基板では 10¹⁰ Ω·cm の被膜で、放電による過渡電圧が実験で低下した例があります。スポットシールドなどの浮遊導体で別の接地線を省く場合、NASA の手引きでは、被膜を通じて接地できることに加え、体積抵抗率が約 10¹⁰ Ω·cm 以下で、縁で被膜が途切れていないことを検査し、想定される放射線・温度・長期真空環境で抵抗率が上昇しないことを確かめます。これは NASA の手引きであり、外表面に露出する高抵抗体を対象とする JERG-2-211B §5.2.8 を内部基板に適用したものではありません。</p>
+      <p class="source"><a id="cite-7" href="#source-7" aria-label="出典 7">[7]</a></p>
     </section>
     <p><a href="/guide/">技術解説の目次に戻る</a></p>
     <section class="citations" aria-labelledby="sources">
@@ -50,6 +64,10 @@
         <li id="source-1"><a href="https://sma.jaxa.jp/techdoc.html">JAXA JERG-2-141（2010年制定、通知1）</a>。§8.2.2、§9.4.6（2026年12月21日確認）。 <a href="#cite-1a" aria-label="出典 1 の引用箇所 1 へ戻る">引用箇所1へ戻る</a> ／ <a href="#cite-1b" aria-label="出典 1 の引用箇所 2 へ戻る">引用箇所2へ戻る</a></li>
         <li id="source-2"><a href="https://standards.nasa.gov/standard/nasa/nasa-hdbk-4002">NASA-HDBK-4002B</a>。§4.3.1–2、§4.4.1–2、§4.5.3。技術指針（2026年12月21日確認）。 <a href="#cite-2a" aria-label="出典 2 の引用箇所 1 へ戻る">引用箇所1へ戻る</a> ／ <a href="#cite-2b" aria-label="出典 2 の引用箇所 2 へ戻る">引用箇所2へ戻る</a> ／ <a href="#cite-2c" aria-label="出典 2 の引用箇所 3 へ戻る">引用箇所3へ戻る</a></li>
         <li id="source-3"><a href="https://sma.jaxa.jp/techdoc.html">JAXA JERG-2-211B（2022年B改訂）</a>。§3.1.6・§3.1.14、§5.2、§5.6.2.1–2、付録Ⅰ.4・Ⅰ.6（2026年12月21日確認）。 <a href="#cite-3a" aria-label="出典 3 の引用箇所 1 へ戻る">引用箇所1へ戻る</a> ／ <a href="#cite-3b" aria-label="出典 3 の引用箇所 2 へ戻る">引用箇所2へ戻る</a></li>
+        <li id="source-4">出典：<a href="https://sma.jaxa.jp/techdoc.html">JAXA JERG-2-211B 帯電・放電設計標準（2022年B改訂）</a> §3.1.6・付録Ⅰ.6–Ⅰ.6.3、<a href="https://standards.nasa.gov/standard/NASA/NASA-HDBK-4002">NASA-HDBK-4002B、Mitigating In-Space Charging Effects—A Guideline（2022年）</a> §4.1.2・図5・§4.2（2026年12月20日確認）。 <a href="#cite-4" aria-label="出典 4 の引用箇所へ戻る">引用箇所へ戻る</a></li>
+        <li id="source-5">出典：JERG-2-211B §3.1.4–3.1.5・§5.6.1・付録Ⅰ.6.2・Ⅰ.6.7、NASA-HDBK-4002B §5.1.1.2–5.1.1.3・§5.2.1.7・§5.2.1.9、NASA NESC <a href="https://www.nasa.gov/centers-and-facilities/nesc/understanding-the-potential-dangers-of-spacecraft-charging/">Understanding the Potential Dangers of Spacecraft Charging</a>（2017年、2026年12月20日確認）。 <a href="#cite-5" aria-label="出典 5 の引用箇所へ戻る">引用箇所へ戻る</a></li>
+        <li id="source-6">出典：JERG-2-211B §4.6・§5.6.2.1–5.6.2.2、NASA-HDBK-4002B §5.1.1.2・§5.2.1.7、<a href="https://ecss.nl/standard/ecss-e-st-20-06c-rev-1-spacecraft-charging-15-may-2019/">ECSS-E-ST-20-06C Rev.1、Spacecraft charging（2019年）</a> §9.2・附属書B.3（2026年12月20日確認）。 <a href="#cite-6" aria-label="出典 6 の引用箇所へ戻る">引用箇所へ戻る</a></li>
+        <li id="source-7">出典：<a href="https://standards.nasa.gov/standard/NASA/NASA-HDBK-4002">NASA-HDBK-4002B、Mitigating In-Space Charging Effects—A Guideline（2022年）</a> §4.1.4・§5.2.1.5–5.2.1.6・§5.2.1.10・§5.2.3.2.5、JERG-2-211B §5.2.8（2026年12月20日確認）。 <a href="#cite-7" aria-label="出典 7 の引用箇所へ戻る">引用箇所へ戻る</a></li>
       </ol>
     </section>
   </main>

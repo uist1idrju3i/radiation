@@ -23,21 +23,34 @@
   <main id="main" class="shell prose" tabindex="-1">
     <h1>技術解説の目次</h1>
     <p class="intro">宇宙放射線がどこから来るか、物質中でどう相互作用し、半導体や材料に何が起こるかを順に説明します。後半では、影響の予測、照射試験、設計と運用での対策を扱います。</p>
+    <nav class="contents" id="reading-paths" aria-labelledby="reading-paths-title">
+      <h2 id="reading-paths-title">目的に合わせた読み方</h2>
+      <p><strong>初めて学ぶ方：</strong><a href="/guide/introduction/">導入</a>で全体像をつかみ、必要な<a href="/guide/terms-units/">用語と単位</a>を引きながら、<a href="#environment">環境</a>、<a href="#transport">物質中の相互作用</a>、<a href="#effects">半導体・材料の影響</a>の順に進みます。影響がどれくらい出るかは<a href="#assessment">評価・予測</a>、何を測るかは<a href="#testing">放射線試験</a>へ進みます。</p>
+      <p><strong>設計・試験を進める方：</strong>今決めたいことから読み始めます。</p>
+      <ul>
+        <li><a href="/guide/radiation-environment-specification/">環境仕様を作る</a>：軌道・期間・モデルを決め、必要なスペクトルと線量を記録します。</li>
+        <li><a href="#assessment">部品や遮蔽案を評価する</a>：部品位置の環境と試験データをそろえ、計算条件と適用範囲を残します。</li>
+        <li><a href="/guide/radiation-test-report-reading/">手元の試験報告を読む</a>：試料と観測条件を照合し、採用できる範囲と不足する証拠を分けます。</li>
+        <li><a href="/guide/see-mitigation/#availability">許容停止時間を満たすか確かめる</a>：異常の検知から復帰までの時間を記録し、停止時間の要求と比べます。</li>
+        <li><a href="#mitigation">部品の採否と対策を決める</a>：使用条件に合う証拠と、採用時に残る制約を記録します。</li>
+      </ul>
+    </nav>
     <nav class="contents" aria-label="章の一覧">
       <p><strong>章の一覧</strong></p>
       <ul>
-        <li><a href="#basics">0. はじめに</a></li>
-        <li><a href="#environment">1. 宇宙放射線環境</a></li>
-        <li><a href="#transport">2. 物質中の相互作用と遮蔽</a></li>
-        <li><a href="#effects">3. 半導体と材料で起こる現象</a></li>
-        <li><a href="#assessment">4. 評価と予測</a></li>
-        <li><a href="#testing">5. 照射試験と結果の読み方</a></li>
-        <li><a href="#mitigation">6. 設計と運用での対策</a></li>
+        <li><a href="#basics">0. 読む順序と用語</a></li>
+        <li><a href="#environment">1. 放射線環境</a></li>
+        <li><a href="#transport">2. エネルギー損失・相互作用・遮蔽</a></li>
+        <li><a href="#effects">3. 半導体・材料の影響</a></li>
+        <li><a href="#assessment">4. 評価・予測</a></li>
+        <li><a href="#testing">5. 放射線試験</a></li>
+        <li><a href="#mitigation">6. 部品選定・設計・運用</a></li>
         <li><a href="#references">7. 参考資料</a></li>
       </ul>
     </nav>
     <section id="basics">
-      <h2>0. はじめに</h2>
+      <h2>0. 読む順序と用語</h2>
+      <p>どこから始めるか？</p>
       <dl class="reference-list">
         <div>
           <dt><a href="/guide/introduction/">導入：宇宙放射線の影響を知る</a></dt>
@@ -56,7 +69,9 @@
       </dl>
     </section>
     <section id="environment">
-      <h2>1. 宇宙放射線環境</h2>
+      <h2>1. 放射線環境</h2>
+      <p>機体に入る前に何が届くか？</p>
+      <p><a href="/guide/secondary-radiation/#origins">大気で生じる中性子</a>と、<a href="/guide/orbit-environments/#al-thickness">物質遮蔽なし（Al 0 mm）の軌道別比較</a>も参照できます。後者は天頂向きの平板に片面から入射する一次粒子の計算例で、全方向の捕捉粒子フラックスとは別です。</p>
       <dl class="reference-list">
         <div>
           <dt><a href="/guide/radiation-belts/">放射線帯と南大西洋異常</a></dt>
@@ -87,6 +102,26 @@
           </dd>
         </div>
         <div>
+          <dt><a href="/guide/observation-data/">観測データの読み方</a></dt>
+          <dd>
+            <p>粒子種、帯域、方向、時刻、校正をそろえ、欠測と観測値のゼロを区別します。</p>
+            <p class="source"><a id="cite-9" href="#source-9" aria-label="出典 9">[9]</a></p>
+          </dd>
+        </div>
+      </dl>
+    </section>
+    <section id="transport">
+      <h2>2. エネルギー損失・相互作用・遮蔽</h2>
+      <p>材料を通ると何が変わるか？</p>
+      <dl class="reference-list">
+        <div>
+          <dt><a href="/guide/energy-loss/">粒子が物質に与えるエネルギー</a></dt>
+          <dd>
+            <p>粒子の減速に関わる阻止能と飛程を説明し、LET と NIEL が表すエネルギー損失を区別します。</p>
+            <p class="source"><a id="cite-10" href="#source-10" aria-label="出典 10">[10]</a></p>
+          </dd>
+        </div>
+        <div>
           <dt><a href="/guide/secondary-radiation/">二次放射線と中性子</a></dt>
           <dd>
             <p>大気や機体で生じる中性子と、部品に届いた後の影響を説明します。</p>
@@ -101,55 +136,23 @@
           </dd>
         </div>
         <div>
-          <dt><a href="/guide/observation-data/">観測データの読み方</a></dt>
-          <dd>
-            <p>粒子種、帯域、方向、時刻、校正をそろえ、欠測と観測値のゼロを区別します。</p>
-            <p class="source"><a id="cite-9" href="#source-9" aria-label="出典 9">[9]</a></p>
-          </dd>
-        </div>
-      </dl>
-    </section>
-    <section id="transport">
-      <h2>2. 物質中の相互作用と遮蔽</h2>
-      <dl class="reference-list">
-        <div>
-          <dt><a href="/guide/energy-loss/">粒子が物質に与えるエネルギー</a></dt>
-          <dd>
-            <p>粒子の減速に関わる阻止能と飛程を説明し、LET と NIEL が表すエネルギー損失を区別します。</p>
-            <p class="source"><a id="cite-10" href="#source-10" aria-label="出典 10">[10]</a></p>
-          </dd>
-        </div>
-        <div>
           <dt><a href="/guide/shielding-dose/">遮蔽と線量の見積もり</a></dt>
           <dd>
             <p>遮蔽の厚さや形状による吸収線量の違いを、ドーズ・デプス曲線と遮蔽モデルで見積もる方法を説明します。</p>
             <p class="source"><a id="cite-11" href="#source-11" aria-label="出典 11">[11]</a></p>
           </dd>
         </div>
-        <div>
-          <dt><a href="/guide/irene-dose-results/">IRENE の捕捉粒子線量の比較</a></dt>
-          <dd>
-            <p>軌道、モデル、遮蔽厚・形状、統計を変えると、年間線量がどう変わるかを計算例で読みます。</p>
-            <p class="source"><a id="cite-32" href="#source-32" aria-label="出典 32">[32]</a></p>
-          </dd>
-        </div>
       </dl>
     </section>
     <section id="effects">
-      <h2>3. 半導体と材料で起こる現象</h2>
+      <h2>3. 半導体・材料の影響</h2>
+      <p>どの機能や特性が変わるか？</p>
       <dl class="reference-list">
         <div>
           <dt><a href="/guide/tid/">トータルドーズ効果（TID）</a></dt>
           <dd>
             <p>電離の影響が蓄積すると、半導体の漏れ電流や電気特性がどう変わるかを説明します。</p>
             <p class="source"><a id="cite-12" href="#source-12" aria-label="出典 12">[12]</a></p>
-          </dd>
-        </div>
-        <div>
-          <dt><a href="/guide/see/">シングルイベント効果（SEE）</a></dt>
-          <dd>
-            <p>単一粒子による一時的な誤動作と、素子を損傷する現象を区別します。</p>
-            <p class="source"><a id="cite-13" href="#source-13" aria-label="出典 13">[13]</a></p>
           </dd>
         </div>
         <div>
@@ -164,6 +167,13 @@
           <dd>
             <p>粒子照射によるセルの出力低下と、カバー材などの透過率低下による影響を区別します。</p>
             <p class="source"><a id="cite-15" href="#source-15" aria-label="出典 15">[15]</a></p>
+          </dd>
+        </div>
+        <div>
+          <dt><a href="/guide/see/">シングルイベント効果（SEE）</a></dt>
+          <dd>
+            <p>単一粒子による一時的な誤動作と、素子を損傷する現象を区別します。</p>
+            <p class="source"><a id="cite-13" href="#source-13" aria-label="出典 13">[13]</a></p>
           </dd>
         </div>
         <div>
@@ -183,13 +193,21 @@
       </dl>
     </section>
     <section id="assessment">
-      <h2>4. 評価と予測</h2>
+      <h2>4. 評価・予測</h2>
+      <p>何を入力し、計算でどこまで判断できるか？</p>
       <dl class="reference-list">
         <div>
           <dt><a href="/guide/radiation-environment-specification/">放射線環境仕様のつくり方</a></dt>
           <dd>
             <p>軌道とミッション期間をもとに、評価対象の現象ごとに必要なスペクトルや線量を整理します。</p>
             <p class="source"><a id="cite-18" href="#source-18" aria-label="出典 18">[18]</a></p>
+          </dd>
+        </div>
+        <div>
+          <dt><a href="/guide/irene-dose-results/">IRENE の捕捉粒子線量の比較</a></dt>
+          <dd>
+            <p>軌道、モデル、遮蔽厚・形状、統計を変えると、年間線量がどう変わるかを計算例で読みます。</p>
+            <p class="source"><a id="cite-32" href="#source-32" aria-label="出典 32">[32]</a></p>
           </dd>
         </div>
         <div>
@@ -200,24 +218,32 @@
           </dd>
         </div>
         <div>
-          <dt><a href="/guide/see-rate-prediction/">SEE 発生率の予測</a></dt>
-          <dd>
-            <p>重イオンや陽子のスペクトルと試験で測った発生断面積から、軌道上の発生率を見積もります。</p>
-            <p class="source"><a id="cite-20" href="#source-20" aria-label="出典 20">[20]</a></p>
-          </dd>
-        </div>
-        <div>
           <dt><a href="/guide/displacement-damage-and-solar-cell-prediction/">変位損傷と太陽電池劣化の予測</a></dt>
           <dd>
             <p>粒子スペクトルを等価フルエンスや変位損傷線量に換算し、試験データと結び付けて劣化を予測します。</p>
             <p class="source"><a id="cite-21" href="#source-21" aria-label="出典 21">[21]</a></p>
           </dd>
         </div>
+        <div>
+          <dt><a href="/guide/see-rate-prediction/">SEE 発生率の予測</a></dt>
+          <dd>
+            <p>重イオンや陽子のスペクトルと試験で測った発生断面積から、軌道上の発生率を見積もります。</p>
+            <p class="source"><a id="cite-20" href="#source-20" aria-label="出典 20">[20]</a></p>
+          </dd>
+        </div>
       </dl>
     </section>
     <section id="testing">
-      <h2>5. 照射試験と結果の読み方</h2>
+      <h2>5. 放射線試験</h2>
+      <p>何を測り、報告をどう読むか？</p>
       <dl class="reference-list">
+        <div>
+          <dt><a href="/guide/radiation-test-report-reading/">試験報告の読み方</a></dt>
+          <dd>
+            <p>試験した部品の型番やロット、照射・測定条件を確認し、結果をどこまで使えるかを判断します。</p>
+            <p class="source"><a id="cite-26" href="#source-26" aria-label="出典 26">[26]</a></p>
+          </dd>
+        </div>
         <div>
           <dt><a href="/guide/radiation-detectors/">放射線の検出とビーム計測</a></dt>
           <dd>
@@ -233,13 +259,6 @@
           </dd>
         </div>
         <div>
-          <dt><a href="/guide/see-testing/">SEE 試験（重イオン・陽子）</a></dt>
-          <dd>
-            <p>重イオンと陽子の試験条件、発生断面積と0件の上限、陽子の二次粒子と照射後の放射化を扱います。</p>
-            <p class="source"><a id="cite-24" href="#source-24" aria-label="出典 24">[24]</a></p>
-          </dd>
-        </div>
-        <div>
           <dt><a href="/guide/displacement-damage-testing/">変位損傷試験</a></dt>
           <dd>
             <p>照射前後の特性を比べる方法と、中性子試験でフルエンスを換算する条件を扱います。</p>
@@ -247,16 +266,17 @@
           </dd>
         </div>
         <div>
-          <dt><a href="/guide/radiation-test-report-reading/">試験報告の読み方</a></dt>
+          <dt><a href="/guide/see-testing/">SEE 試験（重イオン・陽子）</a></dt>
           <dd>
-            <p>試験した部品の型番やロット、照射・測定条件を確認し、結果をどこまで使えるかを判断します。</p>
-            <p class="source"><a id="cite-26" href="#source-26" aria-label="出典 26">[26]</a></p>
+            <p>重イオンと陽子の試験条件、発生断面積と0件の上限、陽子の二次粒子と照射後の放射化を扱います。</p>
+            <p class="source"><a id="cite-24" href="#source-24" aria-label="出典 24">[24]</a></p>
           </dd>
         </div>
       </dl>
     </section>
     <section id="mitigation">
-      <h2>6. 設計と運用での対策</h2>
+      <h2>6. 部品選定・設計・運用</h2>
+      <p>どの証拠で採用し、どう故障に備えるか？</p>
       <dl class="reference-list">
         <div>
           <dt><a href="/guide/parts-selection/">部品選定と耐放射線保証</a></dt>
@@ -273,17 +293,17 @@
           </dd>
         </div>
         <div>
-          <dt><a href="/guide/see-mitigation/">回路とシステムでの SEE 対策</a></dt>
-          <dd>
-            <p>SEL の遮断・放電、メモリの訂正・再書き込み、再起動と冗長切り替えを、故障の種類と許せる停止時間に応じて選びます。</p>
-            <p class="source"><a id="cite-29" href="#source-29" aria-label="出典 29">[29]</a></p>
-          </dd>
-        </div>
-        <div>
           <dt><a href="/guide/hardening/">耐放射線化技術（RHBP／RHBD）</a></dt>
           <dd>
             <p>プロセスの新旧だけで耐性を判断せず、材料・素子構造・回路設計のどこで、どの現象に対処できるかを比べます。</p>
             <p class="source"><a id="cite-30" href="#source-30" aria-label="出典 30">[30]</a></p>
+          </dd>
+        </div>
+        <div>
+          <dt><a href="/guide/see-mitigation/">回路とシステムでの SEE 対策</a></dt>
+          <dd>
+            <p>SEL の遮断・放電、メモリの訂正・再書き込み、再起動と冗長切り替えを、故障の種類と許せる停止時間に応じて選びます。</p>
+            <p class="source"><a id="cite-29" href="#source-29" aria-label="出典 29">[29]</a></p>
           </dd>
         </div>
       </dl>

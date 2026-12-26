@@ -28,7 +28,7 @@ const guideDiagrams = {
   '/guide/secondary-radiation/': ['/secondary-pathways.drawio.svg'],
   '/guide/observation-data/': ['/observation-screening.drawio.svg', '/goes16-sgps-screening.drawio.svg'],
   '/guide/orbit-environments/': ['/spectra-shield-iss.drawio.svg', '/spectra-shield-sso-800.drawio.svg', '/spectra-shield-geo.drawio.svg', '/spectra-shield-outside.drawio.svg'],
-  '/guide/introduction/': ['/radiation-design-flow.drawio.svg', '/semiconductor-effects.drawio.svg', '/internal-charging.drawio.svg', '/die-coat.drawio.svg'],
+  '/guide/introduction/': ['/radiation-design-flow.drawio.svg', '/semiconductor-effects.drawio.svg', '/die-coat.drawio.svg'],
   '/guide/terms-units/': ['/particle-species.drawio.svg', '/flux-fluence.drawio.svg', '/energy-spectrum.drawio.svg'],
   '/guide/energy-loss/': ['/bragg-curve.drawio.svg', '/particle-range.drawio.svg', '/geant4-bragg.drawio.svg'],
   '/guide/shielding-dose/': ['/dose-depth-curve.drawio.svg', '/irbem-dose-depth.drawio.svg', '/dose-sector-thickness.drawio.svg', '/dose-sector-comparison.drawio.svg'],
@@ -43,7 +43,7 @@ const guideDiagrams = {
   '/guide/displacement-damage/': ['/displacement-defects.drawio.svg'],
   '/guide/solar-cell-radiation-degradation/': ['/solar-cell-loss-paths.drawio.svg'],
   '/guide/material-degradation-atomic-oxygen-uv/': ['/material-exposure-paths.drawio.svg'],
-  '/guide/spacecraft-charging/': ['/spacecraft-charge-balance.drawio.svg'],
+  '/guide/spacecraft-charging/': ['/spacecraft-charge-balance.drawio.svg', '/internal-charging.drawio.svg'],
   '/guide/radiation-environment-specification/': ['/environment-specification-flow.drawio.svg'],
   '/guide/tid-assessment-and-design-margin/': ['/tid-margin-comparison.drawio.svg'],
   '/guide/see-rate-prediction/': ['/see-rate-folding.drawio.svg', '/see-rate-unmeasured.drawio.svg'],
@@ -544,6 +544,16 @@ try {
     (await guideSections.evaluateAll((sections) => sections.map((section) => `#${section.id}`))).join(','),
     'guide chapter navigation does not match its sections');
   const guideEntries = guideSections.locator('dl > div');
+  const chapterEntries = async (id) => page.locator(`#${id} dt a`).evaluateAll((links) =>
+    links.map((link) => link.getAttribute('href')));
+  assert((await chapterEntries('transport')).join(',') === [
+    '/guide/energy-loss/', '/guide/secondary-radiation/', '/guide/orbit-environments/', '/guide/shielding-dose/',
+  ].join(','), 'guide did not group particle transport and shielding in the expected order');
+  assert((await chapterEntries('assessment'))[1] === '/guide/irene-dose-results/', 'IRENE is not listed after the environment specification');
+  const readingPaths = page.getByRole('navigation', { name: '目的に合わせた読み方' });
+  for (const href of ['#environment', '#effects', '/guide/radiation-environment-specification/', '/guide/radiation-test-report-reading/']) {
+    assert(await readingPaths.locator(`a[href="${href}"]`).count() === 1, `guide reading paths are missing ${href}`);
+  }
   const plannedEntries = guideEntries.filter({ hasText: '準備中' });
   assert(await plannedEntries.count() === 0, 'the guide still has unpublished topics');
   assert(await guideEntries.locator('dd .source a[href^="#source-"]').count() === await guideEntries.count(),
@@ -725,7 +735,7 @@ try {
   }
   await page.goto(`${base}${termsRoute}#cite-1`);
   await page.getByRole('link', { name: '技術解説の目次に戻る', exact: true }).click();
-  await page.getByRole('link', { name: '用語と単位', exact: true }).click();
+  await guideEntries.getByRole('link', { name: '用語と単位', exact: true }).click();
   assert(page.url() === `${base}${termsRoute}`, 'guide did not lead to the glossary offline');
   const detectorRoute = '/guide/radiation-detectors/';
   await page.getByRole('link', { name: '放射線の検出とビーム計測', exact: true }).click();
@@ -740,9 +750,16 @@ try {
   await page.goto(`${base}/guide/introduction/`, { waitUntil: 'load' });
   const readingLinks = await readingSection.getByRole('link').evaluateAll((links) => links.map((link) => link.getAttribute('href')));
   assert([...new Set(readingLinks)].sort().join(',') ===
-    ['/guide/#assessment', '/guide/#effects', '/guide/#environment', '/guide/#mitigation', '/guide/#testing', termsRoute].join(','),
+    ['/guide/#effects', '/guide/#environment', '/guide/#reading-paths', '/guide/#transport', termsRoute].join(','),
     'introduction did not route readers to the expected guide pages and chapters');
-  await readingSection.getByRole('link', { name: '宇宙放射線環境', exact: true }).click();
+  await page.goto(`${base}/guide/introduction/#internal-charging`, { waitUntil: 'load' });
+  assert(await page.locator('#internal-charging:target').count() === 1, 'the original charging fragment is missing');
+  await page.getByRole('link', { name: '放電が回路へ伝わる図', exact: true }).click();
+  assert(page.url() === `${base}/guide/spacecraft-charging/#discharge` &&
+    await page.locator('img[src="/internal-charging.drawio.svg"]').evaluate((image) => image.complete && image.naturalWidth > 0),
+  'the original charging section did not reach the relocated figure offline');
+  await page.goBack({ waitUntil: 'load' });
+  await readingSection.getByRole('link', { name: '放射線環境', exact: true }).click();
   assert(page.url() === `${base}/guide/#environment` && await page.locator('#environment:target').count() === 1,
     'introduction did not reach the environment chapter offline');
   await page.goBack({ waitUntil: 'load' });
