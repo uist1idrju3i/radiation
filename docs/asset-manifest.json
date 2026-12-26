@@ -1,5 +1,5 @@
 {
-  "version": 58,
+  "version": 59,
   "precache": [
     "/asset-manifest.json",
     "/",
@@ -41,6 +41,14 @@
     "/404.html",
     "/app.js",
     "/style.css",
+    "/see-recovery-timeline.drawio.svg",
+    "/beam-profile-uniformity.drawio.svg",
+    "/see-evidence-branches.drawio.svg",
+    "/shielding-model-geometries.drawio.svg",
+    "/tid-annealing-timeline.drawio.svg",
+    "/trapped-belt-low-orbit.drawio.svg",
+    "/ecc-interleaving.drawio.svg",
+    "/proton-activation-handling.drawio.svg",
     "/radiation-design-flow.drawio.svg",
     "/particle-species.drawio.svg",
     "/beam-measurement.drawio.svg",

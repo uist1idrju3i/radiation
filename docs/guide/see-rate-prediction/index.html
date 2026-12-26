@@ -49,6 +49,10 @@
           <tr><th scope="row">規格の1件仮定／モデル上の上限</th><td>前者は適用規格の破壊モードの手順、後者は仮定に依存する評価。いずれも0件の統計上限と区別する。</td></tr>
         </tbody>
       </table>
+      <figure class="guide-diagram">
+        <img src="/see-evidence-branches.drawio.svg" width="420" height="597" alt="照射し監視した事象が0件で、事象定義と有効フルエンスを確認でき、統計上の仮定が成り立つ場合に限って統計上限を記録します。未試験や非監視では試験由来の上限を出せません。規格の1件仮定やモデルの上限は観測結果と別です。">
+        <figcaption>試験の記録から上限の扱いを決める模式図。統計上限には信頼水準と単位を添えます。規格の1件仮定は破壊モードの見積手順であり、実測値ではありません。</figcaption>
+      </figure>
       <p>照射時に0件だった場合の分母と上限の求め方は<a href="/guide/see-testing/#maximum-test-let">SEE 試験</a>、飛行中に見えなかった事象の記録は<a href="/guide/radiation-test-report-reading/#results">試験報告の読み方</a>を参照してください。</p>
       <p><strong>架空例の続き：</strong>上の2区間に加え、試験していない 60 以上 100 未満 MeV·cm²/mg の区間に 5 cm⁻²/day が入射すると仮定します。この区間を未評価のままにすると、既評価分は 4 × 10⁻⁴ events/device/day です。追加区間の断面積を 8 × 10⁻⁵ cm²/device 以下と仮定する場合、追加分は最大 5 × 8 × 10⁻⁵ = 4 × 10⁻⁴、3区間の合計は最大 8 × 10⁻⁴ events/device/day になります。</p>
       <figure class="guide-diagram">
