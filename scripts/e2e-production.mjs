@@ -21,7 +21,7 @@ const deepWiki = 'https://deepwiki.com/uist1idrju3i/radiation';
 const mainLinks = [['/guide/', '技術解説'], ['/tools/', 'ツール'], [deepWiki, 'DeepWiki']];
 const footerDisclaimer = '当サイトは現状有姿で提供し、いかなる保証も行いません。';
 const guideDiagrams = {
-  '/guide/radiation-belts/': ['/spectra-belt.drawio.svg'],
+  '/guide/radiation-belts/': ['/spectra-belt.drawio.svg', '/trapped-belt-low-orbit.drawio.svg'],
   '/guide/solar-energetic-particles/': ['/spectra-sep-let.drawio.svg'],
   '/guide/galactic-cosmic-rays/': ['/spectra-gcr-let.drawio.svg'],
   '/guide/geomagnetic-shielding/': ['/geomagnetic-cutoff.drawio.svg'],
@@ -31,7 +31,7 @@ const guideDiagrams = {
   '/guide/introduction/': ['/radiation-design-flow.drawio.svg', '/semiconductor-effects.drawio.svg', '/die-coat.drawio.svg'],
   '/guide/terms-units/': ['/particle-species.drawio.svg', '/flux-fluence.drawio.svg', '/energy-spectrum.drawio.svg'],
   '/guide/energy-loss/': ['/bragg-curve.drawio.svg', '/particle-range.drawio.svg', '/geant4-bragg.drawio.svg'],
-  '/guide/shielding-dose/': ['/dose-depth-curve.drawio.svg', '/irbem-dose-depth.drawio.svg', '/dose-sector-thickness.drawio.svg', '/dose-sector-comparison.drawio.svg'],
+  '/guide/shielding-dose/': ['/dose-depth-curve.drawio.svg', '/irbem-dose-depth.drawio.svg', '/dose-sector-thickness.drawio.svg', '/dose-sector-comparison.drawio.svg', '/shielding-model-geometries.drawio.svg'],
   '/guide/irene-dose-results/': [
     '/irene-absolute-dose.drawio.svg', '/irene-relative-dose.drawio.svg', '/irene-dose-percentiles.drawio.svg',
     '/irene-orbit-ratios.drawio.svg', '/irene-model-ratios.drawio.svg', '/irene-geometry-ratios.drawio.svg',
@@ -46,17 +46,17 @@ const guideDiagrams = {
   '/guide/spacecraft-charging/': ['/spacecraft-charge-balance.drawio.svg', '/internal-charging.drawio.svg'],
   '/guide/radiation-environment-specification/': ['/environment-specification-flow.drawio.svg'],
   '/guide/tid-assessment-and-design-margin/': ['/tid-margin-comparison.drawio.svg'],
-  '/guide/see-rate-prediction/': ['/see-rate-folding.drawio.svg', '/see-rate-unmeasured.drawio.svg'],
+  '/guide/see-rate-prediction/': ['/see-rate-folding.drawio.svg', '/see-rate-unmeasured.drawio.svg', '/see-evidence-branches.drawio.svg'],
   '/guide/displacement-damage-and-solar-cell-prediction/': ['/displacement-prediction-flow.drawio.svg'],
   '/guide/displacement-damage-testing/': ['/displacement-test-flow.drawio.svg'],
   '/guide/radiation-test-report-reading/': ['/radiation-report-review.drawio.svg'],
-  '/guide/tid-testing/': ['/tid-test-sequence.drawio.svg'],
-  '/guide/see-testing/': ['/let-cross-section.drawio.svg', '/proton-cross-section.drawio.svg', '/see-test-geometry.drawio.svg', '/see-test-flow.drawio.svg', '/see-alternative-methods.drawio.svg'],
+  '/guide/tid-testing/': ['/tid-test-sequence.drawio.svg', '/tid-annealing-timeline.drawio.svg'],
+  '/guide/see-testing/': ['/let-cross-section.drawio.svg', '/proton-cross-section.drawio.svg', '/see-test-geometry.drawio.svg', '/see-test-flow.drawio.svg', '/see-alternative-methods.drawio.svg', '/proton-activation-handling.drawio.svg'],
   '/guide/shielding/': ['/shielding-areal-density.drawio.svg', '/shielding-layout.drawio.svg'],
-  '/guide/see-mitigation/': ['/availability-series-parallel.drawio.svg', '/sel-protection-timing.drawio.svg', '/memory-scrub-refresh.drawio.svg'],
-  '/guide/hardening/': ['/hardening-substrates.drawio.svg', '/hardening-layout.drawio.svg', '/hardening-dice-tmr.drawio.svg'],
+  '/guide/see-mitigation/': ['/availability-series-parallel.drawio.svg', '/sel-protection-timing.drawio.svg', '/memory-scrub-refresh.drawio.svg', '/see-recovery-timeline.drawio.svg'],
+  '/guide/hardening/': ['/hardening-substrates.drawio.svg', '/hardening-layout.drawio.svg', '/hardening-dice-tmr.drawio.svg', '/ecc-interleaving.drawio.svg'],
   '/guide/parts-selection/': ['/flash-slc-mlc.drawio.svg', '/flash-failure-paths.drawio.svg', '/flight-heritage.drawio.svg'],
-  '/guide/radiation-detectors/': ['/gas-detector-regions.drawio.svg', '/beam-measurement.drawio.svg'],
+  '/guide/radiation-detectors/': ['/gas-detector-regions.drawio.svg', '/beam-measurement.drawio.svg', '/beam-profile-uniformity.drawio.svg'],
 };
 const sitePages = [
   { route: '/guide/', heading: '技術解説の目次' },
@@ -103,10 +103,12 @@ fs.mkdirSync(outDir, { recursive: true });
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 async function assertGuideDiagram(page, route) {
   for (const src of guideDiagrams[route] ?? []) {
-    const diagram = page.locator(`figure img[src="${src}"]`);
+    const figure = page.locator('figure').filter({ has: page.locator(`img[src="${src}"]`) });
+    const diagram = figure.locator(`img[src="${src}"]`);
     assert(await diagram.count() === 1, `${route} is missing ${src}`);
     assert(await diagram.evaluate((img) => img.complete && img.naturalWidth > 0 && img.alt.trim().length > 0),
       `${src} did not load on ${route} or lacks alternative text`);
+    assert(await figure.locator('figcaption').textContent(), `${src} lacks a caption on ${route}`);
   }
 }
 function chromeExecutable() {
