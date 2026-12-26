@@ -39,6 +39,17 @@
     <section>
       <h2 id="unmeasured">データのない領域はどう扱うか</h2>
       <p><a href="/guide/see-testing/">SEE 試験</a>の実測点と、補間・外挿した部分を区別します。試験で0件だった条件も断面積がゼロとはいえません。JERG-2-143A §2.5.3 の破壊モードを1回発生と仮定する見積手順は、観測された1件でも片側95%上限でもありません。陽子の追加評価条件は本文と図2.5-1で境界の扱いが一致しないため、適用文書とプロジェクトで照合し、安全境界とみなしません<a id="cite-2" href="#source-2" aria-label="出典 2">[2]</a>。</p>
+      <table class="effects-table">
+        <caption>SEE 発生率の入力に使える範囲</caption>
+        <thead><tr><th scope="col">試験・記録の状態</th><th scope="col">予測での扱い</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">照射して監視し0件</th><td>同じ条件と事象定義の有効フルエンスから求めた統計上限を、信頼水準・単位とともに記録。断面積の測定値ゼロとはしない。</td></tr>
+          <tr><th scope="row">未試験</th><td>対象粒子・LET／エネルギー・モードの区間を未評価として残す。上限を仮定するなら根拠と区間を明示する。</td></tr>
+          <tr><th scope="row">照射したが非監視</th><td>その事象の件数と有効フルエンスが確定しない。記録のない部分を0件に含めない。</td></tr>
+          <tr><th scope="row">規格の1件仮定／モデル上の上限</th><td>前者は適用規格の破壊モードの手順、後者は仮定に依存する評価。いずれも0件の統計上限と区別する。</td></tr>
+        </tbody>
+      </table>
+      <p>照射時に0件だった場合の分母と上限の求め方は<a href="/guide/see-testing/#maximum-test-let">SEE 試験</a>、飛行中に見えなかった事象の記録は<a href="/guide/radiation-test-report-reading/#results">試験報告の読み方</a>を参照してください。</p>
       <p><strong>架空例の続き：</strong>上の2区間に加え、試験していない 60 以上 100 未満 MeV·cm²/mg の区間に 5 cm⁻²/day が入射すると仮定します。この区間を未評価のままにすると、既評価分は 4 × 10⁻⁴ events/device/day です。追加区間の断面積を 8 × 10⁻⁵ cm²/device 以下と仮定する場合、追加分は最大 5 × 8 × 10⁻⁵ = 4 × 10⁻⁴、3区間の合計は最大 8 × 10⁻⁴ events/device/day になります。</p>
       <figure class="guide-diagram">
         <img src="/see-rate-unmeasured.drawio.svg" width="420" height="329" alt="架空の SEE 発生率。既評価の2区間は4×10⁻⁴ events/device/day。未試験区間に仮の上限を置くと追加分は最大4×10⁻⁴、3区間の合計は最大8×10⁻⁴。">

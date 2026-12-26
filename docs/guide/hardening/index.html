@@ -88,11 +88,13 @@
         <figcaption>DICE と TMR が作用する場所の違い。セル内部の配線や実装時の投票点を示す図ではありません。</figcaption>
       </figure>
       <h3 id="ecc">EDAC、ECC、SECDED</h3>
-      <p>誤り検出・訂正（Error Detection and Correction、EDAC）は、ECC を使ってデータを検査し、必要に応じて書き戻す機構です。単一ビット訂正・二重ビット検出（Single-Error Correction, Double-Error Detection、SECDED）は能力の名前です。拡張ハミング符号は、ハミング符号に全体のパリティを加える一例で、1符号語内の1ビット誤りを訂正し、2ビット誤りを検出します。2ビットを訂正したり、3ビット以上の検出を保証したりするものではありません。 <a id="cite-21" href="#source-21" aria-label="出典 21">[21]</a></p>
+      <p>誤り検出・訂正（Error Detection and Correction、EDAC）は、誤り訂正符号（Error-Correcting Code、ECC）を使ってデータを検査し、能力の範囲で訂正する機構です。単一ビット訂正・二重ビット検出（Single-Error Correction, Double-Error Detection、SECDED）は能力の名前です。拡張ハミング符号は、ハミング符号に全体のパリティを加える一例で、1符号語内の1ビット誤りを訂正し、2ビット誤りを検出します。2ビットを訂正したり、3ビット以上の検出を保証したりするものではありません。 <a id="cite-21" href="#source-21" aria-label="出典 21">[21]</a></p>
+      <p>訂正済みの読み出し値を返すだけなら記憶内容の誤りは残ります。訂正値を書き戻せばそのワードの誤りを除けます。通常のアクセスがないワードも周期的に読んで訂正・書き戻すのが<a href="/guide/see-mitigation/#scrubbing">スクラビング</a>です。巡回を速めても、1事象で同一ワードに訂正能力を超える誤りが入る場合や、固着ビットは救えません。</p>
       <p>同じ符号語に複数ビット誤りが入る記憶装置では、訂正ビット数を増やした二元 BCH 符号（Bose–Chaudhuri–Hocquenghem Code）が候補です。データ伝送などで誤りがまとまる場合は、複数ビットを1シンボルとして訂正するリード–ソロモン符号（Reed–Solomon Code）も候補です。メモリ装置の Chipkill は、符号とデータの分散を組み合わせて一つの DRAM デバイスの故障に対処する設計で、特定の符号名ではありません。ビット・シンボル・デバイスの粒度を混同せず、訂正範囲、訂正不能時の通知、余分なメモリ容量、待ち時間、帯域を確認します。 <a id="cite-22" href="#source-22" aria-label="出典 22">[22]</a> <a id="cite-23" href="#source-23" aria-label="出典 23">[23]</a> <a id="cite-24" href="#source-24" aria-label="出典 24">[24]</a></p>
     </section>
     <section>
       <h2 id="system">機器での対策と試験につなぐ</h2>
+      <p>作用点と方式に応じて、<a href="#cell-spacing">同一ワードの同時反転</a>と、<a href="/guide/see-mitigation/#recovery-verification">共通原因・切り替え・復帰時間</a>を確認します。</p>
       <p>JERG-2-141 は遮蔽後の線量、粒子によるアップセット率、非イオン化エネルギー損失などの評価入力を扱います。JERG-2-143A は部品の耐性と機器の対策を扱いますが、ここで挙げた全方式を要求しているわけではありません。工程名や方式名ではなく、部品の型番・ロット、放射線の種類とエネルギー、線量・フルエンス、電圧・温度・動作を確認します。<a href="/guide/tid-testing/">線量試験</a>や<a href="/guide/see-testing/">SEE 試験</a>で測った値、シミュレーション、設計上の要求を分けて記録します。 <a id="cite-11b" href="#source-11" aria-label="出典 11b">[11b]</a></p>
       <p>IC 内で抑えられない破損や停止は、<a href="/guide/see-mitigation/#sel-protection">ラッチ式電流リミッタ（Latching Current Limiter、LCL）などによる遮断</a>、予備系（コールドスペア）への切り替えや復旧手順で対処します。線量が問題なら、<a href="/guide/shielding/">局所遮蔽や配置変更</a>も別の候補です。</p>
     </section>
