@@ -1,6 +1,12 @@
 {
   "repo_notes": [
     {
+      "content": "説明に残す証拠の粒度\n\n各 Wiki ページでは、読者が答えを得たい問いを先に置き、現行 HTML の節、図、出典、適用条件をつなぐ。たとえば TID に伴う漏れ電流の変化と SEL・μSEL の持続電流を扱うときは、`docs/guide/tid/index.html#supply-current`、`docs/guide/see/index.html#sel-current-signatures`、`docs/guide/see-testing/index.html#event-counting` の順に、入力、機構、観測の違いを追う。同じ「電流が増える」という表現から同じ原因や対策を推定しない。本文・図注を転載する代わりに、どこを照合すれば判断できるかを短く説明する。\n\n出力した値には、資料の発行元・版、使用した検証条件、しきい値や値の由来を示す。出典が保証する範囲とサイトの架空例・独自計算とを分ける。変位損傷では DDD の積算と等価フルエンスへの換算、SEE では 0件・未評価・統計上限、TID では試験直後と回復後を区別する。関連ページを挙げるだけでなく、そのページが機構、測定、評価、対策のどれを補うかを示す。"
+    },
+    {
+      "content": "設定の制約と更新時の照合\n\n`.devin/wiki.json` のページは Wiki が生成する項目で、公開 HTML のページ数とは別である。DeepWiki の通常の上限は30ページ、ノート総数は100件、1ノートは10,000文字。Enterprise のページ上限を通常の設定の根拠にしない。タイトルを変更・統合した場合は、一意で空でないことと、親の参照先が実在して循環しないことを調べる。固定の目次階層を増やす前に、既存の関連ページで説明を補えるか確かめる。\n\n変更したノートに記すパスとフラグメントは現行ファイルで解決できるものに限る。上限内の JSON、静的セキュリティ検査、ブラウザ E2E の成功は、それぞれ違う確認であり、DeepWiki が再生成済みという証拠ではない。公開ナビゲーションの参照元は `docs/guide/index.html#chapters`、執筆と公開の方針は `AGENTS.md` とする。"
+    },
+    {
       "content": "日本語と根拠\n\nページ名、見出し、表、図の説明は日本語にする。技術用語の正式名と略語を本文や原典に照らし、パス、コマンド、ヘッダ名、規格番号は変えない。根拠は現行ファイルと出典に求め、確認できない点を推測で補わない。"
     },
     {
@@ -26,6 +32,9 @@
       "parent": null,
       "page_notes": [
         {
+          "content": "読者の問いから記事と判断へ\n\n初めて読む人には `docs/guide/introduction/index.html#design-flow` と `docs/guide/terms-units/index.html#particles` を案内する。「どの部品に何が起きるか」は `docs/guide/device-radiation-effects/index.html`、「試験値を設計に使えるか」は `docs/guide/radiation-test-report-reading/index.html#reuse` を起点にする。対策を探す人には新しい物理現象から読み直す必要がないよう、`docs/guide/parts-selection/index.html#requirements` と `docs/guide/see-mitigation/index.html#recovery-verification` の違いを示す。各入口は独立しており、一方向に通読しないと使えない手順として説明しない。\n\n公開目次と Wiki の構造は別である。`docs/guide/index.html#chapters` の順番は公開サイトの案内として使い、Wiki の親子関係は関連テーマをまとめるために使う。目次と記事のリンクは通常の HTML でたどれるが、初回のオフライン利用には Service Worker による事前キャッシュが必要。ページ内の移動とオフライン対応を同じ機能として説明しない。"
+        },
+        {
           "content": "公開 HTML は37ページ。技術解説は目次1ページと33記事。`docs/index.html` はホーム、`docs/tools/index.html` はツールの公開状況、`docs/404.html` は存在しないページからの案内。未公開の解析コードはブラウザツールとして案内しない。"
         },
         {
@@ -42,6 +51,9 @@
       "parent": "radiation.moe の概要",
       "page_notes": [
         {
+          "content": "物理量を選んでから値を照合する\n\n環境スペクトルを読むときは、横軸が粒子当たりか核子当たりか、縦軸が微分量か積分量か、立体角と時間の扱いを確認する。`docs/guide/terms-units/index.html#flux`、`docs/guide/terms-units/index.html#fluence`、`docs/guide/terms-units/index.html#spectra` を照合し、同じ単位に見えても積算や規格化の定義が違う値を並べない。粒子が通過した数と、物質に付与したエネルギーと、捕集された電荷は別の量である。\n\n`docs/guide/terms-units/index.html#absorbed-dose`、`docs/guide/terms-units/index.html#ddd`、`docs/guide/terms-units/index.html#cross-section` を並べ、吸収線量、変位損傷量、事象断面積がそれぞれ何を記述するかを示す。同じ Gy でも材料が違えば単純比較できず、断面積もビット当たりとデバイス当たりでは意味が異なる。`docs/guide/references/index.html#quantities` は用語や単位の原典の入口であり、個別の測定値の代わりにはならない。"
+        },
+        {
           "content": "`docs/guide/introduction/index.html#design-flow` と `docs/radiation-design-flow.drawio.svg`：環境、遮蔽、評価点、部品応答、要求判定の順にたどる。要求を満たさないときは対策後の条件で再評価する。"
         },
         {
@@ -55,6 +67,9 @@
       "parent": "radiation.moe の概要",
       "page_notes": [
         {
+          "content": "軌道の外側と部品の位置を分ける\n\n捕捉粒子、太陽イベント、銀河宇宙線は、空間分布や変動時間が違う。任務平均、短時間の事象、遮蔽前の環境、輸送後の部品位置での環境を一枚の図で比べるときは、系列ごとに軌道、積算区間、粒子種、評価位置を分けて書く。軌道の名称が同じでも高度、傾斜角、時期や遮蔽の取り方が違えば結果は一致しない。\n\n`docs/guide/orbit-environments/index.html#al-thickness` と `docs/slab-oblique-incidence.drawio.svg` は、平板の法線方向の厚さと斜めから入る粒子が通る距離を区別するために使う。均質な平板の比較を実機の方向別の質量分布には置き換えない。仕様へ進む際は `docs/guide/radiation-environment-specification/index.html#handoff` を参照し、比較用の例と任務の入力を別欄にする。"
+        },
+        {
           "content": "`docs/guide/orbit-environments/index.html#al-thickness`：粒子、材料、遮蔽条件、平均期間とスペクトルの単位をそろえる。掲載例をそのまま別任務に使わない。"
         }
       ]
@@ -64,6 +79,9 @@
       "purpose": "放射線帯と地磁気カットオフが軌道にどう関係するかを説明する。",
       "parent": "宇宙放射線環境の読み方",
       "page_notes": [
+        {
+          "content": "捕捉粒子と外来粒子の二重補正を避ける\n\n`docs/guide/radiation-belts/index.html` と `docs/trapped-belt-low-orbit.drawio.svg` で、軌道が放射線帯に近づく位置と南大西洋異常の関係を示す。空間分布の模式図と、スペクトル図の軌道条件・平均期間は別の根拠である。局所的な最大と長期平均を区別し、短時間の値をそのまま積み上げない。\n\n`docs/guide/geomagnetic-shielding/index.html#rigidity` と `docs/guide/geomagnetic-shielding/index.html#cutoff` で、磁気剛性が運動量と電荷に関係し、カットオフが場所や入射方向に依存することを説明する。`docs/geomagnetic-filter-workflow.drawio.svg` を用い、捕捉粒子のモデル、地磁気の外で定義された外来粒子、軌道上の観測のどれを入力にしたかによって補正の有無を判断する。カットオフを全粒子が同じエネルギーで遮られる境界とはみなさない。"
+        },
         {
           "content": "`docs/guide/radiation-belts/index.html` と `docs/spectra-belt.drawio.svg`：捕捉粒子と南大西洋異常を取り上げ、年平均と代表4日平均を区別する。"
         },
@@ -78,6 +96,9 @@
       "parent": "宇宙放射線環境の読み方",
       "page_notes": [
         {
+          "content": "変調とイベント積算を別々に読む\n\n`docs/guide/galactic-cosmic-rays/index.html#modulation-and-shielding` を起点に、太陽活動による太陽圏での変調と、地磁気・遮蔽物での選別を区別する。スペクトルの元素組成やエネルギー下限が変わると、LET 分布や積算値の意味も変わる。`docs/gcr-iron-let-window.drawio.svg` の Si 中の LET を、鉄イオンの入射エネルギーや他材料の LET と取り違えない。\n\n`docs/guide/solar-energetic-particles/index.html#production-and-propagation` と `docs/sep-averaging-windows.drawio.svg` では、事象の発生と伝播を説明する模式図と、平均区間を変えたスペクトル比較を分ける。短い区間に集中した粒子と任務全体の積算を区別し、例示した事象の粒子スペクトルを別の時期や軌道にそのまま当てはめない。取得条件が異なる観測やモデルを比較する場合は、まずエネルギー帯と時間窓をそろえる。"
+        },
+        {
           "content": "`docs/guide/galactic-cosmic-rays/index.html#modulation-and-shielding`：太陽圏での変調と地磁気による遮蔽を分ける。同記事の `docs/gcr-iron-let-window.drawio.svg` では鉄イオンの入射エネルギーと Si 中の LET を区別する。"
         },
         {
@@ -90,6 +111,9 @@
       "purpose": "輸送で生じる成分と、観測値を採用する条件を説明する。",
       "parent": "宇宙放射線環境の読み方",
       "page_notes": [
+        {
+          "content": "輸送に伴う二次成分と観測記録の選別\n\n`docs/guide/secondary-radiation/index.html#origins` と `docs/guide/secondary-radiation/index.html#transport-comparison` を使い、一次粒子、反応が起きる材料、発生する二次粒子、部品での影響の順に説明する。電子の制動放射光子と核反応で生じる中性子・破片を一括りにせず、遮蔽によって下流で減る成分と増え得る成分を個別に比較する。二次粒子が含まれる輸送結果に、別計算の同じ成分を重ねて足さない。\n\n`docs/guide/observation-data/index.html#metadata`、`docs/guide/observation-data/index.html#quality`、`docs/guide/observation-data/index.html#goes16-screening` を使い、観測点、チャネル、時刻、品質フラグ、採用した区間を記録する。時間積算の分母と欠測の扱いを示し、採用しなかった測定と有効な観測で値が小さい場合を分ける。現地観測とモデルは、対象と規格化が一致した範囲で照合する。"
+        },
         {
           "content": "`docs/guide/secondary-radiation/index.html#non-neutron`：中性子、制動放射光子、二次電子、核の破片を分ける。一次粒子が減っても二次成分も同様に減るとは限らない。"
         },
@@ -104,6 +128,9 @@
       "parent": "radiation.moe の概要",
       "page_notes": [
         {
+          "content": "粒子のトラックから評価点の線量へ\n\n`docs/guide/energy-loss/index.html#stopping-power`、`docs/guide/energy-loss/index.html#range`、`docs/guide/energy-loss/index.html#let` を対応させる。停止までの距離は飛程、単位距離当たりのエネルギー損失は阻止能、局所的な付与を議論するときは LET の定義と材料を確認する。粒子が感応層を抜ける場合と止まる場合では付与量が異なる。`docs/guide/energy-loss/index.html#bragg-peak` の深さ方向のピークを、材料や入射エネルギーに依存しない固定位置として扱わない。\n\n`docs/guide/shielding-dose/index.html#dose-depth-curve` と `docs/shielding-model-geometries.drawio.svg` で、球中心、有限厚平板、半無限平板の背面条件と評価点を分ける。SHIELDOSE-2 の出典 NISTIR 5477 とサイト内の計算例は別の根拠。JERG-2-141 §9.4.2 の標準形状と、JERG-2-143A §2.3.2 の方向別評価を比較し、実機の局所遮蔽に移すときは質量分布と対象材料を記録する。"
+        },
+        {
           "content": "`docs/guide/energy-loss/index.html#measurement-choice`：阻止能、飛程、LET、付与エネルギー、NIEL の用途を分ける。付与量の測定は `docs/guide/radiation-detectors/index.html#energy-let`、ビーム強度の監視は `docs/guide/radiation-detectors/index.html#transmission` を参照する。"
         },
         {
@@ -116,6 +143,9 @@
       "purpose": "捕捉粒子の計算値を比較するときの条件と限界を説明する。",
       "parent": "エネルギー付与と線量計算",
       "page_notes": [
+        {
+          "content": "比較図ごとに変えた条件を一つずつ追う\n\n`docs/guide/irene-dose-results/index.html#irene-relative-percentiles` と `docs/guide/irene-dose-results/index.html#irene-relative-geometry` を参照し、絶対値、遮蔽厚に対する比、軌道間・モデル間・形状間の比を分ける。比の分母を示さずに「何倍」と書かない。Mean と百分位は互換ではなく、条件付きのモデル統計を観測の信頼区間として説明しない。線量の対象材料と入射フルエンスのエネルギー範囲も別々に確認する。\n\n`docs/guide/irene-dose-results/index.html#one-day-statistics` と `docs/guide/irene-dose-results/index.html#time-step` は短期間の統計モードと別計算の時間刻みを扱う。時間刻みを変えた差だけからモデルの誤差を決めない。使用条件と同梱していない範囲は `docs/guide/irene-dose-results/index.html#sources` をたどり、公開図表から未掲載の生データを補完したり、別任務の設計線量を断定したりしない。\n\n年間比較の図は一枚ずつ基準を置き直す。絶対線量図は Gy(Si) の対数表示で、粒子別に軸の範囲が違う。厚さの比は同じ軌道・同じ粒子の 0.1 mm Al が基準で、遮蔽なしとの比較ではない。点は計算した厚さ、線は比較の補助であり、途中の値を検証したことにはならない。GEO の AP9 では中性子輸送補正の数値的な影響で識別できない厚さ領域を掲載から外している。空欄や出力上のゼロは線量が物理的にゼロという意味ではない。図の欠落を補う推定はしない。\n\n百分位の図では同じ厚さの Mean を基準にする。平均フラックスによる線量と、Perturbed Mean の複数シナリオを集約した百分位の違いを説明する。変動の扱いは Monte Carlo とも区別する。別の比較表では ISS 類似、旧モデル、半球のどれが分母かを列ごとに書く。これらは同じ比に見えても一つの尺度ではない。計算元の v1.58.001、AE9 と AP9 の粒子種、Al 遮蔽・Si 評価点を明記し、太陽粒子・銀河宇宙線が含まれない点を落とさない。"
+        },
         {
           "content": "`docs/guide/irene-dose-results/index.html#irene-relative-dose` と `docs/irene-absolute-dose.drawio.svg`：絶対線量、基準に対する比、Mean と百分位を分ける。軌道、材料、遮蔽、モデルを示し、捕捉成分を任務の全線量とみなさない。"
         },
@@ -130,6 +160,9 @@
       "parent": "radiation.moe の概要",
       "page_notes": [
         {
+          "content": "断面図を測定項目に結び付ける\n\n`docs/guide/device-radiation-effects/index.html#sram-dram` では SRAM の帰還で保持する状態と DRAM の容量に蓄えた電荷を分ける。前者の単発の反転と、後者で漏れにより保持時間が短くなる場合は、判定手順が違う。`docs/guide/device-radiation-effects/index.html#nonvolatile-memory` では浮遊ゲート・電荷捕獲層の状態が読出し特性へつながる経路と、制御や周辺 CMOS の異常を分ける。設定の読み戻しだけで FPGA の機能が復帰したとはみなさない。\n\n`docs/guide/device-radiation-effects/index.html#bipolar-linear` では再結合、電流増幅率、アナログ回路の観測量を順に示す。`docs/guide/device-radiation-effects/index.html#power-devices` では縦型 MOSFET と横型 GaN HEMT の構造差から、漏れ・過電流・恒久破壊の判定に使う端子とバイアスを見る。`docs/guide/device-radiation-effects/index.html#optoelectronics` の画素断面では、暗電荷が生じる場所、転送ゲート、信号を読むノードを区別する。断面は機構の説明であり、耐性の比較は型式・条件・測定量がそろった試験に限る。\n\n図と測定値の対照では、変化の有無だけでなく、同じ量を測ったかを確かめる。バイポーラ素子ではエミッタ周縁の界面準位とベース内部の欠陥が別々に再結合に寄与し得る。同じコレクタ電流でベース電流が増えた場合は電流利得の低下として示せるが、利得だけで寄与の場所は特定しない。オペアンプや基準電圧源では、照射後の入力電流、オフセット、負荷を伴う出力電圧の比較と、照射中の過渡の振幅・持続時間を別の試験として扱う。該当する NASA の試験例を使う場合は、記事の出典で型式・ロット、線量率、照射・測定時の条件を確認し、回路全般の特性には広げない。\n\n記憶素子を比較する際は機能が停止した直前の状態を記録する。フラッシュの読出し余裕の低下と、書込みや消去の制御異常は同じ故障ではない。ロジックの一時的なパルスは、後段に取り込まれなければ保持状態の反転にはならない。検出手段を説明するときは、直流、波形、読戻し、実際の機能のどれで確かめたかを対応させる。電気・光・電力のどの観測でも、図中の矢印や断面を測定値とみなさない。"
+        },
+        {
           "content": "`docs/guide/device-radiation-effects/index.html#logic-processors`：一過性パルス、保持状態の反転、機能中断を分ける。\n`docs/guide/device-radiation-effects/index.html#fpga`：設定、機能、電源電流の復帰を別々に確認する。"
         },
         {
@@ -142,6 +175,9 @@
       "purpose": "蓄積した電荷・欠陥と、変化する回路特性を対応付ける。",
       "parent": "radiation.moe の概要",
       "page_notes": [
+        {
+          "content": "線量の入力、欠陥、電流の順に説明する\n\n`docs/guide/tid/index.html#charge-trapping` と `docs/tid-charge-traps.drawio.svg` で、絶縁膜で生じた電荷の捕獲や界面準位と、測定する電気特性を結ぶ。`docs/guide/tid/index.html#device-response` では、しきい値の移動による電流変化と素子分離・裏界面などを通る寄生リークを分ける。供給電流は回路全体の指標なので、一つの測定値だけからどこで漏れたかは決めない。FET 構造図の寸法や模式曲線から品種の耐量を読み取らない。\n\n`docs/guide/tid/index.html#conditions` と `docs/guide/tid-testing/index.html#dose-rate` を結び、線量率、照射時の電界、温度、測定までの時間が応答に効く理由を扱う。ELDRS の対象と条件を出典で確かめ、低線量率での挙動を全デバイスに当てはめない。最後に `docs/guide/tid-assessment-and-design-margin/index.html#tolerance` で、同じ用途に適用できる耐量の根拠を確認する。\n\n同じ電流増加でも、しきい値の符号は測った量を定義してから述べる。正の酸化膜捕獲電荷の寄与は符号付きしきい値で NMOS・PMOS とも負側。しきい値付近で界面準位の寄与は典型的に NMOS で正側、PMOS で負側とされる。合計が必ず同じ向きに動くとは言わない。分離酸化膜に沿う漏れは主チャネルではないため、しきい値、オフ電流、回路の静止電源電流を一つの値として記載しない。静止電源電流を比較する線量ステップでは、電源電圧、温度、動作モードと負荷をそろえる。\n\n構造図では、平面バルク MOSFET の分離端、SOI の埋め込み酸化膜と裏界面、バルク FinFET のフィン下部に関わる経路を比較する。GAA の描画は特定の劣化機構を断定する根拠にはしない。封止中の分子状水素が応答に影響した実験は一部の回路の条件付きの例である。照射時の電界と、照射後の測定までに起こる回復・界面準位の寄与を切り分け、リバウンドや ELDRS を普遍的な特性としない。JERG-2-141 の参照軌道の線量と、JERG-2-143A の設計に渡すべき個別の予測・試験データを区別する。"
+        },
         {
           "content": "`docs/guide/tid/index.html#fet-structure-tid` と `docs/tid-fet-structure-cross-sections.drawio.svg`：ゲート絶縁膜、素子分離、裏界面の作用を区別し、しきい値の移動と寄生リークを分ける。構造の名称だけで耐性を順位付けしない。"
         },
@@ -156,6 +192,9 @@
       "parent": "radiation.moe の概要",
       "page_notes": [
         {
+          "content": "電荷収集、症状、部品損傷は三つの判定\n\n`docs/guide/see/index.html#charge-collection` では入射で生成した電荷の一部が逆バイアス接合などに集まり、過渡が回路に伝わる経路を説明する。`docs/guide/see/index.html#non-destructive` で、過渡そのもの、保持された状態の反転、機能の中断を分ける。どのクロックや動作モードで取り込まれたかによって、同じ一過性電流が観測上の事象になるとは限らない。\n\n`docs/guide/see/index.html#damage` と `docs/guide/see/index.html#sel-current-signatures` は寄生経路の自己保持、電流段差、恒久損傷の違いに使う。通常負荷や短いパルスと比較するが、模式波形を保護の閾値に転用しない。`docs/guide/see/index.html#diagnosis` では事象前後のモード・監視点・復帰の記録を確認し、電源、ソフトウェア、帯電など他の原因を取り除けた範囲だけを書く。試験の分類は `docs/guide/see-testing/index.html#event-counting`、端子での解除確認は `docs/guide/see-mitigation/index.html#sel-protection` に渡す。\n\n過渡と持続の比較では時間方向から入る。通常の負荷切替は動作との対応、SET は幅と後段での取込み、SEL は寄生経路が導通を維持する条件、μSEL は基準電流に対する持続した小さな段差を示す。Swift の Xilinx 7-Series FPGA の報告は補助電源で段階的な変化を観測した例で、段数や電流増加量が他の部品でも同じとは言えない。図の高さや段差の数を普遍的な判定基準にしない。電流制限や電源の内部抵抗は、発生後の電流と発熱を変え得るため、温度・供給電圧・監視帯域・レール・復帰操作を記録する。\n\n恒久破壊と回復可能な停止は事後の確認も分ける。SEB と SEGR はそれぞれパワー素子の焼損とゲート絶縁膜の破壊を扱い、再起動では元に戻らない。SEL 後の解除は素子端子で確認し、その後に機能と冗長性が戻ったかを別々に確かめる。JERG-2-143A §2.5.4 のアナログ IC に対する SET の記述を参照する場合は、検討を求める意味を変えず、特定機器での原因の確定や保護しきい値の指定には使わない。"
+        },
+        {
           "content": "`docs/guide/see/index.html#junction-funneling` と `docs/see-reverse-junction-funneling.drawio.svg`：逆バイアス接合の電荷収集と回路で観測する過渡を分ける。\n`docs/guide/see/index.html#bulk-cmos-latchup` と `docs/see-bulk-cmos-parasitic-thyristor.drawio.svg`：寄生経路の自己保持と永久破壊を区別する。"
         },
         {
@@ -168,6 +207,9 @@
       "purpose": "結晶欠陥から電気・光応答が変わる仕組みを説明する。",
       "parent": "radiation.moe の概要",
       "page_notes": [
+        {
+          "content": "格子欠陥から出力低下までの測定経路\n\n`docs/guide/displacement-damage/index.html#lattice-defects` と `docs/guide/displacement-damage/index.html#carrier-effects` で、格子の変位が再結合や捕獲の経路になり、少数キャリアの寿命、電荷転送や光変換に影響する順に説明する。`docs/guide/displacement-damage/index.html#device-indicators` では欠陥量を直接測った場合と、転送効率、暗電流、発光側・受光側の応答を測った場合を同じ欄にしない。TID による別の特性変化が重なる場合もある。\n\n`docs/guide/solar-cell-radiation-degradation/index.html#cell-output` と `docs/guide/solar-cell-radiation-degradation/index.html#end-of-life` では、生成したキャリアが接合に届くまでの拡散・再結合と、I–V 曲線の動作点から求める出力の違いを示す。カバー材や劣化の仮定を明記し、架空の曲線を採用セルの試験成績にはしない。定量評価は `docs/guide/displacement-damage-and-solar-cell-prediction/index.html#solar-cells` に渡す。"
+        },
         {
           "content": "`docs/guide/displacement-damage/index.html#measurement-conditions`：同じ DDD でも素子や測定条件で応答は変わり得る。CCD の転送損失と CMOS 画素の暗電荷、光結合器の発光側と受光側を分ける。"
         },
@@ -182,6 +224,9 @@
       "parent": "radiation.moe の概要",
       "page_notes": [
         {
+          "content": "劣化と放電を異なる経路として扱う\n\n`docs/guide/material-degradation-atomic-oxygen-uv/index.html#exposure` と `docs/guide/material-degradation-atomic-oxygen-uv/index.html#combined-exposure` を参照し、原子状酸素や紫外線がどの面に届くか、被覆の欠陥が基材の露出にどう関わるか、複合条件を単独試験から推定できる範囲を示す。飛行試料の測定値には露出条件・材料・測定量を付け、別の部材の寿命予測には使わない。\n\n`docs/guide/spacecraft-charging/index.html#surface-charging`、`docs/guide/spacecraft-charging/index.html#internal-charging`、`docs/guide/spacecraft-charging/index.html#discharge` で、表面間の電位差、内部誘電体の蓄積電荷、放電後に回路へ入る過渡を順に区別する。被覆や遮蔽を足しただけで放電や障害がなくなるとはみなさない。設計では材料、電気的な接続、電荷の逃げ道、放電と回路の結合を個別に照合する。"
+        },
+        {
           "content": "`docs/guide/material-degradation-atomic-oxygen-uv/index.html#atomic-oxygen`：原子状酸素、被覆の欠陥、飛行試料の条件を扱い、試料の劣化量を他の材料や軌道へ一般化しない。"
         },
         {
@@ -195,6 +240,9 @@
       "parent": "radiation.moe の概要",
       "page_notes": [
         {
+          "content": "仕様書の項目と個別評価の要否を分ける\n\n`docs/guide/radiation-environment-specification/index.html#required` と `docs/guide/radiation-environment-specification/index.html#optional` には、JERG-2-141 §9.6 のフェーズ A で必須の a–e と、必要に応じて含められる f–i の区別がある。モデルの計算例を規格要求と同じ列に置かない。無遮蔽は物質遮蔽なしを指す場合があり、地磁気遮蔽まで除くという意味にはしない。ある項目を任意とする記述を、影響を受ける機器の個別評価が不要という意味に変えない。\n\n`docs/guide/radiation-environment-specification/index.html#handoff` では平均・積算・瞬時の量を分け、軌道、粒子、期間、対象材料、遮蔽形状、モデルと版、不確かさを成果物ごとに記す。部品位置での TID、変位損傷、SEE の入力がどこで決まるかを示し、配置や条件が変わった場合にどの評価をやり直すかを説明する。"
+        },
+        {
           "content": "`docs/guide/radiation-environment-specification/index.html#required` と `docs/guide/radiation-environment-specification/index.html#optional`：JERG-2-141 §9.6 のフェーズ A で必須の項目と、必要に応じて追加する項目を区別する。軌道、期間、粒子、遮蔽、対象材料と評価点を記録し、TID・変位損傷・SEE に必要な評価量は別々に示す。"
         }
       ]
@@ -204,6 +252,9 @@
       "purpose": "線量と耐量の比較、SEE 発生率と未測定範囲の扱いを説明する。",
       "parent": "放射線環境仕様",
       "page_notes": [
+        {
+          "content": "線量差、発生率、機器としての影響を別々に評価する\n\n`docs/guide/tid-assessment-and-design-margin/index.html#predicted-dose` と `docs/guide/tid-assessment-and-design-margin/index.html#tolerance` で、部品位置での予測と試験で裏付けた耐量を分ける。試験の最高線量、最後に基準を満たした点、基準を外れた点を取り違えない。`docs/guide/tid-assessment-and-design-margin/index.html#margin` の架空の比を一律の安全係数にせず、環境側ですでに見込んだ不確かさを二重に扱わない。\n\n`docs/guide/see-rate-prediction/index.html#spectrum` と `docs/guide/see-rate-prediction/index.html#unmeasured` では、断面積と粒子スペクトルの粒子種・変数・規格化を対応させる。未測定領域をゼロとせず、測定値、外挿、評価外の範囲を区別する。モード別の率を該当時間と対応させ、部品で起こる事象数を機器停止数や可用性と同一視しない。後者には `docs/guide/see-mitigation/index.html#recovery-verification` の復帰条件が必要。"
+        },
         {
           "content": "`docs/guide/tid-assessment-and-design-margin/index.html#margin`：対象材料、評価点、耐量、測定時点を照合し、余裕をどちら側に見込んだかを示す。"
         },
@@ -218,6 +269,9 @@
       "parent": "放射線環境仕様",
       "page_notes": [
         {
+          "content": "損傷量への換算から機能の予測まで\n\n`docs/guide/displacement-damage-and-solar-cell-prediction/index.html#inputs` では、部品位置のエネルギー別フルエンスと対象材料の NIEL を使う。積算した DDD を基準粒子・基準エネルギーでの等価フルエンスとして示すときは、その基準を明記する。単位換算だけで別材料や別素子の感度が等しくなるわけではない。\n\n`docs/guide/displacement-damage-and-solar-cell-prediction/index.html#response` と `docs/guide/displacement-damage-and-solar-cell-prediction/index.html#solar-cells` では、損傷量と、試験で得た応答曲線を使った特性・出力の予測を分ける。RDC 法と DDD 法を、応答指標、基準粒子、カバー材が異なるまま比較しない。試験条件が任務と合わないときは、適用できる範囲と足りない測定を示す。"
+        },
+        {
           "content": "`docs/guide/displacement-damage-and-solar-cell-prediction/index.html#equivalent-fluence`：NIEL を用いた DDD の積算と、等価フルエンスへの換算を分ける。"
         },
         {
@@ -230,6 +284,9 @@
       "purpose": "検出器の信号が、どの測定量を表すかを説明する。",
       "parent": "radiation.moe の概要",
       "page_notes": [
+        {
+          "content": "検出器の出力を直接測った物理量とみなさない\n\n`docs/guide/radiation-detectors/index.html#gas`、`docs/guide/radiation-detectors/index.html#light`、`docs/guide/radiation-detectors/index.html#semiconductors` で、気体での電離、シンチレーションの光、半導体での電荷の移動と各読出しを対比する。Si PIN の断面では空乏層を移動する電子・正孔が信号を誘起する点と、校正した波高から付与エネルギーを求める点を分ける。通過する粒子について、入射時のエネルギー全部を測ったとはみなさない。\n\nビーム条件では `docs/guide/radiation-detectors/index.html#faraday-cup`、`docs/guide/radiation-detectors/index.html#transmission`、`docs/guide/radiation-detectors/index.html#profile`、`docs/guide/radiation-detectors/index.html#tid` を参照する。電荷を粒子数に結ぶ場合は電荷状態と捕集条件を確認し、通過モニターの信号は強度監視、空間分布は一様性、線量計は材料に対する吸収線量として示す。照射試験に渡すときは、粒子種、フラックス、積算フルエンス、試料面の幾何を別欄にする。"
+        },
         {
           "content": "`docs/guide/radiation-detectors/index.html#pin-detector-drift` と `docs/detector-pin-depletion-carrier-drift.drawio.svg`：空乏層でのキャリア移動と電極への誘導信号を示し、校正した波高との違いを説明する。"
         },
@@ -244,6 +301,9 @@
       "parent": "放射線を測る方法",
       "page_notes": [
         {
+          "content": "判定の前提を後から再現できるようにする\n\n`docs/guide/tid-testing/index.html#test-purpose` と `docs/guide/tid-testing/index.html#test-dose` では、線源の種類と試料位置・材料での吸収線量を分け、回路で許容する劣化を照射前に決める。`docs/guide/tid-testing/index.html#bias-temperature` では照射時、移送時、測定時の状態を混ぜず、ゲート・分離領域など構造に効く電界条件を確認する。Co-60 の線量計測を、線源の公称条件だけで十分と説明しない。\n\n`docs/guide/tid-testing/index.html#measurement-sequence` と `docs/guide/tid-testing/index.html#reporting` を使い、初期値、各線量点、測定時点、アニール後の値と合否を順に記す。回復を確認した時点での値によって、照射直後に基準を外した履歴を消さない。規格を引用するときは、採用した試験方法・版と ELDRS など個別の適用条件を確認し、環境試験や一般的な保守手順へ広げない。"
+        },
+        {
           "content": "`docs/guide/tid-testing/index.html#bias-temperature`：照射時と測定時の温度・バイアスを区別し、線量率と ELDRS の適用条件を確かめる。FET の構造は `docs/guide/tid/index.html#fet-structure-tid` を参照する。"
         },
         {
@@ -256,6 +316,9 @@
       "purpose": "監視した区間のフルエンスから断面積を求める方法を説明する。",
       "parent": "放射線を測る方法",
       "page_notes": [
+        {
+          "content": "照射量と有効に観測できた量を分ける\n\n`docs/guide/see-testing/index.html#beam-geometry` と `docs/guide/see-testing/index.html#beam-flux-fluence` を使い、試料の傾き、感応領域に届く粒子の LET・飛程、ビーム位置、粒子フラックスを確認する。動作モード切替、停止、復帰などで監視できなかった区間を、観測された事象の断面積の分母に混ぜない。SEU、複数セル反転、機能中断、過電流、破壊で、何を一件とするかを試験前に決める。\n\n`docs/guide/see-testing/index.html#let-threshold`、`docs/guide/see-testing/index.html#maximum-test-let`、`docs/guide/see-testing/index.html#proton-see-plot` で、最初に事象を観測した点、試験の上限、断面積の打ち切りや統計上限を分ける。陽子と重イオンの横軸を共通の単純な閾値にしない。`docs/guide/see-testing/index.html#alternative-methods` では補助照射の目的、適用できる範囲、軌道での発生率計算に必要だが未取得の量を明記する。"
+        },
         {
           "content": "`docs/guide/see-testing/index.html#event-counting`：監視した0件、未評価、統計上限を分ける。持続電流と保護による遮断は `docs/guide/see/index.html#sel-current-signatures` と照合する。"
         },
@@ -270,6 +333,9 @@
       "parent": "放射線を測る方法",
       "page_notes": [
         {
+          "content": "照射条件と測定値を対にして引き渡す\n\n`docs/guide/displacement-damage-testing/index.html#response-metric` で必要な機能と許容劣化を先に定め、CCD の転送効率、発光・受光出力、太陽電池の電力など対象に応じて観測量を選ぶ。`docs/guide/displacement-damage-testing/index.html#beam` ではパッケージや治具での減速を考慮し、施設の設定値と試料位置に届く粒子・エネルギーを分ける。併発する電離線量や個別事象は格子欠陥による長期変化と別に記録する。\n\n`docs/guide/displacement-damage-testing/index.html#handoff` では、生の測定値、測定温度と動作点、試料・ロット、照射履歴、換算量、採用した NIEL と基準を別欄にする。JERG-2-143A §2.4.1・§2.6 と ECSS-Q-ST-60-15C Rev.1 §5.2 の参照先は記事の出典で確認し、例示の換算を他材料や全デバイスへの試験要求とみなさない。"
+        },
+        {
           "content": "`docs/guide/displacement-damage-testing/index.html#mixed-effects`：試験の応答量と照射粒子を対応付け、TID や SEE の混在を切り分ける。"
         },
         {
@@ -283,6 +349,9 @@
       "parent": "放射線を測る方法",
       "page_notes": [
         {
+          "content": "報告書のグラフを設計の判定欄に移す前に\n\n`docs/guide/radiation-test-report-reading/index.html#identity` と `docs/guide/radiation-test-report-reading/index.html#conditions` から、どの版の報告書がどの試料を扱うか、粒子スペクトル、照射条件、バイアス、温度、監視方法を確認する。試験範囲の外をゼロ、合格、未報告のどれかに推測で割り当てない。`docs/guide/radiation-test-report-reading/index.html#results` で、軸・単位・対象材料・分母・最終測定点を読み直し、表から値を再現するときは出典と式、丸めを残す。\n\n`docs/guide/radiation-test-report-reading/index.html#reuse` で、既存報告の条件を任務で必要な条件と照合する。工程やロットが違う場合、同じ型番だけを根拠に移用しない。適用できる結果、追加で照会する事項、新しく必要な試験を分けて記す。判断は `docs/guide/parts-selection/index.html#evidence` に結び、試験報告を装置全体の保証と混同しない。"
+        },
+        {
           "content": "`docs/guide/radiation-test-report-reading/index.html#conditions`：型番、ロット、粒子、バイアス、温度、監視した事象を照合する。\n`docs/guide/radiation-test-report-reading/index.html#reuse`：観測0件と未試験を区別し、不足する証拠や追加試験を記す。"
         }
       ]
@@ -292,6 +361,9 @@
       "purpose": "部品採用の根拠が、どこまで同じ条件に適用できるかを説明する。",
       "parent": "radiation.moe の概要",
       "page_notes": [
+        {
+          "content": "飛行実績の証拠と調達時の同一性\n\n`docs/guide/parts-selection/index.html#mission-rha` では任務の要求を起点に、部品の応答、機器の判定、記録の順に説明する。`docs/guide/parts-selection/index.html#evidence` と `docs/guide/parts-selection/index.html#radiation-lot-acceptance` では、型番、工程、拡散ロット、試料と搭載品の追跡可能性を分ける。記事が引用する ECSS-Q-ST-60-15C Rev.1 の既存データ適用条件と、NASA GSFC EEE-INST-002 の選別・適格性の水準を混同せず、製品の信頼性区分を放射線耐性の等級として扱わない。\n\n`docs/guide/parts-selection/index.html#flight-observation`、`docs/guide/parts-selection/index.html#flight-fluence`、`docs/guide/parts-selection/index.html#flight-attribution` では、旧任務で検出可能だった事象、積算された環境、異常を部品に帰属できるかを確認する。飛行中に異常が報告されなかっただけでは、新任務の耐量や断面積を定められない。フラッシュでは `docs/guide/parts-selection/index.html#flash-see` に沿って、読出し・書込み・消去の状態ごとにセルと周辺の異常を分ける。"
+        },
         {
           "content": "`docs/guide/parts-selection/index.html#radiation-lot-acceptance`：型番と拡散ロットを区別し、飛行実績と地上試験は `docs/guide/parts-selection/index.html#flight-heritage` の条件で照合する。"
         },
@@ -306,6 +378,9 @@
       "parent": "radiation.moe の概要",
       "page_notes": [
         {
+          "content": "遮蔽と設計対策を部品の応答まで追う\n\n`docs/guide/shielding/index.html#shielding-thickness`、`docs/guide/shielding/index.html#graded-z`、`docs/guide/shielding/index.html#spot-shielding` で、厚さ、面密度、材料の組合せ、局所配置を分ける。遮蔽による一次成分の減少だけで成功とせず、二次成分、貫通、薄い方向、内部帯電を評価する。部品の位置とジオメトリを変えた場合は、関連する線量・事象・電荷の評価をそれぞれ見直す。\n\n`docs/guide/hardening/index.html#rhbp-rhbd` と `docs/guide/hardening/index.html#guard-ring-elt` を結び、基板やプロセスによる対策とレイアウトによる寄生経路の抑制を分ける。`docs/guide/hardening/index.html#dice` と `docs/guide/hardening/index.html#ecc` は、どの状態保持や誤りに効くかを説明し、複数箇所の同時の影響や周辺回路の異常を評価外にしない。アンチヒューズが設定を保持しても、周辺 CMOS の動作は別の評価対象になる。"
+        },
+        {
           "content": "`docs/guide/shielding/index.html#shielding-verification`：材料、配置、面密度をそろえ、遮蔽案ごとに線量、SEE、帯電を別々に確認する。"
         },
         {
@@ -319,6 +394,9 @@
       "parent": "radiation.moe の概要",
       "page_notes": [
         {
+          "content": "保護から機器の復帰までを別の時点として確認する\n\n`docs/guide/see-mitigation/index.html#sel-protection` と `docs/sel-protection-timing.drawio.svg` で、検知、遮断、端子で保持条件を外れる時点、再投入、機能確認を順に示す。逆給電や残留電荷があると回路が切れたように見えても導通が続く場合がある。`docs/guide/see-mitigation/index.html#seb-segr-set` で、焼損やゲート破壊は再起動で戻らず、一過性の事象と同じ保護で回復するとみなせないことを示す。\n\n`docs/guide/see-mitigation/index.html#scrubbing` と `docs/guide/see-mitigation/index.html#refresh` では、誤りを訂正して書き戻す操作と DRAM の電荷保持を助ける操作を区別する。`docs/guide/see-mitigation/index.html#availability`、`docs/guide/see-mitigation/index.html#single-point-failure` では、独立性を置いた計算と、共通電源・共通制御など実装上の依存を分ける。許容停止時間の確認では、電流が戻ったことと機器の機能・冗長性が戻ったことを別々に記録する。"
+        },
+        {
           "content": "`docs/guide/see-mitigation/index.html#sel-protection`：遮断後に素子端子で保持条件を外れたかを確かめ、残留電荷、逆給電、機能の復帰を分ける。"
         },
         {
@@ -331,6 +409,9 @@
       "purpose": "公開された計算と図の再現方法、および検査範囲を説明する。",
       "parent": "radiation.moe の概要",
       "page_notes": [
+        {
+          "content": "再現する量と、検証で主張できる範囲\n\n`analysis/model-plots/README.md` と `analysis/model-plots/README-spectra-validation.md` から、公開されている入力、コードとモデル、比較曲線の由来、実行条件をたどる。Geant4 の輸送値を阻止能・飛程の参照値と照合するときは粒子、物質、エネルギー、量の定義と比較している範囲をそろえる。IRBEM に同梱の SHIELDOSE-2 を使う線量計算は `analysis/model-plots/README-dose.md` から追う。別モデルや粒子場への一般化を検証済みと書かない。\n\n図の説明では、編集可能な draw.io データ、ブラウザに表示する SVG 要素、数値の生成元を別にする。`analysis/model-plots/README-worked-plots.md` の架空例は仕組みの説明に使い、掲載値を任務の設計値にしない。入力やライセンスを再確認できないときは、対応する公開結果と検査の範囲を列挙するにとどめる。"
+        },
         {
           "content": "`analysis/model-plots/README.md`、`analysis/model-plots/README-spectra-validation.md`、`analysis/model-plots/README-belt-spectra.md` を参照し、入力モデル、Geant4 輸送と比較条件を分ける。"
         },
@@ -347,6 +428,9 @@
       "purpose": "静的配信の構成、オフライン時の応答、CSP を説明する。静的検査とブラウザでの動作確認は分けて扱う。",
       "parent": "radiation.moe の概要",
       "page_notes": [
+        {
+          "content": "ナビゲーション、キャッシュ、通信制約を別に確認する\n\n`docs/guide/index.html#chapters` の章リンクは JavaScript による書き換えを必要としない。Service Worker の登録、事前キャッシュの完了、オフラインの再訪は `docs/app.js`、`docs/sw.js`、`docs/asset-manifest.json` の動作である。更新時はマニフェストのバージョンとワーカーの期待値を照合し、事前キャッシュを変更するときは `AGENTS.md` の手順に従う。取得できない場合のキャッシュ応答、未キャッシュのページを開いた場合の 404、オンラインで実際に 404 が返る場合を区別する。\n\n`docs/_headers` では配信されたページとワーカーに違う CSP がかかる。本文の通信制限のまま目次や出典への通常のリンクを使えることと、ページからバックグラウンド通信を許可することは別である。`scripts/e2e-production.mjs` では応答ヘッダと動作の両方を確認する。キャッシュ削除の検証を、他サイトのキャッシュや利用者データに影響する操作として説明しない。"
+        },
         {
           "content": "`docs/app.js` が `docs/sw.js` を登録する。`docs/asset-manifest.json` のバージョンは65、事前キャッシュは178件、静的キャッシュ名は `radiation-static-v52`。更新後の値は必ず現行ファイルで照合する。"
         },
@@ -367,6 +451,9 @@
       "parent": "静的サイトの構成とオフライン",
       "page_notes": [
         {
+          "content": "検証中の公開 URL と本番 URL を混同しない\n\n`README.md` と `AGENTS.md` に従い、対象コミットの Cloudflare Pages のチェック結果からハッシュ付きプレビュー URL を得る。ブランチのエイリアスを使うときは、同じコミットを指すことを先に確かめる。プレビューは検索結果から見えにくくても公開されるため、秘密や配布制限のある資料を載せない。認証への想定外の転送は公開設定を勝手に変更せず確認する。\n\nHTTP 200 であることと、変更した CSS やリンク、ブラウザのナビゲーションが動くことを別々に確認する。CSP や Service Worker を変えた場合はヘッダ、オンライン・オフライン、404 を確認する。公開ファイルに変更がない場合も CI のビルド成功だけで DeepWiki の再生成や表示を確認済みとは言わない。"
+        },
+        {
           "content": "`README.md` と `AGENTS.md` に従い、対象コミットの Cloudflare Pages チェックから URL を取得する。プレビューは公開され、noindex はアクセス制限ではない。"
         },
         {
@@ -379,6 +466,9 @@
       "purpose": "静的検査、GitHub Actions、配信先の検査の違いを説明する。",
       "parent": "radiation.moe の概要",
       "page_notes": [
+        {
+          "content": "何をどのコミット・配信先で検査したかを明示する\n\n`.github/workflows/` の発火条件を確認し、Pull Request の静的な検査と main 更新後の本番確認とを分ける。`.github/workflows/deployment-smoke.yml` の対象起点をソースで確認してから、同じ検査がすべてのブランチに自動実行されるとは説明しない。`scripts/check-security.py` は公開ファイルの制約を扱い、Python のテストはその制約や解析・作図の検査を扱う。\n\n`scripts/e2e-production.mjs` では対象 URL、応答ヘッダ、ナビゲーション、オフライン時のキャッシュと 404 をブラウザで確認する。単体テスト、配信先の検査、DeepWiki 生成側の制約は別の合否である。不合格は検査名と対象コミット、再現できた範囲を記し、別コミットの成功を現行変更の証拠にはしない。"
+        },
         {
           "content": "`.github/workflows/` で発火条件、権限、action の固定 SHA を確認する。静的検査と Python ユニットテストの役割を区別する。"
         },
@@ -393,6 +483,9 @@
       "parent": "CI と本番検証",
       "page_notes": [
         {
+          "content": "更新元と成果物を分けて管理する\n\n`package.json` と `package-lock.json` はブラウザ E2E の依存を定める。公開フロントエンドに npm のスクリプトやライブラリを自動配信する構成ではない。yomiyasu の本体は `vendor/yomiyasu`、配置と更新の手順は `AGENTS.md` と `.gitmodules` を参照する。submodule の固定点と作業用の symlink の役割を分け、本体を作業ブランチで編集して上流の更新に見せない。\n\n日本語推敲では対象原稿と参照資料をそろえ、数値、固有名、規格の要求、責任分界が変わっていないことを読み比べる。run と verify の記録は照合の証拠で、出典の妥当性や文章の合格を保証しない。検査状態や原稿のコピーは配信・コミット対象外とする。"
+        },
+        {
           "content": "`package.json` と `package-lock.json` は E2E の依存を管理する。yomiyasu は `vendor/yomiyasu` の固定 submodule。更新では `AGENTS.md` に従い変更点とライセンスを確認する。"
         },
         {
@@ -405,6 +498,9 @@
       "purpose": "報告先、免責、資料の利用条件を分けて案内する。",
       "parent": "radiation.moe の概要",
       "page_notes": [
+        {
+          "content": "問い合わせを用途によって分ける\n\n公開説明の訂正には、対象ページの節・出典・使用条件を示す。脆弱性は `SECURITY.md` の非公開窓口に送り、対象コミットまたはタグ、影響、安全に示せる範囲の再現手順を添える。未公開の試験データや連絡に必要のない秘密を貼らない。運用設定に触れる必要がある場合は、リポジトリの変更と Cloudflare などのサービス設定の変更を分ける。\n\n`LICENSE` と `AGENTS.md` を参照し、サイトの免責、作成した成果物のライセンス、引用した資料の利用条件を別々に確かめる。公開されている資料でも、再配布や輸出管理上の条件が不明なら利用できるとは判断しない。技術解説を、そのまま任務の設計保証やサービス提供の約束として扱わない。"
+        },
         {
           "content": "`SECURITY.md` の報告先を確認し、脆弱性の詳細や非公開資料を公開 Issue に載せない。"
         },
