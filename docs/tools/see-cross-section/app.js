@@ -2,7 +2,7 @@ import { detectCapabilities } from '../lib/capabilities.js';
 import { copySource, downloadFile, readRubyFile } from '../lib/io.js';
 import { createRubyEditor } from '../lib/ruby-editor.js';
 import { makeSweepSource } from '../lib/see-source.js';
-import { createDraft, createEventLog, withEventLogCsv } from '../lib/storage.js';
+import { createDraft, createEventLog } from '../lib/storage.js';
 import { enableRubyWebMcp } from '../lib/webmcp.js';
 import { requestWorker } from '../lib/worker-host.js';
 
@@ -27,10 +27,7 @@ let recalculate = false;
 let restoring = true;
 const storageStatus = get('storage-status');
 const draft = createDraft('see-cross-section', storageStatus);
-const eventLog = createEventLog(get('event-log'), () => {
-  saveDraft();
-  updateCsvDownload();
-});
+const eventLog = createEventLog(get('event-log'), 'see-cross-section', caps.download, storageStatus);
 const draftFields = ['confidence', 'custom', 'use-tilt', 'let', 'angle', 'beam', 'preset'];
 
 function saveDraft() {
@@ -41,7 +38,6 @@ function saveDraft() {
       .map((name) => name === 'observed' ? field(row, name).checked : field(row, name).value)),
     source: editor.value,
     rubyDirty,
-    events: eventLog.entries(),
   });
 }
 
@@ -60,7 +56,6 @@ function restoreDraft(saved) {
     field(addPoint([energy, fluence, observed ? events : null]), 'events').value = events;
   }
   renumber();
-  eventLog.restore(saved.events);
   if (saved.rubyDirty && typeof saved.source === 'string') {
     ruby.setSource(saved.source);
     edited();
@@ -231,12 +226,8 @@ function showResult(data) {
   if (data?.svg) plot.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(data.svg);
   else plot.removeAttribute('src');
   get('exports').hidden = !data || !caps.download;
-  updateCsvDownload();
+  get('save-csv').disabled = !data?.csv;
   get('save-svg').disabled = !data?.svg;
-}
-
-function updateCsvDownload() {
-  get('save-csv').disabled = !result || (!result.csv && !eventLog.entries().length);
 }
 
 async function calculate(signal) {
@@ -294,7 +285,7 @@ get('open-ruby').addEventListener('change', async (event) => {
 });
 get('save-ruby').disabled = !caps.download;
 get('save-ruby').addEventListener('click', () => downloadFile('see-cross-section.rb', editor.value, 'text/plain;charset=utf-8'));
-get('save-csv').addEventListener('click', () => downloadFile('see-cross-section.csv', withEventLogCsv(result.csv, eventLog.entries()), 'text/csv;charset=utf-8'));
+get('save-csv').addEventListener('click', () => downloadFile('see-cross-section.csv', result.csv, 'text/csv;charset=utf-8'));
 get('save-svg').addEventListener('click', () => downloadFile('see-cross-section.drawio.svg', result.svg, 'image/svg+xml'));
 get('save-json').addEventListener('click', () => {
   const snapshot = { spec: result.spec, result: result.result, tilt: result.tilt, event_log: eventLog.entries() };
@@ -340,8 +331,8 @@ autoRun.disabled = !caps.wasm || !caps.worker;
 setPreset('single');
 restoreDraft(draft.load());
 restoring = false;
-get('clear-draft').addEventListener('click', () => {
+get('clear-draft').addEventListener('click', async () => {
   if (!confirm('このブラウザーに保存した照射条件、Ruby コード、事象ログを消去しますか？')) return;
-  if (draft.clear()) location.reload();
+  if (await eventLog.clear()) location.reload();
 });
 if (!caps.wasm || !caps.worker) status.textContent = 'このブラウザーでは WebAssembly または Web Worker を利用できません。';

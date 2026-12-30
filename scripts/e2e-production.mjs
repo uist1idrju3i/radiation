@@ -361,6 +361,39 @@ async function checkFluenceTool(browser) {
       assert((await page.goto(base + route))?.status() === 200, 'fluence page failed to load');
       await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
       assert(!await page.locator('.tool-advanced').evaluate((details) => details.open), 'fluence Ruby UI is open by default');
+      const log = page.locator('#event-log');
+      const saveLog = log.getByRole('button', { name: '事象ログを .csv で保存' });
+      assert(await saveLog.isDisabled(), 'empty event export is enabled');
+      const other = await ctx.newPage();
+      await other.goto(base + route);
+      const otherLog = other.locator('#event-log');
+      await log.locator('[name="kind"]').selectOption('SEL');
+      await log.locator('[name="comment"]').fill('=1+2, "note"');
+      await otherLog.locator('[name="comment"]').fill('別のタブ');
+      await Promise.all([log.locator('[type="submit"]').click(), otherLog.locator('[type="submit"]').click()]);
+      await otherLog.getByText('=1+2, "note"', { exact: true }).waitFor();
+      await log.getByText('別のタブ', { exact: true }).waitFor();
+      await other.locator('#target').fill('100');
+      await other.reload();
+      await otherLog.getByText('=1+2, "note"', { exact: true }).waitFor();
+      await otherLog.getByText('別のタブ', { exact: true }).waitFor();
+      await other.close();
+      const logDownload = page.waitForEvent('download');
+      await saveLog.click();
+      const logFile = await logDownload;
+      const logText = fs.readFileSync(await logFile.path(), 'utf8');
+      assert(logFile.suggestedFilename() === 'fluence-calculator-events.csv'
+        && logText.startsWith('timestamp,event,comment\n') && logText.includes('"\'=1+2, ""note"""')
+        && logText.includes('別のタブ'), 'standalone event CSV is incorrect');
+      for (const [id, label] of [['target', '目標フルエンス'], ['let', 'LET'], ['beam-value', '換算する値']]) {
+        const input = page.locator('#' + id);
+        await input.press('-');
+        assert(await input.evaluate((element) => element.validity.badInput), 'expected a partial number');
+        await page.locator('#gui-status').getByText(label + 'を数値で入力してください。', { exact: true }).waitFor();
+        assert(await page.locator('#run').isDisabled(), 'invalid optional number was accepted');
+        await input.press('Backspace');
+        assert(await page.locator('#run').isEnabled(), 'empty optional number was rejected');
+      }
       await page.locator('#target').fill('20000000');
       await page.locator('#let').fill('10');
       await page.locator('#beam-value').fill('1.602176634');
@@ -370,15 +403,12 @@ async function checkFluenceTool(browser) {
       assert((await page.locator('#dose').textContent()).includes('1.922612e+1 Gy(Si)'), 'estimated dose is wrong');
       assert((await page.locator('#beam').textContent()).includes('1.000000e+7 cm⁻²'), 'beam current conversion is wrong');
       await page.locator('#plot').evaluate((plot) => plot.decode());
-      await page.locator('#event-log [name="kind"]').selectOption('SEL');
-      await page.locator('#event-log [name="comment"]').fill('=1+2, "note"');
-      await page.locator('#event-log button[type="submit"]').click();
-      for (const [button, expected] of [['#save-csv', 'timestamp_utc,event,comment'], ['#save-json', '"event_log"']]) {
+      for (const [button, expected] of [['#save-csv', 'state,flux_cm2_s,duration_s,end_s,effective_cm2,incident_cm2'], ['#save-json', '"event_log"']]) {
         const pending = page.waitForEvent('download');
         await page.locator(button).click();
         const text = fs.readFileSync(await (await pending).path(), 'utf8');
-        assert(text.includes(expected), 'fluence export omitted event log');
-        if (button === '#save-csv') assert(text.includes('"\'=1+2, ""note"""'), 'CSV did not escape the comment');
+        assert(text.includes(expected), 'fluence export is missing its schema');
+        if (button === '#save-csv') assert(!text.includes('timestamp,event,comment') && !text.includes('別のタブ'), 'calculation CSV mixed schemas');
       }
       assert(await page.evaluate(() => document.documentElement.scrollWidth === innerWidth), 'fluence page overflows');
       const file = path.join(toolsOutDir, `fluence-${width}-${colorScheme}.png`);
@@ -396,7 +426,9 @@ async function checkFluenceTool(browser) {
       await page.getByText(/ビーム電流、フラックス、面積、電荷数/).waitFor();
       page.once('dialog', (dialog) => dialog.accept());
       await page.locator('#clear-draft').click();
-      await page.waitForFunction(() => !localStorage.getItem('radiation.moe:tools:fluence-calculator:v1'));
+      await page.waitForFunction(() => !localStorage.getItem('radiation.moe:tools:fluence-calculator:v1')
+        && !localStorage.getItem('radiation.moe:tools:fluence-calculator:v1:events'));
+      await saveLog.waitFor();
       assert(await page.getByText('=1+2, "note"', { exact: true }).count() === 0, 'clear draft left an event');
       assert(!errors.length, `fluence browser errors: ${JSON.stringify(errors)}`);
       console.log(`Fluence tool: ${width}px ${colorScheme}, online and offline drafts, calculation and exports: ok (${file})`);

@@ -1,7 +1,7 @@
 import { detectCapabilities } from '../lib/capabilities.js';
 import { copySource, downloadFile, readRubyFile } from '../lib/io.js';
 import { createRubyEditor } from '../lib/ruby-editor.js';
-import { createDraft, createEventLog, withEventLogCsv } from '../lib/storage.js';
+import { createDraft, createEventLog } from '../lib/storage.js';
 import { enableRubyWebMcp } from '../lib/webmcp.js';
 import { requestWorker } from '../lib/worker-host.js';
 
@@ -27,7 +27,7 @@ let timer;
 let queued = false;
 let snapshot;
 const draft = createDraft('fluence-calculator', get('storage-status'));
-const log = createEventLog(get('event-log'), save);
+const log = createEventLog(get('event-log'), 'fluence-calculator', download, get('storage-status'));
 
 function rows() {
   return [...segments.children].map((row) => ['state', 'flux', 'duration'].map((name) => row.querySelector('[name="' + name + '"]').value));
@@ -36,7 +36,7 @@ function rows() {
 function save() {
   if (!initializing) draft.save({
     fields: Object.fromEntries(fields.map((id) => [id, get(id).value])),
-    rows: rows(), source: editor.value, dirty, events: log.entries(),
+    rows: rows(), source: editor.value, dirty,
   });
 }
 
@@ -68,19 +68,28 @@ function number(value, label) {
   return /[.e]/.test(text) ? text : text + '.0';
 }
 
+function optionalNumber(id, label) {
+  const input = get(id);
+  if (input.validity.badInput) throw new Error(label + 'を数値で入力してください。');
+  return input.value === '' ? null : number(input.value, label);
+}
+
 function makeSource() {
   const code = ['Radiation::Fluence.new do |beam|'];
   for (const [phase, flux, duration] of rows()) {
     code.push('  beam.segment(flux_cm2_s: ' + (phase === 'off' ? '0' : number(flux, 'フラックス'))
       + ', duration_s: ' + number(duration, '区間の長さ') + ', state: :' + phase + ')');
   }
-  if (get('target').value !== '') code.push('  beam.target(fluence_cm2: ' + number(get('target').value, '目標フルエンス')
+  const target = optionalNumber('target', '目標フルエンス');
+  const letSi = optionalNumber('let', 'LET');
+  const beamValue = optionalNumber('beam-value', '換算する値');
+  if (target !== null) code.push('  beam.target(fluence_cm2: ' + target
     + ', flux_cm2_s: ' + number(get('target-flux').value, '逆算用フラックス') + ')');
-  if (get('let').value !== '') code.push('  beam.silicon(let_mev_cm2_mg_si: ' + number(get('let').value, 'LET') + ')');
-  if (get('beam-value').value !== '') {
+  if (letSi !== null) code.push('  beam.silicon(let_mev_cm2_mg_si: ' + letSi + ')');
+  if (beamValue !== null) {
     const charge = Number(get('beam-charge').value);
     if (!Number.isInteger(charge) || charge < 1 || charge > 4294967295) throw new Error('電荷数を正の整数で入力してください。');
-    code.push('  beam.beam(value: ' + number(get('beam-value').value, '換算する値')
+    code.push('  beam.beam(value: ' + beamValue
       + ', area_cm2: ' + number(get('beam-area').value, '照射面積')
       + ', direction: :' + get('direction').value + ', unit: :' + get('beam-unit').value + ', charge: ' + charge + ')');
   }
@@ -244,7 +253,7 @@ get('open-ruby').addEventListener('change', async (event) => {
 for (const id of ['save-ruby', 'save-svg', 'save-csv', 'save-json']) get(id).disabled = !download;
 get('save-ruby').addEventListener('click', () => downloadFile('fluence-calculator.rb', editor.value, 'text/plain;charset=utf-8'));
 get('save-svg').addEventListener('click', () => downloadFile('fluence-calculator.drawio.svg', snapshot.svg, 'image/svg+xml'));
-get('save-csv').addEventListener('click', () => downloadFile('fluence-calculator.csv', withEventLogCsv(snapshot.csv, log.entries()), 'text/csv;charset=utf-8'));
+get('save-csv').addEventListener('click', () => downloadFile('fluence-calculator.csv', snapshot.csv, 'text/csv;charset=utf-8'));
 get('save-json').addEventListener('click', () => downloadFile('fluence-calculator.json',
   JSON.stringify({ spec: snapshot.spec, result: snapshot.result, event_log: log.entries() }, null, 2) + '\n', 'application/json'));
 
@@ -287,7 +296,6 @@ if (Array.isArray(saved?.rows)) {
   for (const row of saved.rows.slice(0, 64)) {
     if (Array.isArray(row) && row.length === 3 && row.every((part) => typeof part === 'string')) addRow(row);
   }
-  log.restore(saved.events);
   if (saved.dirty && typeof saved.source === 'string') {
     ruby.setSource(saved.source);
     edit();
@@ -299,7 +307,7 @@ if (Array.isArray(saved?.rows)) {
 }
 generate();
 initializing = false;
-get('clear-draft').addEventListener('click', () => {
-  if (confirm('このブラウザーに保存した照射条件、Ruby コード、事象ログを消去しますか？') && draft.clear()) location.reload();
+get('clear-draft').addEventListener('click', async () => {
+  if (confirm('このブラウザーに保存した照射条件、Ruby コード、事象ログを消去しますか？') && await log.clear()) location.reload();
 });
 if (!ready) status.textContent = 'このブラウザーでは WebAssembly または Web Worker を利用できません。';
