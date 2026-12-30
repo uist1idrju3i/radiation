@@ -291,6 +291,14 @@ async function checkSeeTool(browser) {
       }), 'Worker wall-clock deadline was not enforced');
       const mcp = testPage.locator('#webmcp');
       assert(!await testPage.evaluate(() => Boolean(window.seeTool)), 'WebMCP registered without consent');
+      const settings = await testPage.context().newPage();
+      await settings.goto(base + '/tools/');
+      const globalMcp = settings.locator('#webmcp');
+      await globalMcp.check();
+      await testPage.waitForFunction(() => Boolean(window.seeTool));
+      await globalMcp.uncheck();
+      await testPage.waitForFunction(() => !window.seeTool);
+      await settings.close();
       await mcp.check();
       assert(await testPage.evaluate(() => Boolean(window.seeTool)), 'WebMCP registration failed');
       await mcp.uncheck();
@@ -362,6 +370,30 @@ async function checkFluenceTool(browser) {
       assert((await page.goto(base + route))?.status() === 200, 'fluence page failed to load');
       await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
       assert(!await page.locator('.tool-advanced').evaluate((details) => details.open), 'fluence Ruby UI is open by default');
+      const saveStatus = page.locator('#storage-status');
+      await saveStatus.getByText(/まだ保存していません/).waitFor();
+      const history = page.locator('details').filter({ hasText: '保存履歴（元に戻す）' });
+      await history.locator('summary').click();
+      await history.getByText('保存履歴はありません。').waitFor();
+      await page.locator('#target').fill('100');
+      await saveStatus.getByText(/最終保存 \d{2}:\d{2}:\d{2}/).waitFor();
+      await history.getByText(/照射条件 1 項目を変更/).waitFor();
+      await history.getByRole('button', { name: 'この状態へ戻す' }).last().click();
+      assert(await page.locator('#target').inputValue() === '', 'history did not restore target');
+      await page.evaluate(() => {
+        const original = Storage.prototype.setItem;
+        Storage.prototype.setItem = function (key, value) {
+          if (key === 'radiation.moe:tools:fluence-calculator:v1') throw new DOMException('full', 'QuotaExceededError');
+          original.call(this, key, value);
+        };
+        window.restoreSetItem = () => { Storage.prototype.setItem = original; };
+      });
+      await page.locator('#target').fill('200');
+      await saveStatus.getByText(/保存容量の上限に達しました。 最終保存/).waitFor();
+      assert(await saveStatus.getAttribute('data-state') === 'error', 'quota failure did not show error state');
+      await page.evaluate(() => window.restoreSetItem());
+      await page.locator('#target').fill('');
+      await history.locator('summary').click();
       const log = page.locator('#event-log');
       const saveLog = log.getByRole('button', { name: '事象ログを .csv で保存' });
       assert(await saveLog.isDisabled(), 'empty event export is enabled');
@@ -404,6 +436,19 @@ async function checkFluenceTool(browser) {
       assert((await page.locator('#dose').textContent()).includes('1.922612e+1 Gy(Si)'), 'estimated dose is wrong');
       assert((await page.locator('#beam').textContent()).includes('1.000000e+7 cm⁻²'), 'beam current conversion is wrong');
       await page.locator('#plot').evaluate((plot) => plot.decode());
+      const handoff = page.locator('#drawio-help a');
+      assert(await handoff.getAttribute('href') === 'https://app.diagrams.net/'
+        && await handoff.getAttribute('rel') === 'noopener noreferrer', 'DrawIO handoff link is unsafe');
+      await handoff.evaluate((element) => element.addEventListener('click', (event) => {
+        event.preventDefault();
+        element.dataset.opened = String(Number(element.dataset.opened || 0) + 1);
+      }));
+      for (const trigger of [() => page.locator('#open-drawio').click(), () => page.locator('#plot').dblclick()]) {
+        const pending = page.waitForEvent('download');
+        await trigger();
+        assert((await pending).suggestedFilename() === 'fluence-calculator.drawio.svg', 'DrawIO handoff omitted the SVG');
+      }
+      assert(await handoff.getAttribute('data-opened') === '2', 'DrawIO handoff did not open on both gestures');
       for (const [button, expected] of [['#save-csv', 'state,flux_cm2_s,duration_s,end_s,effective_cm2,incident_cm2'], ['#save-json', '"event_log"']]) {
         const pending = page.waitForEvent('download');
         await page.locator(button).click();

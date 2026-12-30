@@ -103,9 +103,11 @@
         </div>
         <img class="tool-plot" id="plot" alt="各区間のフラックスと計測中・全入射の累積フルエンス。数値は結果表を参照。" width="760" height="415" hidden>
         <div class="tool-actions" id="exports" hidden>
+          <button id="open-drawio" type="button" aria-describedby="drawio-help" disabled>DrawIO で開く（ダブルクリック）</button>
           <span class="tool-hint"><button id="save-svg" type="button" aria-describedby="save-svg-tip"><svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg> .drawio.svg を保存</button><span id="save-svg-tip" class="tool-tip" role="tooltip">図を diagrams.net で再編集できる形式で保存します。</span></span>
           <span class="tool-hint"><button id="save-csv" type="button" aria-describedby="save-csv-tip"><svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg> .csv を保存</button><span id="save-csv-tip" class="tool-tip" role="tooltip">計算結果を表計算用に保存します。</span></span>
           <span class="tool-hint"><button id="save-json" type="button" aria-describedby="save-json-tip"><svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg> .json を保存</button><span id="save-json-tip" class="tool-tip" role="tooltip">照射条件、結果、ログをまとめて保存します。</span></span>
+          <p id="drawio-help">ボタンを押すか図をダブルクリックすると、図を保存して <a href="https://app.diagrams.net/" target="_blank" rel="noopener noreferrer">DrawIO</a> を開きます。保存したファイルは DrawIO で手動で開いてください。このツールから図は送信しません。</p>
         </div>
       </section>
       <section class="tool-panel tool-wide" id="event-log" aria-labelledby="event-log-title">

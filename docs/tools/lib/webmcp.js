@@ -1,5 +1,48 @@
 const maxCodeBytes = 16 * 1024;
 const encoder = new TextEncoder();
+const preferenceKey = 'radiation.tools.global.webmcp.v1';
+
+export function bindWebMcpPreference(checkbox, status, supported, register) {
+  let unregister;
+
+  function refresh() {
+    try {
+      checkbox.checked = localStorage.getItem(preferenceKey) === 'true';
+      checkbox.disabled = false;
+      if (supported && checkbox.checked && register) unregister ??= register();
+      else stop();
+      const state = checkbox.checked ? '有効' : '無効';
+      status.textContent = 'サイト共通の設定：' + state + '。' + (supported ? ' このブラウザーは WebMCP に対応しています。'
+        : ' このブラウザーでは WebMCP を利用できません。');
+    } catch (error) {
+      stop();
+      checkbox.disabled = true;
+      status.textContent = 'WebMCP の設定を適用できません：' + error.message;
+    }
+  }
+
+  function stop() {
+    const release = unregister;
+    unregister = undefined;
+    release?.();
+  }
+
+  checkbox.addEventListener('change', () => {
+    try {
+      localStorage.setItem(preferenceKey, String(checkbox.checked));
+      refresh();
+    } catch (error) {
+      refresh();
+      status.textContent = 'WebMCP の設定を保存できません：' + error.message;
+    }
+  });
+  addEventListener('storage', (event) => {
+    if (event.key === preferenceKey || event.key === null) refresh();
+  });
+  addEventListener('pagehide', stop);
+  addEventListener('pageshow', refresh);
+  refresh();
+}
 
 export function enableRubyWebMcp(context, name, description, runRuby) {
   if (typeof context?.registerTool !== 'function') {

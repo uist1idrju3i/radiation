@@ -1,9 +1,9 @@
 import { detectCapabilities } from '../lib/capabilities.js';
-import { copySource, downloadFile, readRubyFile } from '../lib/io.js';
+import { bindDrawio, copySource, downloadFile, readRubyFile } from '../lib/io.js';
 import { createRubyEditor } from '../lib/ruby-editor.js';
 import { makeSweepSource } from '../lib/see-source.js';
 import { createDraft, createEventLog } from '../lib/storage.js';
-import { enableRubyWebMcp } from '../lib/webmcp.js';
+import { bindWebMcpPreference, enableRubyWebMcp } from '../lib/webmcp.js';
 import { requestWorker } from '../lib/worker-host.js';
 
 const get = (id) => document.getElementById(id);
@@ -26,19 +26,28 @@ let autoTimer;
 let recalculate = false;
 let restoring = true;
 const storageStatus = get('storage-status');
-const draft = createDraft('see-cross-section', storageStatus);
+const draft = createDraft('see-cross-section', storageStatus, (state) => {
+  if (running) return;
+  draft.flush();
+  showResult(null);
+  restoreDraft(state);
+  draft.flush();
+});
 const eventLog = createEventLog(get('event-log'), 'see-cross-section', caps.download, storageStatus);
 const draftFields = ['confidence', 'custom', 'use-tilt', 'let', 'angle', 'beam', 'preset'];
 
-function saveDraft() {
-  if (restoring) return;
-  draft.save({
+function draftState() {
+  return {
     fields: Object.fromEntries(draftFields.map((id) => [id, get(id).type === 'checkbox' ? get(id).checked : get(id).value])),
     points: [...points.children].map((row) => ['energy', 'fluence', 'events', 'observed']
       .map((name) => name === 'observed' ? field(row, name).checked : field(row, name).value)),
     source: editor.value,
     rubyDirty,
-  });
+  };
+}
+
+function saveDraft() {
+  if (!restoring) draft.save(draftState());
 }
 
 function restoreDraft(saved) {
@@ -56,6 +65,8 @@ function restoreDraft(saved) {
     field(addPoint([energy, fluence, observed ? events : null]), 'events').value = events;
   }
   renumber();
+  rubyDirty = false;
+  get('regenerate').hidden = true;
   if (saved.rubyDirty && typeof saved.source === 'string') {
     ruby.setSource(saved.source);
     edited();
@@ -228,6 +239,7 @@ function showResult(data) {
   get('exports').hidden = !data || !caps.download;
   get('save-csv').disabled = !data?.csv;
   get('save-svg').disabled = !data?.svg;
+  get('open-drawio').disabled = !data?.svg || !caps.download;
 }
 
 async function calculate(signal) {
@@ -287,6 +299,7 @@ get('save-ruby').disabled = !caps.download;
 get('save-ruby').addEventListener('click', () => downloadFile('see-cross-section.rb', editor.value, 'text/plain;charset=utf-8'));
 get('save-csv').addEventListener('click', () => downloadFile('see-cross-section.csv', result.csv, 'text/csv;charset=utf-8'));
 get('save-svg').addEventListener('click', () => downloadFile('see-cross-section.drawio.svg', result.svg, 'image/svg+xml'));
+bindDrawio(get('open-drawio'), get('plot'), get('save-svg'), get('drawio-help').querySelector('a'));
 get('save-json').addEventListener('click', () => {
   const snapshot = { spec: result.spec, result: result.result, tilt: result.tilt, event_log: eventLog.entries() };
   downloadFile('see-cross-section.json', JSON.stringify(snapshot, null, 2) + '\n', 'application/json');
@@ -301,38 +314,21 @@ async function runMcpRuby(source, signal) {
   return { spec, result, tilt };
 }
 
-mcp.checked = false;
-let disableMcp;
-if (caps.modelContext && caps.wasm && caps.worker) mcp.disabled = false;
-else get('mcp-status').textContent = 'このブラウザーでは WebMCP を利用できません。Ruby による計算は WebMCP を必要としません。';
-mcp.addEventListener('change', () => {
-  try {
-    if (mcp.checked) disableMcp = enableRubyWebMcp(caps.modelContext, 'radiation_see_run_ruby',
-      'Ruby エディターの内容を置き換え、陽子 SEE のスイープや斜入射換算を実行します。', runMcpRuby);
-    else {
-      disableMcp?.();
-      disableMcp = undefined;
-    }
-    get('mcp-status').textContent = mcp.checked
-      ? '呼び出し元が Ruby エディターの内容を置き換えて計算し、その結果を受け取れます。' : 'WebMCP の登録を解除しました。';
-  } catch (error) {
-    mcp.checked = false;
-    get('mcp-status').textContent = error.message;
-  }
-});
-addEventListener('pagehide', () => {
-  disableMcp?.();
-  disableMcp = undefined;
-  mcp.checked = false;
-});
 
 autoRun.checked = false;
 autoRun.disabled = !caps.wasm || !caps.worker;
 setPreset('single');
 restoreDraft(draft.load());
 restoring = false;
+draft.initialize(draftState());
+bindWebMcpPreference(mcp, get('mcp-status'), Boolean(caps.modelContext && caps.wasm && caps.worker),
+  () => enableRubyWebMcp(caps.modelContext, 'radiation_see_run_ruby',
+    'Ruby エディターの内容を置き換え、陽子 SEE のスイープや斜入射換算を実行します。', runMcpRuby));
 get('clear-draft').addEventListener('click', async () => {
   if (!confirm('このブラウザーに保存した照射条件、Ruby コード、事象ログを消去しますか？')) return;
-  if (await eventLog.clear()) location.reload();
+  if (await eventLog.clear()) {
+    draft.discardPending();
+    location.reload();
+  }
 });
 if (!caps.wasm || !caps.worker) status.textContent = 'このブラウザーでは WebAssembly または Web Worker を利用できません。';

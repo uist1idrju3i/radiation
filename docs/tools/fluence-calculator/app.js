@@ -1,8 +1,8 @@
 import { detectCapabilities } from '../lib/capabilities.js';
-import { copySource, downloadFile, readRubyFile } from '../lib/io.js';
+import { bindDrawio, copySource, downloadFile, readRubyFile } from '../lib/io.js';
 import { createRubyEditor } from '../lib/ruby-editor.js';
 import { createDraft, createEventLog } from '../lib/storage.js';
-import { enableRubyWebMcp } from '../lib/webmcp.js';
+import { bindWebMcpPreference, enableRubyWebMcp } from '../lib/webmcp.js';
 import { requestWorker } from '../lib/worker-host.js';
 
 const get = (id) => document.getElementById(id);
@@ -26,18 +26,29 @@ let running = false;
 let timer;
 let queued = false;
 let snapshot;
-const draft = createDraft('fluence-calculator', get('storage-status'));
+const draft = createDraft('fluence-calculator', get('storage-status'), (state) => {
+  if (running) return;
+  draft.flush();
+  show(null);
+  restoreDraft(state);
+  generate();
+  draft.flush();
+});
 const log = createEventLog(get('event-log'), 'fluence-calculator', download, get('storage-status'));
 
 function rows() {
   return [...segments.children].map((row) => ['state', 'flux', 'duration'].map((name) => row.querySelector('[name="' + name + '"]').value));
 }
 
-function save() {
-  if (!initializing) draft.save({
+function draftState() {
+  return {
     fields: Object.fromEntries(fields.map((id) => [id, get(id).value])),
     rows: rows(), source: editor.value, dirty,
-  });
+  };
+}
+
+function save() {
+  if (!initializing) draft.save(draftState());
 }
 
 function updateRows() {
@@ -167,6 +178,7 @@ function show(data) {
     : '実行すると結果を表示します。';
   get('table-wrap').hidden = !value?.rows.length;
   get('exports').hidden = !data;
+  get('open-drawio').disabled = !data?.svg || !download;
   const time = value?.required_time;
   line('required', time ? '目標までの照射時間：' + fmt(time.seconds) + ' 秒 / ' + fmt(time.minutes) + ' 分 / ' + fmt(time.hours) + ' 時間' : '');
   const dose = value?.dose;
@@ -253,61 +265,49 @@ get('open-ruby').addEventListener('change', async (event) => {
 for (const id of ['save-ruby', 'save-svg', 'save-csv', 'save-json']) get(id).disabled = !download;
 get('save-ruby').addEventListener('click', () => downloadFile('fluence-calculator.rb', editor.value, 'text/plain;charset=utf-8'));
 get('save-svg').addEventListener('click', () => downloadFile('fluence-calculator.drawio.svg', snapshot.svg, 'image/svg+xml'));
+bindDrawio(get('open-drawio'), get('plot'), get('save-svg'), get('drawio-help').querySelector('a'));
 get('save-csv').addEventListener('click', () => downloadFile('fluence-calculator.csv', snapshot.csv, 'text/csv;charset=utf-8'));
 get('save-json').addEventListener('click', () => downloadFile('fluence-calculator.json',
   JSON.stringify({ spec: snapshot.spec, result: snapshot.result, event_log: log.entries() }, null, 2) + '\n', 'application/json'));
 
-const mcp = get('webmcp');
-const mcpStatus = get('mcp-status');
-let disableMcp;
-mcp.checked = false;
-mcp.disabled = !ready || !modelContext;
-if (mcp.disabled) mcpStatus.textContent = 'このブラウザーでは WebMCP を利用できません。';
-mcp.addEventListener('change', () => {
-  try {
-    if (mcp.checked) {
-      disableMcp = enableRubyWebMcp(modelContext, 'radiation_fluence_run_ruby', 'Ruby を置き換え、フルエンスと照射時間を計算します。', async (source, signal) => {
-        if (running) throw new Error('計算中です。完了してから再試行してください。');
-        ruby.setSource(source);
-        edit();
-        const { spec, result } = await calculate(signal);
-        return { spec, result };
-      });
-      mcpStatus.textContent = 'WebMCP を有効にしました。';
-    } else {
-      disableMcp?.();
-      disableMcp = undefined;
-      mcpStatus.textContent = 'WebMCP の登録を解除しました。';
-    }
-  } catch (error) {
-    mcp.checked = false;
-    mcpStatus.textContent = error.message;
-  }
-});
-addEventListener('pagehide', () => {
-  disableMcp?.();
-  disableMcp = undefined;
-  mcp.checked = false;
-});
 
-const saved = draft.load();
-if (Array.isArray(saved?.rows)) {
+function restoreDraft(saved) {
   for (const id of fields) if (typeof saved.fields?.[id] === 'string') get(id).value = saved.fields[id];
+  segments.replaceChildren();
   for (const row of saved.rows.slice(0, 64)) {
     if (Array.isArray(row) && row.length === 3 && row.every((part) => typeof part === 'string')) addRow(row);
   }
+  dirty = false;
+  regenerate.hidden = true;
   if (saved.dirty && typeof saved.source === 'string') {
     ruby.setSource(saved.source);
     edit();
   }
-} else {
+}
+
+const saved = draft.load();
+if (Array.isArray(saved?.rows)) restoreDraft(saved);
+else {
   addRow(['active', '1e5', '100']);
   addRow(['dead_time', '1e5', '20']);
   addRow(['off', '0', '30']);
 }
 generate();
 initializing = false;
+draft.initialize(draftState());
+bindWebMcpPreference(get('webmcp'), get('mcp-status'), Boolean(ready && modelContext),
+  () => enableRubyWebMcp(modelContext, 'radiation_fluence_run_ruby',
+    'Ruby を置き換え、フルエンスと照射時間を計算します。', async (source, signal) => {
+      if (running) throw new Error('計算中です。完了してから再試行してください。');
+      ruby.setSource(source);
+      edit();
+      const { spec, result } = await calculate(signal);
+      return { spec, result };
+    }));
 get('clear-draft').addEventListener('click', async () => {
-  if (confirm('このブラウザーに保存した照射条件、Ruby コード、事象ログを消去しますか？') && await log.clear()) location.reload();
+  if (confirm('このブラウザーに保存した照射条件、Ruby コード、事象ログを消去しますか？') && await log.clear()) {
+    draft.discardPending();
+    location.reload();
+  }
 });
 if (!ready) status.textContent = 'このブラウザーでは WebAssembly または Web Worker を利用できません。';

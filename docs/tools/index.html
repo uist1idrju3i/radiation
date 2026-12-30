@@ -7,6 +7,7 @@
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="/style.css">
   <script src="/app.js" defer></script>
+  <script type="module" src="/tools/preferences.js"></script>
 </head>
 <body>
   <a class="skip" href="#main">本文へ移動</a>
@@ -27,6 +28,12 @@
     <p class="intro"><a href="/tools/fluence-calculator/">陽子ビームのフルエンスと照射時間</a></p>
     <p>フラックスと照射時間から累積フルエンスを求め、不感時間やビーム停止を図で確認できます。目標までの時間の逆算と、ビーム電流の換算もできます。</p>
     <p>線量や事象の発生率を見積もる手順は、メインメニューの「技術解説」から「評価・予測」へ進むと読めます。</p>
+    <section aria-labelledby="settings-title">
+      <h2 id="settings-title">グローバル設定（WebMCP）</h2>
+      <p>このブラウザーの両方の計算ツールに適用します。有効にすると、呼び出し元がツールの Ruby を置き換えて計算し、その結果を受け取れます。</p>
+      <label><input id="webmcp" type="checkbox" aria-describedby="mcp-status" disabled> WebMCP を有効化する</label>
+      <p id="mcp-status" role="status"></p>
+    </section>
   </main>
   <footer class="site-footer">
     <div class="shell footer-inner">

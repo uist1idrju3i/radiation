@@ -116,6 +116,15 @@
 .tool-editor-overlay::selection { color: transparent; background: color-mix(in srgb, var(--accent) 30%, transparent); }
 
 .tool-table-wrap { max-width: 100%; overflow-x: auto; }
+
+#storage-status[data-state] {
+  border: 1px solid currentColor;
+  border-radius: .35rem;
+  padding: .35rem .6rem;
+}
+
+#storage-status[data-state="ok"] { color: light-dark(#17622c, #86dda0); }
+#storage-status[data-state="error"] { color: light-dark(#9d241e, #ff9a94); }
 .tool-table { width: 100%; border-collapse: collapse; }
 .tool-table :is(th, td) { padding: .35rem .5rem; border: 1px solid var(--line); }
 .tool-plot { display: block; max-width: 100%; height: auto; margin-block: 1rem; }

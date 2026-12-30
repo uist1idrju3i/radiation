@@ -1,5 +1,5 @@
 {
-  "version": 78,
+  "version": 79,
   "precache": [
     "/asset-manifest.json",
     "/",
@@ -39,6 +39,7 @@
     "/guide/radiation-detectors/",
     "/guide/references/",
     "/tools/",
+    "/tools/preferences.js",
     "/tools/fluence-calculator/",
     "/tools/fluence-calculator/app.js",
     "/tools/see-cross-section/",

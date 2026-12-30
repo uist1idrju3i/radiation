@@ -1,29 +1,130 @@
 import { downloadFile } from './io.js';
 
 const draftKey = (name) => 'radiation.moe:tools:' + name + ':v1';
+const clock = (timestamp) => new Date(timestamp).toLocaleTimeString('ja-JP', {
+  hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23',
+});
+const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
-function accessStorage(operation, status) {
-  const unavailable = 'このブラウザーでは下書きを保存できません。必要なデータはファイルに保存してください。';
+function savedStatus(status, timestamp) {
+  if (timestamp > Number(status.dataset.savedAt || 0)) status.dataset.savedAt = timestamp;
+  status.dataset.state = 'ok';
+  status.textContent = status.dataset.savedAt ? '自動保存：最終保存 ' + clock(Number(status.dataset.savedAt))
+    : '自動保存：まだ保存していません。';
+}
+
+function accessStorage(operation, status, write = false) {
   try {
-    return operation(localStorage);
-  } catch {
-    status.textContent = unavailable;
+    const result = operation(localStorage);
+    if (write && result) savedStatus(status, result);
+    return result;
+  } catch (error) {
+    const reason = error.name === 'QuotaExceededError' ? '保存容量の上限に達しました。'
+      : error.name === 'SyntaxError' ? '保存データを読み取れません。' : 'ブラウザーの保存領域を利用できません。';
+    status.dataset.state = 'error';
+    status.textContent = '自動保存エラー：' + reason + (status.dataset.savedAt
+      ? ' 最終保存 ' + clock(Number(status.dataset.savedAt)) : ' 正常に保存した記録はありません。');
     return null;
   }
 }
 
-export function createDraft(name, status) {
+function draftDiff(previous, current) {
+  if (!previous) return 'この履歴で最も古い状態';
+  const changes = [];
+  const fields = Object.keys(current.fields).filter((key) => !same(previous.fields[key], current.fields[key]));
+  if (fields.length) changes.push('照射条件 ' + fields.length + ' 項目を変更');
+  const before = previous.points ?? previous.rows;
+  const after = current.points ?? current.rows;
+  if (before.length !== after.length) changes.push('入力行 ' + before.length + ' → ' + after.length);
+  else if (!same(before, after)) changes.push('入力行を変更');
+  if (previous.source !== current.source || (previous.rubyDirty ?? previous.dirty) !== (current.rubyDirty ?? current.dirty)) {
+    const lines = (source) => source.split('\n').length;
+    changes.push('Ruby を変更（' + lines(previous.source) + ' → ' + lines(current.source) + ' 行）');
+  }
+  return changes.join('、');
+}
+
+export function createDraft(name, status, restore) {
   const key = draftKey(name);
-  const access = (operation) => accessStorage(operation, status);
+  const details = document.createElement('details');
+  const summary = document.createElement('summary');
+  summary.textContent = '保存履歴（元に戻す）';
+  const list = document.createElement('ol');
+  const empty = document.createElement('p');
+  empty.textContent = '保存履歴はありません。';
+  const scope = document.createElement('p');
+  scope.textContent = '照射条件と Ruby を復元します。事象ログは変わりません。';
+  details.append(summary, scope, empty, list);
+  status.after(details);
+  savedStatus(status);
+  let baseline;
+  let pending;
+  let timer;
+  let history = [];
+  const readHistory = (saved) => (Array.isArray(saved?.history) ? saved.history.slice(-20) : []).filter((entry) =>
+    Number.isFinite(entry?.timestamp) && entry.state?.fields && typeof entry.state.source === 'string'
+    && Array.isArray(entry.state.points ?? entry.state.rows));
+
+  function render() {
+    list.replaceChildren();
+    empty.hidden = history.length !== 0;
+    for (let index = history.length - 1; index >= 0; index--) {
+      const entry = history[index];
+      const row = document.createElement('li');
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = 'この状態へ戻す';
+      button.addEventListener('click', () => restore(entry.state));
+      row.append(clock(entry.timestamp) + '　' + (draftDiff(history[index - 1]?.state, entry.state) || '変更なし') + ' ', button);
+      list.append(row);
+    }
+  }
+
+  function flush() {
+    clearTimeout(timer);
+    if (!pending) return;
+    const state = pending;
+    pending = undefined;
+    accessStorage((store) => {
+      const saved = JSON.parse(store.getItem(key));
+      const snapshots = readHistory(saved);
+      if (same(snapshots.at(-1)?.state, state)) {
+        return null;
+      }
+      if (!snapshots.length && baseline && !same(baseline.state, state)) snapshots.push(baseline);
+      const timestamp = Date.now();
+      snapshots.push({ timestamp, state });
+      const next = snapshots.slice(-20);
+      store.setItem(key, JSON.stringify({ ...state, events: saved?.events, savedAt: timestamp, history: next }));
+      history = next;
+      render();
+      return timestamp;
+    }, status, true);
+  }
+  addEventListener('pagehide', flush);
+  render();
   return {
     load() {
-      return access((store) => JSON.parse(store.getItem(key)));
+      return accessStorage((store) => {
+        const saved = JSON.parse(store.getItem(key));
+        if (Number.isFinite(saved?.savedAt)) savedStatus(status, saved.savedAt);
+        history = readHistory(saved);
+        render();
+        return saved;
+      }, status);
     },
-    save(draft) {
-      access((store) => {
-        const events = JSON.parse(store.getItem(key))?.events;
-        store.setItem(key, JSON.stringify({ ...draft, events }));
-      });
+    initialize(state) {
+      baseline = { timestamp: Date.now(), state };
+    },
+    save(state) {
+      pending = state;
+      clearTimeout(timer);
+      timer = setTimeout(flush, 450);
+    },
+    flush,
+    discardPending() {
+      clearTimeout(timer);
+      pending = undefined;
     },
   };
 }
@@ -37,7 +138,7 @@ export function createEventLog(root, name, download, storageStatus) {
   const kinds = new Set([...kind.options].map(({ value }) => value));
   const limit = 200;
   const key = draftKey(name) + ':events';
-  const access = (operation) => accessStorage(operation, storageStatus);
+  const access = (operation, write) => accessStorage(operation, storageStatus, write);
   const locked = (operation) => navigator.locks ? navigator.locks.request(key, operation) : operation();
   const saveButton = document.createElement('button');
   saveButton.type = 'button';
@@ -94,8 +195,8 @@ export function createEventLog(root, name, download, storageStatus) {
         entries = merged;
         const saved = access((store) => {
           store.setItem(key, JSON.stringify(entries));
-          return true;
-        });
+          return Date.now();
+        }, true);
         unsaved = saved ? [] : pending;
         if (comment.value === input) comment.value = '';
       });
@@ -105,7 +206,12 @@ export function createEventLog(root, name, download, storageStatus) {
     }
   });
   function refresh() {
-    entries = merge(stored() ?? entries, unsaved).slice(0, limit);
+    const saved = stored();
+    if (saved?.length) {
+      const timestamp = Date.parse(saved.at(-1).timestamp);
+      if (timestamp > Number(storageStatus.dataset.savedAt || 0)) savedStatus(storageStatus, timestamp);
+    }
+    entries = merge(saved ?? entries, unsaved).slice(0, limit);
     render();
   }
   addEventListener('storage', (event) => {
