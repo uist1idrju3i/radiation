@@ -195,6 +195,90 @@ let context;
 let failure = null;
 
 
+async function checkStarTool(browser) {
+  const route = '/tools/nist-star/';
+  for (const [width, colorScheme] of [[320, 'dark'], [1440, 'light']]) {
+    const context = await browser.newContext({ viewport: { width, height: 960 }, colorScheme, acceptDownloads: true });
+    try {
+      const page = await context.newPage();
+      const errors = [];
+      page.on('pageerror', (error) => errors.push(error.message));
+      await page.exposeFunction('starViolation', (directive) => errors.push(directive));
+      await page.addInitScript(() => document.addEventListener('securitypolicyviolation',
+        (event) => window.starViolation(event.effectiveDirective)));
+      const settings = base + '/tools/';
+      await page.goto(settings, { waitUntil: 'networkidle' });
+      const link = page.locator(`main a[href="${route}"]`);
+      await link.click();
+      assert(await page.locator('details.tool-panel[open]').count() === 0, 'STAR panels start collapsed');
+      const form = page.locator('#lookup');
+      const ruby = page.locator('#ruby-panel');
+      const open = () => page.locator('a[href="#lookup"]').click();
+      const run = (panel) => panel.locator('[data-run]').click();
+      const range = () => form.getByRole('cell', { name: '0.1705', exact: true }).waitFor();
+      await open();
+      await run(form);
+      await range();
+      if (width === 320) await checkNarrowTable(page, '#lookup .tool-table-wrap', 'td:nth-child(3)');
+      for (const [key, ext] of [['svg', '.drawio.svg'], ['csv', '.csv'], ['json', '.json'], ['rb', '.rb']]) {
+        const pending = page.waitForEvent('download');
+        await form.locator(`[data-save="${key}"]`).click();
+        assert((await pending).suggestedFilename() === 'nist-star' + ext, 'STAR download: ' + ext);
+      }
+      const energy = page.locator('#energies input').first();
+      await energy.fill('0.0001');
+      await run(form);
+      await form.locator('[data-status]').filter({ hasText: '範囲で入力してください' }).waitFor();
+      assert(await form.locator('[data-output]').isHidden(), 'STAR stale output after out-of-range input');
+      await energy.fill('');
+      await energy.pressSequentially('6e');
+      assert(await energy.evaluate((field) => field.validity.badInput), 'STAR numeric edit is incomplete');
+      await run(form);
+      await form.locator('[data-status]').filter({ hasText: '有効な数字を入力してください' }).waitFor();
+      await page.locator('#material').selectOption('si');
+      await page.reload({ waitUntil: 'domcontentloaded' });
+      await open();
+      assert(await page.locator('#material').inputValue() === 'si', 'STAR preserves valid edits despite bad input');
+      const history = page.locator('#storage-status + details');
+      await history.locator('summary').click();
+      await history.locator('pre').filter({ hasText: '材料：Al → Si' }).first().waitFor();
+      await history.getByRole('button', { name: 'この状態へ戻す' }).last().click();
+      assert(await page.locator('#material').inputValue() === 'al' && await energy.inputValue() === '10', 'STAR restores the initial form');
+      await page.locator('a[href="#ruby-panel"]').click();
+      assert(await ruby.locator('details[open]').count() === 1, 'STAR Ruby reference starts expanded');
+      const code = page.locator('#ruby');
+      const source = await code.inputValue();
+      await code.fill('puts "STAR console"\np :recorded\n' + source);
+      await run(ruby);
+      await page.locator('#ruby-console').filter({ hasText: 'STAR console' }).filter({ hasText: ':recorded' }).waitFor();
+      await ruby.locator('[data-output]').waitFor();
+      await code.fill('value = 1\nvalue = )');
+      await run(ruby);
+      await page.locator('#ruby-console').filter({ hasText: 'SyntaxError: input.rb:2:' }).waitFor();
+      await code.fill(source);
+      await page.goto(settings, { waitUntil: 'networkidle' });
+      await page.locator('#auto-run').check();
+      await link.click();
+      await page.locator('#auto-run:checked').waitFor();
+      await page.evaluate(() => navigator.serviceWorker.ready);
+      await page.waitForFunction(() => navigator.serviceWorker.controller !== null);
+      await context.setOffline(true);
+      await page.reload({ waitUntil: 'domcontentloaded' });
+      await open();
+      await range();
+      await page.locator('#degrader-mode').selectOption('areal_density_g_cm2');
+      await form.getByRole('cell', { name: '算出', exact: true }).first().waitFor();
+      await form.locator('img').evaluate((img) => img.decode());
+      if (width === 320) await checkNarrowTable(page, '#lookup .tool-table-wrap', 'td:nth-child(3)');
+      await page.screenshot({ path: path.join(toolsOutDir, `nist-star-${width}-${colorScheme}-offline.png`), fullPage: true });
+      assert(errors.length === 0, 'STAR page/CSP errors: ' + errors.join(', '));
+      console.log(`NIST STAR tool: ${width}px ${colorScheme}, online and offline: ok`);
+    } finally {
+      await context.close();
+    }
+  }
+}
+
 async function checkSeeRateTool(browser) {
   const route = '/tools/see-rate-convolution/';
   for (const [width, colorScheme] of [[320, 'dark'], [1440, 'light']]) {
@@ -1074,6 +1158,7 @@ try {
   await checkDddTool(browser);
   await checkShieldingTool(browser);
   await checkSeeRateTool(browser);
+  await checkStarTool(browser);
   for (const width of [320, 1440]) {
     const tocPage = await browser.newPage({ javaScriptEnabled: false, viewport: { width, height: 900 } });
     try {
@@ -1351,6 +1436,7 @@ try {
       assert(await page.locator('main a[href="/tools/ddd-niel/"]').isVisible(), 'DDD tool is not listed');
       assert(await page.locator('main a[href="/tools/shielding-dose-curve/"]').isVisible(), 'shielding tool is not listed');
       assert(await page.locator('main a[href="/tools/see-rate-convolution/"]').isVisible(), 'SEE rate tool is not listed');
+      assert(await page.locator('main a[href="/tools/nist-star/"]').isVisible(), 'NIST STAR is not listed');
       assert(await page.locator('main a[href="/tools/fluence-calculator/"]').count() === 0, 'standalone fluence tool is still listed');
       assert(await page.locator('main a[href="/guide/"]').count() === 0, 'tools page repeats the guide navigation link');
     }

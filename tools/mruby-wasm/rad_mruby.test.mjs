@@ -8,6 +8,25 @@ const rustPath = new URL("../target/wasm32-unknown-unknown/release/rad_wasm.wasm
 const encoder = new TextEncoder();
 const decoder = new TextDecoder("utf-8", { fatal: true });
 
+test("STAR DSL runs, replays exports and separates empty and invalid input", async () => {
+    const mruby = await loadMruby();
+    const call = await loadCore();
+    const open = "Radiation::STAR.new(particle: :proton, material: :al)";
+    const run = (source) => {
+        const spec = rubyRun(mruby, source);
+        assert.equal(spec.status, 0);
+        return call("rad_star_eval", spec.text);
+    };
+    const out = run(open + " do |s|; s.energy(mev: 10); s.degrader(areal_density_g_cm2: 1); end").result;
+    assert.equal(out.result.result.rows[0].csda_g_cm2, 0.1705);
+    assert.equal(out.result.result.rows[0].residual.energy_mev, 0);
+    assert.deepEqual(run(out.rb).result.result, out.result);
+    assert.equal(run(open).ok, false);
+    assert.equal(run(open + ".energy(mev: 0.0001)").ok, false);
+    assert.notEqual(rubyRun(mruby, open + ".energy(mev: false)").status, 0);
+    assert.notEqual(rubyRun(mruby, open + ".degrader").status, 0);
+});
+
 test("SEE-rate DSL evaluates heavy-ion fluence, preserves integer count, and replays Ruby", async () => {
     const mruby = await loadMruby();
     const call = await loadCore();

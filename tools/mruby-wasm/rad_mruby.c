@@ -239,6 +239,32 @@ static int write_see_rate(mrb_state *mrb, struct run *run, mrb_value value) {
   return APPEND(run, "]}");
 }
 
+static int write_star(mrb_state *mrb, struct run *run, mrb_value value) {
+  if (!mrb_hash_p(value)) return 0;
+  const char *const particles[] = {"electron", "proton", "alpha"};
+  const char *const materials[] = {"al", "si", "water"};
+  mrb_value energies = field(mrb, value, "energies_mev");
+  if (!mrb_array_p(energies) || RARRAY_LEN(energies) > 64 ||
+      !APPEND(run, "{\"particle\":") ||
+      !fixed_symbol(mrb, run, field(mrb, value, "particle"), particles, 3) ||
+      !APPEND(run, ",\"material\":") ||
+      !fixed_symbol(mrb, run, field(mrb, value, "material"), materials, 3) ||
+      !APPEND(run, ",\"energies_mev\":[")) return 0;
+  for (mrb_int i = 0; i < RARRAY_LEN(energies); ++i) {
+    if ((i != 0 && !APPEND(run, ",")) || !number(run, mrb_ary_ref(mrb, energies, i))) return 0;
+  }
+  if (!APPEND(run, "],\"degrader\":")) return 0;
+  mrb_value degrader = field(mrb, value, "degrader");
+  if (mrb_nil_p(degrader)) return APPEND(run, "null}");
+  if (!mrb_hash_p(degrader)) return 0;
+  mrb_value thickness = field(mrb, degrader, "thickness_mm");
+  return mrb_nil_p(thickness)
+    ? APPEND(run, "{\"areal_density_g_cm2\":") &&
+      number(run, field(mrb, degrader, "areal_density_g_cm2")) && APPEND(run, "}}")
+    : mrb_nil_p(field(mrb, degrader, "areal_density_g_cm2")) &&
+      APPEND(run, "{\"thickness_mm\":") && number(run, thickness) && APPEND(run, "}}");
+}
+
 static int write_fluence(mrb_state *mrb, struct run *run, mrb_value value) {
   if (!mrb_hash_p(value) || mrb_hash_size(mrb, value) != 3) return 0;
   mrb_value segments = field(mrb, value, "segments");
@@ -533,6 +559,7 @@ static mrb_value run_source(mrb_state *mrb, void *data) {
   struct RClass *ddd = mrb_class_get_under(mrb, radiation, "DDD");
   struct RClass *shielding = mrb_class_get_under(mrb, radiation, "Shielding");
   struct RClass *see_rate = mrb_class_get_under(mrb, radiation, "SEERate");
+  struct RClass *star = mrb_class_get_under(mrb, radiation, "STAR");
   mrb_ccontext_free(mrb, run->context);
   run->context = NULL;
 
@@ -549,12 +576,14 @@ static mrb_value run_source(mrb_state *mrb, void *data) {
   int ddd_result = !mrb->exc && mrb_obj_is_kind_of(mrb, value, ddd);
   int shielding_result = !mrb->exc && mrb_obj_is_kind_of(mrb, value, shielding);
   int rate_result = !mrb->exc && mrb_obj_is_kind_of(mrb, value, see_rate);
-  if (!mrb->exc && (rate_result || shielding_result || ddd_result || tid_result || fluence_result || mrb_obj_is_kind_of(mrb, value, see))) {
+  int star_result = !mrb->exc && mrb_obj_is_kind_of(mrb, value, star);
+  if (!mrb->exc && (star_result || rate_result || shielding_result || ddd_result || tid_result || fluence_result || mrb_obj_is_kind_of(mrb, value, see))) {
     value = mrb_funcall(mrb, value, "to_h", 0);
   }
   mrb->code_fetch_hook = NULL;
   if (run->status != BUDGET_EXCEEDED && !mrb->exc) {
-    int valid = rate_result ? write_see_rate(mrb, run, value) : shielding_result ? write_shielding(mrb, run, value)
+    int valid = star_result ? write_star(mrb, run, value)
+      : rate_result ? write_see_rate(mrb, run, value) : shielding_result ? write_shielding(mrb, run, value)
       : ddd_result ? write_ddd(mrb, run, value) : tid_result ? write_tid(mrb, run, value)
       : fluence_result ? write_fluence(mrb, run, value) : write_spec(mrb, run, value);
     run->status = valid ? OK : INVALID_RESULT;

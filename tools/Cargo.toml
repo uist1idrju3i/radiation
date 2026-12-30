@@ -6,6 +6,7 @@ members = [
     "crates/rad-shielding",
     "crates/rad-see",
     "crates/rad-see-rate",
+    "crates/rad-star",
     "crates/rad-drawio",
     "crates/rad-export",
     "crates/rad-ruby-hl",
@@ -26,6 +27,7 @@ rad-ddd = { path = "crates/rad-ddd" }
 rad-shielding = { path = "crates/rad-shielding" }
 rad-see = { path = "crates/rad-see" }
 rad-see-rate = { path = "crates/rad-see-rate" }
+rad-star = { path = "crates/rad-star" }
 rad-drawio = { path = "crates/rad-drawio" }
 rad-export = { path = "crates/rad-export" }
 rad-ruby-hl = { path = "crates/rad-ruby-hl" }
