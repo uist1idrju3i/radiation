@@ -12,6 +12,7 @@ mod fluence;
 mod igrf;
 mod see_rate;
 mod shielding;
+mod shieldose2;
 mod star;
 mod tid;
 
@@ -325,6 +326,11 @@ mod abi {
     #[unsafe(no_mangle)]
     pub extern "C" fn rad_ae8_ap8_eval(ptr: u32, len: u32) -> u32 {
         dispatch(ptr, len, ae8_ap8::evaluate_request)
+    }
+
+    #[unsafe(no_mangle)]
+    pub extern "C" fn rad_shieldose2_eval(ptr: u32, len: u32) -> u32 {
+        dispatch(ptr, len, shieldose2::evaluate_request)
     }
 
     #[unsafe(no_mangle)]

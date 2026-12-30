@@ -151,6 +151,20 @@ gappa tools/proofs/ae8-ap8.g
 
 AE-8 と AP-8 の4マップを、L 13点、B/B₀ 7点、エネルギー15点または17点の計5,824条件で比較します。参照値が正の条件では相対差の許容値を 0.1% とし、参照値が 0 の条件では WASM の積分値が `null` になることを確かめます。Kani と Gappa の対象は入力範囲や区間平均の演算です。マップ全体の単調性や物理的な精度は証明しません。
 
+## SHIELDOSE-2
+
+`rad-shieldose2` は IRBEM の SHIELDOSE-2 v2.10 を Rust に移植したものです。陽子と電子・制動放射を別々に評価します。入力した各スペクトルの両端を301点の計算格子の両端にそろえ、参照実装の計算規則を適用します。陽子スペクトル2種の範囲が異なる場合も、格子を成分ごとに設定します。
+
+固定版の Fortran は `tools/crates/rad-shieldose2/upstream/` にあります。出典、SHA-256、ライセンスは [第三者通知](../THIRD_PARTY_NOTICES.md#irbem-shieldose-2) を参照してください。WASM をビルドしたあと、リポジトリーの最上位で次を実行します。
+
+```sh
+python3 tools/checks/shieldose2_reference.py
+gappa tools/proofs/shieldose2.g
+python3 tools/checks/package_shieldose2_source.py
+```
+
+参照比較は球線量の出力配列を呼び出し前に NaN で初期化して、参照版が書き込まなかった値を検出します。書き込んだ値は絶対差・相対差を記録し、参照版のゼロは完全一致で検査します。未書き込み要素と、それを含む合計は Rust で未評価とします。Gappa は mm から面密度への換算の丸め誤差を検査し、輸送モデルや線量全体の精度は対象外です。
+
 ## 遮蔽厚・面密度・線量曲線比較
 
 `rad_shielding_eval` は `material`、`unit`、出力の深さの単位 `axis`、`curves`、`queries` と、任意の `density_g_cm3`、`target` を受け取ります。曲線点の `depth` と比較深さは `al_mm` または `areal_g_cm2` の片方を持ちます。曲線は共通の吸収材料と線量単位で入力し、厚さと面密度を換算するときは Al の密度が必要です。

@@ -5,6 +5,8 @@ use std::fmt::Write;
 
 mod ae8_ap8;
 pub use ae8_ap8::{belt_csv, belt_ruby};
+mod shieldose2;
+pub use shieldose2::{shieldose2_csv, shieldose2_ruby};
 mod igrf;
 pub use igrf::{igrf_csv, igrf_ruby, igrf_snapshot};
 mod see_rate;

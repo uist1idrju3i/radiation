@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SHIELDOSE-2 遮蔽厚と吸収線量 | radiation.moe</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/tools/lib/tools.css">
+  <script src="/app.js" defer></script>
+  <script type="module" src="/tools/shieldose2/app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">本文へ移動</a>
+  <header class="site-header"><div class="shell header-inner">
+    <a class="brand" href="/">radiation.moe</a>
+    <nav aria-label="メインメニュー">
+      <a href="/guide/">技術解説</a>
+      <a href="/tools/" aria-current="location">ツール</a>
+      <a href="https://deepwiki.com/uist1idrju3i/radiation">DeepWiki</a>
+    </nav>
+  </div></header>
+  <main id="main" class="shell prose" tabindex="-1">
+    <h1>SHIELDOSE-2 遮蔽厚と吸収線量</h1>
+    <p class="intro">SHIELDOSE-2 v2.10 で、アルミニウム遮蔽の厚さごとに検出材の吸収線量を求めます。太陽陽子、捕捉陽子、捕捉電子のスペクトルは利用者が指定します。このツールは軌道からスペクトルを求めません。</p>
+    <p>等方的な入射を仮定したモデルです。検出材は線量を評価する材料で、遮蔽材はどの条件でもアルミニウムです。設計に用いる前に、<a href="/guide/shielding-dose/">線量–深さ曲線の解説</a>と<a href="https://doi.org/10.6028/NIST.IR.5477">原典（NISTIR 5477）</a>で適用条件を確認してください。</p>
+    <noscript><p>計算には JavaScript、Web Worker、WebAssembly が必要です。</p></noscript>
+    <div class="tool-storage"><p id="storage-status" role="status"></p></div>
+    <p><label><input id="auto-run" type="checkbox"> 自動的に再計算</label></p>
+    <p id="auto-status" role="status"></p>
+    <p><label><input id="webmcp" type="checkbox" aria-describedby="mcp-status" disabled> WebMCP を有効化する</label></p>
+    <p id="mcp-status" role="status"></p>
+    <nav class="tool-workflow" aria-label="計算の選択"><a href="#lookup">遮蔽とスペクトルから計算</a><a href="#ruby-panel">Ruby</a></nav>
+    <div class="tool-layout">
+      <details class="tool-panel tool-wide" id="lookup">
+        <summary><h2>遮蔽とスペクトルから計算</h2></summary>
+        <form novalidate>
+          <div class="tool-fields">
+            <label>検出材 <select id="detector">
+              <option value="si">Si（シリコン）</option><option value="al">Al（アルミニウム）</option><option value="graphite">黒鉛</option>
+              <option value="air">空気</option><option value="bone">骨</option><option value="caf2">CaF₂</option><option value="gaas">GaAs</option>
+              <option value="lif">LiF</option><option value="sio2">SiO₂</option><option value="tissue">組織</option><option value="h2o">水</option>
+            </select></label>
+            <label>遮蔽形状 <span class="tool-hint"><span class="tool-help" tabindex="0" role="img" aria-label="遮蔽形状の説明" aria-describedby="geometry-tip">?</span><span id="geometry-tip" class="tool-tip" role="tooltip">半無限平板は内部、有限平板は透過面、球は中心の線量です。球の厚さは半径です。</span></span>
+              <select id="geometry"><option value="semi_infinite_slab">半無限平板</option><option value="finite_slab">有限平板</option><option value="spherical">球</option></select>
+            </label>
+            <label>陽子の核反応 <span class="tool-hint"><span class="tool-help" tabindex="0" role="img" aria-label="核反応の説明" aria-describedby="nuclear-tip">?</span><span id="nuclear-tip" class="tool-tip" role="tooltip">核減衰と荷電二次粒子の局所付与を含めるか、さらに中性子輸送の指数近似を加えるかを選びます。</span></span>
+              <select id="nuclear"><option value="none">考慮しない</option><option value="charged">核減衰と荷電二次粒子</option><option value="charged_and_neutrons">核減衰と二次粒子・中性子</option></select>
+            </label>
+            <label>遮蔽厚の単位 <select id="depth_unit"><option value="g_cm2">g/cm²</option><option value="mm">mm</option><option value="mils">mil</option></select></label>
+            <label>捕捉粒子にさらされる時間 (s) (例) <input id="duration_s" type="number" step="any" value="1"></label>
+          </div>
+          <p><label for="depths">遮蔽厚 (例)：1行に1点、昇順</label>
+          <textarea class="tool-editor" id="depths" rows="4" spellcheck="false">0.1
+1
+5
+15
+30</textarea></p>
+          <div class="tool-hint">
+            <strong>入射スペクトル</strong>
+            <span class="tool-help" tabindex="0" role="img" aria-label="入射スペクトルの説明" aria-describedby="spectrum-tip">?</span>
+            <span id="spectrum-tip" class="tool-tip" role="tooltip">全方向の微分値を入力します。太陽陽子は積算フルエンス、捕捉粒子は時間あたりのフラックスです。</span>
+          </div>
+          <p>各行にエネルギー (MeV) と微分値をカンマで区切って入力します。エネルギーは昇順で指定し、使用しない成分は空欄にします。下の値は入力例であり、実環境を表しません。</p>
+          <p><label for="solar_protons">太陽陽子 (cm⁻² MeV⁻¹) (例：空欄)</label>
+          <textarea class="tool-editor" id="solar_protons" rows="3" spellcheck="false"></textarea></p>
+          <p><label for="trapped_protons">捕捉陽子 (cm⁻² s⁻¹ MeV⁻¹) (例：空欄)</label>
+          <textarea class="tool-editor" id="trapped_protons" rows="3" spellcheck="false"></textarea></p>
+          <p><label for="electrons">捕捉電子 (cm⁻² s⁻¹ MeV⁻¹) (例)</label>
+          <textarea class="tool-editor" id="electrons" rows="5" spellcheck="false">0.01, 1e8
+0.1, 1e7
+0.5, 1e6
+2, 1e5
+10, 1e4</textarea></p>
+          <div class="tool-actions"><button type="submit" data-run>計算する</button></div>
+        </form>
+        <p data-status role="status"></p>
+      </details>
+      <details class="tool-panel tool-wide" id="ruby-panel">
+        <summary><h2>計算条件を直接入力（Ruby）</h2></summary>
+        <label for="ruby">Ruby コード (例)</label>
+        <div class="tool-code-editor">
+          <pre class="tool-code" aria-hidden="true"><code id="highlighted"></code></pre>
+          <textarea class="tool-editor" id="ruby" spellcheck="false" autocapitalize="off"></textarea>
+        </div>
+        <h3 id="ruby-console-title">mruby コンソール</h3>
+        <pre class="tool-console" id="ruby-console" role="status" aria-labelledby="ruby-console-title" tabindex="0">未実行です。</pre>
+        <button id="clear-console" type="button">コンソールを消去</button>
+        <details open>
+          <summary>Ruby のクラスとメソッド</summary>
+          <dl>
+            <dt><code>Radiation::SHIELDOSE2.new(detector:, geometry:, nuclear:, depth_unit:, duration_s:) do |sd| … end</code></dt>
+            <dd>検出材は <code>:al</code>、<code>:graphite</code>、<code>:si</code>、<code>:air</code>、<code>:bone</code>、<code>:caf2</code>、<code>:gaas</code>、<code>:lif</code>、<code>:sio2</code>、<code>:tissue</code>、<code>:h2o</code> から選びます。形状は <code>:semi_infinite_slab</code>、<code>:finite_slab</code>、<code>:spherical</code> から選びます。</dd>
+            <dd>核反応は <code>:none</code>、<code>:charged</code>、<code>:charged_and_neutrons</code>、遮蔽厚の単位は <code>:g_cm2</code>、<code>:mm</code>、<code>:mils</code> から選びます。</dd>
+            <dt><code>sd.depth(0.1)</code></dt><dd>選んだ単位で遮蔽厚を1点追加します。</dd>
+            <dt><code>sd.electron(energy_mev: 0.1, differential: 1e7)</code></dt>
+            <dd>捕捉電子スペクトルに1点追加します。太陽陽子は <code>sd.solar_proton</code>、捕捉陽子は <code>sd.trapped_proton</code> を使います。</dd>
+          </dl>
+        </details>
+        <div class="tool-actions"><button type="button" data-run>計算する</button></div>
+        <p data-status role="status"></p>
+      </details>
+    </div>
+    <template id="output-template">
+      <div data-output hidden>
+        <p data-context></p>
+        <div class="tool-table-wrap" role="region" aria-label="遮蔽厚ごとの吸収線量" tabindex="0">
+          <table class="tool-table">
+            <thead><tr><th scope="col">面密度 (g/cm²)</th><th scope="col">太陽陽子 (rad)</th><th scope="col">捕捉陽子 (rad)</th><th scope="col">直接電子 (rad)</th><th scope="col">制動放射 (rad)</th><th scope="col">合計 (rad)</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <p>球で「未評価」と表示されるのは、平板線量の先頭から正の値が3点続かず、対応する球線量を求められない場合です。成分が一つでも未評価なら、合計も未評価になります。参照実装が明示的に返したゼロや負値はそのまま表示します。</p>
+        <img class="tool-plot" alt="アルミニウム面密度と合計吸収線量。横軸は対数軸で、未評価の点は描きません。">
+        <div class="tool-actions"><button type="button" data-save="svg">.drawio.svg を保存</button><button type="button" data-save="csv">.csv を保存</button><button type="button" data-save="json">.json を保存</button><button type="button" data-save="rb">.rb を保存</button></div>
+      </div>
+    </template>
+    <section aria-labelledby="range">
+      <h2 id="range">入力範囲と計算の前提</h2>
+      <p>遮蔽厚は面密度に換算して 0.000001～50 g/cm² の範囲で1～71点を指定します。長さからの換算にはアルミニウムの密度 2.70 g/cm³ を使います。各スペクトルは、陽子なら 0.01～10,000 MeV、電子なら 0.005～50 MeV の範囲で3～301点を指定します。微分値は正の値とし、隣り合う遮蔽厚やエネルギーの比は 1.000001 以上にします。</p>
+      <p>各成分の入力範囲を対数エネルギーで301点に分けて積分します。入力スペクトルはその両端の外へ延長しません。太陽陽子の線量には捕捉期間を掛けません。球は IRBEM が返す値（全方向の球中心線量の半分）を表示します。有限平板の陽子線量は、参照実装と同じく、半無限平板の陽子線量と同じです。1 rad = 0.01 Gy です。</p>
+    </section>
+    <section aria-labelledby="sources">
+      <h2 id="sources">出典とライセンス</h2>
+      <ul>
+        <li>Stephen M. Seltzer（NIST）、<a href="https://doi.org/10.6028/NIST.IR.5477">NISTIR 5477（1994年）</a>。陽子と電子・制動放射の基礎データの作成元は NIST です。</li>
+        <li><a href="https://github.com/PRBEM/IRBEM/tree/b33449232fffdf550a423e94878604bb0b0415b1">IRBEM 固定版 <code>b334492</code></a> の SHIELDOSE-2 を Rust に移植しました。配布する WASM は <a href="/tools/shieldose2/lgpl-3.0/">GNU LGPL v3 以降</a>の実装を含みます。<a href="/tools/shieldose2/gpl-3.0/">GNU GPL v3</a> の本文、<a href="/tools/shieldose2/source/">対応するソースと再リンク手順</a>を同梱しています。IRENE のコードとデータは含みません。</li>
+      </ul>
+    </section>
+  </main>
+  <footer class="site-footer"><div class="shell">当サイトは現状有姿で提供し、いかなる保証も行いません。</div></footer>
+</body>
+</html>

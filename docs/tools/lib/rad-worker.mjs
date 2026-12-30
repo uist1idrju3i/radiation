@@ -57,6 +57,10 @@ self.onmessage = async ({ data: { action, source, tool } }) => {
     if (ruby.status !== 0) throw new Error([rubyErrors[ruby.status] ?? rubyErrors[5], ruby.detail].filter(Boolean).join('\n'));
     const { spec } = ruby;
     const call = (fn, value) => invoke(core, fn, JSON.stringify(value));
+    if (tool === 'shieldose2' && 'detector' in spec && Array.isArray(spec.depths)) {
+      self.postMessage({ ok: true, result: { ...call('rad_shieldose2_eval', spec), highlighted, log } });
+      return;
+    }
     if (tool === 'igrf' && 'year' in spec && Array.isArray(spec.points)) {
       self.postMessage({ ok: true, result: { ...call('rad_igrf_eval', spec), highlighted, log } });
       return;

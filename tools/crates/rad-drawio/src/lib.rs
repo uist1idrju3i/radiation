@@ -513,6 +513,62 @@ pub fn see_rate_svg(input: &rad_see_rate::Input, result: &rad_see_rate::ResultSe
     )
 }
 
+pub fn shieldose2_svg(rows: &[rad_shieldose2::Row]) -> String {
+    let mut diagram = Diagram {
+        svg: String::new(),
+        cells: String::new(),
+        id: 1,
+    };
+    let height = 364;
+    diagram.rect(0.0, 0.0, f64::from(WIDTH), f64::from(height), "#ffffff");
+    diagram.label(24.0, 28.0, "SHIELDOSE-2：合計吸収線量 (rad)", INK);
+    let first = rows.first().map_or(1.0, |r| r.depth_g_cm2).ln();
+    let last = rows.last().map_or(1.0, |r| r.depth_g_cm2).ln();
+    let (min, max) = rows
+        .iter()
+        .filter_map(|r| r.total_rad)
+        .fold((0.0_f64, 0.0_f64), |(min, max), v| (min.min(v), max.max(v)));
+    let y = |v: f64| {
+        280.0
+            - 210.0
+                * if min == max {
+                    0.0
+                } else {
+                    (v - min) / (max - min)
+                }
+    };
+    for i in 0..=4 {
+        let value = min + (max - min) * f64::from(i) / 4.0;
+        diagram.line((X0, y(value)), (X1, y(value)), "#d8e0e8", false);
+        diagram.label(24.0, y(value) + 4.0, &format!("{value:.1e}"), INK);
+        if min == max {
+            break;
+        }
+    }
+    let mut previous = None;
+    for r in rows {
+        let x = if first == last {
+            (X0 + X1) / 2.0
+        } else {
+            X0 + (X1 - X0) * (r.depth_g_cm2.ln() - first) / (last - first)
+        };
+        let point = r.total_rad.map(|v| (x, y(v)));
+        if let Some(p) = point {
+            if let Some(q) = previous {
+                diagram.line(q, p, MEASURED, false);
+            }
+            diagram.marker(p.0, p.1, false);
+        }
+        previous = point;
+    }
+    diagram.label(X0, 300.0, &format!("{:.2e}", first.exp()), INK);
+    if first != last {
+        diagram.label(X1 - 52.0, 300.0, &format!("{:.2e}", last.exp()), INK);
+    }
+    diagram.label(X0, 326.0, "アルミニウム面密度 (g/cm²、対数軸)", INK);
+    finish_sized(diagram, "shieldose2", "SHIELDOSE-2", height)
+}
+
 pub fn belt_svg(model: &str, rows: &[rad_ae8_ap8::Row]) -> String {
     let mut diagram = Diagram {
         svg: String::new(),

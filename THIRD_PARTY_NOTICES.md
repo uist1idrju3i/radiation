@@ -1,5 +1,50 @@
 # Third-party notices for the development mruby/WASM bundle
 
+## IRBEM SHIELDOSE-2
+
+[IRBEM at b33449232fffdf550a423e94878604bb0b0415b1](https://github.com/PRBEM/IRBEM/tree/b33449232fffdf550a423e94878604bb0b0415b1)
+is distributed under the GNU Lesser General Public License version 3 or later.
+The pinned, unmodified sources are in `tools/crates/rad-shieldose2/upstream/`:
+
+| File | SHA-256 |
+| --- | --- |
+| [shieldose2.f](https://github.com/PRBEM/IRBEM/blob/b33449232fffdf550a423e94878604bb0b0415b1/source/shieldose2.f) | `b739e53445d2696917922df9289920613b1820eaf9de3fe716de5f13c1d62764` |
+| [prot_and_elbr_bas2.f](https://github.com/PRBEM/IRBEM/blob/b33449232fffdf550a423e94878604bb0b0415b1/source/prot_and_elbr_bas2.f) | `0b51f107fcbd657ba2a6c88a5d976d3c9196f0d8f0dd2993ae13b6829316edfa` |
+| [LICENCE](https://github.com/PRBEM/IRBEM/blob/b33449232fffdf550a423e94878604bb0b0415b1/LICENCE) | `c6a621ddf5b7ad1d9a2860ea80aad0df472b4c789b5560de53bd5e4eb5adf45e` |
+
+Stephen M. Seltzer, National Institute of Standards and Technology (NIST),
+*Updated Calculations for Routine Space-Shielding Radiation Dose Estimates:
+SHIELDOSE-2*, [NISTIR 5477](https://doi.org/10.6028/NIST.IR.5477), 1994,
+describes the `PROTBAS2.DAT` and `ELBRBAS2.DAT` databases. NIST is the
+source of those data. Under [NIST's non-SRD data policy](https://www.nist.gov/open/license)
+and 17 U.S.C. § 105, works created by NIST employees are not subject to
+copyright protection in the United States; foreign copyright may apply.
+NIST provides these data as a public service, “AS IS,” without warranty,
+and its policy grants redistribution and modification rights subject to
+the terms and acknowledgment stated there. The IRBEM transcription
+includes its own changes, including the
+[2013 correction to the bremsstrahlung tables](https://github.com/PRBEM/IRBEM/commit/acb2a46dcd090afa7ab7d4fb193bc8d2f307d917);
+the combined source and extracted representation are not claimed to be
+public domain.
+
+Modification by the radiation.moe project, 2026-12-30: the Rust crate
+`rad-shieldose2` ports the IRBEM calculation to binary64, restricts the
+public input domain, integrates each component on a 301-point grid
+spanning its input spectrum, and reports unwritten sphere output as
+unevaluated. The table extractor serializes the unmodified IRBEM
+`protbas2` and `elbrbas2` outputs as little-endian binary64 in Fortran
+column order, selecting all attenuation settings, detectors and
+geometries used by the model. The 516,328-byte file `src/tables.bin`
+has SHA-256 `2bfc958470c6a52dc1a5d0df8b9fe2180bc83c1f7269e602606a86de2614118c`.
+No IRENE data, binaries or source are included.
+
+The browser's statically linked WASM uses this LGPL library. It is
+accompanied by the [LGPL v3](https://radiation.moe/tools/shieldose2/lgpl-3.0/)
+and [GPL v3](https://radiation.moe/tools/shieldose2/gpl-3.0/) texts and by
+[the corresponding source, application code and relinking instructions](https://radiation.moe/tools/shieldose2/source/)
+under LGPL v3 § 4(d)(0). The distribution does not restrict reverse
+engineering for debugging user modifications of the library.
+
 ## NASA AE-8 / AP-8 (RADBELT)
 
 Copyright © 2020 United States Government as represented by the Administrator

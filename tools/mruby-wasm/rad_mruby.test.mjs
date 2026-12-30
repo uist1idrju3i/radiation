@@ -8,6 +8,25 @@ const rustPath = new URL("../target/wasm32-unknown-unknown/release/rad_wasm.wasm
 const encoder = new TextEncoder();
 const decoder = new TextDecoder("utf-8", { fatal: true });
 
+test("SHIELDOSE2 DSL preserves undefined sphere entries, replays exports and validates inputs", async () => {
+    const mruby = await loadMruby();
+    const call = await loadCore();
+    const start = "Radiation::SHIELDOSE2.new(detector: :si, geometry: :spherical)";
+    const run = (source) => {
+        const spec = rubyRun(mruby, source);
+        assert.equal(spec.status, 0);
+        return call("rad_shieldose2_eval", spec.text);
+    };
+    const out = run(start + " do |sd|; sd.depth(5).depth(7).depth(15); sd.electron(energy_mev: 0.01, differential: 1e8); sd.electron(energy_mev: 0.5, differential: 1e6); sd.electron(energy_mev: 10, differential: 1e4); end").result;
+    assert.equal(out.result.rows[0].electrons_rad, null);
+    assert.equal(out.result.rows[2].electrons_rad, 0);
+    assert.ok(out.svg.includes("&lt;mxfile&gt;"));
+    assert.deepEqual(run(out.rb).result.result, out.result);
+    assert.equal(run(start).ok, false);
+    assert.equal(run(out.rb.replace("5e0", "51e0")).ok, false);
+    assert.notEqual(rubyRun(mruby, start.replace(":si", ":bad")).status, 0);
+});
+
 test("AE8AP8 DSL replays exported spectra and rejects empty and invalid inputs", async () => {
     const mruby = await loadMruby();
     const call = await loadCore();
