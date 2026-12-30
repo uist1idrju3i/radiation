@@ -522,6 +522,13 @@ async function checkFluenceTool(browser) {
           const combined = JSON.parse(text);
           assert(combined.see.spec.points.length === 1 && combined.fluence.result.effective_cm2 === 1e7,
             'unified JSON did not include both calculations');
+          assert(combined.fluence.spec.beam.area_cm2 === 1 && Math.abs(combined.fluence.result.beam.flux_cm2_s - 1e7) < 1e-8
+            && combined.result.beam.current === 1.602176634, 'JSON did not include standalone conversion');
+        } else {
+          const beamLines = text.split('\n').filter((line) => line.startsWith('# beam_flux_cm2_s='));
+          const flux = Number(beamLines[0]?.match(/^# beam_flux_cm2_s=([^,]+),/)?.[1]);
+          assert(beamLines.length === 1 && Math.abs(flux - 1e7) < 1e-8 && beamLines[0].includes(',current=1.602176634,'),
+            'CSV did not include standalone conversion exactly once');
         }
       }
       assert(await page.evaluate(() => document.documentElement.scrollWidth === innerWidth), 'fluence page overflows');

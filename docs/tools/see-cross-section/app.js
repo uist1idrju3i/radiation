@@ -304,10 +304,11 @@ get('save-json').addEventListener('click', () => {
 
 function exportJson(filename, primary) {
   const summary = ({ spec, result, tilt }) => ({ spec, result, tilt });
+  const plan = fluence.result();
   const snapshot = {
     ...summary(primary),
     see: result ? summary(result) : null,
-    fluence: fluence.result() ? summary(fluence.result()) : null,
+    fluence: plan ? summary(plan) : null,
   };
   downloadFile(filename, JSON.stringify(snapshot, null, 2) + '\n', 'application/json');
 }

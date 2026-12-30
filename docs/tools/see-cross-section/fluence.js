@@ -167,6 +167,7 @@ export function createFluence({ saveDraft, autoEnabled, exportJson, initial }) {
     snapshot = data;
     const value = data?.result;
     if (showBeam && value?.beam) {
+      standaloneBeam = undefined;
       beamOutput.textContent = formatBeam(value.beam);
       showingRubyBeam = true;
     }
@@ -225,10 +226,12 @@ export function createFluence({ saveDraft, autoEnabled, exportJson, initial }) {
   let beamRevision = 0;
   let beamTimer;
   let showingRubyBeam = false;
+  let standaloneBeam;
   const beamPrompt = () => get('beam-value').value
     ? '換算を実行すると結果を表示します。' : '換算する値を入力してください。';
   function updateBeam() {
     showingRubyBeam = false;
+    standaloneBeam = undefined;
     beamRevision++;
     clearTimeout(beamTimer);
     get('beam-value-label').textContent = get('direction').value === 'to_flux' ? '電流（選択した単位）' : 'フラックス（cm⁻² s⁻¹）';
@@ -239,18 +242,36 @@ export function createFluence({ saveDraft, autoEnabled, exportJson, initial }) {
   async function convertBeam() {
     if (!ready) return;
     showingRubyBeam = false;
+    standaloneBeam = undefined;
     clearTimeout(beamTimer);
     const submitted = ++beamRevision;
     beamButton.disabled = true;
     beamOutput.textContent = '換算中です。';
     try {
-      const { result: { beam } } = await requestWorker('run', beamSource(), undefined, undefined, 'fluence');
-      if (submitted === beamRevision) beamOutput.textContent = formatBeam(beam);
+      const data = await requestWorker('run', beamSource(), undefined, undefined, 'fluence');
+      if (submitted === beamRevision) {
+        standaloneBeam = data;
+        beamOutput.textContent = formatBeam(data.result.beam);
+      }
     } catch (error) {
       if (submitted === beamRevision) beamOutput.textContent = error.message;
     } finally {
       if (submitted === beamRevision) beamButton.disabled = false;
     }
+  }
+
+  function exportResult() {
+    if (!snapshot || !standaloneBeam) return snapshot;
+    const prefix = '# beam_flux_cm2_s=';
+    const beamLine = standaloneBeam.csv.split('\n').find((line) => line.startsWith(prefix));
+    const lines = snapshot.csv.split('\n').filter((line) => !line.startsWith(prefix));
+    if (beamLine) lines.splice(2, 0, beamLine);
+    return {
+      ...snapshot,
+      spec: { ...snapshot.spec, beam: standaloneBeam.spec.beam },
+      result: { ...snapshot.result, beam: standaloneBeam.result.beam },
+      csv: lines.join('\n'),
+    };
   }
 
   get('beam-form').addEventListener('input', () => {
@@ -309,8 +330,8 @@ export function createFluence({ saveDraft, autoEnabled, exportJson, initial }) {
   get('save-ruby').disabled = !download;
   get('save-ruby').addEventListener('click', () => downloadFile('fluence-calculator.rb', editor.value, 'text/plain;charset=utf-8'));
   get('save-svg').addEventListener('click', () => downloadFile('fluence-calculator.drawio.svg', snapshot.svg, 'image/svg+xml'));
-  get('save-csv').addEventListener('click', () => downloadFile('fluence-calculator.csv', snapshot.csv, 'text/csv;charset=utf-8'));
-  get('save-json').addEventListener('click', () => exportJson('fluence-calculator.json', snapshot));
+  get('save-csv').addEventListener('click', () => downloadFile('fluence-calculator.csv', exportResult().csv, 'text/csv;charset=utf-8'));
+  get('save-json').addEventListener('click', () => exportJson('fluence-calculator.json', exportResult()));
 
   const defaults = Object.fromEntries(fields.map((id) => [id, get(id).value]));
   function restoreDraft(saved) {
@@ -335,7 +356,7 @@ export function createFluence({ saveDraft, autoEnabled, exportJson, initial }) {
     draftState, restoreDraft,
     cancelAutomatic() { cancel(); clearTimeout(beamTimer); },
     running: () => running,
-    result: () => snapshot,
+    result: exportResult,
     register: () => enableRubyWebMcp(modelContext, 'radiation_fluence_run_ruby',
       'Ruby を置き換え、区間のフルエンスと概算線量を計算します。', async (source, signal) => {
         if (running) throw new Error('計算中です。完了してから再試行してください。');
