@@ -3,6 +3,9 @@ use rad_units::{ConfidenceLevel, Observation};
 use serde_json::{Value, json};
 use std::fmt::Write;
 
+mod see_rate;
+pub use see_rate::{see_rate_csv, see_rate_ruby, see_rate_snapshot};
+
 pub const TOOL: &str = "see-cross-section";
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 pub const MODEL: &str = "poisson-zero-one-sided";

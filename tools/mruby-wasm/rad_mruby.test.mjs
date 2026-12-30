@@ -8,6 +8,34 @@ const rustPath = new URL("../target/wasm32-unknown-unknown/release/rad_wasm.wasm
 const encoder = new TextEncoder();
 const decoder = new TextDecoder("utf-8", { fatal: true });
 
+test("SEE-rate DSL evaluates heavy-ion fluence, preserves integer count, and replays Ruby", async () => {
+    const mruby = await loadMruby();
+    const call = await loadCore();
+    const source = `Radiation::SEERate.new(axis: :heavy_ion_let_mev_cm2_mg, device_count: "2", poisson: true) do |r|
+  r.table(interpolation: :log_linear) do |t|
+    t.point(let_mev_cm2_mg: 1, sigma_cm2: 1e-8)
+    t.point(let_mev_cm2_mg: 3, sigma_cm2: 1e-6)
+  end
+  r.bin(let_mev_cm2_mg: 2, fluence_cm2: 500)
+  r.bin(let_mev_cm2_mg: 4, fluence_cm2: 500)
+end`;
+    const run = (ruby) => {
+        const result = rubyRun(mruby, ruby);
+        assert.equal(result.status, 0);
+        return call("rad_see_rate_eval", result.text);
+    };
+    const output = run(source).result;
+    assert.equal(output.result.input.device_count, "2");
+    assert.equal(output.result.result.unevaluated_fraction, 0.5);
+    assert.ok(Math.abs(output.result.result.expected_events - 1e-4) < 1e-17);
+    assert.equal(output.result.result.events_per_second_per_device, null);
+    assert.deepEqual(run(output.rb).result.result, output.result);
+    assert.equal(run(source.replace('"2"', '"18446744073709551615"')).result.result.input.device_count, "18446744073709551615");
+    assert.equal(run(source.split("\n").filter((line) => !line.includes("r.bin")).join("\n")).ok, false);
+    assert.equal(rubyRun(mruby, source.replace("let_mev_cm2_mg: 2", "energy_mev: 2")).status, 4);
+    assert.equal(rubyRun(mruby, source.replace("poisson: true", "poisson: nil")).status, 4);
+});
+
 test("TID block preserves material, explicit units and optional values", async () => {
     const mruby = await loadMruby();
     const result = rubyRun(mruby, `Radiation::TID.new do |tid|

@@ -466,6 +466,53 @@ pub fn shielding_svg(input: &rad_shielding::Input, result: &rad_shielding::Resul
     )
 }
 
+pub fn see_rate_svg(input: &rad_see_rate::Input, result: &rad_see_rate::ResultSet) -> String {
+    let mut diagram = Diagram {
+        svg: String::new(),
+        cells: String::new(),
+        id: 1,
+    };
+    let height = 100 + 23 * result.rows.len() as u32;
+    let unit = match result.exposure {
+        rad_see_rate::Exposure::DifferentialFlux => "件/s/台",
+        rad_see_rate::Exposure::MissionFluence => "件/台",
+    };
+    diagram.rect(0.0, 0.0, f64::from(WIDTH), f64::from(height), "#ffffff");
+    diagram.label(24.0, 28.0, &format!("ビンごとの SEE 寄与 ({unit})"), INK);
+    diagram.label(24.0, 50.0, input.axis.label(), INK);
+    let max = result
+        .rows
+        .iter()
+        .filter_map(|row| row.contribution_per_device)
+        .fold(0.0, f64::max);
+    for (i, row) in result.rows.iter().enumerate() {
+        let y = 76.0 + 23.0 * i as f64;
+        let value = row
+            .contribution_per_device
+            .map_or_else(|| "未評価".into(), |v| format!("{v:.6e}"));
+        let status = if row.coverage == rad_see_rate::Coverage::Partial {
+            " (一部未評価)"
+        } else {
+            ""
+        };
+        diagram.label(
+            24.0,
+            y,
+            &format!("{}: {:.5e} / {value}{status}", i + 1, row.coordinate),
+            INK,
+        );
+        if let Some(v) = row.contribution_per_device.filter(|&v| v > 0.0) {
+            diagram.rect(420.0, y - 12.0, 300.0 * (v / max), 12.0, MEASURED);
+        }
+    }
+    finish_sized(
+        diagram,
+        "see-rate-convolution",
+        "ビンごとの SEE 寄与",
+        height,
+    )
+}
+
 fn finish(diagram: Diagram, id: &str, title: &str) -> String {
     finish_sized(diagram, id, title, HEIGHT)
 }

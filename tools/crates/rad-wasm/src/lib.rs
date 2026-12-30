@@ -8,6 +8,7 @@ use serde_json::{Value, json};
 
 mod ddd;
 mod fluence;
+mod see_rate;
 mod shielding;
 mod tid;
 
@@ -306,6 +307,11 @@ mod abi {
     #[unsafe(no_mangle)]
     pub extern "C" fn rad_shielding_eval(ptr: u32, len: u32) -> u32 {
         dispatch(ptr, len, shielding::evaluate_request)
+    }
+
+    #[unsafe(no_mangle)]
+    pub extern "C" fn rad_see_rate_eval(ptr: u32, len: u32) -> u32 {
+        dispatch(ptr, len, see_rate::evaluate_request)
     }
 }
 
