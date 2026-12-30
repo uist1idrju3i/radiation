@@ -125,9 +125,17 @@
       <h3 id="l-value">L値（L Value、Lシェル）</h3>
       <p>粒子が捕捉される磁気圏内の位置を表す座標の一つです。双極子磁場で考えると、磁力線が磁気赤道面を横切る点の地心距離を地球半径で表した値です。観測点の軌道高度そのものではありません。</p>
       <p class="source"><a id="cite-3" href="#source-3" aria-label="出典 3">[3]</a></p>
+      <figure class="guide-diagram">
+        <img src="/l-value-shells.drawio.svg" width="420" height="476" alt="双極子磁場の磁力線を子午面で切って示します。L 値は磁力線が磁気赤道を横切る点の地心距離を地球半径で割った値で、同じ高度なら磁気緯度が高いほど大きくなります。" loading="lazy">
+        <figcaption>双極子磁場での L 値の模式図。磁力線は放射線帯の境界を表すものではありません。</figcaption>
+      </figure>
       <h3 id="geomagnetic-cutoff">地磁気カットオフ（Geomagnetic Cutoff）</h3>
       <p>地磁気によって、ある場所・方向から到達できる荷電粒子が制限されます。カットオフ剛度は、その到達条件を磁気剛度（Magnetic Rigidity）で表したものです。磁気剛度は運動量を電荷の大きさで割った値に光速を掛けた量で、GV で表します。粒子種を指定せずに GV を MeV と同じように読めません。</p>
       <p class="source"><a id="cite-4" href="#source-4" aria-label="出典 4">[4]</a></p>
+      <figure class="guide-diagram">
+        <img src="/geomagnetic-cutoff-rigidity.drawio.svg" width="420" height="536" alt="磁気硬度が低い粒子は同じ磁場で強く曲がります。カットオフを一つのしきい値で近似すると、しきい値未満の粒子は観測点に届きません。同じ高度で垂直入射を比べると、磁極付近のしきい値は磁気赤道付近よりも低くなります。" loading="lazy">
+        <figcaption>地磁気カットオフの模式図。実際には境界付近に到達できる範囲とできない範囲が混在します。</figcaption>
+      </figure>
     </section>
     <section>
       <h2>粒子の数え方</h2>
@@ -177,6 +185,10 @@
       <h3 id="stopping-power">阻止能（Stopping Power）</h3>
       <p>粒子が物質中を進むとき、単位経路長あたりに失うエネルギーです。物質の密度で割った質量阻止能は MeV·cm²/g などで表します。全阻止能と、電子との相互作用など特定の過程の寄与を区別し、粒子、エネルギー、通過する材料を確認します。</p>
       <p class="source"><a id="cite-8" href="#source-8" aria-label="出典 8">[8]</a></p>
+      <figure class="guide-diagram">
+        <img src="/stopping-power-definition.drawio.svg" width="420" height="488" alt="粒子が均質な材料中を微小距離進むとき、運動エネルギーの減少量をその距離で割った値が線阻止能です。線阻止能を材料の密度で割ると質量阻止能になります。" loading="lazy">
+        <figcaption>線阻止能と質量阻止能の関係を示す模式図。阻止能は粒子、材料、エネルギーで変わります。</figcaption>
+      </figure>
       <p><a href="/guide/energy-loss/#stopping-power">粒子が物質に与えるエネルギー</a>で詳しく説明します。</p>
       <h3 id="range">飛程（Range）</h3>
       <p>飛程は、粒子が物質中で止まるまでにどれだけ進むかを表します。</p>
@@ -185,6 +197,10 @@
       <h3 id="let">線エネルギー付与（Linear Energy Transfer、LET）</h3>
       <p>荷電粒子の経路に沿った局所的なエネルギー付与の尺度です。経路長あたりなら MeV/μm、密度で規格化した値なら MeV·cm²/mg のように表します。同じ粒子でもエネルギーや通過する材料に依存するため、「シリコン中の LET（MeV·cm²/mg）」のように材料を併記します。阻止能と比較するときは、二次粒子が持ち去るエネルギーをどう扱う定義かも確認します。</p>
       <p class="source"><a id="cite-10" href="#source-10" aria-label="出典 10">[10]</a></p>
+      <figure class="guide-diagram">
+        <img src="/let-track-deposition.drawio.svg" width="420" height="614" alt="低い LET と高い LET で飛跡に沿った電離の密度を比べます。制限付き LET では、運動エネルギーがしきい値を超える二次電子について、持ち去った運動エネルギーを除きます。" loading="lazy">
+        <figcaption>飛跡に沿った電離と二次電子の模式図。制限付き LET のしきい値は評価領域の境界とは別です。</figcaption>
+      </figure>
       <p><a href="/guide/energy-loss/#let">LET と阻止能の違い</a>で詳しく説明します。</p>
       <h3 id="bragg-peak">ブラッグピーク（Bragg Peak）</h3>
       <p>陽子や重イオンなどの重い荷電粒子を、そろえたエネルギーで物質に入射させると、粒子が止まる深さの手前で、単位長さあたりのエネルギー付与が最大になる深さがあります。このピークをブラッグピークと呼びます。入射エネルギーや材料が変われば、ピークの深さも変わります。</p>
@@ -222,6 +238,10 @@
       <h3 id="niel">非イオン化エネルギー損失（Non-Ionizing Energy Loss、NIEL）</h3>
       <p>粒子が電離以外の相互作用で失うエネルギーのうち、変位損傷の評価に使う量です。質量で規格化した値は MeV·cm²/g などで示します。入射粒子の種類とエネルギー、対象材料をそろえて参照します。NIEL は照射された粒子の総量ではありません。</p>
       <p class="source"><a id="cite-18" href="#source-18" aria-label="出典 18">[18]</a></p>
+      <figure class="guide-diagram">
+        <img src="/niel-energy-partition.drawio.svg" width="420" height="641" alt="入射粒子が失ったエネルギーは電子や原子核に移ります。反跳核のエネルギーの一部は電離や格子振動に回り、格子原子の変位に使われる分を NIEL で評価します。" loading="lazy">
+        <figcaption>エネルギーが電子と原子核に移る過程の模式図。NIEL は残った欠陥の数や部品の劣化量を直接示す値ではありません。</figcaption>
+      </figure>
       <p><a href="/guide/energy-loss/#niel">NIEL の解説</a>で詳しく説明します。</p>
       <h3 id="ddd">変位損傷線量（Displacement Damage Dose、DDD）</h3>
       <p>フルエンスを NIEL で重み付けして、変位損傷を評価する量です。エネルギーに分布があるときは、微分フルエンスと対応する NIEL の積をエネルギーについて積分します。NIEL を MeV·cm²/g、フルエンスを cm⁻² で扱う場合、DDD は MeV/g です。電離による吸収線量や、実測した部品の劣化と同じ量ではありません。</p>

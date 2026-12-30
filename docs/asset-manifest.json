@@ -1,5 +1,5 @@
 {
-  "version": 60,
+  "version": 61,
   "precache": [
     "/asset-manifest.json",
     "/",
@@ -121,6 +121,20 @@
     "/flash-slc-mlc.drawio.svg",
     "/flash-failure-paths.drawio.svg",
     "/flight-heritage.drawio.svg",
+    "/trapped-radiation-belts.drawio.svg",
+    "/sep-origin-propagation.drawio.svg",
+    "/gcr-modulation-entry.drawio.svg",
+    "/secondary-radiation-overview.drawio.svg",
+    "/shielding-see-limit.drawio.svg",
+    "/tid-eldrs.drawio.svg",
+    "/l-value-shells.drawio.svg",
+    "/geomagnetic-cutoff-rigidity.drawio.svg",
+    "/stopping-power-definition.drawio.svg",
+    "/secondary-non-neutron-pathways.drawio.svg",
+    "/stopping-power-components.drawio.svg",
+    "/range-straggling-depth.drawio.svg",
+    "/let-track-deposition.drawio.svg",
+    "/niel-energy-partition.drawio.svg",
     "/social-preview-cwebp.webp",
     "/social-preview-zopflipng.png"
   ]
