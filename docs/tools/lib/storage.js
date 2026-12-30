@@ -88,7 +88,6 @@ export function createDraft(name, status, restore, previousFluence) {
     clearTimeout(timer);
     if (!pending) return;
     const patch = pending;
-    pending = undefined;
     accessStorage((store) => {
       const saved = JSON.parse(store.getItem(key));
       const snapshots = readHistory(saved);
@@ -96,6 +95,7 @@ export function createDraft(name, status, restore, previousFluence) {
         .map((field) => [field, saved?.[field] ?? baseline.state[field]]));
       const state = { ...current, ...patch };
       if (same(snapshots.at(-1)?.state, state)) {
+        pending = undefined;
         return null;
       }
       if (!snapshots.length && baseline && !same(baseline.state, state)) snapshots.push(baseline);
@@ -103,6 +103,7 @@ export function createDraft(name, status, restore, previousFluence) {
       snapshots.push({ timestamp, state });
       const next = snapshots.slice(-20);
       store.setItem(key, JSON.stringify({ ...state, events: saved?.events, savedAt: timestamp, history: next }));
+      pending = undefined;
       history = next;
       render();
       return timestamp;

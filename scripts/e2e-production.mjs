@@ -408,6 +408,13 @@ async function checkFluenceTool(browser) {
       await saveStatus.getByText(/保存容量の上限に達しました。 最終保存/).waitFor();
       assert(await saveStatus.getAttribute('data-state') === 'error', 'quota failure did not show error state');
       await page.evaluate(() => window.restoreSetItem());
+      await page.locator('#confidence').selectOption('0.9');
+      await page.waitForFunction(() => {
+        const saved = JSON.parse(localStorage.getItem('radiation.moe:tools:see-cross-section:v1'));
+        return saved.fields.confidence === '0.9' && saved.fluence.fields.target === '200'
+          && document.querySelector('#storage-status').dataset.state === 'ok';
+      });
+      await page.locator('#confidence').selectOption('0.95');
       await page.locator('#fluence-target').fill('');
       const duration = page.locator('[name="duration"]').first();
       const savedSource = await page.locator('#fluence-ruby').inputValue();
