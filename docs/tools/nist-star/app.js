@@ -58,7 +58,7 @@ function validState(state) {
   const s = state?.lookup;
   return s && Object.hasOwn(domains, s.particle) && Object.hasOwn(materials, s.material) && modes.includes(s.mode)
     && textInput(s.degrader) && Array.isArray(s.energies) && s.energies.length > 0 && s.energies.length <= limit
-    && s.energies.every(textInput) && typeof state.source === 'string' && state.source.length <= 65536;
+    && s.energies.every(textInput) && typeof state.source === 'string';
 }
 
 function describe(before, after) {

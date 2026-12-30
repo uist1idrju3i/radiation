@@ -255,6 +255,22 @@ async function checkStarTool(browser) {
       await code.fill('value = 1\nvalue = )');
       await run(ruby);
       await page.locator('#ruby-console').filter({ hasText: 'SyntaxError: input.rb:2:' }).waitFor();
+      const oversizedSource = '#'.padEnd(65537, 'x') + '\n' + source;
+      await code.fill(oversizedSource);
+      await run(ruby);
+      await ruby.locator('[data-status]').filter({ hasText: '64 KiB' }).waitFor();
+      await page.locator('#material').selectOption('water');
+      await page.reload({ waitUntil: 'domcontentloaded' });
+      await open();
+      assert(await page.locator('#material').inputValue() === 'water', 'STAR restores form edits with oversized Ruby');
+      assert(await code.inputValue() === oversizedSource, 'STAR restores oversized Ruby without truncation');
+      await history.locator('summary').click();
+      await history.getByRole('button', { name: 'この状態へ戻す' }).first().click();
+      assert(await page.locator('#material').inputValue() === 'water' && await code.inputValue() === oversizedSource,
+        'STAR history retains the latest form and oversized Ruby snapshot');
+      await history.getByRole('button', { name: 'この状態へ戻す' }).last().click();
+      assert(await page.locator('#material').inputValue() === 'al', 'STAR history restores form after oversized Ruby');
+      await page.locator('a[href="#ruby-panel"]').click();
       await code.fill(source);
       await page.goto(settings, { waitUntil: 'networkidle' });
       await page.locator('#auto-run').check();
