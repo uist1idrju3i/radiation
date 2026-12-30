@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>代表的な半導体デバイスの放射線影響 | 技術解説 | radiation.moe</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">本文へ移動</a>
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a class="brand" href="/">radiation.moe</a>
+      <nav aria-label="メインメニュー">
+        <a href="/guide/" aria-current="location">技術解説</a>
+        <a href="/tools/">ツール</a>
+        <a href="https://deepwiki.com/uist1idrju3i/radiation">DeepWiki</a>
+      </nav>
+    </div>
+  </header>
+  <main id="main" class="shell prose" tabindex="-1">
+    <h1>代表的な半導体デバイスの放射線影響</h1>
+    <p class="intro">同じ放射線でも、信号を処理する回路、値を記憶する素子、電力や光を扱う素子では、影響が表れる場所が違います。デバイスの構造から、何が変わり、どの信号や特性を測れば確かめられるかを順にたどります。</p>
+    <nav aria-label="デバイス別の目次">
+      <ul>
+        <li><a href="#logic-processors">CMOS ロジック・MPU・MCU・SoC</a></li>
+        <li><a href="#sram-dram">SRAM・DRAM／SDRAM</a></li>
+        <li><a href="#nonvolatile-memory">不揮発性メモリ</a></li>
+        <li><a href="#fpga">FPGA</a></li>
+        <li><a href="#bipolar-linear">バイポーラ線形 IC</a></li>
+        <li><a href="#power-devices">パワー半導体</a></li>
+        <li><a href="#optoelectronics">光半導体・イメージセンサ・太陽電池</a></li>
+      </ul>
+    </nav>
+    <section>
+      <h2 id="logic-processors">CMOS ロジック・MPU・MCU・SoC</h2>
+      <p>相補型金属酸化膜半導体（Complementary Metal–Oxide–Semiconductor、CMOS）で作る組合せ回路では、粒子が生じさせた電荷を接合が集めると、一時的なパルスが出ます。これが単一イベント過渡（Single Event Transient、SET）です。パルスが次段まで伝わり、値を取り込む時刻と重なると、誤った値が残ります。レジスタやキャッシュの保持点に直接電荷が集まり、状態が反転する単一イベントアップセット（Single Event Upset、SEU）とは、異常の起点が違います<a id="cite-1" href="#source-1" aria-label="出典 1">[1]</a>。</p>
+      <figure class="guide-diagram">
+        <img src="/device-logic-processor-effects.drawio.svg" alt="組合せ回路の電荷収集から短いパルスが出る経路、レジスタやキャッシュが反転する経路、周辺回路の制御異常で応答が途絶える経路を示す。" width="420" height="477" loading="lazy">
+        <figcaption>模式図。出力パルス、記憶内容の反転、入出力の停止を、それぞれ異なる観測で確かめます。</figcaption>
+      </figure>
+      <p>マイクロプロセッサ（Microprocessor Unit、MPU）、マイクロコントローラ（Microcontroller Unit、MCU）、システムオンチップ（System on Chip、SoC）では、演算結果が正しくても割込みや入出力（Input/Output、I/O）が止まることがあります。単一事象で機能が中断するのが<a href="/guide/terms-units/#sefi">単一イベント機能中断（SEFI）</a>です。NASA の TDA4VM 重イオン試験では動作構成を設定し、予期しない電流と画面表示の異常を監視しました<a id="cite-2" href="#source-2" aria-label="出典 2">[2]</a>。演算、メモリ、I/O を使う試験を用意し、異常時にどの操作で復帰したかを記録します。<a href="/guide/see/#non-destructive">過渡が取り込まれる条件</a>も参照してください。</p>
+    </section>
+    <section>
+      <h2 id="sram-dram">SRAM・DRAM／SDRAM：反転と保持時間</h2>
+      <p>静的ランダムアクセスメモリ（Static Random Access Memory、SRAM）の代表的なセルは、互いの出力を入力に戻す二つのインバータで値を保持します。一方の保持点が電荷を集め、帰還で反対の状態が安定すると反転が残ります。隣のセルにも電荷が集まれば、近くの複数セルが反転し得ます<a id="cite-3" href="#source-3" aria-label="出典 3">[3]</a>。累積した電離でトランジスタの特性が変わると、保持状態の安定性や、低電圧で値を保つ余裕も変わり得ます。照射中の反転件数だけでなく、照射後の保持電圧も別に調べます<a id="cite-4" href="#source-4" aria-label="出典 4">[4]</a>。</p>
+      <figure class="guide-diagram">
+        <img src="/device-sram-dram-effects.drawio.svg" alt="SRAM は二つの保持回路の帰還で値を保つ。DRAM は選択スイッチを介して容量に電荷を蓄える。セルの反転、保持時間の短縮、周辺回路の異常を区別する。" width="420" height="541" loading="lazy">
+        <figcaption>模式図。異常が一つのセルにとどまるか、同じ行や複数の番地に広がるかも確認します。</figcaption>
+      </figure>
+      <p>動的ランダムアクセスメモリ（Dynamic Random Access Memory、DRAM）は、セルの容量に蓄えた電荷で値を表し、リフレッシュで電荷を補います。粒子の通過で電荷が増減し、次に読み出したときに判定境界を越えるのがセルの反転です。これとは別に、累積劣化で漏れが増えると、リフレッシュしない状態で値を保てる時間が短くなります。64 Mbit DRAM の全電離線量（Total Ionizing Dose、TID）試験では保持時間、電源電流、機能を別々に測っています<a id="cite-5" href="#source-5" aria-label="出典 5">[5]</a>。</p>
+      <p>同期型 DRAM（Synchronous DRAM、SDRAM）では、行・列の選択やリフレッシュを担う周辺回路が乱れると、複数の番地で誤りが出たり、命令に応答しなくなったりします<a id="cite-6" href="#source-6" aria-label="出典 6">[6]</a>。ビット誤りの位置と、命令や再初期化に対する応答を分けて記録します。<a href="/guide/see-mitigation/#refresh">リフレッシュ周期の変更</a>で確認できる範囲は、保持時間の評価と結び付けます。</p>
+    </section>
+    <section>
+      <h2 id="nonvolatile-memory">不揮発性メモリ：記憶素子と周辺 CMOS</h2>
+      <p>NOR と NAND はフラッシュメモリのセル接続方式です。NOR では番地を指定して読み出しやすく、NAND では直列につないだセルをページ単位で読み書きする構造です。フラッシュや電気的消去・書込み可能な読出し専用メモリ（Electrically Erasable Programmable Read-Only Memory、EEPROM）では、浮遊ゲートなどの蓄積電荷でしきい値を決めるセルがあります。電荷が失われたり絶縁層に捕獲されたりすると、読出しの判定境界までの余裕に影響します。28C256 EEPROM の試験では、書込みと読出しで異常が現れる線量が異なりました<a id="cite-7" href="#source-7" aria-label="出典 7">[7]</a>。<a href="/guide/parts-selection/#device-comparison">フラッシュの記憶方式と部品比較</a>も参照してください。</p>
+      <figure class="guide-diagram">
+        <img src="/device-nvm-cell-and-periphery.drawio.svg" alt="フラッシュと EEPROM は電荷、MRAM は磁化、FRAM は分極を使う。記憶素子とは別に、周辺 CMOS の読出し、書込み、命令制御で異常が起こる経路を示す。" width="420" height="510" loading="lazy">
+        <figcaption>模式図。保持された値の誤りと、読出し・書込み回路や命令処理の異常を分けて調べます。</figcaption>
+      </figure>
+      <p><a href="/guide/terms-units/#mram">磁気抵抗メモリ（Magnetoresistive Random Access Memory、MRAM）</a>は磁化の相対的な向きを抵抗の差として読み出し、<a href="/guide/terms-units/#feram">強誘電体メモリ（Ferroelectric Random Access Memory、FRAM）</a>は強誘電体の分極を使います。記憶の原理が違っても、値の判定や書込み、命令の処理を担うのは周辺 CMOS です。待機後に値を読めるか、照射中に命令が完了するか、再初期化後にデータが残っているかを別に確認します。市販 FRAM の重イオン試験では、周辺回路に起因する読み書きの異常や機能中断が報告されました<a id="cite-8" href="#source-8" aria-label="出典 8">[8]</a>。NASA が報告した MRAM・DRAM の評価でも、配列の応答と制御回路の単一事象異常は別の課題でした<a id="cite-9" href="#source-9" aria-label="出典 9">[9]</a>。</p>
+    </section>
+    <section>
+      <h2 id="fpga">FPGA：設定の訂正と機能の復帰</h2>
+      <p>利用者が論理や配線を指定できる回路（Field-Programmable Gate Array、FPGA）では、設定素子が論理の種類や配線の接続を決めます。SRAM 型では設定ビットの反転が論理や配線を変え得ます。フラッシュ型が設定を蓄積電荷で保持するのに対し、アンチヒューズ型の設定はプログラム時に作った固定の導通経路です。設定素子の保持原理が異なっても、利用者の記憶素子やクロック回路の構造まで同じとは限りません<a id="cite-10" href="#source-10" aria-label="出典 10">[10]</a>。</p>
+      <figure class="guide-diagram">
+        <img src="/device-fpga-architecture-effects.drawio.svg" alt="設定方式の違いと、設定とは別にブロック RAM、利用者のフリップフロップ、クロック、入出力、電源で起こる異常を示す。" width="420" height="537" loading="lazy">
+        <figcaption>模式図。設定値を訂正したか、機能が戻ったか、電源電流が元に戻ったかを別々に確かめます。</figcaption>
+      </figure>
+      <p>ブロック RAM や利用者のフリップフロップ（Flip-Flop、FF）が反転した場合、設定の訂正だけで実行中の状態が元に戻るとは限りません。クロックや I/O の異常も外部からの応答や出力波形で確認します<a id="cite-11" href="#source-11" aria-label="出典 11">[11]</a>。公開試験には補助電源の小さな電流段差が再設定では消えず、電源再投入で戻った例もあります<a id="cite-12" href="#source-12" aria-label="出典 12">[12]</a>。設定の読戻し、機能の再試験、電源レールごとの電流測定を分けます。<a href="/guide/see/#sel-current-signatures">ラッチアップ時の電流波形</a>と<a href="/guide/hardening/#architecture">回路・システムの耐性を上げる設計</a>も参照してください。</p>
+    </section>
+    <section>
+      <h2 id="bipolar-linear">バイポーラ線形 IC：入力から出力まで</h2>
+      <p>バイポーラトランジスタの電流利得が照射後に下がると、同じコレクタ電流を得るためのベース電流が増えます。オペアンプやコンパレータの差動入力段では、入力バイアス電流を測り、入力対の特性差が変わった場合に備えて入力オフセットも測ります。一部の線形 IC では、線量率や封止内の水素が応答に関わります<a id="cite-13" href="#source-13" aria-label="出典 13">[13]</a>。<a href="/guide/tid/#conditions">線量率と照射条件</a>の説明も参照してください。</p>
+      <figure class="guide-diagram">
+        <img src="/device-bipolar-linear-effects.drawio.svg" alt="入力段の電流利得や左右の差が入力電流とオフセットを変える。利得段、基準部、出力段の変化や単一事象で集めた電荷は、出力電圧や過渡に表れる。" width="420" height="479" loading="lazy">
+        <figcaption>模式図。入力、基準、出力のどこを測るかは、部品が回路の中で担う役割に合わせて選びます。</figcaption>
+      </figure>
+      <p>基準電圧源では設定電圧のずれを測ります。NASA は RH1021BMH-10 の飛行ロットを低線量率で試験しました<a id="cite-14" href="#source-14" aria-label="出典 14">[14]</a>。レギュレータでは基準部だけでなく、利得段や出力段の変化も負荷をつないだときの出力に表れます。照射バイアスと線量率を変えた試験例があり、評価では出力電圧や負荷への応答を確認します<a id="cite-15" href="#source-15" aria-label="出典 15">[15]</a>。</p>
+      <p>照射中の SET は回路内で集めた電荷による短い変化が利得段などを経て出力に現れる現象です。オペアンプや基準電圧源では出力過渡の振幅と持続時間を記録し、コンパレータでは誤った出力遷移が後段で取り込まれるかを確認します。過渡への応答は回路の利得や負荷にも依存するため、照射後の直流特性とは別の試験になります<a id="cite-16" href="#source-16" aria-label="出典 16">[16]</a>。</p>
+    </section>
+    <section>
+      <h2 id="power-devices">パワー半導体：高電界の場所と故障の見分け方</h2>
+      <p>シリコン（Si）のパワー MOSFET（Metal–Oxide–Semiconductor Field-Effect Transistor、金属酸化膜半導体電界効果トランジスタ）は、オフ状態でドレインとソースの間の電圧を支えます。粒子で生じた電荷をドリフト領域などの高電界部が集め、局所的に電流が集中して過熱すると、単一イベント焼損（Single Event Burnout、SEB）に至る場合があります。別の経路ではゲート酸化膜にかかる電界が一時的に高まり、単一イベントゲート破壊（Single Event Gate Rupture、SEGR）が起こります<a id="cite-17" href="#source-17" aria-label="出典 17">[17]</a>。<a href="/guide/see/#damage">破壊や発熱を伴う SEE</a>も参照してください。</p>
+      <figure class="guide-diagram">
+        <img src="/device-power-semiconductor-effects.drawio.svg" alt="オフ状態の高電界部とゲート側に着目し、Si と SiC の MOSFET、横型 GaN HEMT で焼損、ゲート破壊、漏れ、しきい値変動を調べる場所を比べる。" width="420" height="542" loading="lazy">
+        <figcaption>模式図。ゲート電流とドレイン電流は別々に記録し、故障名を付ける前に損傷した経路を確認します。</figcaption>
+      </figure>
+      <p>炭化ケイ素（SiC）の MOSFET もゲート酸化膜を持ちます。重イオン試験では即時の破壊のほか、ドレイン・ゲート間やドレイン・ソース間の漏れの増加、照射後のゲート試験で初めて分かる損傷が報告されています<a id="cite-18" href="#source-18" aria-label="出典 18">[18]</a>。酸化膜や界面の変化による累積的なしきい値変動は、これらの単一事象による損傷と区別します<a id="cite-19" href="#source-19" aria-label="出典 19">[19]</a>。</p>
+      <p>窒化ガリウム（GaN）の高電子移動度トランジスタ（High Electron Mobility Transistor、HEMT）は、異なる材料の界面にできるチャネルを使います。横型ではゲート端からドレイン側にかけて電界が集中する部分があります。金属と半導体の接合、p 型 GaN、絶縁ゲートなどゲート構造が異なるため、Si の MOS ゲート酸化膜の破壊機構を一律には当てはめられません<a id="cite-20" href="#source-20" aria-label="出典 20">[20]</a>。採用候補のオフ時電圧、ゲートバイアス、温度を決め、照射中の電流、照射後の漏れ、しきい値、耐圧を区別して記録します。</p>
+    </section>
+    <section>
+      <h2 id="optoelectronics">光半導体・イメージセンサ・太陽電池</h2>
+      <p>電荷結合素子（Charge-Coupled Device、CCD）は、画素に蓄えた電荷を次々に送って読み出します。転送中に欠陥が電子を捕まえ、次の転送に間に合わず放出すると、元の画素の信号が減って後続の画素に信号が残ります。陽子照射試験では電荷転送効率（Charge Transfer Efficiency、CTE）の低下と暗電流の増加が観測されました<a id="cite-21" href="#source-21" aria-label="出典 21">[21]</a>。CMOS イメージセンサ（CMOS Image Sensor、CIS）は、画素内の回路で電荷を信号に変えて読み出します。暗電流の大きな画素（ホットピクセル）がどれだけ増えたかは、平均暗電流だけでは分かりません。陽子と中性子の照射試験では画素別の暗電流分布も比較しています<a id="cite-22" href="#source-22" aria-label="出典 22">[22]</a>。</p>
+      <figure class="guide-diagram">
+        <img src="/device-optoelectronic-effects.drawio.svg" alt="CCD の電荷転送、CMOS センサの画素内読出し、LED の発光、フォトダイオードの暗電流、光結合器の電流伝達、太陽電池の発電でそれぞれ測る量を示す。" width="420" height="558" loading="lazy">
+        <figcaption>模式図。光がない状態で流れる電流、光を出す量、電荷を送る効率、発電出力を、素子の機能に合わせて測ります。</figcaption>
+      </figure>
+      <p>発光ダイオード（Light-Emitting Diode、LED）では、結晶の欠陥を介して電子と正孔が光を出さずに再結合すると、同じ順方向電流でも光量が低下します。光結合器では発光側と受光側のどちらの劣化でも電流伝達比（Current Transfer Ratio、CTR）が下がり得るため、入力電流・出力側電圧・温度をそろえて測ります<a id="cite-23" href="#source-23" aria-label="出典 23">[23]</a>。フォトダイオードでは、欠陥を介して生じた電荷が暗電流に加わるため、同じ逆バイアスと温度で比べます<a id="cite-24" href="#source-24" aria-label="出典 24">[24]</a>。</p>
+      <p>太陽電池では、光で生じた電荷が電極へ届く前に欠陥で再結合すると、回収できる電流が減ります。短絡電流だけで発電量を判断せず、同じ照明とセル温度で電流–電圧曲線を取り、最大出力を確かめます<a id="cite-25" href="#source-25" aria-label="出典 25">[25]</a>。<a href="/guide/displacement-damage/#measurement-conditions">変位損傷の測定条件</a>と<a href="/guide/solar-cell-radiation-degradation/#cell-output">太陽電池の出力劣化</a>を参照してください。</p>
+    </section>
+    <p><a href="/guide/">技術解説の目次に戻る</a></p>
+    <section>
+      <h2 id="sources">出典</h2>
+      <ol class="source-list">
+        <li id="source-1"><a href="https://sma.jaxa.jp/techdoc.html">JAXA JERG-2-143A 耐宇宙環境設計標準（耐放射線設計標準）</a>。2023年A改定、§2.5.1。電荷収集、過渡、反転、機能中断（2026年12月30日確認）。 <a href="#cite-1" aria-label="出典 1 の引用箇所へ戻る">引用箇所へ戻る</a></li>
+        <li id="source-2"><a href="https://ntrs.nasa.gov/citations/20250002872">Single-Event Effects Test Report Texas Instruments TDA4VM System on Chip</a>。NASA NTRS 20250002872（2025年）、公開抄録。動作構成、消費電流、表示異常（2026年12月30日確認）。 <a href="#cite-2" aria-label="出典 2 の引用箇所へ戻る">引用箇所へ戻る</a></li>
+        <li id="source-3"><a href="https://doi.org/10.1109/TNS.2008.916063">Heavy Ion Testing and 3-D Simulations of Multiple Cell Upset in 65 nm Standard SRAMs</a>。IEEE Transactions on Nuclear Science（2008年）、公開抄録（2026年12月30日確認）。 <a href="#cite-3" aria-label="出典 3 の引用箇所へ戻る">引用箇所へ戻る</a></li>
+        <li id="source-4"><a href="https://doi.org/10.1109/tns.2006.877896">Effects of Total Dose Irradiation on Single-Event Upset Hardness</a>。J. R. Schwank ほか（2006年）、公開抄録。全電離線量とメモリ回路の応答（2026年12月30日確認）。 <a href="#cite-4" aria-label="出典 4 の引用箇所へ戻る">引用箇所へ戻る</a></li>
+        <li id="source-5"><a href="https://ntrs.nasa.gov/citations/20060035405">Total Ionizing Dose Effects on 64Mb 3.3V DRAMs</a>。C. I. Lee ほか（1997年）、公開抄録。保持時間、電源電流、機能試験（2026年12月30日確認）。 <a href="#cite-5" aria-label="出典 5 の引用箇所へ戻る">引用箇所へ戻る</a></li>
+        <li id="source-6"><a href="https://doi.org/10.1109/TNS.2009.2033690">TPA Laser and Heavy-Ion SEE Testing: Complementary Techniques for SDRAM Single-Event Evaluation</a>。R. Ladbury ほか（2009年）、§IX・表II。セル以外の異常と復帰操作（2026年12月30日確認）。 <a href="#cite-6" aria-label="出典 6 の引用箇所へ戻る">引用箇所へ戻る</a></li>
+        <li id="source-7"><a href="https://doi.org/10.1088/1361-6641/32/3/033003">Space and terrestrial radiation effects in flash memories</a>。M. Bagatin、S. Gerardin、A. Paccagnella（2017年）、総説。しきい電圧分布と制御回路。<a href="https://doi.org/10.1109/23.45431">Radiation characterization of a 28C256 EEPROM</a>（1989年）、表I・II、読出しと書込みの全電離線量試験（2026年12月30日確認）。 <a href="#cite-7" aria-label="出典 7 の引用箇所へ戻る">引用箇所へ戻る</a></li>
+        <li id="source-8"><a href="https://ntrs.nasa.gov/citations/20240015622">Test and Assurance of Non-Volatile Memory Devices for Space</a>。E. P. Wilcox（2024年）、不揮発性メモリの故障モードと試験。<a href="https://doi.org/10.1109/TNS.2018.2797543">Single-Event Effects in the Peripheral Circuitry of a Commercial Ferroelectric Random Access Memory</a>（2018年）、重イオン試験とパルス X 線による周辺回路の誤りの調査（2026年12月30日確認）。 <a href="#cite-8" aria-label="出典 8 の引用箇所へ戻る">引用箇所へ戻る</a></li>
+        <li id="source-9"><a href="https://ntrs.nasa.gov/citations/20210008174">Radiation Performance of Memory Technologies for Space Applications</a>。NASA NTRS 20210008174（2021年）、公開抄録。MRAM と DRAM のメモリ配列・制御回路の評価（2026年12月30日確認）。 <a href="#cite-9" aria-label="出典 9 の引用箇所へ戻る">引用箇所へ戻る</a></li>
+        <li id="source-10"><a href="https://ntrs.nasa.gov/citations/19990108581">The Effects of Architecture and Process on the Hardness of Programmable Technologies</a>。R. Katz ほか（1999年）、設定構造とプログラマブル回路の放射線影響（2026年12月30日確認）。 <a href="#cite-10" aria-label="出典 10 の引用箇所へ戻る">引用箇所へ戻る</a></li>
+        <li id="source-11"><a href="https://ntrs.nasa.gov/citations/20180006778">FPGA Mitigation Strategies for Critical Applications</a>。M. Berg（2018年）、設定と機能の復旧（2026年12月30日確認）。 <a href="#cite-11" aria-label="出典 11 の引用箇所へ戻る">引用箇所へ戻る</a></li>
+        <li id="source-12"><a href="https://indico.esa.int/event/59/contributions/2725/">Overview of the XRTC Single-Event Test Results on the Xilinx 7-Series FPGAs</a>。G. M. Swift（2014年）、補助電源の電流段差と電源再投入（2026年12月30日確認）。 <a href="#cite-12" aria-label="出典 12 の引用箇所へ戻る">引用箇所へ戻る</a></li>
+        <li id="source-13"><a href="https://ntrs.nasa.gov/citations/20210002160">Understanding how molecular hydrogen impacts the total dose and dose rate response of linear bipolar circuits</a>。R. Pease ほか、公開抄録。入力特性と全電離線量・線量率（2026年12月30日確認）。 <a href="#cite-13" aria-label="出典 13 の引用箇所へ戻る">引用箇所へ戻る</a></li>
+        <li id="source-14"><a href="https://ntrs.nasa.gov/citations/20200001449">RH1021BMH-10 Precision 10 V Reference Total Ionizing Dose Test Report</a>。NASA（2019年）、§4.1、表2、§7–8。低線量率のロット確認（2026年12月30日確認）。 <a href="#cite-14" aria-label="出典 14 の引用箇所へ戻る">引用箇所へ戻る</a></li>
+        <li id="source-15"><a href="https://doi.org/10.1109/REDW.2000.896278">Dose Rate and Bias Dependency of Total Dose Sensitivity of Low Dropout Voltage Regulators</a>。S. S. McClure ほか（2000年）、§III–IV、表I・II、図10（2026年12月30日確認）。 <a href="#cite-15" aria-label="出典 15 の引用箇所へ戻る">引用箇所へ戻る</a></li>
+        <li id="source-16"><a href="https://doi.org/10.1109/TNS.2006.882497">Single-Event Transients in Bipolar Linear Integrated Circuits</a>。IEEE Transactions on Nuclear Science（2006年）、回路内電荷収集と出力過渡（2026年12月30日確認）。 <a href="#cite-16" aria-label="出典 16 の引用箇所へ戻る">引用箇所へ戻る</a></li>
+        <li id="source-17"><a href="https://ntrs.nasa.gov/citations/20110007877">Effects of Ion Atomic Number on Single-Event Gate Rupture (SEGR) Susceptibility of Power MOSFETs</a>。J.-M. Lauenstein ほか（2011年）、ゲート酸化膜の破壊と粒子条件（2026年12月30日確認）。 <a href="#cite-17" aria-label="出典 17 の引用箇所へ戻る">引用箇所へ戻る</a></li>
+        <li id="source-18"><a href="https://ntrs.nasa.gov/citations/20210010338">Space Radiation Effects on SiC Power Device Reliability</a>。J.-M. Lauenstein ほか（2021年）、§IV、重イオン照射中と照射後の漏れ、破壊（2026年12月30日確認）。 <a href="#cite-18" aria-label="出典 18 の引用箇所へ戻る">引用箇所へ戻る</a></li>
+        <li id="source-19"><a href="https://doi.org/10.1109/nsrec.2017.8115467">Space and Terrestrial Radiation Response of Silicon Carbide Power MOSFETs</a>。IEEE NSREC（2017年）、公開抄録。全電離線量でのしきい値変化と重イオン試験（2026年12月30日確認）。 <a href="#cite-19" aria-label="出典 19 の引用箇所へ戻る">引用箇所へ戻る</a></li>
+        <li id="source-20"><a href="https://ntrs.nasa.gov/citations/20205003510">Update on Wide Bandgap (WBG) Device Radiation Hardness Assurance</a>。J.-M. Lauenstein ほか（2020年）、スライド4–6。広バンドギャップ素子と条件別の試験（2026年12月30日確認）。 <a href="#cite-20" aria-label="出典 20 の引用箇所へ戻る">引用箇所へ戻る</a></li>
+        <li id="source-21"><a href="https://ntrs.nasa.gov/citations/19910052911">Proton radiation effects on multi-pinned-phased CCDs</a>。NASA NTRS 19910052911（1991年）、公開抄録。暗電流と電荷転送効率（2026年12月30日確認）。 <a href="#cite-21" aria-label="出典 21 の引用箇所へ戻る">引用箇所へ戻る</a></li>
+        <li id="source-22"><a href="https://doi.org/10.1109/TNS.2012.2203317">Similarities Between Proton and Neutron Induced Dark Current Distribution in CMOS Image Sensors</a>。C. Virmontois ほか（2012年）、公開抄録。暗電流分布とホットピクセル（2026年12月30日確認）。 <a href="#cite-22" aria-label="出典 22 の引用箇所へ戻る">引用箇所へ戻る</a></li>
+        <li id="source-23"><a href="https://ntrs.nasa.gov/citations/20000056254">Proton Damage in Linear and Digital Optocouplers</a>。A. H. Johnston、B. G. Rax（2000年）、発光側・受光側の劣化および図2（2026年12月30日確認）。 <a href="#cite-23" aria-label="出典 23 の引用箇所へ戻る">引用箇所へ戻る</a></li>
+        <li id="source-24"><a href="https://doi.org/10.1063/5.0172476">Study of displacement damage effects in InGaAs PIN photodiode under 10 MeV proton irradiation</a>。2023年、暗電流の説明と図2（2026年12月30日確認）。 <a href="#cite-24" aria-label="出典 24 の引用箇所へ戻る">引用箇所へ戻る</a></li>
+        <li id="source-25"><a href="https://ntrs.nasa.gov/citations/19950014107">The use of displacement damage dose to correlate degradation in solar cells exposed to different radiations</a>。NASA NTRS 19950014107、Summary、Discussion、図1–2。GaAs/Ge セルの照射測定（2026年12月30日確認）。 <a href="#cite-25" aria-label="出典 25 の引用箇所へ戻る">引用箇所へ戻る</a></li>
+      </ol>
+    </section>
+  </main>
+  <footer class="site-footer">
+    <div class="shell footer-inner">
+      <p class="footer-disclaimer">当サイトは現状有姿で提供し、いかなる保証も行いません。</p>
+      <nav aria-label="プロジェクト情報">
+        <a href="https://github.com/uist1idrju3i/radiation">GitHub</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

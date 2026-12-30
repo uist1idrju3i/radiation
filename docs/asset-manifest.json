@@ -1,5 +1,5 @@
 {
-  "version": 63,
+  "version": 64,
   "precache": [
     "/asset-manifest.json",
     "/",
@@ -19,6 +19,7 @@
     "/guide/irene-dose-results/",
     "/guide/tid/",
     "/guide/see/",
+    "/guide/device-radiation-effects/",
     "/guide/displacement-damage/",
     "/guide/solar-cell-radiation-degradation/",
     "/guide/material-degradation-atomic-oxygen-uv/",
@@ -154,6 +155,16 @@
     "/see-effective-fluence-window.drawio.svg",
     "/spacecraft-charging-design-checks.drawio.svg",
     "/see-mission-mode-exposure.drawio.svg",
+    "/tid-supply-current-vs-dose.drawio.svg",
+    "/see-sel-current-signatures.drawio.svg",
+    "/ddd-dose-vs-readout-conditions.drawio.svg",
+    "/device-logic-processor-effects.drawio.svg",
+    "/device-sram-dram-effects.drawio.svg",
+    "/device-nvm-cell-and-periphery.drawio.svg",
+    "/device-fpga-architecture-effects.drawio.svg",
+    "/device-bipolar-linear-effects.drawio.svg",
+    "/device-power-semiconductor-effects.drawio.svg",
+    "/device-optoelectronic-effects.drawio.svg",
     "/social-preview-cwebp.webp",
     "/social-preview-zopflipng.png"
   ]
