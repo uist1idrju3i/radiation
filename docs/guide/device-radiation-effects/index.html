@@ -51,11 +51,23 @@
         <figcaption>模式図。異常が一つのセルにとどまるか、同じ行や複数の番地に広がるかも確認します。</figcaption>
       </figure>
       <p>動的ランダムアクセスメモリ（Dynamic Random Access Memory、DRAM）は、セルの容量に蓄えた電荷で値を表し、リフレッシュで電荷を補います。粒子の通過で電荷が増減し、次に読み出したときに判定境界を越えるのがセルの反転です。これとは別に、累積劣化で漏れが増えると、リフレッシュしない状態で値を保てる時間が短くなります。64 Mbit DRAM の全電離線量（Total Ionizing Dose、TID）試験では保持時間、電源電流、機能を別々に測っています<a id="cite-5" href="#source-5" aria-label="出典 5">[5]</a>。</p>
+      <h3 id="volatile-cell-internals">6T SRAM と 1T1C DRAM の記憶ノード</h3>
+      <p>6トランジスタ（6T）SRAM は、二つのインバータを交差接続して状態を保ちます。オフ側のドレイン接合で集めた電荷が記憶ノードを十分に乱すと、帰還で状態が反転します。1トランジスタ・1キャパシタ（1T1C）DRAM では、一粒子が蓄積電荷を変える場合と、漏れの増加で蓄積電荷が早く減る場合を分けます<a id="cite-26" href="#source-26" aria-label="出典 26">[26]</a>。</p>
+      <figure class="guide-diagram">
+        <img src="/device-volatile-memory-cell-internals.drawio.svg" width="420" height="562" alt="6T SRAM の交差帰還と選択トランジスタ、1T1C DRAM の蓄積容量と記憶ノードを示す。" loading="lazy">
+        <figcaption>模式図。一粒子による読出し誤りと、漏れが増えて保持時間が短くなる劣化は別です。</figcaption>
+      </figure>
       <p>同期型 DRAM（Synchronous DRAM、SDRAM）では、行・列の選択やリフレッシュを担う周辺回路が乱れると、複数の番地で誤りが出たり、命令に応答しなくなったりします<a id="cite-6" href="#source-6" aria-label="出典 6">[6]</a>。ビット誤りの位置と、命令や再初期化に対する応答を分けて記録します。<a href="/guide/see-mitigation/#refresh">リフレッシュ周期の変更</a>で確認できる範囲は、保持時間の評価と結び付けます。</p>
     </section>
     <section>
       <h2 id="nonvolatile-memory">不揮発性メモリ：記憶素子と周辺 CMOS</h2>
       <p>NOR と NAND はフラッシュメモリのセル接続方式です。NOR では番地を指定して読み出しやすく、NAND では直列につないだセルをページ単位で読み書きする構造です。フラッシュや電気的消去・書込み可能な読出し専用メモリ（Electrically Erasable Programmable Read-Only Memory、EEPROM）では、浮遊ゲートなどの蓄積電荷でしきい値を決めるセルがあります。電荷が失われたり絶縁層に捕獲されたりすると、読出しの判定境界までの余裕に影響します。28C256 EEPROM の試験では、書込みと読出しで異常が現れる線量が異なりました<a id="cite-7" href="#source-7" aria-label="出典 7">[7]</a>。<a href="/guide/parts-selection/#device-comparison">フラッシュの記憶方式と部品比較</a>も参照してください。</p>
+      <h3 id="flash-storage-stack">フラッシュセルはどこに電荷を蓄えるか</h3>
+      <p>浮遊ゲート型では導電層、電荷捕獲型では絶縁層内の準位に電荷を蓄えます。保持電荷や絶縁膜に捕獲された電荷が変わると、しきい値が動き、同じ読出し電圧でもセル電流が変わります。セルの劣化と昇圧・制御回路の異常は、保持データと命令の実行結果を分けて調べます<a id="cite-27" href="#source-27" aria-label="出典 27">[27]</a>。</p>
+      <figure class="guide-diagram">
+        <img src="/device-flash-charge-storage-cross-sections.drawio.svg" width="420" height="505" alt="フラッシュセルの制御ゲートと Si チャネルの間にある導電性浮遊ゲートと絶縁性の電荷捕獲層を比較する。" loading="lazy">
+        <figcaption>模式図。平面セルの例です。電荷の保持方式と NOR／NAND の配列方式は別の区分です。</figcaption>
+      </figure>
       <figure class="guide-diagram">
         <img src="/device-nvm-cell-and-periphery.drawio.svg" alt="フラッシュと EEPROM は電荷、MRAM は磁化、FRAM は分極を使う。記憶素子とは別に、周辺 CMOS の読出し、書込み、命令制御で異常が起こる経路を示す。" width="420" height="510" loading="lazy">
         <figcaption>模式図。保持された値の誤りと、読出し・書込み回路や命令処理の異常を分けて調べます。</figcaption>
@@ -78,6 +90,12 @@
         <img src="/device-bipolar-linear-effects.drawio.svg" alt="入力段の電流利得や左右の差が入力電流とオフセットを変える。利得段、基準部、出力段の変化や単一事象で集めた電荷は、出力電圧や過渡に表れる。" width="420" height="479" loading="lazy">
         <figcaption>模式図。入力、基準、出力のどこを測るかは、部品が回路の中で担う役割に合わせて選びます。</figcaption>
       </figure>
+      <h3 id="bipolar-recombination">エミッタ周縁とベース内部で起こる再結合</h3>
+      <p>縦型 npn 素子では、電離でできた界面準位がエミッタとベースの接合の周縁で再結合を増やす場合があります。一方、変位損傷で生じたベース内部の欠陥も再結合の原因です。同じコレクタ電流を得るのにより大きなベース電流が必要なら、電流利得は下がります。ただし、利得の低下だけでは二つの機構を区別できません<a id="cite-28" href="#source-28" aria-label="出典 28">[28]</a>。</p>
+      <figure class="guide-diagram">
+        <img src="/device-bipolar-recombination-cross-section.drawio.svg" width="420" height="482" alt="縦型バイポーラ素子で、酸化膜に接するエミッタ周縁とベース内部の欠陥での再結合を分ける。" loading="lazy">
+        <figcaption>模式図。同じコレクタ電流でのベース電流を比較します。再結合の場所や寄与は素子構造と測定条件に依存します。</figcaption>
+      </figure>
       <p>基準電圧源では設定電圧のずれを測ります。NASA は RH1021BMH-10 の飛行ロットを低線量率で試験しました<a id="cite-14" href="#source-14" aria-label="出典 14">[14]</a>。レギュレータでは基準部だけでなく、利得段や出力段の変化も負荷をつないだときの出力に表れます。照射バイアスと線量率を変えた試験例があり、評価では出力電圧や負荷への応答を確認します<a id="cite-15" href="#source-15" aria-label="出典 15">[15]</a>。</p>
       <p>照射中の SET は回路内で集めた電荷による短い変化が利得段などを経て出力に現れる現象です。オペアンプや基準電圧源では出力過渡の振幅と持続時間を記録し、コンパレータでは誤った出力遷移が後段で取り込まれるかを確認します。過渡への応答は回路の利得や負荷にも依存するため、照射後の直流特性とは別の試験になります<a id="cite-16" href="#source-16" aria-label="出典 16">[16]</a>。</p>
     </section>
@@ -89,11 +107,29 @@
         <figcaption>模式図。ゲート電流とドレイン電流は別々に記録し、故障名を付ける前に損傷した経路を確認します。</figcaption>
       </figure>
       <p>炭化ケイ素（SiC）の MOSFET もゲート酸化膜を持ちます。重イオン試験では即時の破壊のほか、ドレイン・ゲート間やドレイン・ソース間の漏れの増加、照射後のゲート試験で初めて分かる損傷が報告されています<a id="cite-18" href="#source-18" aria-label="出典 18">[18]</a>。酸化膜や界面の変化による累積的なしきい値変動は、これらの単一事象による損傷と区別します<a id="cite-19" href="#source-19" aria-label="出典 19">[19]</a>。</p>
+      <h3 id="vertical-power-mosfet">縦型 MOSFET では、どの経路が壊れるか</h3>
+      <p>オフ状態の縦型 Si MOSFET では、ドリフト領域が電圧を支えます。シングルイベント焼損（Single Event Burnout、SEB）では、電荷収集で寄生バイポーラトランジスタが導通し、局所発熱で破壊に至る経路があります。シングルイベントゲート破壊（Single Event Gate Rupture、SEGR）では、酸化膜に一時的に強い電界がかかって絶縁を失います。この Si の断面を SiC の損傷すべてに当てはめず、ドレインとゲートの電流や照射後の漏れを別々に確かめます<a id="cite-31" href="#source-31" aria-label="出典 31">[31]</a>。</p>
+      <figure class="guide-diagram">
+        <img src="/device-vertical-mosfet-breakdown-cross-section.drawio.svg" width="420" height="530" alt="縦型 Si MOSFET のソース、ゲート、p ボディ、ドリフト領域、裏面ドレインと、寄生 npn の導通経路およびゲート酸化膜の位置を示す。" loading="lazy">
+        <figcaption>模式図。SEB の発熱・焼損と、SEGR のゲート絶縁破壊では、主に調べる電流と損傷箇所が異なります。</figcaption>
+      </figure>
+      <h3 id="gan-hemt-cross-section">横型 GaN HEMT の界面と電界</h3>
       <p>窒化ガリウム（GaN）の高電子移動度トランジスタ（High Electron Mobility Transistor、HEMT）は、異なる材料の界面にできるチャネルを使います。横型ではゲート端からドレイン側にかけて電界が集中する部分があります。金属と半導体の接合、p 型 GaN、絶縁ゲートなどゲート構造が異なるため、Si の MOS ゲート酸化膜の破壊機構を一律には当てはめられません<a id="cite-20" href="#source-20" aria-label="出典 20">[20]</a>。採用候補のオフ時電圧、ゲートバイアス、温度を決め、照射中の電流、照射後の漏れ、しきい値、耐圧を区別して記録します。</p>
+      <p>AlGaN と GaN を重ねた横型素子の例では、界面の GaN 側に二次元電子ガス（Two-Dimensional Electron Gas、2DEG）ができ、電流の経路になります。オフ時はゲート下の電子が減り、ドレイン側のゲート端に電界が集中する場合があります。ゲートとドレインの漏れを分けて記録し、酸化膜のないショットキーゲートの損傷を Si MOSFET の酸化膜破壊と同一視しません<a id="cite-29" href="#source-29" aria-label="出典 29">[29]</a>。</p>
+      <figure class="guide-diagram">
+        <img src="/device-gan-hemt-heterostructure-cross-section.drawio.svg" width="420" height="471" alt="横型 GaN HEMT の AlGaN 障壁、GaN 側の二次元電子ガス、ゲート端と下側のバッファ層を示す。" loading="lazy">
+        <figcaption>模式図。ショットキーゲートの例です。ゲート構造が違えば、漏れの経路や損傷箇所も異なり得ます。</figcaption>
+      </figure>
     </section>
     <section>
       <h2 id="optoelectronics">光半導体・イメージセンサ・太陽電池</h2>
       <p>電荷結合素子（Charge-Coupled Device、CCD）は、画素に蓄えた電荷を次々に送って読み出します。転送中に欠陥が電子を捕まえ、次の転送に間に合わず放出すると、元の画素の信号が減って後続の画素に信号が残ります。陽子照射試験では電荷転送効率（Charge Transfer Efficiency、CTE）の低下と暗電流の増加が観測されました<a id="cite-21" href="#source-21" aria-label="出典 21">[21]</a>。CMOS イメージセンサ（CMOS Image Sensor、CIS）は、画素内の回路で電荷を信号に変えて読み出します。暗電流の大きな画素（ホットピクセル）がどれだけ増えたかは、平均暗電流だけでは分かりません。陽子と中性子の照射試験では画素別の暗電流分布も比較しています<a id="cite-22" href="#source-22" aria-label="出典 22">[22]</a>。</p>
+      <h3 id="image-pixel-cross-section">CMOS 画素の暗電荷はどこで生じるか</h3>
+      <p>4トランジスタ（4T）画素の一例では、ピン留めフォトダイオード（Pinned Photodiode、PPD）に蓄えた電子を、転送ゲートを開いて浮遊拡散（Floating Diffusion、FD）へ送ります。暗時には転送ゲート付近の界面や結晶内の欠陥が電荷の発生に関わる場合があります。発生箇所は画素構造によるため、暗信号と転送後に残る電荷を分け、温度と積分時間をそろえて比べます<a id="cite-30" href="#source-30" aria-label="出典 30">[30]</a>。</p>
+      <figure class="guide-diagram">
+        <img src="/device-pinned-photodiode-pixel-cross-section.drawio.svg" width="420" height="444" alt="ピン留めフォトダイオードの表面層、電子の蓄積領域、転送ゲートと浮遊拡散の位置を示し、界面とバルクの暗電荷源を分ける。" loading="lazy">
+        <figcaption>模式図。青の矢印は読出し時の経路です。暗電荷が生じる箇所は画素の作り方や照射条件によります。</figcaption>
+      </figure>
       <figure class="guide-diagram">
         <img src="/device-optoelectronic-effects.drawio.svg" alt="CCD の電荷転送、CMOS センサの画素内読出し、LED の発光、フォトダイオードの暗電流、光結合器の電流伝達、太陽電池の発電でそれぞれ測る量を示す。" width="420" height="558" loading="lazy">
         <figcaption>模式図。光がない状態で流れる電流、光を出す量、電荷を送る効率、発電出力を、素子の機能に合わせて測ります。</figcaption>
@@ -130,6 +166,12 @@
         <li id="source-23"><a href="https://ntrs.nasa.gov/citations/20000056254">Proton Damage in Linear and Digital Optocouplers</a>。A. H. Johnston、B. G. Rax（2000年）、発光側・受光側の劣化および図2（2026年12月30日確認）。 <a href="#cite-23" aria-label="出典 23 の引用箇所へ戻る">引用箇所へ戻る</a></li>
         <li id="source-24"><a href="https://doi.org/10.1063/5.0172476">Study of displacement damage effects in InGaAs PIN photodiode under 10 MeV proton irradiation</a>。2023年、暗電流の説明と図2（2026年12月30日確認）。 <a href="#cite-24" aria-label="出典 24 の引用箇所へ戻る">引用箇所へ戻る</a></li>
         <li id="source-25"><a href="https://ntrs.nasa.gov/citations/19950014107">The use of displacement damage dose to correlate degradation in solar cells exposed to different radiations</a>。NASA NTRS 19950014107、Summary、Discussion、図1–2。GaAs/Ge セルの照射測定（2026年12月30日確認）。 <a href="#cite-25" aria-label="出典 25 の引用箇所へ戻る">引用箇所へ戻る</a></li>
+        <li id="source-26">Giot ほか、<a href="https://doi.org/10.1109/TNS.2008.916063">Heavy Ion Testing and 3-D Simulations of Multiple Cell Upset in 65 nm Standard SRAMs</a>（2008年、公開抄録）。Nguyen ほか、<a href="https://doi.org/10.1016/j.microrel.2018.07.094">TCAD Simulation of Radiation-Induced Leakage Current in 1T1C SDRAM</a>（2018年、公開抄録、漏れ電流の解析）。 <a href="#cite-26" aria-label="出典 26 の引用箇所へ戻る">引用箇所へ戻る</a></li>
+        <li id="source-27">Bagatin、Gerardin、<a href="https://doi.org/10.1109/TNS.2025.3622948">Radiation Effects in Flash Memories: From Planar to 3-D</a>（2025年、公開概要、浮遊ゲート・電荷捕獲型と周辺回路）。 <a href="#cite-27" aria-label="出典 27 の引用箇所へ戻る">引用箇所へ戻る</a></li>
+        <li id="source-28">Pease ほか、<a href="https://doi.org/10.1109/TNS.1974.6499150">Dependence of Ionizing Radiation Induced hFE Degradation on Emitter Periphery</a>（1974年、公開抄録）。Messenger、<a href="https://doi.org/10.1109/TNS.1965.4323568">Displacement Damage in Silicon and Germanium Transistors</a>（1965年、公開抄録、ベースの再結合）。 <a href="#cite-28" aria-label="出典 28 の引用箇所へ戻る">引用箇所へ戻る</a></li>
+        <li id="source-29">Islam ほか、<a href="https://doi.org/10.1016/j.microrel.2019.113493">Heavy Ion Irradiation Effects on GaN/AlGaN High Electron Mobility Transistor Failure at Off-State</a>（2019年、公開概要・オフ状態の電気特性）。 <a href="#cite-29" aria-label="出典 29 の引用箇所へ戻る">引用箇所へ戻る</a></li>
+        <li id="source-30">Goiffon ほか、<a href="https://doi.org/10.1109/TNS.2012.2190422">Identification of Radiation Induced Dark Current Sources in Pinned Photodiode CMOS Image Sensors</a>（2012年、公開資料、画素設計による暗電流の比較）。<a href="https://doi.org/10.1109/TNS.2012.2203317">Similarities Between Proton and Neutron Induced Dark Current Distribution in CMOS Image Sensors</a>（2012年、公開抄録）。 <a href="#cite-30" aria-label="出典 30 の引用箇所へ戻る">引用箇所へ戻る</a></li>
+        <li id="source-31"><a href="https://sma.jaxa.jp/techdoc.html">JAXA JERG-2-143A</a>（2023年 A 改定、§2.5）。Lauenstein ほか、<a href="https://ntrs.nasa.gov/citations/20110007877">Effects of Ion Atomic Number on Single-Event Gate Rupture (SEGR) Susceptibility of Power MOSFETs</a>（2011年、Si パワー MOSFET のゲート酸化膜の破壊）。 <a href="#cite-31" aria-label="出典 31 の引用箇所へ戻る">引用箇所へ戻る</a></li>
       </ol>
     </section>
   </main>

@@ -43,6 +43,12 @@
         <img src="/tid-mos-threshold-and-leakage.drawio.svg" alt="NMOS と PMOS で酸化膜捕獲電荷と界面準位がしきい値を動かす向きを比べ、NMOS の主チャネルと素子分離部の寄生リーク経路を示す。" width="420" height="474" loading="lazy">
         <figcaption>模式図。しきい値の変化量や素子の寸法は示していません。</figcaption>
       </figure>
+      <h3 id="fet-structure-tid">FET の構造が違うと、どこを測るか</h3>
+      <p>平面バルク MOSFET では、素子分離の酸化膜に捕獲された電荷が主チャネルの端に寄生経路を作る場合があります。絶縁体上の Si（Silicon On Insulator、SOI）では、埋め込み酸化膜（Buried Oxide、BOX）の電荷が裏界面の電位を変えます。バルクのフィン型電界効果トランジスタ（Fin Field-Effect Transistor、FinFET）でも、浅い溝で分離した絶縁膜に沿って、フィン下部にリークが生じた試験例があります。全周ゲート（Gate-All-Around、GAA）の図はゲートの配置だけを示したものです。構造名で耐量を順位付けせず、しきい値とオフ電流を同じ照射・測定条件で比べます<a id="cite-6" href="#source-6" aria-label="出典 6">[6]</a>。</p>
+      <figure class="guide-diagram">
+        <img src="/tid-fet-structure-cross-sections.drawio.svg" width="420" height="713" alt="平面バルクの素子分離端、SOI の埋め込み酸化膜と裏界面、FinFET のフィン下部を対比し、GAA ではゲートがナノシートの全周を囲う構造を示す。" loading="lazy">
+        <figcaption>模式図。主チャネルのしきい値と寄生経路の漏れ電流は別々に測ります。GAA の断面は特定の劣化機構や耐量を示すものではありません。</figcaption>
+      </figure>
       <h3 id="supply-current">静止電源電流はなぜ増えることがあるか</h3>
       <p>素子分離酸化膜に正電荷がたまると、主チャネルをオフにしていても分離部に沿って電流が流れる場合があります。こうした寄生リークはCMOS 回路の静止電源電流を増やす原因の一つです<a id="cite-2e" href="#source-2" aria-label="出典 2e">[2e]</a>。照射前と各線量ステップで、測定時の温度、電源電圧、動作モードと負荷をそろえて比べます。</p>
       <figure class="guide-diagram">
@@ -74,6 +80,7 @@
         <li id="source-3"><a href="https://sma.jaxa.jp/techdoc.html">JAXA JERG-2-141（2010年制定、通知1）</a>。§9.4.2–3（2026年12月21日確認）。 <a href="#cite-3" aria-label="出典 3 の引用箇所 1 へ戻る">引用箇所へ戻る</a></li>
         <li id="source-4">R. Pease ほか、<a href="https://ntrs.nasa.gov/citations/20210002160">Understanding how molecular hydrogen impacts the total dose and dose rate response of linear bipolar circuits</a>（NASA NTRS 20210002160）。公開抄録、分子状水素と線量率応答の実験（2026年12月30日確認）。 <a href="#cite-4" aria-label="出典 4 の引用箇所へ戻る">引用箇所へ戻る</a></li>
         <li id="source-5"><a href="https://doi.org/10.1109/REDW.2000.896278">S. S. McClure ほか、Dose Rate and Bias Dependency of Total Dose Sensitivity of Low Dropout Voltage Regulators（2000年）</a>。§III–IV、表 I–II、図10。 <a href="#cite-5" aria-label="出典 5 の引用箇所へ戻る">引用箇所へ戻る</a></li>
+        <li id="source-6">Schwank ほか、<a href="https://doi.org/10.1109/TNS.2008.2001040">Radiation Effects in MOS Oxides</a>（2008年、素子分離と SOI の酸化膜）。Chatterjee ほか、<a href="https://doi.org/10.1109/TNS.2013.2287872">Bias Dependence of Total-Dose Effects in Bulk FinFETs</a>（2013年、公開抄録、照射バイアスと素子分離部の漏れ）。 <a href="#cite-6" aria-label="出典 6 の引用箇所へ戻る">引用箇所へ戻る</a></li>
       </ol>
     </section>
   </main>

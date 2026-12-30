@@ -1,6 +1,9 @@
 {
   "repo_notes": [
     {
+      "content": "半導体の内部構造を示す模式図12点\n\nTID の #fet-structure-tid はゲート膜・素子分離・裏界面、SEE の #junction-funneling と #bulk-cmos-latchup は接合での電荷収集と寄生導通を説明する。代表デバイスの解説では記憶ノード、フラッシュの電荷保持層、バイポーラ素子の再結合、縦型 MOSFET と横型 GaN HEMT、CMOS 画素の暗電荷源を断面からたどる。太陽電池の #solar-cell-junction、半導体検出器の #pin-detector-drift、耐放射線化技術の #antifuse-cross-section は、構造を出力・測定・設定保持の違いに結び付ける。"
+    },
+    {
       "content": "図と本文を照合するための補足\n\n地磁気遮蔽の #orbit-use では同じ外来粒子のモデル値と現地観測を足さない。変位損傷の予測では #inputs の全体像と #solar-cells の換算条件を分ける。TID の #device-response ではしきい値と寄生リークを、#conditions では水素が関わる実験例と一般的な試験条件を分ける。部品選定の #radiation-lot-acceptance では型番と拡散ロットを区別する。変位損傷の #device-indicators では光結合器の発光側と受光側を分ける。SEE 試験の #event-counting は事象別の監視区間、発生率予測の #mission-count は環境とモードをそろえた区間を扱う。用語集の #sefi では機能中断とビット反転の数え方を区別する。帯電の #design-input では表面の電位差、内部の電荷、放電と回路の結合を別々に確かめる。"
     },
     {

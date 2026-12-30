@@ -26,6 +26,12 @@
     <section>
       <h2 id="cell-output">セルの発電性能はなぜ落ちるか</h2>
       <p>電子や陽子による<a href="/guide/displacement-damage/">変位損傷</a>で再結合が増えると、光で生じたキャリアが電極に届く前に失われやすくなります。電圧がゼロのときの短絡電流、電流がゼロのときの開放電圧、電流と電圧の積が最大になる点での最大出力は、別々の指標です。同じ照明・温度で照射前と比べます。直列の多接合セルでは、損傷がどの接合に集中するかで、どの層が電流を制限するかも変わります<a id="cite-1a" href="#source-1" aria-label="出典 1a">[1a]</a><a id="cite-3" href="#source-3" aria-label="出典 3">[3]</a>。</p>
+      <h3 id="solar-cell-junction">電極に届くまでに電荷が失われる理由</h3>
+      <p>単接合の太陽電池では、空乏層の外で光が作った少数キャリアも、拡散で接合に届けば電界で分離されます。変位損傷でベース内に欠陥が増えると、接合に届く前の再結合が増え、集まる電荷が減ります。電気的な影響は次の電流–電圧曲線で、短絡電流と最大出力などを分けて読みます<a id="cite-4" href="#source-4" aria-label="出典 4">[4]</a>。</p>
+      <figure class="guide-diagram">
+        <img src="/solar-cell-junction-recombination-cross-section.drawio.svg" width="420" height="429" alt="単接合太陽電池の n 型エミッタ、p 型ベースと空乏層を示す。電子はベース内を拡散して接合に向かうか、欠陥で再結合する。" loading="lazy">
+        <figcaption>模式図。単接合 Si セルの例です。変位損傷による電荷収集の低下と、カバーの透過率の低下は別の経路です。</figcaption>
+      </figure>
       <figure class="guide-diagram">
         <img src="/solar-cell-iv.drawio.svg" alt="太陽電池の架空の電流と電圧の曲線。縦軸との交点が短絡電流、横軸との交点が開放電圧、曲線上の点と原点を対角とする長方形の面積が最も大きくなる点が最大出力点">
         <figcaption>指標の読み方を示す架空の曲線です。電圧は開放電圧、電流は短絡電流でそれぞれ割っています。長方形の面積は正規化した最大出力を表し、照射による劣化量や実測値は示していません。</figcaption>
@@ -59,6 +65,7 @@
         <li id="source-1"><a href="https://sma.jaxa.jp/techdoc.html">JAXA JERG-2-143A（2023年A改定）</a>。§2.4.1–4、図2.4-1–2（2026年12月21日確認）。 <a href="#cite-1a" aria-label="出典 1 の引用箇所 1 へ戻る">引用箇所1へ戻る</a> ／ <a href="#cite-1b" aria-label="出典 1 の引用箇所 2 へ戻る">引用箇所2へ戻る</a> ／ <a href="#cite-1c" aria-label="出典 1 の引用箇所 3 へ戻る">引用箇所3へ戻る</a> ／ <a href="#cite-1d" aria-label="出典 1 の引用箇所 4 へ戻る">引用箇所4へ戻る</a></li>
         <li id="source-2"><a href="https://sma.jaxa.jp/techdoc.html">JAXA JERG-2-141（2010年制定、通知1）</a>。§9.4.5（2026年12月21日確認）。 <a href="#cite-2a" aria-label="出典 2 の引用箇所 1 へ戻る">引用箇所1へ戻る</a> ／ <a href="#cite-2b" aria-label="出典 2 の引用箇所 2 へ戻る">引用箇所2へ戻る</a></li>
         <li id="source-3"><a href="https://ntrs.nasa.gov/citations/19950014107">NASA NTRS 19950014107</a>。Summary、Discussion、図1–2。GaAs/Ge セルの出力低下の照射測定とモデル比較（2026年12月21日確認）。 <a href="#cite-3" aria-label="出典 3 の引用箇所 1 へ戻る">引用箇所へ戻る</a></li>
+        <li id="source-4">PV Education、<a href="https://www.pveducation.org/pvcdrom/solar-cell-operation/collection-probability">Collection Probability</a>（接合までの拡散と再結合、2026年12月30日確認）。照射による再結合と出力低下は上記の JERG-2-143A §2.4 および NASA の試験例を参照。 <a href="#cite-4" aria-label="出典 4 の引用箇所へ戻る">引用箇所へ戻る</a></li>
       </ol>
     </section>
   </main>

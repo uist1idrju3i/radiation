@@ -60,6 +60,12 @@
       <p>炭化ケイ素（SiC）、窒化ガリウム（GaN）、ダイヤモンドはワイドバンドギャップ材料です。ただし、バンドギャップの大きさはゲート膜、界面やバッファ層の品質、粒子で生じる電荷の収集、変位損傷後の特性を保証しません。NASA の重イオン試験には SiC パワー MOSFET とショットキーダイオードの劣化・破壊例があります。また別の NASA 報告では、Si MOSFET と組み合わせたカスコード型 GaN パワー素子で、LET(Si) 42 MeV·cm²/mg、ドレイン–ソース間 350 V で SEB が観測されました。この電圧を他の GaN 素子やダイヤモンドに適用できません。TID、変位損傷、破壊的 SEE は使用電圧・粒子条件・用途ごとに確かめます。 <a id="cite-13" href="#source-13" aria-label="出典 13">[13]</a> <a id="cite-14" href="#source-14" aria-label="出典 14">[14]</a></p>
       <h3 id="antifuse">アンチヒューズ</h3>
       <p>アンチヒューズ（Antifuse）は書き込み時に絶縁部を導通させ、不可逆に接続を作ります。SRAM 型の構成ビットのように、揮発性の状態反転で配線設定が変わる経路を避けられますが、再プログラムはできません。ユーザーのフリップフロップ（Flip-Flop、FF）や周辺回路は別に評価します。重イオンによる構成用絶縁膜の破壊の研究があり、JERG-2-143A もアンチヒューズ型 FPGA の TID 後の遅延・静止電流などの変化を挙げています。 <a id="cite-2c" href="#source-2" aria-label="出典 2c">[2c]</a> <a id="cite-15" href="#source-15" aria-label="出典 15">[15]</a></p>
+      <h3 id="antifuse-cross-section">どこに導通路が残るか</h3>
+      <p>誘電体型では、二つの電極の間にある絶縁層の一部に、書込みで導通路ができます。接続が揮発性ビットの値に依存しない一方、周辺 CMOS や利用者回路では単一事象による状態の反転や過渡が起こり得ます。配線の設定と回路の動作は別々に確認します。</p>
+      <figure class="guide-diagram">
+        <img src="/hardening-antifuse-link-cross-section.drawio.svg" width="420" height="399" alt="アンチヒューズの電極間の誘電体が、書込み後は局所的な導通路でつながる。" loading="lazy">
+        <figcaption>模式図。接続を保持する仕組みの一例です。接続を担わない CMOS 回路の SEE 耐性までは示しません。</figcaption>
+      </figure>
     </section>
     <section>
       <h2 id="layout">レイアウト（RHBD）</h2>
