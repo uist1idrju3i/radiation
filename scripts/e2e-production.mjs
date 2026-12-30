@@ -195,6 +195,99 @@ let context;
 let failure = null;
 
 
+async function checkShieldose2Tool(browser) {
+  const route = '/tools/shieldose2/';
+  const licenses = [
+    ['lgpl-3.0/', 'GNU Lesser General Public License v3'],
+    ['gpl-3.0/', 'GNU General Public License v3'],
+  ];
+  for (const [suffix] of [...licenses, ['source/']]) {
+    const response = await fetch(base + route + suffix, { redirect: 'manual' });
+    assert(response.status === 200 && !response.headers.has('location'), 'SHIELDOSE-2 license redirects: ' + suffix);
+  }
+  for (const [width, colorScheme] of [[320, 'dark'], [1440, 'light']]) {
+    const context = await browser.newContext({ viewport: { width, height: 960 }, colorScheme, acceptDownloads: true });
+    try {
+      const page = await context.newPage();
+      const errors = [];
+      page.on('pageerror', (error) => errors.push(error.message));
+      await page.exposeFunction('shieldose2Violation', (directive) => errors.push(directive));
+      await page.addInitScript(() => document.addEventListener('securitypolicyviolation',
+        (event) => window.shieldose2Violation(event.effectiveDirective)));
+      await page.goto(base + '/tools/');
+      await page.locator('#auto-run').uncheck();
+      await page.locator(`main a[href="${route}"]`).click();
+      assert(await page.locator('details.tool-panel[open]').count() === 0, 'SHIELDOSE-2 panels start collapsed');
+      const form = page.locator('#lookup');
+      const ruby = page.locator('#ruby-panel');
+      const open = () => form.locator('summary').click();
+      const run = () => form.locator('[data-run]').click();
+      const first = form.locator('tbody tr').first();
+      await open();
+      await run();
+      await first.waitFor();
+      assert(Number(await first.locator('td').last().textContent()) > 0, 'SHIELDOSE-2 computes finite dose');
+      for (const [kind, extension] of [['csv', '.csv'], ['json', '.json'], ['rb', '.rb'], ['svg', '.drawio.svg']]) {
+        const pending = page.waitForEvent('download');
+        await form.locator(`[data-save="${kind}"]`).click();
+        assert((await pending).suggestedFilename() === 'shieldose2' + extension, 'SHIELDOSE-2 download: ' + kind);
+      }
+      const duration = page.locator('#duration_s');
+      await duration.fill('');
+      await duration.press('Minus');
+      assert(await duration.evaluate((input) => input.validity.badInput), 'SHIELDOSE-2 badInput precondition');
+      await run();
+      await form.getByText('捕捉期間に有効な数字を入力してください。').waitFor();
+      await duration.fill('1');
+      const other = await context.newPage();
+      await other.goto(base + route);
+      await page.locator('#geometry').selectOption('spherical');
+      await page.locator('#depths').fill('5\n7\n15\n25\n50');
+      await other.waitForFunction(() => document.getElementById('depths').value === '5\n7\n15\n25\n50');
+      await run();
+      await first.getByText('未評価').first().waitFor();
+      await other.close();
+      await page.getByText('保存履歴（元に戻す）').click();
+      await page.getByRole('button', { name: 'この状態へ戻す' }).last().click();
+      assert((await page.locator('#depths').inputValue()).startsWith('0.1'), 'SHIELDOSE-2 restores depths');
+      await ruby.locator(':scope > summary').click();
+      assert(await ruby.locator('details[open]').count() === 1, 'SHIELDOSE-2 Ruby help starts expanded');
+      const code = await ruby.locator('#ruby').inputValue();
+      await ruby.locator('#ruby').fill('puts "SHIELDOSE-2"\n' + code);
+      await ruby.locator('[data-run]').click();
+      await ruby.locator('tbody tr').first().waitFor();
+      await ruby.locator('#ruby-console').getByText('1 | SHIELDOSE-2', { exact: false }).waitFor();
+      await page.evaluate(() => navigator.serviceWorker.ready);
+      await page.waitForFunction(() => navigator.serviceWorker.controller !== null);
+      await context.setOffline(true);
+      await page.reload({ waitUntil: 'domcontentloaded' });
+      await open();
+      await run();
+      await first.waitFor();
+      await form.locator('img').evaluate((img) => img.decode());
+      if (width === 320) await checkNarrowTable(page, '#lookup .tool-table-wrap', 'td:nth-child(2)');
+      await page.screenshot({ path: path.join(toolsOutDir, `shieldose2-${width}-${colorScheme}-offline.png`), fullPage: true });
+      for (const [suffix, heading] of licenses) {
+        await page.locator(`main a[href="${route + suffix}"]`).click();
+        await page.getByRole('heading', { name: heading }).waitFor();
+        assert(new URL(page.url()).pathname === route + suffix, 'SHIELDOSE-2 license opens offline without redirect');
+        await page.locator(`main a[href="${route}"]`).click();
+        await page.getByRole('heading', { name: 'SHIELDOSE-2 遮蔽厚と吸収線量' }).waitFor();
+      }
+      await page.locator(`main a[href="${route}source/"]`).click();
+      await page.getByRole('heading', { name: 'SHIELDOSE-2 の対応ソース' }).waitFor();
+      assert(new URL(page.url()).pathname === route + 'source/', 'SHIELDOSE-2 source opens offline without redirect');
+      const pending = page.waitForEvent('download');
+      await page.getByRole('link', { name: 'ソース一式 (ZIP)' }).click();
+      assert(!(await (await pending).failure()), 'SHIELDOSE-2 source archive downloads offline');
+      assert(errors.length === 0, 'SHIELDOSE-2 page/CSP errors: ' + errors.join(', '));
+      console.log(`SHIELDOSE-2 tool: ${width}px ${colorScheme}, online and offline: ok`);
+    } finally {
+      await context.close();
+    }
+  }
+}
+
 async function checkBeltTool(browser) {
   const route = '/tools/ae8-ap8/';
   for (const [width, colorScheme] of [[320, 'dark'], [1440, 'light']]) {
@@ -1344,6 +1437,7 @@ try {
   await checkStarTool(browser);
   await checkIgrfTool(browser);
   await checkBeltTool(browser);
+  await checkShieldose2Tool(browser);
   for (const width of [320, 1440]) {
     const tocPage = await browser.newPage({ javaScriptEnabled: false, viewport: { width, height: 900 } });
     try {

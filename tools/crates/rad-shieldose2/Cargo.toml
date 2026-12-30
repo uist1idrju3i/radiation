@@ -1,0 +1,12 @@
+[package]
+name = "rad-shieldose2"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license = "LGPL-3.0-or-later"
+
+[dependencies]
+serde.workspace = true
+
+[lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ["cfg(kani)"] }

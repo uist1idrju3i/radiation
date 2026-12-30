@@ -1,5 +1,5 @@
 {
-  "version": 100,
+  "version": 101,
   "precache": [
     "/asset-manifest.json",
     "/",
@@ -58,6 +58,12 @@
     "/tools/ae8-ap8/",
     "/tools/ae8-ap8/app.js",
     "/tools/ae8-ap8/nasa-osa-1.3/",
+    "/tools/shieldose2/",
+    "/tools/shieldose2/app.js",
+    "/tools/shieldose2/lgpl-3.0/",
+    "/tools/shieldose2/gpl-3.0/",
+    "/tools/shieldose2/source/",
+    "/tools/shieldose2/source/shieldose2-corresponding-source.zip",
     "/tools/lib/auto-recalc.js",
     "/tools/lib/capabilities.js",
     "/tools/lib/io.js",

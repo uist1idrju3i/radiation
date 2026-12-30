@@ -9,6 +9,7 @@ members = [
     "crates/rad-star",
     "crates/rad-igrf",
     "crates/rad-ae8-ap8",
+    "crates/rad-shieldose2",
     "crates/rad-drawio",
     "crates/rad-export",
     "crates/rad-ruby-hl",
@@ -32,6 +33,7 @@ rad-see-rate = { path = "crates/rad-see-rate" }
 rad-star = { path = "crates/rad-star" }
 rad-igrf = { path = "crates/rad-igrf" }
 rad-ae8-ap8 = { path = "crates/rad-ae8-ap8" }
+rad-shieldose2 = { path = "crates/rad-shieldose2" }
 rad-drawio = { path = "crates/rad-drawio" }
 rad-export = { path = "crates/rad-export" }
 rad-ruby-hl = { path = "crates/rad-ruby-hl" }

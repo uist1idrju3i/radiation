@@ -239,6 +239,41 @@ static int write_see_rate(mrb_state *mrb, struct run *run, mrb_value value) {
   return APPEND(run, "]}");
 }
 
+static int write_shieldose2_spectrum(mrb_state *mrb, struct run *run, mrb_value points) {
+  if (!mrb_array_p(points) || RARRAY_LEN(points) > 301 || !APPEND(run, "[")) return 0;
+  for (mrb_int i = 0; i < RARRAY_LEN(points); ++i) {
+    mrb_value point = mrb_ary_ref(mrb, points, i);
+    if (!mrb_hash_p(point) || (i && !APPEND(run, ",")) ||
+        !APPEND(run, "{\"energy_mev\":") || !number(run, field(mrb, point, "energy_mev")) ||
+        !APPEND(run, ",\"differential\":") || !number(run, field(mrb, point, "differential")) ||
+        !APPEND(run, "}")) return 0;
+  }
+  return APPEND(run, "]");
+}
+
+static int write_shieldose2(mrb_state *mrb, struct run *run, mrb_value value) {
+  if (!mrb_hash_p(value)) return 0;
+  const char *const detectors[] = {"al", "graphite", "si", "air", "bone", "caf2", "gaas", "lif", "sio2", "tissue", "h2o"};
+  const char *const geometries[] = {"semi_infinite_slab", "finite_slab", "spherical"};
+  const char *const nuclear[] = {"none", "charged", "charged_and_neutrons"};
+  const char *const units[] = {"g_cm2", "mm", "mils"};
+  mrb_value depths = field(mrb, value, "depths");
+  if (!mrb_array_p(depths) || RARRAY_LEN(depths) > 71 ||
+      !APPEND(run, "{\"detector\":") || !fixed_symbol(mrb, run, field(mrb, value, "detector"), detectors, 11) ||
+      !APPEND(run, ",\"geometry\":") || !fixed_symbol(mrb, run, field(mrb, value, "geometry"), geometries, 3) ||
+      !APPEND(run, ",\"nuclear\":") || !fixed_symbol(mrb, run, field(mrb, value, "nuclear"), nuclear, 3) ||
+      !APPEND(run, ",\"depth_unit\":") || !fixed_symbol(mrb, run, field(mrb, value, "depth_unit"), units, 3) ||
+      !APPEND(run, ",\"duration_s\":") || !number(run, field(mrb, value, "duration_s")) ||
+      !APPEND(run, ",\"depths\":[")) return 0;
+  for (mrb_int i = 0; i < RARRAY_LEN(depths); ++i) {
+    if ((i && !APPEND(run, ",")) || !number(run, mrb_ary_ref(mrb, depths, i))) return 0;
+  }
+  return APPEND(run, "],\"solar_protons\":") && write_shieldose2_spectrum(mrb, run, field(mrb, value, "solar_protons"))
+    && APPEND(run, ",\"trapped_protons\":") && write_shieldose2_spectrum(mrb, run, field(mrb, value, "trapped_protons"))
+    && APPEND(run, ",\"electrons\":") && write_shieldose2_spectrum(mrb, run, field(mrb, value, "electrons"))
+    && APPEND(run, "}");
+}
+
 static int write_ae8_ap8(mrb_state *mrb, struct run *run, mrb_value value) {
   if (!mrb_hash_p(value)) return 0;
   const char *const models[] = {"ae8_min", "ae8_max", "ap8_min", "ap8_max"};
@@ -598,6 +633,7 @@ static mrb_value run_source(mrb_state *mrb, void *data) {
   struct RClass *star = mrb_class_get_under(mrb, radiation, "STAR");
   struct RClass *igrf = mrb_class_get_under(mrb, radiation, "IGRF");
   struct RClass *belt = mrb_class_get_under(mrb, radiation, "AE8AP8");
+  struct RClass *shieldose2 = mrb_class_get_under(mrb, radiation, "SHIELDOSE2");
   mrb_ccontext_free(mrb, run->context);
   run->context = NULL;
 
@@ -617,12 +653,13 @@ static mrb_value run_source(mrb_state *mrb, void *data) {
   int star_result = !mrb->exc && mrb_obj_is_kind_of(mrb, value, star);
   int igrf_result = !mrb->exc && mrb_obj_is_kind_of(mrb, value, igrf);
   int belt_result = !mrb->exc && mrb_obj_is_kind_of(mrb, value, belt);
-  if (!mrb->exc && (belt_result || igrf_result || star_result || rate_result || shielding_result || ddd_result || tid_result || fluence_result || mrb_obj_is_kind_of(mrb, value, see))) {
+  int shieldose2_result = !mrb->exc && mrb_obj_is_kind_of(mrb, value, shieldose2);
+  if (!mrb->exc && (shieldose2_result || belt_result || igrf_result || star_result || rate_result || shielding_result || ddd_result || tid_result || fluence_result || mrb_obj_is_kind_of(mrb, value, see))) {
     value = mrb_funcall(mrb, value, "to_h", 0);
   }
   mrb->code_fetch_hook = NULL;
   if (run->status != BUDGET_EXCEEDED && !mrb->exc) {
-    int valid = belt_result ? write_ae8_ap8(mrb, run, value)
+    int valid = shieldose2_result ? write_shieldose2(mrb, run, value) : belt_result ? write_ae8_ap8(mrb, run, value)
       : igrf_result ? write_igrf(mrb, run, value) : star_result ? write_star(mrb, run, value)
       : rate_result ? write_see_rate(mrb, run, value) : shielding_result ? write_shielding(mrb, run, value)
       : ddd_result ? write_ddd(mrb, run, value) : tid_result ? write_tid(mrb, run, value)

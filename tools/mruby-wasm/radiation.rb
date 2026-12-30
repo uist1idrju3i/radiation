@@ -1,4 +1,45 @@
 module Radiation
+  class SHIELDOSE2
+    def initialize(detector: :si, geometry: :spherical, nuclear: :none, depth_unit: :g_cm2, duration_s: 1)
+      @detector = detector
+      @geometry = geometry
+      @nuclear = nuclear
+      @depth_unit = depth_unit
+      @duration_s = duration_s
+      @depths = []
+      @solar_protons = []
+      @trapped_protons = []
+      @electrons = []
+      yield self if block_given?
+    end
+
+    def depth(value)
+      @depths << value
+      self
+    end
+
+    def solar_proton(energy_mev:, differential:)
+      @solar_protons << { energy_mev: energy_mev, differential: differential }
+      self
+    end
+
+    def trapped_proton(energy_mev:, differential:)
+      @trapped_protons << { energy_mev: energy_mev, differential: differential }
+      self
+    end
+
+    def electron(energy_mev:, differential:)
+      @electrons << { energy_mev: energy_mev, differential: differential }
+      self
+    end
+
+    def to_h
+      { detector: @detector, geometry: @geometry, nuclear: @nuclear, depth_unit: @depth_unit,
+        duration_s: @duration_s, depths: @depths, solar_protons: @solar_protons,
+        trapped_protons: @trapped_protons, electrons: @electrons }
+    end
+  end
+
   class AE8AP8
     def initialize(model:, l_shell:, b_b0:)
       @model = model

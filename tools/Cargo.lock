@@ -56,6 +56,7 @@ dependencies = [
  "rad-see",
  "rad-see-rate",
  "rad-shielding",
+ "rad-shieldose2",
  "rad-star",
  "rad-tid",
  "rad-units",
@@ -71,6 +72,7 @@ dependencies = [
  "rad-see",
  "rad-see-rate",
  "rad-shielding",
+ "rad-shieldose2",
  "rad-star",
  "rad-tid",
  "rad-units",
@@ -112,6 +114,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "rad-shieldose2"
+version = "0.1.0"
+dependencies = [
+ "serde",
+]
+
+[[package]]
 name = "rad-star"
 version = "0.1.0"
 dependencies = [
@@ -142,6 +151,7 @@ dependencies = [
  "rad-see",
  "rad-see-rate",
  "rad-shielding",
+ "rad-shieldose2",
  "rad-star",
  "rad-tid",
  "rad-units",

@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SHIELDOSE-2 の対応ソース | radiation.moe</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">本文へ移動</a>
+  <header class="site-header"><div class="shell header-inner">
+    <a class="brand" href="/">radiation.moe</a>
+    <nav aria-label="メインメニュー">
+      <a href="/guide/">技術解説</a>
+      <a href="/tools/" aria-current="location">ツール</a>
+      <a href="https://deepwiki.com/uist1idrju3i/radiation">DeepWiki</a>
+    </nav>
+  </div></header>
+  <main id="main" class="shell prose" tabindex="-1">
+    <h1>SHIELDOSE-2 の対応ソース</h1>
+    <p><a href="/tools/shieldose2/">SHIELDOSE-2 に戻る</a></p>
+    <p>配布した WASM に対応する <a href="./shieldose2-corresponding-source.zip" download>ソース一式 (ZIP)</a> には、IRBEM の Fortran、データ表、Rust 移植版、再リンクに必要な計算基盤が含まれます。<a href="/tools/shieldose2/lgpl-3.0/">GNU LGPL v3</a> と <a href="/tools/shieldose2/gpl-3.0/">GNU GPL v3</a> の本文も同梱しています。</p>
+    <h2>改変版をビルドして使う</h2>
+    <ol>
+      <li>このサイトのリポジトリーをクローンし、ソース一式を展開します。クローン中の <code>tools/</code> を、展開した対応ソースの <code>tools/</code> と置き換えます。</li>
+      <li><code>tools/crates/rad-shieldose2/</code> のデータや実装を改変します。Rust の <code>wasm32-unknown-unknown</code> ターゲットで、以下のコマンドを実行します。</li>
+    </ol>
+    <pre><code>rustup target add wasm32-unknown-unknown
+cargo build --manifest-path tools/Cargo.toml --locked --release --target wasm32-unknown-unknown -p rad-wasm</code></pre>
+    <p>生成された <code>rad_wasm.wasm</code> を Base64 に変換し、クローンした公開ツリーの <code>docs/tools/lib/wasm/rad-wasm.mjs</code> の <code>atob("…")</code> のデータと置き換えます。別ポートでローカルサーバーを起動して開くと、既存のサービスワーカーのキャッシュを使わずに試せます。署名やサーバー認証は不要です。ライブラリーの改変をデバッグするためのリバースエンジニアリングを妨げる条件は設けません。</p>
+  </main>
+  <footer class="site-footer"><div class="shell">当サイトは現状有姿で提供し、いかなる保証も行いません。</div></footer>
+</body>
+</html>
