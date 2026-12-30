@@ -53,6 +53,10 @@
       </table>
       <p>同じ cm⁻² 表記でも基準粒子・エネルギー・材料が異なれば合算しません。<a href="/guide/displacement-damage-testing/#handoff">試験担当に条件を伝える</a>ときは、換算に用いた方法やデータの版と、必要な劣化指標を添えます。</p>
       <p>143A は採用セルに相対損傷係数（Relative Damage Coefficient、RDC）法か DDD 法を使うよう求めています。RDC 法は採用セルの照射データから、粒子とエネルギーごとの損傷を基準照射に対する等価フルエンスへ換算します。基準と換算の定義が異なる値は分けて扱います。DDD 法は NIEL で換算した線量と、同じセルの照射データで求めた応答曲線から特性を読みます<a id="cite-2b" href="#source-2" aria-label="出典 2b">[2b]</a>。JERG-2-141 の試験データがない場合の等価仮定は Si・GaAs の指定条件に限り、背面無限遮蔽を仮定したモデルではその仮定を報告し、パネルの背面入射は別途評価します<a id="cite-1c" href="#source-1" aria-label="出典 1c">[1c]</a>。カバーの透過率、温度、配線の影響は、セルの残存率と分けて<a href="/guide/solar-cell-radiation-degradation/">寿命末期の電力評価</a>へ渡します。</p>
+      <figure class="guide-diagram">
+        <img src="/solar-cell-rdc-ddd.drawio.svg" alt="セル位置の粒子スペクトルを、RDC 法では等価フルエンスに、DDD 法では変位損傷線量に換算する。" width="420" height="509" loading="lazy">
+        <figcaption>模式図。各方式で求めた量を、同じ換算基準で作成した採用セルの照射応答曲線と照合します。</figcaption>
+      </figure>
     </section>
     <p><a href="/guide/">技術解説の目次に戻る</a></p>
     <section class="citations" aria-labelledby="sources">

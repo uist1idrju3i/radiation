@@ -157,6 +157,10 @@
       <p>荷電粒子ビームを導体のカップで受け止め、カップに集まった電荷が電流計に流れる速さを測ります。粒子が当たったときに飛び出す二次電子（Secondary Electron）がカップから逃げると、入射粒子だけが運んだ電荷とは異なる値になります。抑制電極の電場や磁場で電子の逃げ出しを抑える設計があります。</p>
       <p>試料の手前でビームを遮る配置では、カップを入れて別のビームモニターを照射前に校正し、照射中はカップを外してそのモニターを使います。ビーム電流が電流計で精度よく読めないほど小さい場合は、粒子を個別に数えるシンチレーション検出器などを使います。</p>
       <p class="source"><a id="cite-17" href="#source-17" aria-label="出典 17">[17]</a></p>
+      <figure class="guide-diagram">
+        <img src="/faraday-cup-calibration.drawio.svg" alt="照射前は抑制電極付きのカップで電流を測り、照射中はカップを退避して校正済みのモニターでビームを監視する。" width="420" height="565" loading="lazy">
+        <figcaption>模式図。抑制電極は二次電子がカップから逃げるのを抑えます。カップで測った電流と透過モニターの出力を対応づけてから試料を照射します。</figcaption>
+      </figure>
       <h3 id="scintillator">シンチレータ（Scintillator）</h3>
       <p>放射線からエネルギーを受けると短時間だけ発光する材料です。荷電粒子が通ると材料を電離・励起し、励起状態から戻るときの発光を、光電子増倍管（Photomultiplier Tube、PMT）などで電気パルスに変えます。プラスチックシンチレータ（Plastic Scintillator）は有機蛍光物質を含むプラスチックで、応答が速く、粒子の通過を短い間隔で検出する用途に使われます。</p>
       <p>シングルイベント効果（Single-Event Effect、SEE）の試験などで粒子1個ずつの信号を分離できる条件では、検出器の有効面積と計数効率を用いて計数率からフラックスを求め、照射時間で積分して<a href="/guide/terms-units/#fluence">フルエンス</a>を求めます。計数率が高いとパルスの重なりや読み出し回路の不感時間で数え落とすことがあります。放射線で発光や透過の特性が劣化して計数に影響する場合もあるため、検出器と読み出し回路を合わせた計数率の上限と校正を確認します。</p>
@@ -175,6 +179,10 @@
       <h2>エネルギー・LET の確認</h2>
       <p><strong>シリコン半導体検出器（Silicon Semiconductor Detector）：</strong>表面障壁型（Surface-Barrier Detector）や PIN ダイオード（PIN Diode）は、シリコン中で粒子が作った電子と正孔を集めます。入射粒子が有感部で止まれば、校正したパルスの高さから入射エネルギーを見積もれます。薄い検出器を通過する場合は、有感部に付与したエネルギーを測ります。SEE 試験でシリコン中の<a href="/guide/terms-units/#let">線エネルギー付与（Linear Energy Transfer、LET）</a>を評価するときは、有感部の厚さ・通過距離と、二次粒子が持ち去るエネルギーなどを考慮します。パルス高さが入射エネルギーに単純に比例しない条件があるので、粒子種、応答と校正を確認します。</p>
       <p class="source"><a id="cite-22" href="#source-22" aria-label="出典 22">[22]</a></p>
+      <figure class="guide-diagram">
+        <img src="/silicon-detector-stop-through.drawio.svg" alt="シリコン検出器の有感層で粒子が止まる場合と、通過する場合の経路長とパルスを比較。" width="420" height="568" loading="lazy">
+        <figcaption>模式図。通過時のパルスが示すのは有感層での付与エネルギーです。LET の評価には有感層内の経路長も使います。</figcaption>
+      </figure>
     </section>
     <section id="profile">
       <h2>ビームの形と一様性</h2>
