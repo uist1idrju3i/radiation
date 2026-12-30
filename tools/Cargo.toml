@@ -3,6 +3,7 @@ members = [
     "crates/rad-units",
     "crates/rad-tid",
     "crates/rad-ddd",
+    "crates/rad-shielding",
     "crates/rad-see",
     "crates/rad-drawio",
     "crates/rad-export",
@@ -21,6 +22,7 @@ license = "BSD-3-Clause"
 rad-units = { path = "crates/rad-units" }
 rad-tid = { path = "crates/rad-tid" }
 rad-ddd = { path = "crates/rad-ddd" }
+rad-shielding = { path = "crates/rad-shielding" }
 rad-see = { path = "crates/rad-see" }
 rad-drawio = { path = "crates/rad-drawio" }
 rad-export = { path = "crates/rad-export" }

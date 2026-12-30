@@ -1,5 +1,5 @@
 {
-  "version": 94,
+  "version": 95,
   "precache": [
     "/asset-manifest.json",
     "/",
@@ -47,6 +47,8 @@
     "/tools/tid-rdm/app.js",
     "/tools/ddd-niel/",
     "/tools/ddd-niel/app.js",
+    "/tools/shielding-dose-curve/",
+    "/tools/shielding-dose-curve/app.js",
     "/tools/lib/auto-recalc.js",
     "/tools/lib/capabilities.js",
     "/tools/lib/io.js",

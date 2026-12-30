@@ -380,6 +380,92 @@ pub fn ddd_svg(input: &rad_ddd::Input, result: &rad_ddd::ResultSet) -> String {
     finish_sized(diagram, "ddd-niel", "ビンごとの変位損傷線量", height)
 }
 
+pub fn shielding_svg(input: &rad_shielding::Input, result: &rad_shielding::Results) -> String {
+    let mut diagram = Diagram {
+        svg: String::new(),
+        cells: String::new(),
+        id: 1,
+    };
+    let colors = [MEASURED, UPPER, "#28734d", "#804f91"];
+    let points = || result.curves.iter().flat_map(|c| &c.points);
+    let xmin = points().map(|p| p.depth).fold(f64::MAX, f64::min);
+    let xmax = points().map(|p| p.depth).fold(0.0, f64::max);
+    let dmin = points().map(|p| p.dose).fold(f64::MAX, f64::min);
+    let dmax = points().map(|p| p.dose).fold(0.0, f64::max);
+    let ymin = dmin.ln();
+    let ymax = dmax.ln();
+    let xy = |depth: f64, dose: f64| {
+        let x = X0 + (X1 - X0) * ((depth - xmin) / (xmax - xmin));
+        let y = if ymax == ymin {
+            (Y0 + Y1) / 2.0
+        } else {
+            Y1 - (Y1 - Y0) * ((dose.ln() - ymin) / (ymax - ymin))
+        };
+        (x, y)
+    };
+    let height = 400 + 24 * result.curves.len() as u32;
+    diagram.rect(0.0, 0.0, f64::from(WIDTH), f64::from(height), "#ffffff");
+    diagram.label(
+        24.0,
+        28.0,
+        &format!(
+            "吸収線量 {}({})（対数目盛）",
+            input.unit.label(),
+            input.material.label()
+        ),
+        INK,
+    );
+    diagram.line((X0, Y0), (X0, Y1), INK, false);
+    diagram.line((X0, Y1), (X1, Y1), INK, false);
+    if ymin == ymax {
+        diagram.label(8.0, (Y0 + Y1) / 2.0, &format!("{dmin:.4e}"), INK);
+    } else {
+        for i in 0..=4 {
+            let t = f64::from(i) / 4.0;
+            let y = Y1 - (Y1 - Y0) * t;
+            let dose = match i {
+                0 => dmin,
+                4 => dmax,
+                _ => (ymin + (ymax - ymin) * t).exp(),
+            };
+            diagram.line((X0, y), (X1, y), "#dce2ea", false);
+            diagram.label(8.0, y + 4.0, &format!("{dose:.4e}"), INK);
+        }
+    }
+    diagram.label(X0, Y1 + 23.0, &format!("{xmin:.4e}"), INK);
+    diagram.label(X1 - 65.0, Y1 + 23.0, &format!("{xmax:.4e}"), INK);
+    diagram.label(
+        310.0,
+        Y1 + 45.0,
+        &format!("深さ ({})", input.axis.label()),
+        INK,
+    );
+    for (i, curve) in result.curves.iter().enumerate() {
+        let color = colors[i % colors.len()];
+        for pair in curve.points.windows(2) {
+            diagram.line(
+                xy(pair[0].depth, pair[0].dose),
+                xy(pair[1].depth, pair[1].dose),
+                color,
+                false,
+            );
+        }
+        for point in &curve.points {
+            let (x, y) = xy(point.depth, point.dose);
+            diagram.rect(x - 2.0, y - 2.0, 4.0, 4.0, color);
+        }
+        let y = 397.0 + i as f64 * 24.0;
+        diagram.line((24.0, y - 5.0), (51.0, y - 5.0), color, false);
+        diagram.label(58.0, y, &format!("{}: {}", i + 1, curve.name), INK);
+    }
+    finish_sized(
+        diagram,
+        "shielding-dose-curve",
+        "遮蔽深さと吸収線量",
+        height,
+    )
+}
+
 fn finish(diagram: Diagram, id: &str, title: &str) -> String {
     finish_sized(diagram, id, title, HEIGHT)
 }

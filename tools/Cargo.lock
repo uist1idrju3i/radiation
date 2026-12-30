@@ -45,6 +45,7 @@ version = "0.1.0"
 dependencies = [
  "rad-ddd",
  "rad-see",
+ "rad-shielding",
  "rad-tid",
  "rad-units",
 ]
@@ -55,6 +56,7 @@ version = "0.1.0"
 dependencies = [
  "rad-ddd",
  "rad-see",
+ "rad-shielding",
  "rad-tid",
  "rad-units",
  "serde_json",
@@ -69,6 +71,14 @@ name = "rad-see"
 version = "0.1.0"
 dependencies = [
  "rad-units",
+]
+
+[[package]]
+name = "rad-shielding"
+version = "0.1.0"
+dependencies = [
+ "rad-tid",
+ "serde",
 ]
 
 [[package]]
@@ -91,6 +101,7 @@ dependencies = [
  "rad-export",
  "rad-ruby-hl",
  "rad-see",
+ "rad-shielding",
  "rad-tid",
  "rad-units",
  "serde",

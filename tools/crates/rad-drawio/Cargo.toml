@@ -6,6 +6,7 @@ rust-version.workspace = true
 license.workspace = true
 
 [dependencies]
+rad-shielding.workspace = true
 rad-ddd.workspace = true
 rad-units.workspace = true
 rad-see.workspace = true
