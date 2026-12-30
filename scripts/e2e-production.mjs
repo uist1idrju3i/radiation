@@ -22,15 +22,15 @@ const mainLinks = [['/guide/', '技術解説'], ['/tools/', 'ツール'], [deepW
 const footerDisclaimer = '当サイトは現状有姿で提供し、いかなる保証も行いません。';
 const guideDiagrams = {
   '/guide/radiation-belts/': ['/spectra-belt.drawio.svg', '/trapped-belt-low-orbit.drawio.svg'],
-  '/guide/solar-energetic-particles/': ['/spectra-sep-let.drawio.svg'],
-  '/guide/galactic-cosmic-rays/': ['/spectra-gcr-let.drawio.svg'],
+  '/guide/solar-energetic-particles/': ['/spectra-sep-let.drawio.svg', '/sep-origin-propagation.drawio.svg'],
+  '/guide/galactic-cosmic-rays/': ['/spectra-gcr-let.drawio.svg', '/gcr-modulation-entry.drawio.svg'],
   '/guide/geomagnetic-shielding/': ['/geomagnetic-cutoff.drawio.svg'],
-  '/guide/secondary-radiation/': ['/secondary-pathways.drawio.svg'],
+  '/guide/secondary-radiation/': ['/secondary-pathways.drawio.svg', '/secondary-non-neutron-pathways.drawio.svg'],
   '/guide/observation-data/': ['/observation-screening.drawio.svg', '/goes16-sgps-screening.drawio.svg'],
   '/guide/orbit-environments/': ['/spectra-shield-iss.drawio.svg', '/spectra-shield-sso-800.drawio.svg', '/spectra-shield-geo.drawio.svg', '/spectra-shield-outside.drawio.svg', '/slab-oblique-incidence.drawio.svg'],
-  '/guide/introduction/': ['/radiation-design-flow.drawio.svg', '/semiconductor-effects.drawio.svg', '/die-coat.drawio.svg'],
-  '/guide/terms-units/': ['/particle-species.drawio.svg', '/flux-fluence.drawio.svg', '/energy-spectrum.drawio.svg'],
-  '/guide/energy-loss/': ['/bragg-curve.drawio.svg', '/particle-range.drawio.svg', '/geant4-bragg.drawio.svg'],
+  '/guide/introduction/': ['/radiation-design-flow.drawio.svg', '/semiconductor-effects.drawio.svg', '/die-coat.drawio.svg', '/trapped-radiation-belts.drawio.svg', '/secondary-radiation-overview.drawio.svg', '/shielding-see-limit.drawio.svg'],
+  '/guide/terms-units/': ['/particle-species.drawio.svg', '/flux-fluence.drawio.svg', '/energy-spectrum.drawio.svg', '/l-value-shells.drawio.svg', '/geomagnetic-cutoff-rigidity.drawio.svg', '/stopping-power-definition.drawio.svg', '/let-track-deposition.drawio.svg', '/niel-energy-partition.drawio.svg'],
+  '/guide/energy-loss/': ['/bragg-curve.drawio.svg', '/particle-range.drawio.svg', '/geant4-bragg.drawio.svg', '/stopping-power-components.drawio.svg', '/range-straggling-depth.drawio.svg', '/let-track-deposition.drawio.svg', '/niel-energy-partition.drawio.svg'],
   '/guide/shielding-dose/': ['/dose-depth-curve.drawio.svg', '/irbem-dose-depth.drawio.svg', '/dose-sector-thickness.drawio.svg', '/dose-sector-comparison.drawio.svg', '/shielding-model-geometries.drawio.svg'],
   '/guide/irene-dose-results/': [
     '/irene-absolute-dose.drawio.svg', '/irene-relative-dose.drawio.svg', '/irene-dose-percentiles.drawio.svg',
@@ -38,7 +38,7 @@ const guideDiagrams = {
     '/irene-electron-share.drawio.svg', '/irene-annual-fluence.drawio.svg',
     '/irene-one-day-statistics.drawio.svg', '/irbem-sso-time-step.drawio.svg',
   ],
-  '/guide/tid/': ['/tid-charge-traps.drawio.svg'],
+  '/guide/tid/': ['/tid-charge-traps.drawio.svg', '/tid-eldrs.drawio.svg'],
   '/guide/see/': ['/see-charge-collection.drawio.svg', '/see-set-capture.drawio.svg'],
   '/guide/displacement-damage/': ['/displacement-defects.drawio.svg'],
   '/guide/solar-cell-radiation-degradation/': ['/solar-cell-loss-paths.drawio.svg', '/solar-cell-iv.drawio.svg'],
@@ -50,7 +50,7 @@ const guideDiagrams = {
   '/guide/displacement-damage-and-solar-cell-prediction/': ['/displacement-prediction-flow.drawio.svg'],
   '/guide/displacement-damage-testing/': ['/displacement-test-flow.drawio.svg'],
   '/guide/radiation-test-report-reading/': ['/radiation-report-review.drawio.svg'],
-  '/guide/tid-testing/': ['/tid-test-sequence.drawio.svg', '/tid-annealing-timeline.drawio.svg'],
+  '/guide/tid-testing/': ['/tid-test-sequence.drawio.svg', '/tid-annealing-timeline.drawio.svg', '/tid-eldrs.drawio.svg'],
   '/guide/see-testing/': ['/let-cross-section.drawio.svg', '/proton-cross-section.drawio.svg', '/see-test-geometry.drawio.svg', '/see-test-flow.drawio.svg', '/see-alternative-methods.drawio.svg', '/proton-activation-handling.drawio.svg'],
   '/guide/shielding/': ['/shielding-areal-density.drawio.svg', '/shielding-layout.drawio.svg'],
   '/guide/see-mitigation/': ['/availability-series-parallel.drawio.svg', '/sel-protection-timing.drawio.svg', '/memory-scrub-refresh.drawio.svg', '/see-recovery-timeline.drawio.svg'],
@@ -106,6 +106,8 @@ async function assertGuideDiagram(page, route) {
     const figure = page.locator('figure').filter({ has: page.locator(`img[src="${src}"]`) });
     const diagram = figure.locator(`img[src="${src}"]`);
     assert(await diagram.count() === 1, `${route} is missing ${src}`);
+    await diagram.scrollIntoViewIfNeeded();
+    await diagram.evaluate((img) => img.decode());
     assert(await diagram.evaluate((img) => img.complete && img.naturalWidth > 0 && img.alt.trim().length > 0),
       `${src} did not load on ${route} or lacks alternative text`);
     assert(await figure.locator('figcaption').textContent(), `${src} lacks a caption on ${route}`);

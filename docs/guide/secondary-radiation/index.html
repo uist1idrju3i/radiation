@@ -38,6 +38,19 @@
       <p>感応領域で集まる電荷が十分大きければ、シングルイベント効果（Single Event Effects、SEE）につながることがあります。格子欠陥が蓄積して特性が変わる変位損傷（Displacement Damage、DD）とは評価が別です。陽子が部品内の Si や配線材と反応する例と二次イオンの LET は、<a href="/guide/see-testing/#proton-secondary-let">SEE 試験の二次粒子の節</a>を参照してください。</p>
     </section>
     <section>
+      <h2 id="non-neutron">中性子以外の二次放射線：制動放射光子・二次電子・核反応片</h2>
+      <h3>制動放射光子と二次電子</h3>
+      <p>高エネルギー電子が遮蔽材の原子核の電場で減速したり向きが変わったりすると、制動放射（Bremsstrahlung）によって連続したエネルギースペクトルの X 線・ガンマ線が生じます。同じエネルギーの電子を比べると、原子番号の大きい材料ほど制動放射が起こりやすくなります<a id="cite-2c" href="#source-2" aria-label="出典 2">[2]</a>。</p>
+      <p>光子が部品の材料に入ると、光電効果やコンプトン散乱で二次電子を生じます。光子のエネルギーが十分高ければ、電子対生成で電子と陽電子も生じます。こうした荷電粒子が酸化膜を電離し、酸化膜の全電離線量（Total Ionizing Dose、TID）に寄与します<a id="cite-2d" href="#source-2" aria-label="出典 2">[2]</a><a id="cite-4" href="#source-4" aria-label="出典 4">[4]</a>。</p>
+      <h3>核反応で生じる二次荷電粒子</h3>
+      <p>高エネルギーの陽子や重イオンが構造材、配線層、シリコンに含まれる原子核と非弾性核反応を起こすと、二次陽子、α 粒子、重い反跳核、核の破片などが生じます。どの粒子が出るかは、入射エネルギーや反応する原子核によって変わります。反跳核は弾性散乱でも生じます<a id="cite-5" href="#source-5" aria-label="出典 5">[5]</a><a id="cite-6" href="#source-6" aria-label="出典 6">[6]</a>。</p>
+      <p>核の破片はシリコン中で一次陽子より高い<a href="/guide/energy-loss/#let">線エネルギー付与（Linear Energy Transfer、LET）</a>を持つ場合があります。破片が感応領域の近くで生じ、その領域に届いて十分な電荷が集まると、SEE が起こり得ます。近くで生じても飛程が短く、届かない場合があります<a id="cite-5b" href="#source-5" aria-label="出典 5">[5]</a><a id="cite-7" href="#source-7" aria-label="出典 7">[7]</a>。</p>
+      <figure class="guide-diagram">
+        <img src="/secondary-non-neutron-pathways.drawio.svg" width="420" height="768" alt="遮蔽材で電子から生じた制動放射光子は、部品内で二次電子を生じ、その二次電子が酸化膜を電離します。一方、陽子や重イオンとの核反応で生じた核の破片などは、格子の変位に寄与し、感応領域に届くと SEE を起こすことがあります。" loading="lazy">
+        <figcaption>中性子以外の二次放射線が部品に影響する二つの経路の模式図。矢印は生成率や到達量を示していません。</figcaption>
+      </figure>
+    </section>
+    <section>
       <h2 id="transport-comparison">遮蔽案を比べるときに何を確かめるか</h2>
       <p><a href="/guide/orbit-environments/">軌道ごとの Al 平板の比較</a>は透過した一次粒子の計算で、中性子や散乱・反跳を含む機器内部の輸送計算ではありません。一次粒子が減ったという結果だけでは、二次成分を含めた部品の影響がどう変わるかは判定できません。JERG-2-143A は、遮蔽を厚くしても SEE が減ると期待しないよう注意を促し、CCD では陽子と遮蔽材の反応による二次粒子が変位損傷に寄与する例を挙げています<a id="cite-3" href="#source-3" aria-label="出典 3">[3]</a>。</p>
       <p>設計で比較するときは、入射スペクトルと方向、筐体や基板の材料・厚さ、部品位置をそろえ、一次・二次の粒子種とエネルギー分布をその位置で確認します。そのうえで吸収線量、変位損傷、SEE をそれぞれの評価量と部品データで比べます。遮蔽の配置や厚さの決め方は<a href="/guide/shielding/">遮蔽による対策とその限界</a>へ、材料中の線量の扱いは<a href="/guide/shielding-dose/">遮蔽と線量の見積もり</a>へ進んでください。</p>
@@ -47,8 +60,12 @@
       <h2 id="sources">出典</h2>
       <ol>
         <li id="source-1"><a href="https://sma.jaxa.jp/techdoc.html">JAXA JERG-2-141（宇宙環境標準、2010年制定、通知1）</a>。§9.1.2.5–6、§9.3.6「中性子」。 <a href="#cite-1" aria-label="出典 1 の引用箇所 1 へ戻る">引用箇所へ戻る</a></li>
-        <li id="source-2"><a href="https://geant4.web.cern.ch/documentation/dev/prm_html/PhysicsReferenceManual/">Geant4 Physics Reference Manual</a>。Bremsstrahlung、Low Energy Neutron Interactions（2026年12月21日確認）。 <a href="#cite-2a" aria-label="出典 2 の引用箇所 1 へ戻る">引用箇所1へ戻る</a> ／ <a href="#cite-2b" aria-label="出典 2 の引用箇所 2 へ戻る">引用箇所2へ戻る</a></li>
+        <li id="source-2"><a href="https://geant4.web.cern.ch/documentation/dev/prm_html/PhysicsReferenceManual/">Geant4 Physics Reference Manual</a>。Bremsstrahlung、Low Energy Neutron Interactions（2026年12月21日確認）、<a href="https://geant4.web.cern.ch/documentation/dev/prm_html/PhysicsReferenceManual/electromagnetic/gamma_incident/index.html">Gamma Incident</a> の Photoelectric Effect、Compton Scattering、Gamma Conversion（2026年12月30日確認）。 <a href="#cite-2a" aria-label="出典 2 の引用箇所 1 へ戻る">引用箇所1へ戻る</a> ／ <a href="#cite-2b" aria-label="出典 2 の引用箇所 2 へ戻る">引用箇所2へ戻る</a> ／ <a href="#cite-2c" aria-label="出典 2 の引用箇所 3 へ戻る">引用箇所3へ戻る</a> ／ <a href="#cite-2d" aria-label="出典 2 の引用箇所 4 へ戻る">引用箇所4へ戻る</a></li>
         <li id="source-3"><a href="https://sma.jaxa.jp/techdoc.html">JAXA JERG-2-143A（耐放射線設計標準、2023年A改定）</a>。§2.5.5、§2.6.3 (1) CCD。 <a href="#cite-3" aria-label="出典 3 の引用箇所 1 へ戻る">引用箇所へ戻る</a></li>
+        <li id="source-4"><a href="https://doi.org/10.1109/TNS.2008.2001040">Schwank ほか、Radiation Effects in MOS Oxides</a>（2008年）、§II・図1。 <a href="#cite-4" aria-label="出典 4 の引用箇所へ戻る">引用箇所へ戻る</a></li>
+        <li id="source-5"><a href="https://cds.cern.ch/record/2744574">Tali、Single-Event Radiation Effects in Hardened and State-of-the-art Components</a>（学位論文、2019年）、§5.2、図5.2・5.5（2026年12月30日確認）。 <a href="#cite-5" aria-label="出典 5 の引用箇所 1 へ戻る">引用箇所1へ戻る</a> ／ <a href="#cite-5b" aria-label="出典 5 の引用箇所 2 へ戻る">引用箇所2へ戻る</a></li>
+        <li id="source-6"><a href="https://doi.org/10.1016/j.nimb.2006.08.019">Zeitlin ほか、Polyethylene as a radiation shielding standard in simulated cosmic-ray environments</a>（2006年）、実験結果。 <a href="#cite-6" aria-label="出典 6 の引用箇所へ戻る">引用箇所へ戻る</a></li>
+        <li id="source-7"><a href="https://doi.org/10.1109/TNS.2010.2079333">Clemens ほか、The Effect of High-Z Materials on Proton-Induced Charge Collection</a>（2010年）。 <a href="#cite-7" aria-label="出典 7 の引用箇所へ戻る">引用箇所へ戻る</a></li>
       </ol>
     </section>
   </main>
