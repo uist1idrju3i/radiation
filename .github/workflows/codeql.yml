@@ -31,10 +31,10 @@ jobs:
         id: languages
         run: |
           languages="actions"
-          if git ls-files | grep --extended-regexp --quiet '\.(js|jsx|ts|tsx|mts|cts)$'; then
+          if grep --extended-regexp --quiet '\.(js|jsx|ts|tsx|mts|cts)$' < <(git ls-files); then
             languages="${languages},javascript-typescript"
           fi
-          if git ls-files | grep --extended-regexp --quiet '\.py$'; then
+          if grep --extended-regexp --quiet '\.py$' < <(git ls-files); then
             languages="${languages},python"
           fi
           echo "languages=${languages}" >> "$GITHUB_OUTPUT"
