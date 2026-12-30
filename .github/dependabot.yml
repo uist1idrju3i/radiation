@@ -1,6 +1,6 @@
 version: 2
 updates:
-  # yomiyasu git submodule の新しい tag リリースを確認する
+  # vendor の git submodule の新しい tag リリースを確認する
   - package-ecosystem: "gitsubmodule"
     directory: "/"
     schedule:
@@ -12,6 +12,8 @@ updates:
       default-days: 7
     allow:
       - dependency-name: "vendor/yomiyasu"
+      - dependency-name: "vendor/emsdk"
+      - dependency-name: "vendor/mruby"
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
@@ -32,4 +34,17 @@ updates:
       timezone: "Asia/Tokyo"
     cooldown:
       default-days: 7
+    open-pull-requests-limit: 5
+  # tools の Rust 依存を直接・間接の区別なく週次で確認する
+  - package-ecosystem: "cargo"
+    directory: "/tools"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "10:30"
+      timezone: "Asia/Tokyo"
+    cooldown:
+      default-days: 7
+    allow:
+      - dependency-type: "all"
     open-pull-requests-limit: 5
