@@ -42,6 +42,10 @@
     <section>
       <h2 id="damage">過電流と素子破壊はどう違うか</h2>
       <p>シングルイベントラッチアップ（Single Event Latch-up、SEL）は寄生経路が導通し、粒子が去っても過電流が続く現象です。電源遮断で解除できる場合も、発熱で壊れる場合もあります。シングルイベント焼損（Single Event Burnout、SEB）は主にパワー素子の破壊、シングルイベントゲート破壊（Single Event Gate Rupture、SEGR）はゲート絶縁膜の破壊です。起こりやすさは素子構造、電圧、温度などで変わります<a id="cite-1d" href="#source-1" aria-label="出典 1d">[1d]</a>。保護は<a href="/guide/see-mitigation/">回路とシステムでの SEE 対策</a>で扱います。</p>
+      <figure class="guide-diagram">
+        <img src="/see-destructive-modes.drawio.svg" alt="SEL の寄生経路による持続過電流、SEB の素子内部の破壊、SEGR のゲート絶縁膜の破壊を対比。" width="420" height="628" loading="lazy">
+        <figcaption>模式図。SEL は電源を遮断して解除できる場合があります。SEB や SEGR による破壊は再起動では元に戻りません。</figcaption>
+      </figure>
     </section>
     <section>
       <h2 id="diagnosis">同じ症状をどう切り分けるか</h2>

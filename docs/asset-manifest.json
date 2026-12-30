@@ -1,5 +1,5 @@
 {
-  "version": 61,
+  "version": 62,
   "precache": [
     "/asset-manifest.json",
     "/",
@@ -135,6 +135,19 @@
     "/range-straggling-depth.drawio.svg",
     "/let-track-deposition.drawio.svg",
     "/niel-energy-partition.drawio.svg",
+    "/ccd-charge-transfer-traps.drawio.svg",
+    "/solar-cell-rdc-ddd.drawio.svg",
+    "/gcr-iron-let-window.drawio.svg",
+    "/geomagnetic-filter-workflow.drawio.svg",
+    "/hardening-guard-gate-timing.drawio.svg",
+    "/atomic-oxygen-coating-defect.drawio.svg",
+    "/faraday-cup-calibration.drawio.svg",
+    "/silicon-detector-stop-through.drawio.svg",
+    "/see-destructive-modes.drawio.svg",
+    "/shielding-graded-z.drawio.svg",
+    "/solar-cell-eol-power.drawio.svg",
+    "/sep-averaging-windows.drawio.svg",
+    "/tid-cobalt60-dosimetry.drawio.svg",
     "/social-preview-cwebp.webp",
     "/social-preview-zopflipng.png"
   ]
