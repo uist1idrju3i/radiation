@@ -340,6 +340,7 @@ async function checkSeeTool(browser) {
         `SEE tool browser errors after editing: ${JSON.stringify(errors)}`);
       await testPage.locator('#event-log [name="comment"]').fill('計測メモ');
       await testPage.locator('#event-log button[type="submit"]').click();
+      await testPage.getByText('計測メモ', { exact: true }).waitFor();
       await testPage.reload();
       await testPage.getByText('計測メモ', { exact: true }).waitFor();
       assert(await testPage.locator('#ruby').inputValue() === longSource, 'SEE draft did not preserve Ruby offline');
@@ -430,6 +431,19 @@ async function checkFluenceTool(browser) {
         && !localStorage.getItem('radiation.moe:tools:fluence-calculator:v1:events'));
       await saveLog.waitFor();
       assert(await page.getByText('=1+2, "note"', { exact: true }).count() === 0, 'clear draft left an event');
+      const key = 'radiation.moe:tools:fluence-calculator:v1:events';
+      await page.evaluate((key) => navigator.locks.request(key, () => {
+        const form = document.querySelector('#event-log form');
+        form.elements.namedItem('comment').value = '上限に達した場合も残す';
+        form.requestSubmit();
+        const events = Array.from({ length: 200 }, (_, index) => ({
+          id: String(index), timestamp: new Date().toISOString(), kind: 'SEU', comment: '',
+        }));
+        localStorage.setItem(key, JSON.stringify(events));
+      }), key);
+      await log.getByRole('status').getByText(/200件に達しました/).waitFor();
+      assert(await log.locator('[name="comment"]').inputValue() === '上限に達した場合も残す', 'log limit discarded the pending comment');
+      assert(await log.locator('tbody tr').count() === 200, 'log limit changed stored entries');
       assert(!errors.length, `fluence browser errors: ${JSON.stringify(errors)}`);
       console.log(`Fluence tool: ${width}px ${colorScheme}, online and offline drafts, calculation and exports: ok (${file})`);
     } finally {

@@ -59,7 +59,7 @@ export function createEventLog(root, name, download, storageStatus) {
   }
 
   function merge(saved, pending) {
-    return [...new Map([...saved, ...pending].map((entry) => [entry.id, entry])).values()].slice(0, limit);
+    return [...new Map([...saved, ...pending].map((entry) => [entry.id, entry])).values()];
   }
 
   function render() {
@@ -80,17 +80,24 @@ export function createEventLog(root, name, download, storageStatus) {
     adding = true;
     const timestamp = new Date().toISOString();
     const id = globalThis.crypto?.randomUUID?.() ?? timestamp + '-' + Math.random().toString(36).slice(2);
-    const pending = [...unsaved, { id, timestamp, kind: kind.value, comment: comment.value.trim() }];
-    comment.value = '';
+    const input = comment.value;
+    const pending = [...unsaved, { id, timestamp, kind: kind.value, comment: input.trim() }];
     render();
     try {
       await locked(() => {
-        entries = merge(stored() ?? entries, pending);
+        const latest = stored() ?? entries;
+        const merged = merge(latest, pending);
+        if (merged.length > limit) {
+          entries = latest;
+          return;
+        }
+        entries = merged;
         const saved = access((store) => {
           store.setItem(key, JSON.stringify(entries));
           return true;
         });
         unsaved = saved ? [] : pending;
+        if (comment.value === input) comment.value = '';
       });
     } finally {
       adding = false;
@@ -98,7 +105,7 @@ export function createEventLog(root, name, download, storageStatus) {
     }
   });
   function refresh() {
-    entries = merge(stored() ?? entries, unsaved);
+    entries = merge(stored() ?? entries, unsaved).slice(0, limit);
     render();
   }
   addEventListener('storage', (event) => {
