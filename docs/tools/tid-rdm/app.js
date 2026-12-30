@@ -143,12 +143,16 @@ function rubySource(id) {
   const n = quantity;
   let lines;
   if (id === 'units') {
-    lines = [
-      'tid.dose(material: ' + m(v['dose-material']) + ', value: ' + n(v['dose-value'], '吸収線量')
-        + ', from: ' + u(v.from) + ', to: ' + u(v.to) + ')',
-      'tid.areal_density(density_g_cm3: ' + n(v.density_g_cm3, '密度') + ', thickness_mm: '
-        + n(v.thickness_mm, '厚さ', true) + ', areal_g_cm2: ' + n(v.areal_g_cm2, '面密度', true) + ')',
-    ];
+    lines = [];
+    if (v['dose-value'] !== '') {
+      lines.push('tid.dose(material: ' + m(v['dose-material']) + ', value: ' + n(v['dose-value'], '吸収線量')
+        + ', from: ' + u(v.from) + ', to: ' + u(v.to) + ')');
+    }
+    if (v.thickness_mm !== '' || v.areal_g_cm2 !== '') {
+      lines.push('tid.areal_density(density_g_cm3: ' + n(v.density_g_cm3, '密度') + ', thickness_mm: '
+        + n(v.thickness_mm, '厚さ', true) + ', areal_g_cm2: ' + n(v.areal_g_cm2, '面密度', true) + ')');
+    }
+    if (!lines.length) throw new Error('吸収線量、厚さ、面密度のいずれかを入力してください。');
   } else if (id === 'let') {
     lines = ['tid.ionizing_estimate(material: ' + m(v.material)
       + ', let_mev_cm2_mg: ' + n(v.let_mev_cm2_mg, 'LET') + ', fluence_cm2: ' + n(v.fluence_cm2, 'フルエンス') + ')'];
