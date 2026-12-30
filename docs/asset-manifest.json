@@ -1,5 +1,5 @@
 {
-  "version": 93,
+  "version": 94,
   "precache": [
     "/asset-manifest.json",
     "/",
@@ -45,6 +45,8 @@
     "/tools/see-cross-section/fluence.js",
     "/tools/tid-rdm/",
     "/tools/tid-rdm/app.js",
+    "/tools/ddd-niel/",
+    "/tools/ddd-niel/app.js",
     "/tools/lib/auto-recalc.js",
     "/tools/lib/capabilities.js",
     "/tools/lib/io.js",

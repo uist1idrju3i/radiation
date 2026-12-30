@@ -202,6 +202,37 @@ static int write_fluence(mrb_state *mrb, struct run *run, mrb_value value) {
   return APPEND(run, "}");
 }
 
+static int write_ddd(mrb_state *mrb, struct run *run, mrb_value value) {
+  if (!mrb_hash_p(value) || mrb_hash_size(mrb, value) != 3) return 0;
+  const char *const materials[] = {"si", "ga_as", "in_ga_p", "ge", "si_o2", "al"};
+  const char *const particles[] = {"electron", "neutron", "proton"};
+  mrb_value reference = field(mrb, value, "reference");
+  mrb_value bins = field(mrb, value, "bins");
+  if (!mrb_hash_p(reference) || mrb_hash_size(mrb, reference) != 4 ||
+      !mrb_array_p(bins) || RARRAY_LEN(bins) > 64 ||
+      !APPEND(run, "{\"material\":") ||
+      !fixed_symbol(mrb, run, field(mrb, value, "material"), materials, 6) ||
+      !APPEND(run, ",\"reference\":{\"material\":") ||
+      !fixed_symbol(mrb, run, field(mrb, reference, "material"), materials, 6) ||
+      !APPEND(run, ",\"particle\":") ||
+      !fixed_symbol(mrb, run, field(mrb, reference, "particle"), particles, 3) ||
+      !APPEND(run, ",\"energy_mev\":") || !number(run, field(mrb, reference, "energy_mev")) ||
+      !APPEND(run, ",\"niel_mev_cm2_g\":") || !number(run, field(mrb, reference, "niel_mev_cm2_g")) ||
+      !APPEND(run, "},\"bins\":[")) return 0;
+  for (mrb_int i = 0; i < RARRAY_LEN(bins); ++i) {
+    mrb_value bin = mrb_ary_ref(mrb, bins, i);
+    if (!mrb_hash_p(bin) || mrb_hash_size(mrb, bin) != 4 ||
+        (i != 0 && !APPEND(run, ",")) ||
+        !APPEND(run, "{\"particle\":") ||
+        !fixed_symbol(mrb, run, field(mrb, bin, "particle"), particles, 3) ||
+        !APPEND(run, ",\"energy_mev\":") || !number(run, field(mrb, bin, "energy_mev")) ||
+        !APPEND(run, ",\"fluence_cm2\":") || !number(run, field(mrb, bin, "fluence_cm2")) ||
+        !APPEND(run, ",\"niel_mev_cm2_g\":") || !number(run, field(mrb, bin, "niel_mev_cm2_g")) ||
+        !APPEND(run, "}")) return 0;
+  }
+  return APPEND(run, "]}");
+}
+
 static int write_tid(mrb_state *mrb, struct run *run, mrb_value value) {
   if (!mrb_hash_p(value) || mrb_hash_size(mrb, value) != 1) return 0;
   mrb_value conditions = field(mrb, value, "conditions");
@@ -363,6 +394,7 @@ static mrb_value run_source(mrb_state *mrb, void *data) {
   struct RClass *see = mrb_class_get_under(mrb, radiation, "SEE");
   struct RClass *fluence = mrb_class_get_under(mrb, radiation, "Fluence");
   struct RClass *tid = mrb_class_get_under(mrb, radiation, "TID");
+  struct RClass *ddd = mrb_class_get_under(mrb, radiation, "DDD");
   mrb_ccontext_free(mrb, run->context);
   run->context = NULL;
 
@@ -376,12 +408,13 @@ static mrb_value run_source(mrb_state *mrb, void *data) {
   mrb_value value = mrb_load_exec(mrb, parser, run->context);
   int fluence_result = !mrb->exc && mrb_obj_is_kind_of(mrb, value, fluence);
   int tid_result = !mrb->exc && mrb_obj_is_kind_of(mrb, value, tid);
-  if (!mrb->exc && (tid_result || fluence_result || mrb_obj_is_kind_of(mrb, value, see))) {
+  int ddd_result = !mrb->exc && mrb_obj_is_kind_of(mrb, value, ddd);
+  if (!mrb->exc && (ddd_result || tid_result || fluence_result || mrb_obj_is_kind_of(mrb, value, see))) {
     value = mrb_funcall(mrb, value, "to_h", 0);
   }
   mrb->code_fetch_hook = NULL;
   if (run->status != BUDGET_EXCEEDED && !mrb->exc) {
-    int valid = tid_result ? write_tid(mrb, run, value)
+    int valid = ddd_result ? write_ddd(mrb, run, value) : tid_result ? write_tid(mrb, run, value)
       : fluence_result ? write_fluence(mrb, run, value) : write_spec(mrb, run, value);
     run->status = valid ? OK : INVALID_RESULT;
   }

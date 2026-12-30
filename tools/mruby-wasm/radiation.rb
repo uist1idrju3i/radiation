@@ -1,4 +1,33 @@
 module Radiation
+  class DDD
+    def initialize(material:, reference_particle:, reference_niel_mev_cm2_g:, reference_energy_mev: nil)
+      if reference_particle == :electron_1mev
+        if !reference_energy_mev.nil? && reference_energy_mev != 1
+          raise ArgumentError, "electron_1mev requires a reference energy of 1 MeV"
+        end
+        reference_particle = :electron
+        reference_energy_mev = 1.0
+      elsif reference_energy_mev.nil?
+        raise ArgumentError, "missing keyword: reference_energy_mev"
+      end
+      @material = material
+      @reference = { material: material, particle: reference_particle,
+                     energy_mev: reference_energy_mev, niel_mev_cm2_g: reference_niel_mev_cm2_g }
+      @bins = []
+      yield self if block_given?
+    end
+
+    def bin(energy_mev:, fluence_cm2:, niel_mev_cm2_g:, particle: :proton)
+      @bins << { particle: particle, energy_mev: energy_mev,
+                 fluence_cm2: fluence_cm2, niel_mev_cm2_g: niel_mev_cm2_g }
+      self
+    end
+
+    def to_h
+      { material: @material, reference: @reference, bins: @bins }
+    end
+  end
+
   class TID
     def initialize
       @conditions = []

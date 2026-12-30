@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DDD・NIEL 等価フルエンス | radiation.moe</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/tools/lib/tools.css">
+  <script src="/app.js" defer></script>
+  <script type="module" src="/tools/ddd-niel/app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">本文へ移動</a>
+  <header class="site-header"><div class="shell header-inner">
+    <a class="brand" href="/">radiation.moe</a>
+    <nav aria-label="メインメニュー">
+      <a href="/guide/">技術解説</a>
+      <a href="/tools/" aria-current="location">ツール</a>
+      <a href="https://deepwiki.com/uist1idrju3i/radiation">DeepWiki</a>
+    </nav>
+  </div></header>
+  <main id="main" class="shell prose" tabindex="-1">
+    <h1>DDD・NIEL 等価フルエンス</h1>
+    <p class="intro">入力した粒子スペクトルと NIEL から、変位損傷線量と参照条件に対する等価フルエンスを求めます。</p>
+    <p>初期値は計算方法を示すための (例) です。標準値ではありません。計算はブラウザー内で行い、入力を送信しません。</p>
+    <noscript><p>計算には JavaScript、Web Worker、WebAssembly が必要です。</p></noscript>
+    <div class="tool-storage"><p id="storage-status" role="status"></p></div>
+    <p><label><input id="auto-run" type="checkbox"> 自動的に再計算</label></p>
+    <p id="auto-status" role="status"></p>
+    <p><label><input id="webmcp" type="checkbox" aria-describedby="mcp-status" disabled> WebMCP を有効化する</label></p>
+    <p id="mcp-status" role="status"></p>
+    <nav class="tool-workflow" aria-label="計算の選択">
+      <a href="#spectrum">スペクトルと参照条件</a><a href="#ruby-panel">Ruby</a>
+    </nav>
+    <div class="tool-layout">
+      <details class="tool-panel tool-wide" id="spectrum">
+        <summary><h2>スペクトルと参照条件</h2></summary>
+        <form novalidate>
+          <fieldset id="reference">
+            <legend>参照条件 <span class="tool-hint"><span class="tool-help" tabindex="0" role="img" aria-label="参照条件の説明" aria-describedby="reference-tip">?</span><span class="tool-tip" id="reference-tip" role="tooltip">等価フルエンスを表すために選ぶ材料、粒子、エネルギー、NIEL の組です。参照粒子やエネルギーを変えると等価フルエンスも変わります。</span></span></legend>
+            <div class="tool-fields">
+              <label>対象材料 <select data-key="material"><option value="si">Si</option><option value="ga_as">GaAs</option><option value="in_ga_p">InGaP</option><option value="ge">Ge</option><option value="si_o2">SiO₂</option><option value="al">Al</option></select></label>
+              <label>参照粒子 <select data-key="reference_particle"><option value="electron">電子</option><option value="neutron">中性子</option><option value="proton">陽子</option></select></label>
+              <label>参照エネルギー (MeV) <input data-key="reference_energy_mev" type="number" min="0" step="any" value="1"></label>
+              <label>参照 NIEL (MeV·cm²/g) <input data-key="reference_niel_mev_cm2_g" type="number" min="0" step="any" value="0.002"></label>
+            </div>
+          </fieldset>
+          <p>各ビンに、その区間の積算フルエンスと代表 NIEL を入力してください。同じ粒子のエネルギーは小さい順に並べます。入力していない区間は合計に含まれません。</p>
+          <p>NIEL <span class="tool-hint"><span class="tool-help" tabindex="0" role="img" aria-label="NIEL の説明" aria-describedby="niel-tip">?</span><span class="tool-tip" id="niel-tip" role="tooltip">非電離エネルギー損失を表す質量阻止能です。ここでは MeV·cm²/g で入力します。変位しきい値と計算モデルを参照値とそろえてください。</span></span></p>
+          <div id="bins"></div>
+          <div class="tool-actions"><button type="button" id="add-bin">ビンを追加</button><button type="submit" data-run>計算する</button></div>
+        </form>
+        <p data-status role="status"></p>
+      </details>
+      <details class="tool-panel tool-wide" id="ruby-panel">
+        <summary><h2>計算条件を直接入力（Ruby）</h2></summary>
+        <label for="ruby">Ruby コード (例)</label>
+        <div class="tool-code-editor">
+          <pre class="tool-code" aria-hidden="true"><code id="highlighted"></code></pre>
+          <textarea class="tool-editor" id="ruby" spellcheck="false" autocapitalize="off"></textarea>
+        </div>
+        <h3 id="ruby-console-title">mruby コンソール</h3>
+        <pre class="tool-console" id="ruby-console" role="status" aria-labelledby="ruby-console-title" tabindex="0">未実行です。</pre>
+        <button id="clear-console" type="button">コンソールを消去</button>
+        <details open>
+          <summary>Ruby のクラスとメソッド</summary>
+          <dl>
+            <dt><code>Radiation::DDD.new(material:, reference_particle:, reference_energy_mev:, reference_niel_mev_cm2_g:) do |ddd| … end</code></dt>
+            <dd>全ビンと参照 NIEL に共通の対象材料は <code>:si</code>、<code>:ga_as</code>、<code>:in_ga_p</code>、<code>:ge</code>、<code>:si_o2</code>、<code>:al</code>。参照粒子は <code>:electron</code>、<code>:neutron</code>、<code>:proton</code> です。<code>:electron_1mev</code> は電子 1 MeV を指定する短縮形で、参照 NIEL は別途入力します。</dd>
+            <dt><code>ddd.bin(energy_mev:, fluence_cm2:, niel_mev_cm2_g:, particle: :proton)</code></dt>
+            <dd>ビンを1件追加し、同じ DDD オブジェクトを返します。1〜64件を追加し、最後の式で DDD オブジェクトを返してください。</dd>
+          </dl>
+        </details>
+        <div class="tool-actions"><button type="button" data-run>計算する</button></div>
+        <p data-status role="status"></p>
+      </details>
+    </div>
+    <template id="bin-template">
+      <fieldset>
+        <legend></legend>
+        <div class="tool-fields">
+          <label>粒子 <select data-key="particle"><option value="proton">陽子</option><option value="electron">電子</option><option value="neutron">中性子</option></select></label>
+          <label>代表エネルギー (MeV) <input data-key="energy_mev" type="number" min="0" step="any"></label>
+          <label>ビンのフルエンス (cm⁻²) <input data-key="fluence_cm2" type="number" min="0" step="any"></label>
+          <label>ビンの NIEL (MeV·cm²/g) <input data-key="niel_mev_cm2_g" type="number" min="0" step="any"></label>
+        </div>
+        <div class="tool-actions"><button type="button" data-remove>ビンを削除</button></div>
+      </fieldset>
+    </template>
+    <template id="output-template">
+      <div data-output hidden>
+        <p data-reference></p>
+        <p>合計 DDD (MeV/g) <span class="tool-hint"><span class="tool-help" tabindex="0" role="img" aria-label="DDD の説明">?</span><span class="tool-tip" data-tip="ddd" role="tooltip">変位損傷線量です。各ビンの NIEL とフルエンスを掛けて足した値で、吸収線量 Gy や無次元の DPA とは異なります。</span></span>：<strong data-ddd></strong></p>
+        <p>等価フルエンス (cm⁻²) <span class="tool-hint"><span class="tool-help" tabindex="0" role="img" aria-label="等価フルエンスの説明">?</span><span class="tool-tip" data-tip="equivalent" role="tooltip">同じ DDD を参照条件で与えるフルエンスです。合計 DDD を参照 NIEL で割って求めます。</span></span>：<strong data-equivalent></strong></p>
+        <div class="tool-table-wrap" role="region" aria-label="ビンごとの計算結果" tabindex="0">
+          <table class="tool-table">
+            <thead><tr><th scope="col">ビン</th><th scope="col">粒子</th><th scope="col">エネルギー (MeV)</th><th scope="col">フルエンス (cm⁻²)</th><th scope="col">NIEL (MeV·cm²/g)</th><th scope="col">DDD (MeV/g)</th><th scope="col">NIEL 比</th><th scope="col">等価フルエンス (cm⁻²)</th><th scope="col">累積等価フルエンス (cm⁻²)</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <img class="tool-plot" alt="ビンごとの DDD の棒グラフ。各値は直前の結果表にあります。">
+        <div class="tool-actions"><button type="button" data-save="svg">.drawio.svg を保存</button><button type="button" data-save="csv">.csv を保存</button><button type="button" data-save="json">.json を保存</button><button type="button" data-save="rb">.rb を保存</button></div>
+      </div>
+    </template>
+    <p>計算モデル：bin-niel-v1。NIEL の数表は同梱していません。補間や遮蔽輸送、測定の不確かさが結果に及ぼす影響は計算しません。設計に使う前に<a href="/guide/displacement-damage/">変位損傷の解説</a>と使用した NIEL 資料を参照し、材料、モデル、変位しきい値を照合してください。JERG-2-141 の換算条件は他の材料や粒子にそのまま適用できません。</p>
+  </main>
+  <footer class="site-footer"><div class="shell footer-inner">
+    <p class="footer-disclaimer">当サイトは現状有姿で提供し、いかなる保証も行いません。</p>
+    <nav aria-label="プロジェクト情報"><a href="https://github.com/uist1idrju3i/radiation">GitHub</a></nav>
+  </div></footer>
+</body>
+</html>

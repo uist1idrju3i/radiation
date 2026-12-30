@@ -8,6 +8,66 @@ pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 pub const MODEL: &str = "poisson-zero-one-sided";
 pub const REFERENCE: &str = "/guide/see-testing/#cross-section";
 
+pub fn ddd_snapshot(input: &rad_ddd::Input, result: &rad_ddd::ResultSet) -> Value {
+    json!({ "tool": "ddd-niel", "version": VERSION, "model": "bin-niel-v1",
+        "source": "/guide/displacement-damage/", "input": input, "result": result })
+}
+
+pub fn ddd_csv(input: &rad_ddd::Input, result: &rad_ddd::ResultSet) -> String {
+    let reference = input.reference;
+    let mut out = String::from(
+        "tool,version,model,material,reference_particle,reference_energy_mev,reference_niel_mev_cm2_g,bin,particle,energy_mev,fluence_cm2,niel_mev_cm2_g,ddd_mev_g,relative_damage,equivalent_fluence_cm2,cumulative_equivalent_fluence_cm2,total_ddd_mev_g,total_equivalent_fluence_cm2\r\n",
+    );
+    for (i, row) in result.rows.iter().enumerate() {
+        let bin = row.bin;
+        write!(
+            out,
+            "ddd-niel,{VERSION},bin-niel-v1,{},{},{},{},{},{},{},{},{},{},{},{},{},{},{}\r\n",
+            input.material.symbol(),
+            reference.particle.symbol(),
+            reference.energy_mev,
+            reference.niel_mev_cm2_g,
+            i + 1,
+            bin.particle.symbol(),
+            bin.energy_mev,
+            bin.fluence_cm2,
+            bin.niel_mev_cm2_g,
+            row.ddd_mev_g,
+            row.relative_damage,
+            row.equivalent_fluence_cm2,
+            row.cumulative_equivalent_fluence_cm2,
+            result.ddd_mev_g,
+            result.equivalent_fluence_cm2
+        )
+        .unwrap();
+    }
+    out
+}
+
+pub fn ddd_ruby(input: &rad_ddd::Input) -> String {
+    let reference = input.reference;
+    let mut out = format!(
+        "Radiation::DDD.new(material: :{}, reference_particle: :{}, reference_energy_mev: {:?}, reference_niel_mev_cm2_g: {:?}) do |ddd|\n",
+        input.material.symbol(),
+        reference.particle.symbol(),
+        reference.energy_mev,
+        reference.niel_mev_cm2_g
+    );
+    for bin in &input.bins {
+        writeln!(
+            out,
+            "  ddd.bin(particle: :{}, energy_mev: {:?}, fluence_cm2: {:?}, niel_mev_cm2_g: {:?})",
+            bin.particle.symbol(),
+            bin.energy_mev,
+            bin.fluence_cm2,
+            bin.niel_mev_cm2_g
+        )
+        .unwrap();
+    }
+    out.push_str("end\n");
+    out
+}
+
 pub fn tid_snapshot(conditions: &[rad_tid::Condition], rows: &[rad_tid::ResultRow]) -> Value {
     json!({"tool": "tid-rdm", "version": VERSION, "model": "dose-and-rdm-v1",
         "reference": "/guide/tid-testing/", "conditions": conditions, "rows": rows})

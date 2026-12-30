@@ -72,6 +72,7 @@ const sitePages = [
   { route: '/tools/', heading: 'ツール' },
   { route: '/tools/see-cross-section/', heading: '陽子 SEE 試験' },
   { route: '/tools/tid-rdm/', heading: 'TID・面密度・設計マージン' },
+  { route: '/tools/ddd-niel/', heading: 'DDD・NIEL 等価フルエンス' },
   { route: '/guide/introduction/', heading: '宇宙放射線の影響を知る', title: '宇宙放射線の影響を知る | 技術解説' },
   { route: '/guide/terms-units/', heading: '用語と単位', title: '用語と単位 | 技術解説' },
   { route: '/guide/radiation-detectors/', heading: '放射線の検出とビーム計測', title: '放射線の検出とビーム計測 | 技術解説' },
@@ -191,6 +192,91 @@ let browser;
 let context;
 let failure = null;
 
+
+async function checkDddTool(browser) {
+  const route = '/tools/ddd-niel/';
+  for (const [width, colorScheme] of [[320, 'dark'], [1440, 'light']]) {
+    const context = await browser.newContext({ viewport: { width, height: 960 }, colorScheme, acceptDownloads: true });
+    try {
+      const page = await context.newPage();
+      const errors = [];
+      page.on('pageerror', (error) => errors.push(error.message));
+      await page.exposeFunction('dddViolation', (directive) => errors.push(directive));
+      await page.addInitScript(() => document.addEventListener('securitypolicyviolation',
+        (event) => window.dddViolation(event.effectiveDirective)));
+      await page.goto(base + '/tools/', { waitUntil: 'networkidle' });
+      await page.locator('main a[href="' + route + '"]').click();
+      assert(await page.locator('details.tool-panel[open]').count() === 0, 'DDD panels should start collapsed');
+      const spectrum = page.locator('#spectrum');
+      const ruby = page.locator('#ruby-panel');
+      const run = (panel) => panel.locator('[data-run]').click();
+      const total = (value) => spectrum.locator('[data-ddd]').filter({ hasText: value }).waitFor();
+      await page.locator('a[href="#spectrum"]').click();
+      await run(spectrum);
+      await total('5.800000e+5');
+      await spectrum.locator('[data-equivalent]').filter({ hasText: '2.900000e+8' }).waitFor();
+      const layout = await spectrum.locator('.tool-table-wrap').evaluate((wrap) => ({
+        overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+        scroll: wrap.scrollWidth > wrap.clientWidth,
+        nowrap: getComputedStyle(wrap.querySelector('td:nth-child(3)')).whiteSpace,
+      }));
+      assert(layout.overflow === 0 && layout.nowrap === 'nowrap' && (width !== 320 || layout.scroll), 'DDD table must scroll without page overflow');
+      for (const [key, ext] of [['svg', '.drawio.svg'], ['csv', '.csv'], ['json', '.json'], ['rb', '.rb']]) {
+        const pending = page.waitForEvent('download');
+        await spectrum.locator('[data-save="' + key + '"]').click();
+        assert((await pending).suggestedFilename().endsWith(ext), 'DDD download: ' + ext);
+      }
+      const energy = spectrum.locator('[data-key="energy_mev"]').first();
+      await energy.fill('');
+      await energy.pressSequentially('6e');
+      assert(await energy.evaluate((field) => field.validity.badInput), 'DDD incomplete number fixture');
+      await run(spectrum);
+      await spectrum.locator('[data-status]').filter({ hasText: 'に数値を入力してください' }).waitFor();
+      assert(await spectrum.locator('[data-output]').isHidden(), 'DDD stale result after invalid input');
+      await energy.fill('10');
+      await page.locator('#add-bin').click();
+      await run(spectrum);
+      await spectrum.locator('[data-status]').filter({ hasText: 'ビン 3・代表エネルギー' }).waitFor();
+      await spectrum.locator('[data-remove]').last().click();
+      const fluence = spectrum.locator('[data-key="fluence_cm2"]').first();
+      await fluence.fill('2e8');
+      await page.locator('#storage-status').filter({ hasText: '最終保存' }).waitFor();
+      const history = page.locator('#storage-status + details');
+      await history.locator('summary').click();
+      await history.locator('pre').filter({ hasText: '1e8 → 2e8' }).first().waitFor();
+      await history.getByRole('button', { name: 'この状態へ戻す' }).last().click();
+      assert(await fluence.inputValue() === '1e8', 'DDD restore should restore fluence');
+      await page.locator('a[href="#ruby-panel"]').click();
+      assert(await ruby.locator('details[open]').count() === 1, 'DDD Ruby reference should start expanded');
+      const source = await page.locator('#ruby').inputValue();
+      await page.locator('#ruby').fill('puts "ddd console"\n' + source);
+      await run(ruby);
+      await page.locator('#ruby-console').filter({ hasText: 'ddd console' }).waitFor();
+      await ruby.locator('[data-output]').waitFor();
+      await page.locator('#ruby').fill('value = 1\nvalue = )');
+      await run(ruby);
+      await page.locator('#ruby-console').filter({ hasText: 'SyntaxError: input.rb:2:' }).waitFor();
+      assert(await ruby.locator('[data-output]').isHidden(), 'DDD stale Ruby result after error');
+      await page.locator('#ruby').fill(source);
+      await page.goto(base + '/tools/', { waitUntil: 'networkidle' });
+      await page.locator('#auto-run').check();
+      await page.locator('main a[href="' + route + '"]').click();
+      await page.locator('#auto-run:checked').waitFor();
+      await page.evaluate(() => navigator.serviceWorker.ready);
+      await page.waitForFunction(() => navigator.serviceWorker.controller !== null);
+      await context.setOffline(true);
+      await page.reload({ waitUntil: 'domcontentloaded' });
+      await page.locator('a[href="#spectrum"]').click();
+      await total('5.800000e+5');
+      await spectrum.locator('img').evaluate((img) => img.decode());
+      await page.screenshot({ path: path.join(toolsOutDir, `ddd-${width}-${colorScheme}-offline.png`), fullPage: true });
+      assert(errors.length === 0, 'DDD page/CSP errors: ' + errors.join(', '));
+      console.log(`DDD tool: ${width}px ${colorScheme}, online and offline: ok`);
+    } finally {
+      await context.close();
+    }
+  }
+}
 
 async function checkTidTool(browser) {
   const route = '/tools/tid-rdm/';
@@ -804,6 +890,7 @@ try {
   await checkSeeTool(browser);
   await checkFluenceTool(browser);
   await checkTidTool(browser);
+  await checkDddTool(browser);
   for (const width of [320, 1440]) {
     const tocPage = await browser.newPage({ javaScriptEnabled: false, viewport: { width, height: 900 } });
     try {
@@ -1078,6 +1165,7 @@ try {
     if (route === '/tools/') {
       assert(await page.locator('main a[href="/tools/see-cross-section/"]').isVisible(), 'SEE tool is not listed');
       assert(await page.locator('main a[href="/tools/tid-rdm/"]').isVisible(), 'TID tool is not listed');
+      assert(await page.locator('main a[href="/tools/ddd-niel/"]').isVisible(), 'DDD tool is not listed');
       assert(await page.locator('main a[href="/tools/fluence-calculator/"]').count() === 0, 'standalone fluence tool is still listed');
       assert(await page.locator('main a[href="/guide/"]').count() === 0, 'tools page repeats the guide navigation link');
     }
