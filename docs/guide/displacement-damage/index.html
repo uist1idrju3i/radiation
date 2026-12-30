@@ -49,8 +49,18 @@
       </figure>
     </section>
     <section>
+      <h2 id="measurement-conditions">同じ DDD で測定結果が違うのはなぜか</h2>
+      <p>変位損傷線量（Displacement Damage Dose、DDD）は、評価点での粒子別フルエンスを材料の非イオン化エネルギー損失（Non-Ionizing Energy Loss、NIEL）で換算した量です。<a href="/guide/displacement-damage-and-solar-cell-prediction/#equivalent-fluence">DDD の計算</a>と、素子を所定の条件で動かして劣化を測る工程は分けます。例えば CCD では、欠陥に捕まった電子が放出されるまでの時間が温度で変わります。放出が次の転送より遅いと、後続の画素に信号が残ることがあるため、温度と転送タイミングをそろえて電荷輸送効率を比べます<a id="cite-4" href="#source-4" aria-label="出典 4">[4]</a>。</p>
+      <figure class="guide-diagram">
+        <img src="/ddd-dose-vs-readout-conditions.drawio.svg" alt="粒子スペクトルと材料の NIEL から DDD を求める。CCD の評価では、欠陥が捕まえた電子の放出が次の転送より遅れる場合を示し、測定条件と照射後の履歴を別に記録する。" width="420" height="558" loading="lazy">
+        <figcaption>模式図。DDD は測定した劣化量ではありません。CCD の転送損失を比べるときは、電子を放出するまでの時間と転送の間隔が関係します。</figcaption>
+      </figure>
+      <p>フォトダイオードでは暗電流を温度と逆バイアスをそろえて比べます。欠陥によって生成される電荷は暗電流に加わりますが、温度や逆バイアスでも測定される電流は変わります<a id="cite-5" href="#source-5" aria-label="出典 5">[5]</a>。LED では、順方向電流は発光量を測る条件です。一部の LED では順方向にキャリアを注入すると陽子照射で生じた劣化の回復が促進されることも報告されています。これを注入促進アニール（Injection-Enhanced Annealing）と呼びます<a id="cite-6" href="#source-6" aria-label="出典 6">[6]</a>。</p>
+      <p>照射後の回復と測定中の温度や電流による違いを区別するため、照射時と測定時の条件に加え、照射後の保管温度、通電の有無と時間、特性を測った時刻を残します。報告項目は<a href="/guide/displacement-damage-testing/#handoff">変位損傷試験のデータ引渡し</a>を参照してください。</p>
+    </section>
+    <section>
       <h2 id="niel">NIEL で何が分かり、何は分からないか</h2>
-      <p><a href="/guide/energy-loss/#niel">非イオン化エネルギー損失</a>（Non-Ionizing Energy Loss、NIEL）は、材料・粒子種・エネルギーで変わる損傷の指標です。これをフルエンスと組み合わせた変位損傷線量（Displacement Damage Dose、DDD）も、欠陥の個数や劣化率そのものではありません。143A の CCD の予測式に使う係数は照射データから求めるもので、その係数を他の部品に流用できません<a id="cite-1d" href="#source-1" aria-label="出典 1d">[1d]</a>。JERG-2-141 が該当する CCD 等に求める 10 MeV 陽子等価フルエンスも、別材料の値や中性子試験の基準で代用することはできません<a id="cite-2" href="#source-2" aria-label="出典 2">[2]</a>。</p>
+      <p><a href="/guide/energy-loss/#niel">非イオン化エネルギー損失</a>（Non-Ionizing Energy Loss、NIEL）は、材料・粒子種・エネルギーで変わる損傷の指標です。この値から求めた DDD は欠陥の個数や劣化率そのものではありません。143A の CCD の予測式に使う係数は照射データから求めるもので、その係数を他の部品に流用できません<a id="cite-1d" href="#source-1" aria-label="出典 1d">[1d]</a>。JERG-2-141 が該当する CCD 等に求める 10 MeV 陽子等価フルエンスも、別材料の値や中性子試験の基準で代用することはできません<a id="cite-2" href="#source-2" aria-label="出典 2">[2]</a>。</p>
     </section>
     <p><a href="/guide/">技術解説の目次に戻る</a></p>
     <section class="citations" aria-labelledby="sources">
@@ -59,6 +69,9 @@
         <li id="source-1"><a href="https://sma.jaxa.jp/techdoc.html">JAXA JERG-2-143A（2023年A改定）</a>。§2.6.1–3、式(2.6-1)–(2.6-2)、表2.6-1（2026年12月21日確認）。 <a href="#cite-1a" aria-label="出典 1 の引用箇所 1 へ戻る">引用箇所1へ戻る</a> ／ <a href="#cite-1b" aria-label="出典 1 の引用箇所 2 へ戻る">引用箇所2へ戻る</a> ／ <a href="#cite-1c" aria-label="出典 1 の引用箇所 3 へ戻る">引用箇所3へ戻る</a> ／ <a href="#cite-1d" aria-label="出典 1 の引用箇所 4 へ戻る">引用箇所4へ戻る</a></li>
         <li id="source-2"><a href="https://sma.jaxa.jp/techdoc.html">JAXA JERG-2-141（2010年制定、通知1）</a>。§9.4.7、図9-14（2026年12月21日確認）。 <a href="#cite-2" aria-label="出典 2 の引用箇所 1 へ戻る">引用箇所へ戻る</a></li>
         <li id="source-3">A. H. Johnston、B. G. Rax、<a href="https://ntrs.nasa.gov/citations/20000056254">Proton Damage in Linear and Digital Optocouplers</a>（2000年、NASA NTRS 20000056254）。発光側・受光側の劣化および図2（2026年12月30日確認）。 <a href="#cite-3" aria-label="出典 3 の引用箇所へ戻る">引用箇所へ戻る</a></li>
+        <li id="source-4"><a href="https://doi.org/10.1109/TNS.2005.860734">Radiation Effects on Astrometric CCDs at Low Operating Temperatures（2005年）</a>。公開抄録、陽子照射で生じた捕獲準位から電子が放出されるまでの時間。 <a href="#cite-4" aria-label="出典 4 の引用箇所へ戻る">引用箇所へ戻る</a></li>
+        <li id="source-5"><a href="https://doi.org/10.1063/5.0172476">Study of Displacement Damage Effects in InGaAs PIN Photodiode under 10 MeV Proton Irradiation（2023年）</a>。暗電流の説明と図2。 <a href="#cite-5" aria-label="出典 5 の引用箇所へ戻る">引用箇所へ戻る</a></li>
+        <li id="source-6"><a href="https://doi.org/10.1109/23.903799">A. H. Johnston、T. F. Miyahira、Characterization of Proton Damage in Light-Emitting Diodes（2000年）</a>。公開抄録、両性不純物を添加した LED の注入促進アニール。 <a href="#cite-6" aria-label="出典 6 の引用箇所へ戻る">引用箇所へ戻る</a></li>
       </ol>
     </section>
   </main>

@@ -43,6 +43,12 @@
         <img src="/tid-mos-threshold-and-leakage.drawio.svg" alt="NMOS と PMOS で酸化膜捕獲電荷と界面準位がしきい値を動かす向きを比べ、NMOS の主チャネルと素子分離部の寄生リーク経路を示す。" width="420" height="474" loading="lazy">
         <figcaption>模式図。しきい値の変化量や素子の寸法は示していません。</figcaption>
       </figure>
+      <h3 id="supply-current">静止電源電流はなぜ増えることがあるか</h3>
+      <p>素子分離酸化膜に正電荷がたまると、主チャネルをオフにしていても分離部に沿って電流が流れる場合があります。こうした寄生リークはCMOS 回路の静止電源電流を増やす原因の一つです<a id="cite-2e" href="#source-2" aria-label="出典 2e">[2e]</a>。照射前と各線量ステップで、測定時の温度、電源電圧、動作モードと負荷をそろえて比べます。</p>
+      <figure class="guide-diagram">
+        <img src="/tid-supply-current-vs-dose.drawio.svg" alt="分離酸化膜に捕まった正電荷によって寄生リークが生じ、同じ条件で測った静止電源電流が累積線量とともに増える一例。" width="420" height="440" loading="lazy">
+        <figcaption>模式図。分離部の寄生リークで静止電源電流が増える一例です。点と線は測定の例を表します。実際の増え方は部品や条件によります。</figcaption>
+      </figure>
     </section>
     <section>
       <h2 id="conditions">同じ線量で応答が違うのはなぜか</h2>
@@ -52,6 +58,8 @@
       </figure>
       <p>バイアスは酸化膜内の電界を変え、温度や経過時間は捕獲電荷の回復や界面準位の寄与に影響します。しきい値のずれが照射後に反対方向へ進むリバウンド（Rebound）や、一部のリニアバイポーラで低線量率ほど同じ線量での劣化が大きい低線量率増速劣化（Enhanced Low Dose Rate Sensitivity、ELDRS）がその例です<a id="cite-2c" href="#source-2" aria-label="出典 2c">[2c]</a><a id="cite-1c" href="#source-1" aria-label="出典 1c">[1c]</a>。無通電や高線量率を一律に厳しい条件とはみなせません。条件の決め方は<a href="/guide/tid-testing/">TID 試験</a>を参照してください。</p>
       <p>一部のリニア・バイポーラ回路を使った実験では、封止内の分子状水素が線量率に対する応答に影響しました<a id="cite-4" href="#source-4" aria-label="出典 4">[4]</a>。図の水素関連反応はシリコンと酸化膜の境界に界面準位が増える経路の一例です。すべての部品が同じ仕組みで劣化するという意味ではありません。</p>
+      <p>照射中、アニール中、特性を測るときの温度とバイアスは分けて記録します。照射中の端子電圧で酸化膜内の電界が変わり、温度や経過時間によって電荷の捕獲や回復の進み方が変わるためです。線量率を変えると、同じ線量に達するまでの時間も変わります。照射中の条件と測定条件のそろえ方は<a href="/guide/tid-testing/#bias-temperature">TID 試験の温度と通電状態</a>を参照してください。</p>
+      <p>電流を指定する回路ではバイポーラ素子のバイアス電流やレギュレータの負荷電流も記録します。バイアス電流は接合へのキャリア注入量を変え、負荷電流は動作点や自己発熱を変えます。例えばリニアレギュレータの照射試験には異なる照射バイアスで応答を比べ、照射後の出力電圧や負荷に対する応答を調べた例があります<a id="cite-5" href="#source-5" aria-label="出典 5">[5]</a>。流した電流は試験条件であり、照射によって変化した静止電源電流は測定結果です。</p>
     </section>
     <section>
       <h2 id="design-input">設計には何を渡すか</h2>
@@ -62,9 +70,10 @@
       <h2 id="sources">出典</h2>
       <ol>
         <li id="source-1"><a href="https://sma.jaxa.jp/techdoc.html">JAXA JERG-2-143A（2023年A改定）</a>。§2.3、§2.3.3 (1)(a)・表2.3-1、§2.3.5・図2.3-5（2026年12月21日確認）。 <a href="#cite-1a" aria-label="出典 1 の引用箇所 1 へ戻る">引用箇所1へ戻る</a> ／ <a href="#cite-1b" aria-label="出典 1 の引用箇所 2 へ戻る">引用箇所2へ戻る</a> ／ <a href="#cite-1c" aria-label="出典 1 の引用箇所 3 へ戻る">引用箇所3へ戻る</a> ／ <a href="#cite-1d" aria-label="出典 1 の引用箇所 4 へ戻る">引用箇所4へ戻る</a></li>
-        <li id="source-2"><a href="https://www.osti.gov/biblio/1147853">Schwank ほか、Radiation Effects in MOS Oxides（2008年）</a>。DOI 10.1109/TNS.2008.2001040、§II（特に §II.D）・図1、§V（2026年12月21日確認）。 <a href="#cite-2a" aria-label="出典 2 の引用箇所 1 へ戻る">引用箇所1へ戻る</a> ／ <a href="#cite-2b" aria-label="出典 2 の引用箇所 2 へ戻る">引用箇所2へ戻る</a> ／ <a href="#cite-2c" aria-label="出典 2 の引用箇所 3 へ戻る">引用箇所3へ戻る</a> ／ <a href="#cite-2d" aria-label="出典 2d の引用箇所へ戻る">引用箇所 2d へ戻る</a></li>
+        <li id="source-2"><a href="https://www.osti.gov/biblio/1147853">Schwank ほか、Radiation Effects in MOS Oxides（2008年）</a>。DOI 10.1109/TNS.2008.2001040、§II（特に §II.D）・図1、§V（2026年12月21日確認）。 <a href="#cite-2a" aria-label="出典 2 の引用箇所 1 へ戻る">引用箇所1へ戻る</a> ／ <a href="#cite-2b" aria-label="出典 2 の引用箇所 2 へ戻る">引用箇所2へ戻る</a> ／ <a href="#cite-2c" aria-label="出典 2 の引用箇所 3 へ戻る">引用箇所3へ戻る</a> ／ <a href="#cite-2d" aria-label="出典 2d の引用箇所へ戻る">引用箇所 2d へ戻る</a> ／ <a href="#cite-2e" aria-label="出典 2e の引用箇所へ戻る">引用箇所 2e へ戻る</a></li>
         <li id="source-3"><a href="https://sma.jaxa.jp/techdoc.html">JAXA JERG-2-141（2010年制定、通知1）</a>。§9.4.2–3（2026年12月21日確認）。 <a href="#cite-3" aria-label="出典 3 の引用箇所 1 へ戻る">引用箇所へ戻る</a></li>
         <li id="source-4">R. Pease ほか、<a href="https://ntrs.nasa.gov/citations/20210002160">Understanding how molecular hydrogen impacts the total dose and dose rate response of linear bipolar circuits</a>（NASA NTRS 20210002160）。公開抄録、分子状水素と線量率応答の実験（2026年12月30日確認）。 <a href="#cite-4" aria-label="出典 4 の引用箇所へ戻る">引用箇所へ戻る</a></li>
+        <li id="source-5"><a href="https://doi.org/10.1109/REDW.2000.896278">S. S. McClure ほか、Dose Rate and Bias Dependency of Total Dose Sensitivity of Low Dropout Voltage Regulators（2000年）</a>。§III–IV、表 I–II、図10。 <a href="#cite-5" aria-label="出典 5 の引用箇所へ戻る">引用箇所へ戻る</a></li>
       </ol>
     </section>
   </main>
