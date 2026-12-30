@@ -11,6 +11,7 @@ rad-ddd.workspace = true
 rad-see-rate.workspace = true
 rad-star.workspace = true
 rad-igrf.workspace = true
+rad-ae8-ap8.workspace = true
 rad-units.workspace = true
 rad-see.workspace = true
 rad-tid.workspace = true

@@ -8,6 +8,24 @@ const rustPath = new URL("../target/wasm32-unknown-unknown/release/rad_wasm.wasm
 const encoder = new TextEncoder();
 const decoder = new TextDecoder("utf-8", { fatal: true });
 
+test("AE8AP8 DSL replays exported spectra and rejects empty and invalid inputs", async () => {
+    const mruby = await loadMruby();
+    const call = await loadCore();
+    const start = "Radiation::AE8AP8.new(model: :ap8_min, l_shell: 2, b_b0: 1.2)";
+    const run = (source) => {
+        const spec = rubyRun(mruby, source);
+        assert.equal(spec.status, 0);
+        return call("rad_ae8_ap8_eval", spec.text);
+    };
+    const out = run(start + " { |b| b.energy(10).energy(20) }").result;
+    assert.ok(out.result.spectrum.rows[0].integral_cm2_s > 0);
+    assert.ok(out.result.spectrum.rows[0].differential_cm2_s_mev > 0);
+    assert.deepEqual(run(out.rb).result.result, out.result);
+    assert.equal(run(start).ok, false);
+    assert.equal(run(start + ".energy(401)").ok, false);
+    assert.notEqual(rubyRun(mruby, start.replace("ap8_min", "ap9")).status, 0);
+});
+
 test("IGRF DSL preserves coordinate conventions, replays Ruby and rejects invalid requests", async () => {
     const mruby = await loadMruby();
     const call = await loadCore();

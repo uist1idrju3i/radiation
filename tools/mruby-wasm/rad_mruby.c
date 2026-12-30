@@ -239,6 +239,22 @@ static int write_see_rate(mrb_state *mrb, struct run *run, mrb_value value) {
   return APPEND(run, "]}");
 }
 
+static int write_ae8_ap8(mrb_state *mrb, struct run *run, mrb_value value) {
+  if (!mrb_hash_p(value)) return 0;
+  const char *const models[] = {"ae8_min", "ae8_max", "ap8_min", "ap8_max"};
+  mrb_value energies = field(mrb, value, "energies_mev");
+  if (!mrb_array_p(energies) || RARRAY_LEN(energies) > 64 ||
+      !APPEND(run, "{\"model\":") ||
+      !fixed_symbol(mrb, run, field(mrb, value, "model"), models, 4) ||
+      !APPEND(run, ",\"l_shell\":") || !number(run, field(mrb, value, "l_shell")) ||
+      !APPEND(run, ",\"b_b0\":") || !number(run, field(mrb, value, "b_b0")) ||
+      !APPEND(run, ",\"energies_mev\":[")) return 0;
+  for (mrb_int i = 0; i < RARRAY_LEN(energies); ++i) {
+    if ((i != 0 && !APPEND(run, ",")) || !number(run, mrb_ary_ref(mrb, energies, i))) return 0;
+  }
+  return APPEND(run, "]}");
+}
+
 static int write_igrf(mrb_state *mrb, struct run *run, mrb_value value) {
   if (!mrb_hash_p(value)) return 0;
   mrb_value points = field(mrb, value, "points");
@@ -581,6 +597,7 @@ static mrb_value run_source(mrb_state *mrb, void *data) {
   struct RClass *see_rate = mrb_class_get_under(mrb, radiation, "SEERate");
   struct RClass *star = mrb_class_get_under(mrb, radiation, "STAR");
   struct RClass *igrf = mrb_class_get_under(mrb, radiation, "IGRF");
+  struct RClass *belt = mrb_class_get_under(mrb, radiation, "AE8AP8");
   mrb_ccontext_free(mrb, run->context);
   run->context = NULL;
 
@@ -599,12 +616,14 @@ static mrb_value run_source(mrb_state *mrb, void *data) {
   int rate_result = !mrb->exc && mrb_obj_is_kind_of(mrb, value, see_rate);
   int star_result = !mrb->exc && mrb_obj_is_kind_of(mrb, value, star);
   int igrf_result = !mrb->exc && mrb_obj_is_kind_of(mrb, value, igrf);
-  if (!mrb->exc && (igrf_result || star_result || rate_result || shielding_result || ddd_result || tid_result || fluence_result || mrb_obj_is_kind_of(mrb, value, see))) {
+  int belt_result = !mrb->exc && mrb_obj_is_kind_of(mrb, value, belt);
+  if (!mrb->exc && (belt_result || igrf_result || star_result || rate_result || shielding_result || ddd_result || tid_result || fluence_result || mrb_obj_is_kind_of(mrb, value, see))) {
     value = mrb_funcall(mrb, value, "to_h", 0);
   }
   mrb->code_fetch_hook = NULL;
   if (run->status != BUDGET_EXCEEDED && !mrb->exc) {
-    int valid = igrf_result ? write_igrf(mrb, run, value) : star_result ? write_star(mrb, run, value)
+    int valid = belt_result ? write_ae8_ap8(mrb, run, value)
+      : igrf_result ? write_igrf(mrb, run, value) : star_result ? write_star(mrb, run, value)
       : rate_result ? write_see_rate(mrb, run, value) : shielding_result ? write_shielding(mrb, run, value)
       : ddd_result ? write_ddd(mrb, run, value) : tid_result ? write_tid(mrb, run, value)
       : fluence_result ? write_fluence(mrb, run, value) : write_spec(mrb, run, value);

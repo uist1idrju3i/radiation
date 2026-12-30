@@ -513,6 +513,75 @@ pub fn see_rate_svg(input: &rad_see_rate::Input, result: &rad_see_rate::ResultSe
     )
 }
 
+pub fn belt_svg(model: &str, rows: &[rad_ae8_ap8::Row]) -> String {
+    let mut diagram = Diagram {
+        svg: String::new(),
+        cells: String::new(),
+        id: 1,
+    };
+    let height = 610;
+    diagram.rect(0.0, 0.0, f64::from(WIDTH), f64::from(height), "#ffffff");
+    diagram.label(24.0, 28.0, model, INK);
+    let first = rows.first().map_or(0.1, |r| r.energy_mev);
+    let last = rows.last().map_or(400.0, |r| r.energy_mev);
+    let log_span = last.ln() - first.ln();
+    let x = |energy: f64| {
+        if first == last {
+            (X0 + X1) / 2.0
+        } else if log_span == 0.0 {
+            X0 + (X1 - X0) * (energy - first) / (last - first)
+        } else {
+            X0 + (X1 - X0) * (energy.ln() - first.ln()) / log_span
+        }
+    };
+    for (panel, (label, color)) in [
+        ("積分フラックス (cm⁻² s⁻¹)", MEASURED),
+        ("区間平均の微分フラックス (cm⁻² s⁻¹ MeV⁻¹)", UPPER),
+    ]
+    .into_iter()
+    .enumerate()
+    {
+        let top = 65.0 + 270.0 * panel as f64;
+        let bottom = top + 196.0;
+        let value = |r: &rad_ae8_ap8::Row| {
+            if panel == 0 {
+                r.integral_cm2_s
+            } else {
+                r.differential_cm2_s_mev
+            }
+        };
+        let max = rows.iter().filter_map(value).fold(0.0, f64::max).max(1.0);
+        let y = |v: f64| bottom - (bottom - top) * v / max;
+        diagram.label(24.0, top - 11.0, label, color);
+        for i in 0..=4 {
+            let v = f64::from(i) * max / 4.0;
+            diagram.line((X0, y(v)), (X1, y(v)), "#d8e0e8", false);
+            diagram.label(32.0, y(v) + 4.0, &format!("{v:.1e}"), INK);
+        }
+        let mut prior = None;
+        for row in rows {
+            if panel == 0 {
+                let point = value(row).map(|v| (x(row.energy_mev), y(v)));
+                if let Some(p) = point {
+                    if let Some(prev) = prior {
+                        diagram.line(prev, p, color, false);
+                    }
+                    diagram.marker(p.0, p.1, false);
+                }
+                prior = point;
+            } else if let (Some(v), Some(end)) = (value(row), row.upper_energy_mev) {
+                diagram.line((x(row.energy_mev), y(v)), (x(end), y(v)), color, false);
+            }
+        }
+        diagram.label(X0, bottom + 20.0, &format!("{first}"), INK);
+        if first != last {
+            diagram.label(X1 - 38.0, bottom + 20.0, &format!("{last}"), INK);
+        }
+        diagram.label(X0, bottom + 40.0, "エネルギー (MeV、対数軸)", INK);
+    }
+    finish_sized(diagram, "ae8-ap8", model, height)
+}
+
 pub fn igrf_svg(year: f64, rows: &[rad_igrf::Field]) -> String {
     let mut diagram = Diagram {
         svg: String::new(),

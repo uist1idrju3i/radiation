@@ -38,7 +38,25 @@
     <p>NIST STAR 1.2 の表を用いて、電子・陽子・アルファ粒子の質量阻止能と飛程、板を通過した後の残存エネルギーを求めます。</p>
     <p class="intro"><a href="/tools/igrf-14/">IGRF-14 地磁気・双極子近似</a></p>
     <p>年と地点を指定して主磁場を求めます。双極子磁気緯度、双極子 L、鉛直遮断剛性の近似も表示します。</p>
+    <p class="intro"><a href="/tools/ae8-ap8/">NASA AE-8 / AP-8 捕捉粒子フラックス</a></p>
+    <p>NASA の経験モデルから、磁気座標とエネルギーに応じた捕捉電子・陽子の積分フラックスを求めます。</p>
     <p>線量や事象の発生率を見積もる手順は、メインメニューの「技術解説」から「評価・予測」へ進むと読めます。</p>
+    <section aria-labelledby="offline-title">
+      <h2 id="offline-title">ブラウザー内での計算とオフライン利用</h2>
+      <p>すべてのツールはウェブブラウザー内で動作し、計算には WebAssembly（WASM）を使います。入力や計算結果を外部に送信しません。</p>
+      <p>完全にオフラインで使うには、ネットにつながるうちに <a href="https://github.com/uist1idrju3i/radiation">GitHub のリポジトリ</a>をクローンします。その後はクローンしたフォルダーで Python 3 のローカルサーバーを起動し、ブラウザーで <code>http&#58;//127.0.0.1:4173/tools/</code> を開きます。配布用の WASM は同梱済みなので、再ビルドや追加ダウンロードは不要です。</p>
+      <pre class="tool-history-diff"><code>git clone https&#58;//github.com/uist1idrju3i/radiation.git
+cd radiation
+python3 -m http.server 4173 --bind 127.0.0.1 --directory docs</code></pre>
+    </section>
+    <section aria-labelledby="proofs-title">
+      <h2 id="proofs-title">形式検証</h2>
+      <p>入力範囲、演算結果の性質、丸め誤差の一部を Kani と Gappa で検証しています。<a href="https://github.com/uist1idrju3i/radiation/blob/main/tools/README.md">検証手順と対象範囲</a>および<a href="https://github.com/uist1idrju3i/radiation/tree/main/tools/proofs">証明ファイル</a>は GitHub で公開しています。物理モデル全体の精度を証明するものではありません。</p>
+    </section>
+    <section aria-labelledby="ruby-title">
+      <h2 id="ruby-title">Ruby で計算条件を書く</h2>
+      <p>計算条件を少ないコードで書き、読み返しやすくするため、分野専用言語（DSL）に Ruby を採用しました。<a href="https://www.ruby-lang.org/ja/">Ruby 公式サイト</a>は「書きやすく、読みやすい。」「少ないコードで、多くを実現する。」と紹介しています。ツールでは、WASM 版の <a href="https://mruby.org/">mruby</a> がブラウザー内で Ruby を実行します。</p>
+    </section>
     <section aria-labelledby="settings-title">
       <h2 id="settings-title">グローバル設定</h2>
       <p><label><input id="auto-run" type="checkbox"> 自動的に再計算</label></p>

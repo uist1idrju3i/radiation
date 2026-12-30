@@ -1,4 +1,23 @@
 module Radiation
+  class AE8AP8
+    def initialize(model:, l_shell:, b_b0:)
+      @model = model
+      @l_shell = l_shell
+      @b_b0 = b_b0
+      @energies_mev = []
+      yield self if block_given?
+    end
+
+    def energy(mev)
+      @energies_mev << mev
+      self
+    end
+
+    def to_h
+      { model: @model, l_shell: @l_shell, b_b0: @b_b0, energies_mev: @energies_mev }
+    end
+  end
+
   class IGRF
     def initialize(year:)
       @year = year
