@@ -344,7 +344,7 @@
     },
     {
       "title": "静的サイトの構成とオフライン",
-      "purpose": "静的配信とオフライン時の応答を説明する。",
+      "purpose": "静的配信の構成、オフライン時の応答、CSP を説明する。静的検査とブラウザでの動作確認は分けて扱う。",
       "parent": "radiation.moe の概要",
       "page_notes": [
         {
@@ -352,14 +352,7 @@
         },
         {
           "content": "同一オリジンの GET はネットワーク優先。取得に失敗した場合はキャッシュを確認し、キャッシュにも移動先がなければ `docs/404.html` を HTTP 404 として返す。初回の接続と事前キャッシュの完了が前提。"
-        }
-      ]
-    },
-    {
-      "title": "CSP とブラウザの安全性",
-      "purpose": "静的な配信制約とブラウザの動作確認を分ける。",
-      "parent": "静的サイトの構成とオフライン",
-      "page_notes": [
+        },
         {
           "content": "`docs/_headers` で本文と `/sw.js` のポリシーを確認する。`scripts/check-security.py` と `scripts/test_check_security.py` は公開ファイルの検査を扱い、DeepWiki の生成結果は検証しない。"
         },
