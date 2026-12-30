@@ -1,5 +1,5 @@
 {
-  "version": 67,
+  "version": 68,
   "precache": [
     "/asset-manifest.json",
     "/",
@@ -112,6 +112,7 @@
     "/see-test-geometry.drawio.svg",
     "/see-test-flow.drawio.svg",
     "/see-test-operations-power-cycle.drawio.svg",
+    "/see-testing-cumulative-tid.drawio.svg",
     "/see-alternative-methods.drawio.svg",
     "/spectra-belt.drawio.svg",
     "/spectra-gcr-let.drawio.svg",
