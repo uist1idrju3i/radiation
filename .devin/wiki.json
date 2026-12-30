@@ -38,7 +38,7 @@
           "content": "公開 HTML は37ページ。技術解説は目次1ページと33記事。`docs/index.html` はホーム、`docs/tools/index.html` はツールの公開状況、`docs/404.html` は存在しないページからの案内。未公開の解析コードはブラウザツールとして案内しない。"
         },
         {
-          "content": "`docs/guide/index.html#chapters` は H1 の直後に8章へのリンクを置く。`docs/guide/index.html#reading-paths` はその下にある。記事には所属する章、同じ章の前後の記事、目次の掲載位置へ戻るリンクがある。これらの移動に JavaScript は要らない。ページ内目次は一部の長い記事で使う。"
+          "content": "`docs/guide/index.html#chapters` は H1 の直後に8章へのリンクを置く。記事には所属する章、同じ章の前後の記事、目次の掲載位置へ戻るリンクがある。これらの移動に JavaScript は要らない。ページ内目次は一部の長い記事で使う。"
         },
         {
           "content": "公開目次の章と記事（掲載順）\n`docs/guide/index.html#basics`：`docs/guide/introduction/index.html`、`docs/guide/terms-units/index.html`\n`docs/guide/index.html#environment`：`docs/guide/radiation-belts/index.html`、`docs/guide/solar-energetic-particles/index.html`、`docs/guide/galactic-cosmic-rays/index.html`、`docs/guide/geomagnetic-shielding/index.html`、`docs/guide/observation-data/index.html`\n`docs/guide/index.html#transport`：`docs/guide/energy-loss/index.html`、`docs/guide/secondary-radiation/index.html`、`docs/guide/orbit-environments/index.html`、`docs/guide/shielding-dose/index.html`\n`docs/guide/index.html#effects`：`docs/guide/tid/index.html`、`docs/guide/displacement-damage/index.html`、`docs/guide/see/index.html`、`docs/guide/device-radiation-effects/index.html`、`docs/guide/solar-cell-radiation-degradation/index.html`、`docs/guide/material-degradation-atomic-oxygen-uv/index.html`、`docs/guide/spacecraft-charging/index.html`\n`docs/guide/index.html#assessment`：`docs/guide/radiation-environment-specification/index.html`、`docs/guide/irene-dose-results/index.html`、`docs/guide/tid-assessment-and-design-margin/index.html`、`docs/guide/displacement-damage-and-solar-cell-prediction/index.html`、`docs/guide/see-rate-prediction/index.html`\n`docs/guide/index.html#testing`：`docs/guide/radiation-detectors/index.html`、`docs/guide/tid-testing/index.html`、`docs/guide/displacement-damage-testing/index.html`、`docs/guide/see-testing/index.html`、`docs/guide/radiation-test-report-reading/index.html`\n`docs/guide/index.html#mitigation`：`docs/guide/parts-selection/index.html`、`docs/guide/shielding/index.html`、`docs/guide/hardening/index.html`、`docs/guide/see-mitigation/index.html`\n`docs/guide/index.html#references`：`docs/guide/references/index.html`"
@@ -432,7 +432,7 @@
           "content": "ナビゲーション、キャッシュ、通信制約を別に確認する\n\n`docs/guide/index.html#chapters` の章リンクは JavaScript による書き換えを必要としない。Service Worker の登録、事前キャッシュの完了、オフラインの再訪は `docs/app.js`、`docs/sw.js`、`docs/asset-manifest.json` の動作である。更新時はマニフェストのバージョンとワーカーの期待値を照合し、事前キャッシュを変更するときは `AGENTS.md` の手順に従う。取得できない場合のキャッシュ応答、未キャッシュのページを開いた場合の 404、オンラインで実際に 404 が返る場合を区別する。\n\n`docs/_headers` では配信されたページとワーカーに違う CSP がかかる。本文の通信制限のまま目次や出典への通常のリンクを使えることと、ページからバックグラウンド通信を許可することは別である。`scripts/e2e-production.mjs` では応答ヘッダと動作の両方を確認する。キャッシュ削除の検証を、他サイトのキャッシュや利用者データに影響する操作として説明しない。"
         },
         {
-          "content": "`docs/app.js` が `docs/sw.js` を登録する。`docs/asset-manifest.json` のバージョンは65、事前キャッシュは178件、静的キャッシュ名は `radiation-static-v52`。更新後の値は必ず現行ファイルで照合する。"
+          "content": "`docs/app.js` が `docs/sw.js` を登録する。`docs/asset-manifest.json` のバージョンは65、事前キャッシュは178件、静的キャッシュ名は `radiation-static-v53`。更新後の値は必ず現行ファイルで照合する。"
         },
         {
           "content": "同一オリジンの GET はネットワーク優先。取得に失敗した場合はキャッシュを確認し、キャッシュにも移動先がなければ `docs/404.html` を HTTP 404 として返す。初回の接続と事前キャッシュの完了が前提。"

@@ -604,12 +604,6 @@ try {
     '/guide/radiation-detectors/', '/guide/tid-testing/', '/guide/displacement-damage-testing/',
     '/guide/see-testing/', '/guide/radiation-test-report-reading/',
   ].join(','), 'guide did not order testing topics from measurement to use of results');
-  const readingPaths = page.getByRole('navigation', { name: '目的に合わせた読み方' });
-  for (const href of ['#environment', '#effects', '/guide/radiation-environment-specification/', '/guide/radiation-test-report-reading/', '/guide/device-radiation-effects/']) {
-    assert(await readingPaths.locator(`a[href="${href}"]`).count() === 1, `guide reading paths are missing ${href}`);
-  }
-  assert(await readingPaths.getByRole('link', { name: '許容停止時間を満たすか確かめる', exact: true }).getAttribute('href') ===
-    '/guide/see-mitigation/#recovery-verification', 'guide reading paths did not link to recovery verification');
   const plannedEntries = guideEntries.filter({ hasText: '準備中' });
   assert(await plannedEntries.count() === 0, 'the guide still has unpublished topics');
   assert(await guideEntries.locator('dd .source a[href^="#source-"]').count() === await guideEntries.count(),
@@ -848,7 +842,7 @@ try {
   await page.goto(`${base}/guide/introduction/`, { waitUntil: 'load' });
   const readingLinks = await readingSection.getByRole('link').evaluateAll((links) => links.map((link) => link.getAttribute('href')));
   assert([...new Set(readingLinks)].sort().join(',') ===
-    ['/guide/#chapters', '/guide/#effects', '/guide/#environment', '/guide/#reading-paths', '/guide/#transport', termsRoute].join(','),
+    ['/guide/#chapters', '/guide/#effects', '/guide/#environment', '/guide/#transport', termsRoute].join(','),
     'introduction did not route readers to the expected guide pages and chapters');
   await page.goto(`${base}/guide/introduction/#internal-charging`, { waitUntil: 'load' });
   assert(await page.locator('#internal-charging:target').count() === 1, 'the original charging fragment is missing');

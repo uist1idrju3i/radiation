@@ -307,8 +307,6 @@ li + li {
 }
 
 .chapter-jump ol,
-.reading-options,
-.reading-tasks,
 .article-index ul,
 .article-neighbors ul {
   display: grid;
@@ -319,7 +317,6 @@ li + li {
 }
 
 .chapter-jump li,
-.reading-paths li,
 .article-index li,
 .article-neighbors li {
   min-width: 0;
@@ -332,8 +329,6 @@ li + li {
 }
 
 .chapter-jump a,
-.reading-options li > a,
-.reading-tasks a,
 .chapter-topics dt a,
 .chapter-return,
 .article-index a,
@@ -356,34 +351,6 @@ li + li {
   background: var(--surface);
   font-size: 0.9rem;
   line-height: 1.35;
-}
-
-.reading-paths {
-  display: block;
-  margin-block: 1.5rem;
-}
-
-.reading-options {
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
-  gap: 0.75rem;
-}
-
-.reading-options li {
-  padding: 0.25rem 0.75rem;
-  border: 1px solid var(--line);
-  border-radius: 0.5rem;
-  background: var(--surface);
-}
-
-.reading-options p {
-  margin-block: 0 0.5rem;
-  font-size: 0.95rem;
-  font-weight: 400;
-}
-
-.reading-tasks {
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
-  margin-block-start: 0.5rem;
 }
 
 .chapter {
