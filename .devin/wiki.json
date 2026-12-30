@@ -307,7 +307,7 @@
           "content": "`docs/guide/tid-testing/index.html#bias-temperature`：照射時と測定時の温度・バイアスを区別し、線量率と ELDRS の適用条件を確かめる。FET の構造は `docs/guide/tid/index.html#fet-structure-tid` を参照する。"
         },
         {
-          "content": "`docs/guide/tid-testing/index.html#annealing`：照射直後の合否、その後の回復や再劣化を分け、線源、線量計、測定時点を記す。"
+          "content": "`docs/guide/tid-testing/index.html#annealing`：照射直後の合否、その後の回復や再劣化を分け、線源、線量計、測定時点を記す。`docs/guide/tid-testing/index.html#health-monitoring` は素子別の電気特性と機能確認を、`docs/guide/tid-testing/index.html#step-operations` と `docs/tid-test-step-operations.drawio.svg` は照射時のバイアス、停止後の測定に必要な操作、指定されたアニールを扱う。電源再投入の有無は試験計画による。"
         }
       ]
     },
@@ -320,7 +320,7 @@
           "content": "照射量と有効に観測できた量を分ける\n\n`docs/guide/see-testing/index.html#beam-geometry` と `docs/guide/see-testing/index.html#beam-flux-fluence` を使い、試料の傾き、感応領域に届く粒子の LET・飛程、ビーム位置、粒子フラックスを確認する。動作モード切替、停止、復帰などで監視できなかった区間を、観測された事象の断面積の分母に混ぜない。SEU、複数セル反転、機能中断、過電流、破壊で、何を一件とするかを試験前に決める。\n\n`docs/guide/see-testing/index.html#let-threshold`、`docs/guide/see-testing/index.html#maximum-test-let`、`docs/guide/see-testing/index.html#proton-see-plot` で、最初に事象を観測した点、試験の上限、断面積の打ち切りや統計上限を分ける。陽子と重イオンの横軸を共通の単純な閾値にしない。`docs/guide/see-testing/index.html#alternative-methods` では補助照射の目的、適用できる範囲、軌道での発生率計算に必要だが未取得の量を明記する。"
         },
         {
-          "content": "`docs/guide/see-testing/index.html#event-counting`：監視した0件、未評価、統計上限を分ける。持続電流と保護による遮断は `docs/guide/see/index.html#sel-current-signatures` と照合する。"
+          "content": "`docs/guide/see-testing/index.html#event-counting`：監視した0件、未評価、統計上限を分ける。持続電流と保護による遮断は `docs/guide/see/index.html#sel-current-signatures` と照合する。`docs/guide/see-testing/index.html#health-monitoring` は素子別の監視量、`docs/guide/see-testing/index.html#test-operations` と `docs/see-test-operations-power-cycle.drawio.svg` は正常時の初期化、異常時の保護・復帰、照射中と停止後の操作を扱う。遮断と再投入を一律に対にしない。"
         },
         {
           "content": "`docs/guide/see-testing/index.html#cross-section`：LET、飛程、入射条件、断面積の分母を示す。陽子エネルギーに対する断面積と区別し、放射化や代替試験の限界は該当節を参照する。"
@@ -336,7 +336,7 @@
           "content": "照射条件と測定値を対にして引き渡す\n\n`docs/guide/displacement-damage-testing/index.html#response-metric` で必要な機能と許容劣化を先に定め、CCD の転送効率、発光・受光出力、太陽電池の電力など対象に応じて観測量を選ぶ。`docs/guide/displacement-damage-testing/index.html#beam` ではパッケージや治具での減速を考慮し、施設の設定値と試料位置に届く粒子・エネルギーを分ける。併発する電離線量や個別事象は格子欠陥による長期変化と別に記録する。\n\n`docs/guide/displacement-damage-testing/index.html#handoff` では、生の測定値、測定温度と動作点、試料・ロット、照射履歴、換算量、採用した NIEL と基準を別欄にする。JERG-2-143A §2.4.1・§2.6 と ECSS-Q-ST-60-15C Rev.1 §5.2 の参照先は記事の出典で確認し、例示の換算を他材料や全デバイスへの試験要求とみなさない。"
         },
         {
-          "content": "`docs/guide/displacement-damage-testing/index.html#mixed-effects`：試験の応答量と照射粒子を対応付け、TID や SEE の混在を切り分ける。"
+          "content": "`docs/guide/displacement-damage-testing/index.html#mixed-effects`：試験の応答量と照射粒子を対応付け、TID や SEE の混在を切り分ける。`docs/guide/displacement-damage/index.html#test-operations` と `docs/dd-test-operations-and-readout.drawio.svg` は素子別の観測量、照射中のバイアス・電流、停止後の取扱いと読出し、保管・アニール後の再測定を扱う。予定外の通電による回復を照射応答と混同しない。"
         },
         {
           "content": "`docs/guide/displacement-damage-testing/index.html#worked-record`：個体の測定値と DDD・等価フルエンスの換算値を分け、基準と適用条件を渡す。"
@@ -419,7 +419,7 @@
           "content": "`analysis/model-plots/README-dose.md` と `analysis/model-plots/README-worked-plots.md` で計算値、公開曲線、架空例の入力を区別する。`scripts/test_model_plots.py` と `scripts/test_worked_plots.py` の検査が、任務への適用を保証するとは言わない。"
         },
         {
-          "content": "編集可能な `.drawio.svg` は136点。重複を含め139か所に掲載している。図の種類はファイル名や SVG 内の単語だけで決めず、図注、代替テキスト、系列ごとの出典を照合する。"
+          "content": "編集可能な `.drawio.svg` は139点。重複を含め142か所に掲載している。図の種類はファイル名や SVG 内の単語だけで決めず、図注、代替テキスト、系列ごとの出典を照合する。"
         }
       ]
     },
@@ -432,7 +432,7 @@
           "content": "ナビゲーション、キャッシュ、通信制約を別に確認する\n\n`docs/guide/index.html#chapters` の章リンクは JavaScript による書き換えを必要としない。Service Worker の登録、事前キャッシュの完了、オフラインの再訪は `docs/app.js`、`docs/sw.js`、`docs/asset-manifest.json` の動作である。更新時はマニフェストのバージョンとワーカーの期待値を照合し、事前キャッシュを変更するときは `AGENTS.md` の手順に従う。取得できない場合のキャッシュ応答、未キャッシュのページを開いた場合の 404、オンラインで実際に 404 が返る場合を区別する。\n\n`docs/_headers` では配信されたページとワーカーに違う CSP がかかる。本文の通信制限のまま目次や出典への通常のリンクを使えることと、ページからバックグラウンド通信を許可することは別である。`scripts/e2e-production.mjs` では応答ヘッダと動作の両方を確認する。キャッシュ削除の検証を、他サイトのキャッシュや利用者データに影響する操作として説明しない。"
         },
         {
-          "content": "`docs/app.js` が `docs/sw.js` を登録する。`docs/asset-manifest.json` のバージョンは66、事前キャッシュは179件、静的キャッシュ名は `radiation-static-v54`。更新後の値は必ず現行ファイルで照合する。"
+          "content": "`docs/app.js` が `docs/sw.js` を登録する。`docs/asset-manifest.json` のバージョンは67、事前キャッシュは182件、静的キャッシュ名は `radiation-static-v55`。更新後の値は必ず現行ファイルで照合する。"
         },
         {
           "content": "同一オリジンの GET はネットワーク優先。取得に失敗した場合はキャッシュを確認し、キャッシュにも移動先がなければ `docs/404.html` を HTTP 404 として返す。初回の接続と事前キャッシュの完了が前提。"

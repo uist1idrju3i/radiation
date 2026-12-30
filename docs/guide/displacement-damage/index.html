@@ -64,6 +64,26 @@
       <p>照射後の回復と測定中の温度や電流による違いを区別するため、照射時と測定時の条件に加え、照射後の保管温度、通電の有無と時間、特性を測った時刻を残します。報告項目は<a href="/guide/displacement-damage-testing/#handoff">変位損傷試験のデータ引渡し</a>を参照してください。</p>
     </section>
     <section>
+      <h2 id="test-operations">変位損傷試験で測る特性と照射中の操作</h2>
+      <p>変位損傷（Displacement Damage、DD）の健全性確認には、照射前後に同じ条件で測った特性を使います。照射中はバイアス・温度・電流とビーム時刻を記録し、その場測定は条件を管理できる項目に限ります。変位損傷と同時に TID や SEE が起こる場合は、継続する特性の変化と単発の過渡を分けて記録します。</p>
+      <dl class="reference-list">
+        <div><dt>バイポーラトランジスタ</dt><dd>低いコレクタ電流を含む複数の動作点で、ベース電流 <var>I</var><sub>B</sub> と直流電流増幅率 <var>h</var><sub>FE</sub> を比較します。同じコレクタ電流・端子電圧・温度で測り、<a href="/guide/device-radiation-effects/#bipolar-recombination">利得の低下だけでは再結合箇所や原因を特定できない</a>ことに注意します。</dd></div>
+        <div><dt>光結合器・LED</dt><dd>光結合器では複数の順方向電流 <var>I</var><sub>F</sub> で CTR を測ります。LED を単体で測れる場合は、同じ <var>I</var><sub>F</sub> と温度で光出力を比べます。受光側の電圧、通電時間、デューティ比もそろえ、読出しのための通電と照射中のバイアスを分けます。</dd></div>
+        <div><dt>CCD・CMOS 撮像素子</dt><dd>暗画像の暗電流分布と高暗電流画素（ホットピクセル）を、同じ温度・積分時間・判定条件で比べます。CCD では転送クロックや信号電荷量をそろえて CTE も測ります。CMOS では画素の構造に応じた指標を選び、CCD の多段転送の指標をそのまま当てはめません。</dd></div>
+        <div><dt>太陽電池</dt><dd>照明のスペクトルと強さ、セル温度をそろえて電流–電圧（I–V）曲線を測ります。短絡電流 <var>I</var><sub>SC</sub>、開放電圧 <var>V</var><sub>OC</sub>、最大出力 <var>P</var><sub>max</sub> と測定時刻を残し、<a href="/guide/displacement-damage-and-solar-cell-prediction/#solar-cells">劣化予測に使う曲線</a>と条件を照合します。</dd></div>
+      </dl>
+      <figure class="guide-diagram">
+        <img src="/dd-test-operations-and-readout.drawio.svg" width="420" height="560" loading="lazy" alt="変位損傷試験の操作。照射中はバイアス・温度と電流を管理する。ビームを止め、安全と取扱い条件を確認し、温度を安定させてから指定の条件で測る。保管・アニール中の温度と通電履歴を記録する。">
+        <figcaption>模式図。電源再投入は標準の復帰操作ではありません。測定に必要な通電だけを計画し、保管・アニールによる変化と区別します。</figcaption>
+      </figure>
+      <ol>
+        <li><strong>照射中：</strong>計画したバイアス、温度、電流を保ちます。無通電を指定した試料は、読出し目的で途中通電しません。通電する計画では、照射中に電流・時間を管理し、一部の LED で生じる<a href="#measurement-conditions">注入促進アニール</a>と自己発熱で条件が変わらないか確認します。</li>
+        <li><strong>照射停止後：</strong>ビーム停止を確認し、<a href="/guide/see-testing/#proton-activation">放射化のおそれがある試料</a>は施設の指示に従って取扱いの可否を確認します。その後、指定温度で安定させ、規定の端子条件や照明で測ります。予定外の Power Cycle や順方向通電を避け、測定に必要な通電の電流・時間を残します。</li>
+        <li><strong>保管・アニール後：</strong>照射終了からの経過時間、保管温度、バイアス、通電した時間を記録し、計画に沿って再測定します。照射しない対照品や照射前の値と照合し、測定条件の違いと回復を区別します。</li>
+      </ol>
+      <p>粒子種・フルエンスなどの条件と特性データの引渡しは、<a href="/guide/displacement-damage-testing/#handoff">変位損傷試験</a>を参照してください。</p>
+    </section>
+    <section>
       <h2 id="niel">NIEL で何が分かり、何は分からないか</h2>
       <p><a href="/guide/energy-loss/#niel">非イオン化エネルギー損失</a>（Non-Ionizing Energy Loss、NIEL）は、材料・粒子種・エネルギーで変わる損傷の指標です。この値から求めた DDD は欠陥の個数や劣化率そのものではありません。143A の CCD の予測式に使う係数は照射データから求めるもので、その係数を他の部品に流用できません<a id="cite-1d" href="#source-1" aria-label="出典 1d">[1d]</a>。JERG-2-141 が該当する CCD 等に求める 10 MeV 陽子等価フルエンスも、別材料の値や中性子試験の基準で代用することはできません<a id="cite-2" href="#source-2" aria-label="出典 2">[2]</a>。</p>
     </section>
