@@ -50,7 +50,7 @@
     </section>
     <section>
       <h2 id="measurement-conditions">同じ DDD で測定結果が違うのはなぜか</h2>
-      <p>変位損傷線量（Displacement Damage Dose、DDD）は、評価点での粒子別フルエンスを材料の非イオン化エネルギー損失（Non-Ionizing Energy Loss、NIEL）で換算した量です。<a href="#niel">DDD の計算</a>と、素子を所定の条件で動かして劣化を測る工程は分けます。例えば CCD では、欠陥に捕まった電子が放出されるまでの時間が温度で変わります。放出が次の転送より遅いと、後続の画素に信号が残ることがあるため、温度と転送タイミングをそろえて電荷輸送効率を比べます<a id="cite-4" href="#source-4" aria-label="出典 4">[4]</a>。</p>
+      <p>変位損傷線量（Displacement Damage Dose、DDD）は、評価点での粒子別フルエンスを材料の非イオン化エネルギー損失（Non-Ionizing Energy Loss、NIEL）で換算した量です。<a href="/guide/displacement-damage-and-solar-cell-prediction/#equivalent-fluence">DDD の計算</a>と、素子を所定の条件で動かして劣化を測る工程は分けます。例えば CCD では、欠陥に捕まった電子が放出されるまでの時間が温度で変わります。放出が次の転送より遅いと、後続の画素に信号が残ることがあるため、温度と転送タイミングをそろえて電荷輸送効率を比べます<a id="cite-4" href="#source-4" aria-label="出典 4">[4]</a>。</p>
       <figure class="guide-diagram">
         <img src="/ddd-dose-vs-readout-conditions.drawio.svg" alt="粒子スペクトルと材料の NIEL から DDD を求める。CCD の評価では、欠陥が捕まえた電子の放出が次の転送より遅れる場合を示し、測定条件と照射後の履歴を別に記録する。" width="420" height="558" loading="lazy">
         <figcaption>模式図。DDD は測定した劣化量ではありません。CCD の転送損失を比べるときは、電子を放出するまでの時間と転送の間隔が関係します。</figcaption>
