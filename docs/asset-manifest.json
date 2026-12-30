@@ -1,5 +1,5 @@
 {
-  "version": 62,
+  "version": 63,
   "precache": [
     "/asset-manifest.json",
     "/",
@@ -148,6 +148,12 @@
     "/solar-cell-eol-power.drawio.svg",
     "/sep-averaging-windows.drawio.svg",
     "/tid-cobalt60-dosimetry.drawio.svg",
+    "/tid-mos-threshold-and-leakage.drawio.svg",
+    "/tid-flight-lot-traceability.drawio.svg",
+    "/optocoupler-displacement-paths.drawio.svg",
+    "/see-effective-fluence-window.drawio.svg",
+    "/spacecraft-charging-design-checks.drawio.svg",
+    "/see-mission-mode-exposure.drawio.svg",
     "/social-preview-cwebp.webp",
     "/social-preview-zopflipng.png"
   ]

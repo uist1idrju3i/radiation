@@ -40,10 +40,11 @@
     <section>
       <h2 id="orbit-use">軌道の環境評価にどう使うか</h2>
       <p>磁気圏外の入射スペクトルから求める場合は、軌道上の位置・時刻、入射方向と粒子種を分けて到達条件を適用し、任務期間について集計します。計算では磁場モデルの版・基準時期や、静穏時と擾乱時のどちらを扱ったかを記録します。ESA の環境解析サービスでは、粒子エネルギーと電荷状態、磁場の基準時期、磁気圏の状態を設定できます<a id="cite-3" href="#source-3" aria-label="出典 3">[3]</a>。現地の<a href="/guide/observation-data/">観測データ</a>にはすでに地磁気の影響が含まれるので、同じ遮蔽をもう一度かけません。</p>
+      <p>同じ外来粒子を対象とするモデル値と現地の観測値は足し合わせません。粒子種・エネルギー・時刻などの条件をそろえてモデルと観測を照合するか、評価の目的に応じて一方を入力に使います。</p>
       <p>この選別は外から来る<a href="/guide/galactic-cosmic-rays/">銀河宇宙線</a>や<a href="/guide/solar-energetic-particles/">太陽高エネルギー粒子</a>の話です。地磁気に捕捉された<a href="/guide/radiation-belts/">放射線帯の粒子</a>を同じしきい値で除くわけではありません。また地磁気を通過した後に機体の材料を通る過程は、<a href="/guide/orbit-environments/">軌道ごとの放射線環境</a>で別に扱います。</p>
       <figure class="guide-diagram">
-        <img src="/geomagnetic-filter-workflow.drawio.svg" alt="磁気圏外の粒子に透過条件を適用し、現地観測には再適用せず、捕捉粒子は専用モデルで扱う。" width="420" height="533" loading="lazy">
-        <figcaption>模式図。地磁気による選別と、機体材料を通る粒子の輸送は別の工程です。</figcaption>
+        <img src="/geomagnetic-filter-workflow.drawio.svg" alt="同じ外来粒子のモデル値と現地観測は、照合するか一方を選び、加算しない。捕捉粒子は別の成分として扱う。" width="420" height="533" loading="lazy">
+        <figcaption>模式図。同じ外来粒子のモデル値と観測値は加算せず、照合するか、目的に応じて一方を入力に使います。地磁気での選別と機体材料での輸送は別の工程です。</figcaption>
       </figure>
     </section>
     <p><a href="/guide/">技術解説の目次に戻る</a></p>

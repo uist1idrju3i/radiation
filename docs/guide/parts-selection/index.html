@@ -96,6 +96,12 @@
         <li><strong>放射線の証拠：</strong>同じ型番でも試験の対象ロットと書き込み中の監視範囲が不明なら判定は保留します。報告番号、供試品と条件を照会し、不足が判断に影響するなら対象ロット・モードで再試験または代替品を検討します。</li>
       </ul>
       <p>例外扱いを検討する場合は、確認できなかった条件、代替根拠、残るリスクを示し、プロジェクト所定の承認に回します。飛行中に監視していない事象を、試験で0件だった証拠にはしません。</p>
+      <h4 id="radiation-lot-acceptance">飛行ロットと試験ロットを照合する</h4>
+      <p>特性評価で分かるのは、試験した供試品がその条件でどう応答したかです。既存の試験報告と飛行品の調達記録を照合し、拡散ロットが同じかを確かめます。型番や日付コードの一致だけでは、同じ拡散ロットとはみなしません。ECSS の放射線確認試験（Radiation Verification Test、RVT。同規格では Radiation Lot Acceptance Test、RADLAT とも呼ぶ）では、飛行品と同じ拡散ロットから採った供試品を試験します<a id="cite-3c" href="#source-3" aria-label="出典 3c">[3c]</a>。試験の要否は適用規格、部品の種類、放射線設計マージンなどで判断します。<a href="#flight-heritage">飛行実績の扱い</a>では ECSS と JERG の条件を分けて説明します。</p>
+      <figure class="guide-diagram">
+        <img src="/tid-flight-lot-traceability.drawio.svg" alt="既存の試験報告と飛行品の調達記録から拡散ロットを照合し、一致、相違、不明に分ける。試験が必要なら飛行ロットから供試品を採る。" width="420" height="473" loading="lazy">
+        <figcaption>模式図。型番の一致だけで、試験した拡散ロットと同じとは判断しません。</figcaption>
+      </figure>
       <h3 id="flight-heritage">飛行実績で地上の TID・SEE 試験を省けるか</h3>
       <p><strong>飛行実績（Flight Heritage）だけでは、地上試験の代わりにはなりません。</strong> 飛行実績には、同じ型番の部品が搭載されたという記録から、同じ構成で線量や異常を記録した運用データまであります。どれも候補選びには役立ちますが、装置が動いたことと、部品の耐量や発生断面積を測ったことは別です。対象部品・ロット・使い方を代表し、新しい任務を同等以上に厳しい条件で評価できる既存の照射データがあり、適用規格の受入要件を満たすなら、同じ地上試験を繰り返す必要はありません。飛行中の計測は、対象要求を検証できる範囲で、適用規格がその方法を認めるか、要求の調整が承認された場合に使います。残るリスクを承認して採用することは、耐性を実証したこととは異なります。</p>
       <h4>なぜ飛行実績が重視されてきたか</h4>
@@ -203,7 +209,7 @@
       <ol>
         <li id="source-1"><a href="https://sma.jaxa.jp/techdoc.html">JAXA JERG-2-141 宇宙環境標準</a>（2010年制定・NOTICE-1）、§9.4.2・§9.4.4・§9.4.7・§9.6。 <a href="#cite-1">引用箇所へ戻る</a></li>
         <li id="source-2"><a href="https://sma.jaxa.jp/techdoc.html">JAXA JERG-2-143A 耐放射線設計標準</a>（2023年 A 改定）、§2.1.1–2・§2.3.3・§2.3.5・§2.5.2–5・§2.6.3。 引用箇所へ戻る：<a href="#cite-2a" aria-label="出典 2a の引用箇所へ戻る">a</a>、<a href="#cite-2b" aria-label="出典 2b の引用箇所へ戻る">b</a></li>
-        <li id="source-3">ECSS, <a href="https://ecss.nl/standard/ecss-q-st-60-15c-rev-1-radiation-hardness-assurance-20-march-2025/">ECSS-Q-ST-60-15C Rev.1, Radiation hardness assurance</a>（2025年3月20日）、§1・§5.1g–i,y・§5.3d–i,l–q・Annex A–B。 <a href="#cite-3">引用箇所へ戻る</a>、<a href="#cite-3a" aria-label="出典 3a の引用箇所へ戻る">引用箇所へ戻る</a>、<a href="#cite-3b" aria-label="出典 3b の引用箇所へ戻る">引用箇所へ戻る</a></li>
+        <li id="source-3">ECSS, <a href="https://ecss.nl/standard/ecss-q-st-60-15c-rev-1-radiation-hardness-assurance-20-march-2025/">ECSS-Q-ST-60-15C Rev.1, Radiation hardness assurance</a>（2025年3月20日）、§1・§3.2.9・§5.1g–i,y・§5.3d–i,l–q・Annex A–B。 <a href="#cite-3">引用箇所へ戻る</a>、<a href="#cite-3a" aria-label="出典 3a の引用箇所へ戻る">引用箇所へ戻る</a>、<a href="#cite-3b" aria-label="出典 3b の引用箇所へ戻る">引用箇所へ戻る</a> ／ <a href="#cite-3c" aria-label="出典 3c の引用箇所へ戻る">引用箇所 3c へ戻る</a></li>
         <li id="source-4">NASA NESC, <a href="https://ntrs.nasa.gov/citations/20210018053">Avionics Radiation Hardness Assurance (RHA) Guidelines</a>（2021年、NTRS 20210018053）、§3.6 ほか。 引用箇所へ戻る：<a href="#cite-4a" aria-label="出典 4a の引用箇所へ戻る">a</a>、<a href="#cite-4b" aria-label="出典 4b の引用箇所へ戻る">b</a>、<a href="#cite-4c" aria-label="出典 4c の引用箇所へ戻る">c</a></li>
         <li id="source-5">M. Menouni ほか、<a href="https://doi.org/10.1088/1748-0221/10/05/C05009">1-Grad total dose evaluation of 65 nm CMOS technology for the HL-LHC upgrades</a>（2015年）、§3–5。 <a href="#cite-5">引用箇所へ戻る</a></li>
         <li id="source-6">I. Chatterjee ほか、<a href="https://doi.org/10.1109/TNS.2014.2365546">Impact of Technology Scaling on SRAM Soft Error Rates</a>（2014年、公開抄録）。 <a href="#cite-6">引用箇所へ戻る</a></li>

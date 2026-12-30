@@ -38,6 +38,11 @@
     <section>
       <h2 id="device-response">回路のどの値が変わるか</h2>
       <p>金属酸化膜半導体（Metal–Oxide–Semiconductor、MOS）では、捕獲電荷や界面準位がチャネルの形成に影響し、しきい値を変えます。変化の向きや大きさは構造と測定条件によります。素子を分離する酸化膜に電荷が残り、意図しない経路を電流が流れると、待機電流が増えることもあります<a id="cite-2b" href="#source-2" aria-label="出典 2b">[2b]</a>。バイポーラ素子では界面での再結合が増えると、同じコレクタ電流を流すのに、より大きなベース電流が必要になり、利得が落ちます。143A の表2.3-1 は変化の傾向で、部品の耐量を示す表ではありません<a id="cite-1b" href="#source-1" aria-label="出典 1b">[1b]</a>。</p>
+      <p>しきい値のずれを符号付きで比較すると、正の酸化膜捕獲電荷の寄与は n チャネル（NMOS）でも p チャネル（PMOS）でも負側です。しきい値付近での界面準位の寄与は典型的には NMOS で正側、PMOS で負側です。二つの寄与を合わせたずれは素子構造や測定条件によります。素子分離酸化膜に沿う寄生リークは主チャネルとは別の経路なので、しきい値とオフ時の電流を分けて測ります<a id="cite-2d" href="#source-2" aria-label="出典 2d">[2d]</a>。レイアウトでの対策は<a href="/guide/hardening/#guard-ring-elt">ガードリングと閉じたゲート</a>を参照してください。</p>
+      <figure class="guide-diagram">
+        <img src="/tid-mos-threshold-and-leakage.drawio.svg" alt="NMOS と PMOS で酸化膜捕獲電荷と界面準位がしきい値を動かす向きを比べ、NMOS の主チャネルと素子分離部の寄生リーク経路を示す。" width="420" height="474" loading="lazy">
+        <figcaption>模式図。しきい値の変化量や素子の寸法は示していません。</figcaption>
+      </figure>
     </section>
     <section>
       <h2 id="conditions">同じ線量で応答が違うのはなぜか</h2>
@@ -46,6 +51,7 @@
         <figcaption>低線量率増速劣化（ELDRS）の模式図。曲線は測定値ではありません。</figcaption>
       </figure>
       <p>バイアスは酸化膜内の電界を変え、温度や経過時間は捕獲電荷の回復や界面準位の寄与に影響します。しきい値のずれが照射後に反対方向へ進むリバウンド（Rebound）や、一部のリニアバイポーラで低線量率ほど同じ線量での劣化が大きい低線量率増速劣化（Enhanced Low Dose Rate Sensitivity、ELDRS）がその例です<a id="cite-2c" href="#source-2" aria-label="出典 2c">[2c]</a><a id="cite-1c" href="#source-1" aria-label="出典 1c">[1c]</a>。無通電や高線量率を一律に厳しい条件とはみなせません。条件の決め方は<a href="/guide/tid-testing/">TID 試験</a>を参照してください。</p>
+      <p>一部のリニア・バイポーラ回路を使った実験では、封止内の分子状水素が線量率に対する応答に影響しました<a id="cite-4" href="#source-4" aria-label="出典 4">[4]</a>。図の水素関連反応はシリコンと酸化膜の境界に界面準位が増える経路の一例です。すべての部品が同じ仕組みで劣化するという意味ではありません。</p>
     </section>
     <section>
       <h2 id="design-input">設計には何を渡すか</h2>
@@ -56,8 +62,9 @@
       <h2 id="sources">出典</h2>
       <ol>
         <li id="source-1"><a href="https://sma.jaxa.jp/techdoc.html">JAXA JERG-2-143A（2023年A改定）</a>。§2.3、§2.3.3 (1)(a)・表2.3-1、§2.3.5・図2.3-5（2026年12月21日確認）。 <a href="#cite-1a" aria-label="出典 1 の引用箇所 1 へ戻る">引用箇所1へ戻る</a> ／ <a href="#cite-1b" aria-label="出典 1 の引用箇所 2 へ戻る">引用箇所2へ戻る</a> ／ <a href="#cite-1c" aria-label="出典 1 の引用箇所 3 へ戻る">引用箇所3へ戻る</a> ／ <a href="#cite-1d" aria-label="出典 1 の引用箇所 4 へ戻る">引用箇所4へ戻る</a></li>
-        <li id="source-2"><a href="https://www.osti.gov/biblio/1147853">Schwank ほか、Radiation Effects in MOS Oxides（2008年）</a>。DOI 10.1109/TNS.2008.2001040、§II・図1、§V（2026年12月21日確認）。 <a href="#cite-2a" aria-label="出典 2 の引用箇所 1 へ戻る">引用箇所1へ戻る</a> ／ <a href="#cite-2b" aria-label="出典 2 の引用箇所 2 へ戻る">引用箇所2へ戻る</a> ／ <a href="#cite-2c" aria-label="出典 2 の引用箇所 3 へ戻る">引用箇所3へ戻る</a></li>
+        <li id="source-2"><a href="https://www.osti.gov/biblio/1147853">Schwank ほか、Radiation Effects in MOS Oxides（2008年）</a>。DOI 10.1109/TNS.2008.2001040、§II（特に §II.D）・図1、§V（2026年12月21日確認）。 <a href="#cite-2a" aria-label="出典 2 の引用箇所 1 へ戻る">引用箇所1へ戻る</a> ／ <a href="#cite-2b" aria-label="出典 2 の引用箇所 2 へ戻る">引用箇所2へ戻る</a> ／ <a href="#cite-2c" aria-label="出典 2 の引用箇所 3 へ戻る">引用箇所3へ戻る</a> ／ <a href="#cite-2d" aria-label="出典 2d の引用箇所へ戻る">引用箇所 2d へ戻る</a></li>
         <li id="source-3"><a href="https://sma.jaxa.jp/techdoc.html">JAXA JERG-2-141（2010年制定、通知1）</a>。§9.4.2–3（2026年12月21日確認）。 <a href="#cite-3" aria-label="出典 3 の引用箇所 1 へ戻る">引用箇所へ戻る</a></li>
+        <li id="source-4">R. Pease ほか、<a href="https://ntrs.nasa.gov/citations/20210002160">Understanding how molecular hydrogen impacts the total dose and dose rate response of linear bipolar circuits</a>（NASA NTRS 20210002160）。公開抄録、分子状水素と線量率応答の実験（2026年12月30日確認）。 <a href="#cite-4" aria-label="出典 4 の引用箇所へ戻る">引用箇所へ戻る</a></li>
       </ol>
     </section>
   </main>

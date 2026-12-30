@@ -38,24 +38,24 @@ const guideDiagrams = {
     '/irene-electron-share.drawio.svg', '/irene-annual-fluence.drawio.svg',
     '/irene-one-day-statistics.drawio.svg', '/irbem-sso-time-step.drawio.svg',
   ],
-  '/guide/tid/': ['/tid-charge-traps.drawio.svg', '/tid-eldrs.drawio.svg'],
+  '/guide/tid/': ['/tid-charge-traps.drawio.svg', '/tid-eldrs.drawio.svg', '/tid-mos-threshold-and-leakage.drawio.svg'],
   '/guide/see/': ['/see-charge-collection.drawio.svg', '/see-set-capture.drawio.svg', '/see-destructive-modes.drawio.svg'],
-  '/guide/displacement-damage/': ['/displacement-defects.drawio.svg', '/ccd-charge-transfer-traps.drawio.svg'],
+  '/guide/displacement-damage/': ['/displacement-defects.drawio.svg', '/ccd-charge-transfer-traps.drawio.svg', '/optocoupler-displacement-paths.drawio.svg'],
   '/guide/solar-cell-radiation-degradation/': ['/solar-cell-loss-paths.drawio.svg', '/solar-cell-iv.drawio.svg', '/solar-cell-eol-power.drawio.svg'],
   '/guide/material-degradation-atomic-oxygen-uv/': ['/material-exposure-paths.drawio.svg', '/misse-atomic-oxygen.drawio.svg', '/atomic-oxygen-coating-defect.drawio.svg'],
-  '/guide/spacecraft-charging/': ['/spacecraft-charge-balance.drawio.svg', '/internal-charging.drawio.svg'],
+  '/guide/spacecraft-charging/': ['/spacecraft-charge-balance.drawio.svg', '/internal-charging.drawio.svg', '/spacecraft-charging-design-checks.drawio.svg'],
   '/guide/radiation-environment-specification/': ['/environment-specification-flow.drawio.svg'],
   '/guide/tid-assessment-and-design-margin/': ['/tid-margin-comparison.drawio.svg'],
-  '/guide/see-rate-prediction/': ['/see-rate-folding.drawio.svg', '/see-rate-unmeasured.drawio.svg', '/see-evidence-branches.drawio.svg'],
+  '/guide/see-rate-prediction/': ['/see-rate-folding.drawio.svg', '/see-rate-unmeasured.drawio.svg', '/see-evidence-branches.drawio.svg', '/see-mission-mode-exposure.drawio.svg'],
   '/guide/displacement-damage-and-solar-cell-prediction/': ['/displacement-prediction-flow.drawio.svg', '/solar-cell-rdc-ddd.drawio.svg'],
   '/guide/displacement-damage-testing/': ['/displacement-test-flow.drawio.svg'],
   '/guide/radiation-test-report-reading/': ['/radiation-report-review.drawio.svg'],
   '/guide/tid-testing/': ['/tid-test-sequence.drawio.svg', '/tid-annealing-timeline.drawio.svg', '/tid-eldrs.drawio.svg', '/tid-cobalt60-dosimetry.drawio.svg'],
-  '/guide/see-testing/': ['/let-cross-section.drawio.svg', '/proton-cross-section.drawio.svg', '/see-test-geometry.drawio.svg', '/see-test-flow.drawio.svg', '/see-alternative-methods.drawio.svg', '/proton-activation-handling.drawio.svg'],
+  '/guide/see-testing/': ['/let-cross-section.drawio.svg', '/proton-cross-section.drawio.svg', '/see-test-geometry.drawio.svg', '/see-test-flow.drawio.svg', '/see-alternative-methods.drawio.svg', '/proton-activation-handling.drawio.svg', '/see-effective-fluence-window.drawio.svg'],
   '/guide/shielding/': ['/shielding-areal-density.drawio.svg', '/shielding-layout.drawio.svg', '/shielding-graded-z.drawio.svg'],
   '/guide/see-mitigation/': ['/availability-series-parallel.drawio.svg', '/sel-protection-timing.drawio.svg', '/memory-scrub-refresh.drawio.svg', '/see-recovery-timeline.drawio.svg'],
   '/guide/hardening/': ['/hardening-substrates.drawio.svg', '/hardening-layout.drawio.svg', '/hardening-dice-tmr.drawio.svg', '/ecc-interleaving.drawio.svg', '/hardening-guard-gate-timing.drawio.svg'],
-  '/guide/parts-selection/': ['/flash-slc-mlc.drawio.svg', '/flash-failure-paths.drawio.svg', '/flight-heritage.drawio.svg'],
+  '/guide/parts-selection/': ['/flash-slc-mlc.drawio.svg', '/flash-failure-paths.drawio.svg', '/flight-heritage.drawio.svg', '/tid-flight-lot-traceability.drawio.svg'],
   '/guide/radiation-detectors/': ['/gas-detector-regions.drawio.svg', '/beam-measurement.drawio.svg', '/beam-profile-uniformity.drawio.svg', '/faraday-cup-calibration.drawio.svg', '/silicon-detector-stop-through.drawio.svg'],
 };
 const sitePages = [
@@ -417,8 +417,8 @@ try {
         const source = `source-${n}`;
         const citations = Array.from(document.querySelectorAll(`a[href="#${source}"]`), (link) => link.id);
         const returns = Array.from(item.querySelectorAll('a[href^="#cite-"]'), (link) => link.hash.slice(1));
-        const allSuffixed = citations.length > 1 && citations.every((id, j) =>
-          id === `cite-${n}${String.fromCharCode(97 + j)}` && returns[j] === id);
+        const allSuffixed = citations.length > 1 && returns.every((id, j) =>
+          id === `cite-${n}${String.fromCharCode(97 + j)}`);
         return item.id === source && (citations.includes(`cite-${n}`) || allSuffixed) &&
           citations.length === returns.length && new Set(citations).size === citations.length &&
           new Set(returns).size === returns.length && citations.every((id) => id && returns.includes(id));

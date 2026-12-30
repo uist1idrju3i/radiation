@@ -42,6 +42,11 @@
     <section>
       <h2 id="device-indicators">どのデバイスで何を見るか</h2>
       <p>電荷結合素子（Charge-Coupled Device、CCD）では電荷輸送効率（Charge Transfer Efficiency、CTE）と暗電流、光結合器なら伝達特性、<a href="/guide/solar-cell-radiation-degradation/">太陽電池</a>なら電流や最大出力を追います。電離損傷でも特性が変わるため、症状だけで原因を決めません。JERG-2-143A §2.6.3 は影響が大きいと考えられる素子の事前評価と軌道上の劣化予測を求め、TID・SEE は必要に応じて評価するとしています<a id="cite-1c" href="#source-1" aria-label="出典 1c">[1c]</a>。</p>
+      <p>フォトトランジスタ出力の光結合器では陽子による変位損傷で発光ダイオード（Light-Emitting Diode、LED）の発光量が減ると、同じ入力電流でも出力電流が下がることがあります。受光側の感度や電流増幅率の低下も出力に影響します。電流伝達率（Current Transfer Ratio、CTR）は出力電流と入力電流の比です。入力電流、出力側の電圧、温度をそろえて比較し、CTR だけで劣化した部位を断定しません<a id="cite-3" href="#source-3" aria-label="出典 3">[3]</a>。照射中に出る単発の過渡は、累積劣化とは別に記録します。</p>
+      <figure class="guide-diagram">
+        <img src="/optocoupler-displacement-paths.drawio.svg" alt="光結合器の発光側と受光側の劣化箇所を分け、入力電流と出力電流の測定点を示す。" width="420" height="437" loading="lazy">
+        <figcaption>模式図。電流伝達率は入出力の電流から求めますが、これだけでは劣化した部位を特定できません。</figcaption>
+      </figure>
     </section>
     <section>
       <h2 id="niel">NIEL で何が分かり、何は分からないか</h2>
@@ -53,6 +58,7 @@
       <ol>
         <li id="source-1"><a href="https://sma.jaxa.jp/techdoc.html">JAXA JERG-2-143A（2023年A改定）</a>。§2.6.1–3、式(2.6-1)–(2.6-2)、表2.6-1（2026年12月21日確認）。 <a href="#cite-1a" aria-label="出典 1 の引用箇所 1 へ戻る">引用箇所1へ戻る</a> ／ <a href="#cite-1b" aria-label="出典 1 の引用箇所 2 へ戻る">引用箇所2へ戻る</a> ／ <a href="#cite-1c" aria-label="出典 1 の引用箇所 3 へ戻る">引用箇所3へ戻る</a> ／ <a href="#cite-1d" aria-label="出典 1 の引用箇所 4 へ戻る">引用箇所4へ戻る</a></li>
         <li id="source-2"><a href="https://sma.jaxa.jp/techdoc.html">JAXA JERG-2-141（2010年制定、通知1）</a>。§9.4.7、図9-14（2026年12月21日確認）。 <a href="#cite-2" aria-label="出典 2 の引用箇所 1 へ戻る">引用箇所へ戻る</a></li>
+        <li id="source-3">A. H. Johnston、B. G. Rax、<a href="https://ntrs.nasa.gov/citations/20000056254">Proton Damage in Linear and Digital Optocouplers</a>（2000年、NASA NTRS 20000056254）。発光側・受光側の劣化および図2（2026年12月30日確認）。 <a href="#cite-3" aria-label="出典 3 の引用箇所へ戻る">引用箇所へ戻る</a></li>
       </ol>
     </section>
   </main>
