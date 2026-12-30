@@ -375,6 +375,17 @@ async function checkFluenceTool(browser) {
       assert(!await plan.locator('#fluence-run').isVisible(), 'trial plan did not collapse');
       await plan.locator(':scope > summary').click();
       assert(await plan.locator('#fluence-plot').count() === 1, 'planning result is outside the plan');
+      const conversion = plan.locator('#fluence-beam-conversion');
+      const see = page.locator('#see-points');
+      assert(!await conversion.locator('#fluence-beam-run').isVisible(), 'beam conversion started open');
+      assert(await see.locator('#run').isVisible(), 'SEE input started closed');
+      assert(await see.locator('#results #rows, #results #plot, #results #exports').count() === 3,
+        'SEE output is outside the input section');
+      await see.locator(':scope > summary').click();
+      assert(!await see.locator('#run').isVisible(), 'SEE input did not collapse');
+      await page.locator('a[href="#results"]').click();
+      assert(await see.locator('#result-summary').isVisible(), 'results link did not reopen SEE input');
+      await conversion.locator(':scope > summary').click();
       const letHelp = plan.locator('.tool-help[aria-label^="シリコン中で陽子"]');
       const letTip = plan.locator('.tool-tip').filter({ hasText: 'シリコンでの質量阻止能' });
       assert(!await letTip.isVisible(), 'LET explanation started visible');
@@ -537,7 +548,8 @@ async function checkFluenceTool(browser) {
       await ctx.setOffline(true);
       const response = await page.reload();
       assert(response?.status() === 200 && response.fromServiceWorker(), 'fluence page is not available offline');
-      if (!await page.locator('#fluence-beam-run').isVisible()) await plan.locator(':scope > summary').click();
+      if (!await plan.locator('#fluence-run').isVisible()) await plan.locator(':scope > summary').click();
+      if (!await conversion.locator('#fluence-beam-run').isVisible()) await conversion.locator(':scope > summary').click();
       assert(await page.locator('#fluence-beam-value').inputValue() === '1.602176634', 'fluence input did not persist');
       await page.locator('#auto-run').check();
       await page.locator('#fluence-direction').selectOption('to_current');

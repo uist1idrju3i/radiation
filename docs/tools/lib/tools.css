@@ -40,8 +40,8 @@
   background: var(--surface);
 }
 
-.tool-planning > summary { cursor: pointer; }
-.tool-planning > summary > h2 { display: inline; }
+details.tool-panel > summary, details.tool-row > summary { cursor: pointer; }
+details.tool-panel > summary > h2 { display: inline; }
 
 .tool-field-help {
   display: flex;

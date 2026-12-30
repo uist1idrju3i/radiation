@@ -339,9 +339,11 @@ bindAutoRecalc(autoRun, get('auto-status'), (enabled) => {
     fluence.cancelAutomatic();
   }
 });
-document.querySelector('a[href="#fluence-planning"]').addEventListener('click', () => {
-  get('fluence-planning').open = true;
-});
+for (const [target, panel] of [['fluence-planning', 'fluence-planning'], ['see-points', 'see-points'], ['results', 'see-points']]) {
+  document.querySelector(`a[href="#${target}"]`).addEventListener('click', () => {
+    get(panel).open = true;
+  });
+}
 bindWebMcpPreference(mcp, get('mcp-status'), Boolean(caps.modelContext && caps.wasm && caps.worker),
   () => {
     const stopSee = enableRubyWebMcp(caps.modelContext, 'radiation_see_run_ruby',

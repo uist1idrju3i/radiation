@@ -36,11 +36,12 @@
       <a href="#results">③ 計算結果</a>
     </nav>
     <div class="tool-layout">
-      <details class="tool-panel tool-wide tool-planning" id="fluence-planning">
+      <details class="tool-panel tool-wide" id="fluence-planning">
         <summary><h2>① 試験計画の作成</h2></summary>
         <p>区間ごとにフラックスと時間を入力します。初期値は架空の例です。</p>
-        <form id="fluence-beam-form" novalidate>
-          <fieldset class="tool-row"><legend>ビーム電流とフラックスの換算</legend>
+        <details class="tool-row" id="fluence-beam-conversion">
+          <summary>ビーム電流とフラックスの換算</summary>
+          <form id="fluence-beam-form" novalidate>
             <div class="tool-fields">
               <label>換算方向<select id="fluence-direction"><option value="to_flux">電流からフラックス</option><option value="to_current">フラックスから電流</option></select></label>
               <label><span id="fluence-beam-value-label">電流（選択した単位）</span><input id="fluence-beam-value" type="number" min="0" step="any"></label>
@@ -51,8 +52,8 @@
             <p>面積内でビームが一様と仮定し、電流はビーム粒子によるものとします。換算結果は区間入力に自動では反映しません。</p>
             <button id="fluence-beam-run" type="submit" disabled>換算する</button>
             <p id="fluence-beam" role="status">換算する値を入力してください。</p>
-          </fieldset>
-        </form>
+          </form>
+        </details>
         <form id="fluence-conditions">
           <div id="fluence-segments"></div>
           <button id="fluence-add" type="button">区間を追加</button>
@@ -116,8 +117,8 @@
           </div>
         </section>
       </details>
-      <section class="tool-panel tool-wide" id="see-points" aria-labelledby="conditions-title" tabindex="-1">
-        <h2 id="conditions-title">② 試験結果の入力</h2>
+      <details class="tool-panel tool-wide" id="see-points" open>
+        <summary><h2>② 試験結果の入力</h2></summary>
         <p>入力に合わせて Ruby コードを生成します。</p>
         <form id="conditions">
           <div class="tool-fields">
@@ -191,11 +192,8 @@
         </div>
         <p id="auto-status" role="status"></p>
         <p id="run-status" role="status" aria-live="polite"></p>
-      </section>
-      <section class="tool-panel tool-wide" id="results" aria-labelledby="results-title" tabindex="-1">
-        <h2 id="results-title">③ 計算結果・グラフ出力</h2>
-        <section aria-labelledby="see-result-title">
-          <h3 id="see-result-title">SEE 断面積・0件上限</h3>
+        <section id="results" aria-labelledby="see-result-title" tabindex="-1">
+          <h3 id="see-result-title">③ 計算結果・グラフ出力：SEE 断面積・0件上限</h3>
         <p id="result-summary">実行すると結果を表示します。</p>
         <div id="table-wrap" class="tool-table-wrap" role="region" aria-label="SEE 断面積の結果表" tabindex="0" hidden>
           <table class="tool-table">
@@ -211,7 +209,7 @@
           <span class="tool-hint"><button id="save-json" type="button"><svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg> .json を保存</button><span class="tool-help" tabindex="0" role="img" aria-label="JSON の保存の説明" aria-describedby="save-json-tip">?</span><span id="save-json-tip" class="tool-tip" role="tooltip">照射条件と計算済みの結果を保存します。</span></span>
         </div>
         </section>
-      </section>
+      </details>
       <section class="tool-panel tool-wide" aria-labelledby="assumptions-title">
         <h2 id="assumptions-title">計算の前提</h2>
         <p>観測して0件のときは点推定を0とし、事象が一定の断面積で独立に発生するポアソンモデルで片側上限を求めます。未評価の点には断面積も上限もありません。<a href="/guide/see-testing/">SEE 試験の条件と断面積</a>を参照してください。</p>
