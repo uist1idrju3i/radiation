@@ -69,7 +69,7 @@ const guideDiagrams = {
 };
 const sitePages = [
   { route: '/guide/', heading: '技術解説の目次' },
-  { route: '/tools/', heading: 'ツール' },
+  { route: '/tools/', heading: 'ツール (βテスト中)' },
   { route: '/tools/see-cross-section/', heading: '陽子 SEE 試験' },
   { route: '/tools/tid-rdm/', heading: 'TID・面密度・設計マージン' },
   { route: '/tools/ddd-niel/', heading: 'DDD・NIEL 等価フルエンス' },

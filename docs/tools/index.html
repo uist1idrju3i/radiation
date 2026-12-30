@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>ツール | radiation.moe</title>
+  <title>ツール (βテスト中) | radiation.moe</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="/style.css">
   <link rel="stylesheet" href="/tools/lib/tools.css">
@@ -23,7 +23,23 @@
     </div>
   </header>
   <main id="main" class="shell prose" tabindex="-1">
-    <h1>ツール</h1>
+    <h1>ツール (βテスト中)</h1>
+    <section aria-labelledby="offline-title">
+      <h2 id="offline-title">ブラウザー内での計算とオフライン利用</h2>
+      <p>すべてのツールは、ウェブブラウザー内で WebAssembly（WASM）を使って計算します。入力や計算結果をサーバーに送信しません。</p>
+      <p>完全にオフラインで使うには、接続中に <a href="https://github.com/uist1idrju3i/radiation">GitHub のリポジトリ</a>をクローンします。WASM は同梱済みなので、再ビルドや追加ダウンロードは不要です。切断後は、Python 3 でローカルサーバーを起動して <code>http&#58;//127.0.0.1:4173/tools/</code> を開きます。</p>
+      <pre class="tool-history-diff"><code>git clone https&#58;//github.com/uist1idrju3i/radiation.git
+cd radiation
+python3 -m http.server 4173 --bind 127.0.0.1 --directory docs</code></pre>
+    </section>
+    <section aria-labelledby="proofs-title">
+      <h2 id="proofs-title">形式検証</h2>
+      <p>入力範囲や演算結果の性質の一部を Kani で、浮動小数点演算の丸め誤差の一部を Gappa で検証しています。<a href="https://github.com/uist1idrju3i/radiation/blob/main/tools/README.md">検証手順と対象範囲</a>、<a href="https://github.com/uist1idrju3i/radiation/blob/main/tools/crates/rad-units/src/proofs.rs">Kani の検証コードの例</a>、<a href="https://github.com/uist1idrju3i/radiation/tree/main/tools/proofs">Gappa の証明ファイル</a>、<a href="https://github.com/uist1idrju3i/radiation/actions/workflows/formal-verification.yml">CI の実行結果</a>は GitHub で公開しています。物理モデル全体の精度を証明するものではありません。</p>
+    </section>
+    <section aria-labelledby="ruby-title">
+      <h2 id="ruby-title">Ruby で計算条件を書く</h2>
+      <p>計算条件の分野専用言語（DSL）に生産性が高い Ruby を採用しています。<a href="https://www.ruby-lang.org/ja/">Ruby 公式サイト</a>は「書きやすく、読みやすい。」「少ないコードで、多くを実現する。」と紹介しています。入力した Ruby は、WASM 版の <a href="https://mruby.org/">mruby</a> がブラウザー内で実行します。</p>
+    </section>
     <p class="intro"><a href="/tools/see-cross-section/">陽子 SEE 試験</a></p>
     <p>照射区間の計画と積算、ビーム電流の換算、SEE 断面積と0件上限の計算を1ページで行えます。結果は CSV や編集可能な図で保存できます。</p>
     <p class="intro"><a href="/tools/tid-rdm/">TID・面密度・設計マージン</a></p>
@@ -41,22 +57,6 @@
     <p class="intro"><a href="/tools/ae8-ap8/">NASA AE-8 / AP-8 捕捉粒子フラックス</a></p>
     <p>NASA の経験モデルから、磁気座標とエネルギーに応じた捕捉電子・陽子の積分フラックスを求めます。</p>
     <p>線量や事象の発生率を見積もる手順は、メインメニューの「技術解説」から「評価・予測」へ進むと読めます。</p>
-    <section aria-labelledby="offline-title">
-      <h2 id="offline-title">ブラウザー内での計算とオフライン利用</h2>
-      <p>すべてのツールはウェブブラウザー内で動作し、計算には WebAssembly（WASM）を使います。入力や計算結果を外部に送信しません。</p>
-      <p>完全にオフラインで使うには、ネットにつながるうちに <a href="https://github.com/uist1idrju3i/radiation">GitHub のリポジトリ</a>をクローンします。その後はクローンしたフォルダーで Python 3 のローカルサーバーを起動し、ブラウザーで <code>http&#58;//127.0.0.1:4173/tools/</code> を開きます。配布用の WASM は同梱済みなので、再ビルドや追加ダウンロードは不要です。</p>
-      <pre class="tool-history-diff"><code>git clone https&#58;//github.com/uist1idrju3i/radiation.git
-cd radiation
-python3 -m http.server 4173 --bind 127.0.0.1 --directory docs</code></pre>
-    </section>
-    <section aria-labelledby="proofs-title">
-      <h2 id="proofs-title">形式検証</h2>
-      <p>入力範囲、演算結果の性質、丸め誤差の一部を Kani と Gappa で検証しています。<a href="https://github.com/uist1idrju3i/radiation/blob/main/tools/README.md">検証手順と対象範囲</a>および<a href="https://github.com/uist1idrju3i/radiation/tree/main/tools/proofs">証明ファイル</a>は GitHub で公開しています。物理モデル全体の精度を証明するものではありません。</p>
-    </section>
-    <section aria-labelledby="ruby-title">
-      <h2 id="ruby-title">Ruby で計算条件を書く</h2>
-      <p>計算条件を少ないコードで書き、読み返しやすくするため、分野専用言語（DSL）に Ruby を採用しました。<a href="https://www.ruby-lang.org/ja/">Ruby 公式サイト</a>は「書きやすく、読みやすい。」「少ないコードで、多くを実現する。」と紹介しています。ツールでは、WASM 版の <a href="https://mruby.org/">mruby</a> がブラウザー内で Ruby を実行します。</p>
-    </section>
     <section aria-labelledby="settings-title">
       <h2 id="settings-title">グローバル設定</h2>
       <p><label><input id="auto-run" type="checkbox"> 自動的に再計算</label></p>

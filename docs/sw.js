@@ -1,6 +1,6 @@
 'use strict';
 
-const cacheName = 'radiation-static-v88';
+const cacheName = 'radiation-static-v89';
 const cachePrefix = 'radiation-static-';
 const cacheLimit = 217;
 const assetManifestVersion = 100;
