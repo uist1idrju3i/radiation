@@ -237,7 +237,9 @@ pub fn evaluate(condition: Condition) -> Result<ResultRow, &'static str> {
                 tested_gy,
                 achieved_rdm,
                 margin_gy,
-                meets_level: tested_gy.map(|test| test >= required_gy),
+                meets_level: tested_gy.map(|test| {
+                    test >= required_gy || test.to_bits().abs_diff(required_gy.to_bits()) <= 8
+                }),
             })
         }
     }
@@ -332,6 +334,33 @@ mod tests {
             })
             .is_err()
         );
+    }
+
+    #[test]
+    fn margin_comparison_allows_rounding_at_the_required_level() {
+        for (tested, expected) in [(165.0, true), (165.0 - 1e-10, false)] {
+            let result = evaluate(Condition::Margin {
+                material: Material::Si,
+                shielding_mm: None,
+                design_gy: 100.0,
+                rdm: 1.5,
+                eldrs_factor: 1.1,
+                lot_factor: 1.0,
+                tested_gy: Some(tested),
+                tested_material: Some(Material::Si),
+            })
+            .unwrap();
+            let ResultRow::Margin {
+                required_gy,
+                meets_level,
+                ..
+            } = result
+            else {
+                panic!()
+            };
+            assert!(required_gy > 165.0);
+            assert_eq!(meets_level, Some(expected));
+        }
     }
 
     #[test]
