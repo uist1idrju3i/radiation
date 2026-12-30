@@ -34,7 +34,7 @@ function evaluateRuby(vm, bytes) {
   return JSON.parse(decoder.decode(vm.HEAPU8.subarray(ptr, ptr + vm._rad_output_len())));
 }
 
-self.onmessage = async ({ data: { action, source } }) => {
+self.onmessage = async ({ data: { action, source, tool } }) => {
   try {
     if (typeof source !== 'string' || source.length > 65536 || encoder.encode(source).length > 65536) {
       throw new Error('Ruby の入力は UTF-8 で 64 KiB 以下にしてください。');
@@ -47,9 +47,16 @@ self.onmessage = async ({ data: { action, source } }) => {
     }
     if (action !== 'run') throw new Error('未対応の操作です。');
     const spec = evaluateRuby(await loadMruby(), encoder.encode(source));
+    const call = (fn, value) => invoke(core, fn, JSON.stringify(value));
+    if (tool === 'fluence' && Array.isArray(spec.segments)) {
+      self.postMessage({ ok: true, result: { spec, ...call('rad_fluence_eval', spec), highlighted } });
+      return;
+    }
+    if (tool !== 'see' || Array.isArray(spec.segments)) {
+      throw new Error('このツールに対応する Ruby のクラスを指定してください。');
+    }
     const sweep = spec.sweep ?? (spec.points ? spec : null);
     const tiltSpec = spec.tilt ?? (spec.op === 'tilt' ? spec : null);
-    const call = (fn, value) => invoke(core, fn, JSON.stringify(value));
     const result = sweep ? call('rad_see_eval', { op: 'sweep', ...sweep }) : null;
     const tilt = tiltSpec ? call('rad_see_eval', tiltSpec) : null;
     const csv = sweep ? call('rad_csv_export', sweep) : null;

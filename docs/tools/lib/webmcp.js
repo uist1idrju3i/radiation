@@ -1,8 +1,7 @@
-const name = 'radiation_see_run_ruby';
 const maxCodeBytes = 16 * 1024;
 const encoder = new TextEncoder();
 
-export function enableSeeWebMcp(context, runRuby) {
+export function enableRubyWebMcp(context, name, description, runRuby) {
   if (typeof context?.registerTool !== 'function') {
     throw new Error('このブラウザーでは WebMCP の登録を利用できません。');
   }
@@ -11,7 +10,7 @@ export function enableSeeWebMcp(context, runRuby) {
   const registration = context.registerTool({
     name,
     signal,
-    description: 'Ruby エディターの内容を置き換え、陽子 SEE のスイープや斜入射換算を実行します。',
+    description,
     inputSchema: {
       type: 'object',
       properties: {

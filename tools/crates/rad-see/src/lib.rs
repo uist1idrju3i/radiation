@@ -114,6 +114,7 @@ pub fn tilt(
     Ok((angle.effective_let(let_si)?, angle.projected_fluence(beam)?))
 }
 
+pub mod fluence;
 #[cfg(kani)]
 mod proofs;
 

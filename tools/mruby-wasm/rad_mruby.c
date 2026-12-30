@@ -133,6 +133,59 @@ static int write_spec(mrb_state *mrb, struct run *run, mrb_value value) {
          APPEND(run, "}");
 }
 
+static int fixed_symbol(mrb_state *mrb, struct run *run, mrb_value value, const char *const *allowed, size_t len) {
+  if (!mrb_symbol_p(value)) return 0;
+  for (size_t i = 0; i < len; ++i) {
+    if (mrb_symbol(value) == mrb_intern_cstr(mrb, allowed[i])) {
+      return APPEND(run, "\"") && append(run, allowed[i], strlen(allowed[i])) && APPEND(run, "\"");
+    }
+  }
+  return 0;
+}
+
+static int write_fluence(mrb_state *mrb, struct run *run, mrb_value value) {
+  if (!mrb_hash_p(value) || mrb_hash_size(mrb, value) != 4) return 0;
+  mrb_value segments = field(mrb, value, "segments");
+  if (!mrb_array_p(segments) || RARRAY_LEN(segments) > MAX_POINTS || !APPEND(run, "{\"segments\":[")) return 0;
+  for (mrb_int i = 0; i < RARRAY_LEN(segments); ++i) {
+    mrb_value row = mrb_ary_entry(segments, i);
+    if (!mrb_hash_p(row) || mrb_hash_size(mrb, row) != 3) return 0;
+    mrb_value state = field(mrb, row, "state");
+    if (!mrb_symbol_p(state)) return 0;
+    mrb_sym sym = mrb_symbol(state);
+    const char *name = sym == mrb_intern_lit(mrb, "active") ? "active" :
+      sym == mrb_intern_lit(mrb, "dead_time") ? "dead_time" :
+      sym == mrb_intern_lit(mrb, "off") ? "off" : NULL;
+    if (!name || (i > 0 && !APPEND(run, ",")) ||
+        !APPEND(run, "{\"flux_cm2_s\":") || !number(run, field(mrb, row, "flux_cm2_s")) ||
+        !APPEND(run, ",\"duration_s\":") || !number(run, field(mrb, row, "duration_s")) ||
+        !APPEND(run, ",\"state\":\"") || !append(run, name, strlen(name)) || !APPEND(run, "\"}")) return 0;
+  }
+  if (!APPEND(run, "]")) return 0;
+  mrb_value target = field(mrb, value, "target");
+  if (!mrb_nil_p(target) && (!mrb_hash_p(target) || mrb_hash_size(mrb, target) != 2 ||
+      !APPEND(run, ",\"target\":{\"fluence_cm2\":") || !number(run, field(mrb, target, "fluence_cm2")) ||
+      !APPEND(run, ",\"flux_cm2_s\":") || !number(run, field(mrb, target, "flux_cm2_s")) || !APPEND(run, "}"))) return 0;
+  mrb_value let_si = field(mrb, value, "let_mev_cm2_mg_si");
+  if (!mrb_nil_p(let_si) &&
+      (!APPEND(run, ",\"let_mev_cm2_mg_si\":") || !number(run, let_si))) return 0;
+  mrb_value beam = field(mrb, value, "beam");
+  if (!mrb_nil_p(beam)) {
+    if (!mrb_hash_p(beam) || mrb_hash_size(mrb, beam) != 5) return 0;
+    mrb_value charge = field(mrb, beam, "charge");
+    const char *const units[] = {"a", "ua", "na", "pa"};
+    const char *const directions[] = {"to_flux", "to_current"};
+    if (!mrb_integer_p(charge) || mrb_integer(charge) <= 0 || mrb_integer(charge) > UINT32_MAX ||
+        !APPEND(run, ",\"beam\":{\"value\":") || !number(run, field(mrb, beam, "value")) ||
+        !APPEND(run, ",\"area_cm2\":") || !number(run, field(mrb, beam, "area_cm2")) ||
+        !APPEND(run, ",\"charge\":") || !number(run, charge) ||
+        !APPEND(run, ",\"unit\":") || !fixed_symbol(mrb, run, field(mrb, beam, "unit"), units, 4) ||
+        !APPEND(run, ",\"direction\":") || !fixed_symbol(mrb, run, field(mrb, beam, "direction"), directions, 2) ||
+        !APPEND(run, "}")) return 0;
+  }
+  return APPEND(run, "}");
+}
+
 static void tick(mrb_state *mrb, const struct mrb_irep *irep, const mrb_code *pc, mrb_value *regs) {
   (void)irep;
   (void)pc;
@@ -155,7 +208,9 @@ static mrb_value run_source(mrb_state *mrb, void *data) {
   run->context->capture_errors = TRUE;
   (void)mrb_load_nstring_cxt(mrb, dsl, sizeof(dsl), run->context);
   if (mrb->exc) return mrb_nil_value();
-  struct RClass *see = mrb_class_get_under(mrb, mrb_module_get(mrb, "Radiation"), "SEE");
+  struct RClass *radiation = mrb_module_get(mrb, "Radiation");
+  struct RClass *see = mrb_class_get_under(mrb, radiation, "SEE");
+  struct RClass *fluence = mrb_class_get_under(mrb, radiation, "Fluence");
   mrb_ccontext_free(mrb, run->context);
   run->context = NULL;
 
@@ -164,12 +219,13 @@ static mrb_value run_source(mrb_state *mrb, void *data) {
   run->context->capture_errors = TRUE;
   mrb->code_fetch_hook = tick;
   mrb_value value = mrb_load_nstring_cxt(mrb, source, run->length, run->context);
-  if (!mrb->exc && mrb_obj_class(mrb, value) == see) {
+  int fluence_result = !mrb->exc && mrb_obj_is_kind_of(mrb, value, fluence);
+  if (!mrb->exc && (fluence_result || mrb_obj_is_kind_of(mrb, value, see))) {
     value = mrb_funcall(mrb, value, "to_h", 0);
   }
   mrb->code_fetch_hook = NULL;
   if (run->status != BUDGET_EXCEEDED && !mrb->exc) {
-    run->status = write_spec(mrb, run, value) ? OK : INVALID_RESULT;
+    run->status = (fluence_result ? write_fluence(mrb, run, value) : write_spec(mrb, run, value)) ? OK : INVALID_RESULT;
   }
   return value;
 }

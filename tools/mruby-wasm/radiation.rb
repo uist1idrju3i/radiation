@@ -1,4 +1,38 @@
 module Radiation
+  class Fluence
+    def initialize
+      @segments = []
+      @target = nil
+      @let_si = nil
+      @beam = nil
+      yield self if block_given?
+    end
+
+    def segment(flux_cm2_s:, duration_s:, state: :active)
+      @segments << { flux_cm2_s: flux_cm2_s, duration_s: duration_s, state: state }
+      self
+    end
+
+    def target(fluence_cm2:, flux_cm2_s:)
+      @target = { fluence_cm2: fluence_cm2, flux_cm2_s: flux_cm2_s }
+      self
+    end
+
+    def silicon(let_mev_cm2_mg_si:)
+      @let_si = let_mev_cm2_mg_si
+      self
+    end
+
+    def beam(value:, area_cm2:, direction: :to_flux, unit: :pa, charge: 1)
+      @beam = { value: value, area_cm2: area_cm2, direction: direction, unit: unit, charge: charge }
+      self
+    end
+
+    def to_h
+      { segments: @segments, target: @target, let_mev_cm2_mg_si: @let_si, beam: @beam }
+    end
+  end
+
   class SEE
     def initialize(confidence: 0.95)
       @confidence = confidence

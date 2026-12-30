@@ -2,7 +2,8 @@ import { detectCapabilities } from '../lib/capabilities.js';
 import { copySource, downloadFile, readRubyFile } from '../lib/io.js';
 import { createRubyEditor } from '../lib/ruby-editor.js';
 import { makeSweepSource } from '../lib/see-source.js';
-import { enableSeeWebMcp } from '../lib/webmcp.js';
+import { createDraft, createEventLog, withEventLogCsv } from '../lib/storage.js';
+import { enableRubyWebMcp } from '../lib/webmcp.js';
 import { requestWorker } from '../lib/worker-host.js';
 
 const get = (id) => document.getElementById(id);
@@ -23,6 +24,49 @@ let valid = true;
 let rubyDirty = false;
 let autoTimer;
 let recalculate = false;
+let restoring = true;
+const storageStatus = get('storage-status');
+const draft = createDraft('see-cross-section', storageStatus);
+const eventLog = createEventLog(get('event-log'), () => {
+  saveDraft();
+  updateCsvDownload();
+});
+const draftFields = ['confidence', 'custom', 'use-tilt', 'let', 'angle', 'beam', 'preset'];
+
+function saveDraft() {
+  if (restoring) return;
+  draft.save({
+    fields: Object.fromEntries(draftFields.map((id) => [id, get(id).type === 'checkbox' ? get(id).checked : get(id).value])),
+    points: [...points.children].map((row) => ['energy', 'fluence', 'events', 'observed']
+      .map((name) => name === 'observed' ? field(row, name).checked : field(row, name).value)),
+    source: editor.value,
+    rubyDirty,
+    events: eventLog.entries(),
+  });
+}
+
+function restoreDraft(saved) {
+  if (!saved || !Array.isArray(saved.points)) return;
+  for (const id of draftFields) {
+    const input = get(id);
+    const value = saved.fields?.[id];
+    if (input.type === 'checkbox') input.checked = value === true;
+    else if (typeof value === 'string') input.value = value;
+  }
+  points.replaceChildren();
+  for (const row of saved.points.slice(0, 64)) {
+    if (!Array.isArray(row) || row.length !== 4 || !row.slice(0, 3).every((item) => typeof item === 'string')) continue;
+    const [energy, fluence, events, observed] = row;
+    field(addPoint([energy, fluence, observed ? events : null]), 'events').value = events;
+  }
+  renumber();
+  eventLog.restore(saved.events);
+  if (saved.rubyDirty && typeof saved.source === 'string') {
+    ruby.setSource(saved.source);
+    edited();
+  }
+  generate();
+}
 
 function cancelAutomaticRun() {
   clearTimeout(autoTimer);
@@ -79,6 +123,7 @@ function generate() {
   for (const row of points.children) field(row, 'events').disabled = !field(row, 'observed').checked;
   if (rubyDirty) {
     get('gui-status').textContent = '照射条件の変更は編集中の Ruby に反映されません。再生成するまで、編集中のコードで計算します。';
+    saveDraft();
     return;
   }
   try {
@@ -104,6 +149,7 @@ function generate() {
   }
   updateRun();
   scheduleAutomaticRun();
+  saveDraft();
 }
 
 function setPreset(name) {
@@ -136,6 +182,7 @@ function edited() {
   get('gui-status').textContent = '編集中の Ruby で計算します。照射条件から再生成すると、編集中のコードを置き換えます。';
   valid = true;
   updateRun();
+  saveDraft();
 }
 editor.addEventListener('input', edited);
 editor.addEventListener('change', scheduleAutomaticRun);
@@ -150,6 +197,7 @@ get('regenerate').addEventListener('click', () => {
     valid = true;
     get('gui-status').textContent += ' 編集中の Ruby は保持されています。';
     updateRun();
+    saveDraft();
   }
 });
 
@@ -183,8 +231,12 @@ function showResult(data) {
   if (data?.svg) plot.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(data.svg);
   else plot.removeAttribute('src');
   get('exports').hidden = !data || !caps.download;
-  get('save-csv').disabled = !data?.csv;
+  updateCsvDownload();
   get('save-svg').disabled = !data?.svg;
+}
+
+function updateCsvDownload() {
+  get('save-csv').disabled = !result || (!result.csv && !eventLog.entries().length);
 }
 
 async function calculate(signal) {
@@ -242,10 +294,10 @@ get('open-ruby').addEventListener('change', async (event) => {
 });
 get('save-ruby').disabled = !caps.download;
 get('save-ruby').addEventListener('click', () => downloadFile('see-cross-section.rb', editor.value, 'text/plain;charset=utf-8'));
-get('save-csv').addEventListener('click', () => downloadFile('see-cross-section.csv', result.csv, 'text/csv;charset=utf-8'));
+get('save-csv').addEventListener('click', () => downloadFile('see-cross-section.csv', withEventLogCsv(result.csv, eventLog.entries()), 'text/csv;charset=utf-8'));
 get('save-svg').addEventListener('click', () => downloadFile('see-cross-section.drawio.svg', result.svg, 'image/svg+xml'));
 get('save-json').addEventListener('click', () => {
-  const snapshot = { spec: result.spec, result: result.result, tilt: result.tilt };
+  const snapshot = { spec: result.spec, result: result.result, tilt: result.tilt, event_log: eventLog.entries() };
   downloadFile('see-cross-section.json', JSON.stringify(snapshot, null, 2) + '\n', 'application/json');
 });
 
@@ -264,7 +316,8 @@ if (caps.modelContext && caps.wasm && caps.worker) mcp.disabled = false;
 else get('mcp-status').textContent = 'このブラウザーでは WebMCP を利用できません。Ruby による計算は WebMCP を必要としません。';
 mcp.addEventListener('change', () => {
   try {
-    if (mcp.checked) disableMcp = enableSeeWebMcp(caps.modelContext, runMcpRuby);
+    if (mcp.checked) disableMcp = enableRubyWebMcp(caps.modelContext, 'radiation_see_run_ruby',
+      'Ruby エディターの内容を置き換え、陽子 SEE のスイープや斜入射換算を実行します。', runMcpRuby);
     else {
       disableMcp?.();
       disableMcp = undefined;
@@ -285,4 +338,10 @@ addEventListener('pagehide', () => {
 autoRun.checked = false;
 autoRun.disabled = !caps.wasm || !caps.worker;
 setPreset('single');
+restoreDraft(draft.load());
+restoring = false;
+get('clear-draft').addEventListener('click', () => {
+  if (!confirm('このブラウザーに保存した照射条件、Ruby コード、事象ログを消去しますか？')) return;
+  if (draft.clear()) location.reload();
+});
 if (!caps.wasm || !caps.worker) status.textContent = 'このブラウザーでは WebAssembly または Web Worker を利用できません。';

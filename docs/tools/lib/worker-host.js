@@ -1,4 +1,4 @@
-export function requestWorker(action, source, timeoutMs = 5000, signal) {
+export function requestWorker(action, source, timeoutMs = 5000, signal, tool = 'see') {
   return new Promise((resolve, reject) => {
     signal?.throwIfAborted();
     const worker = new Worker(new URL('./rad-worker.mjs', import.meta.url), { type: 'module' });
@@ -24,6 +24,6 @@ export function requestWorker(action, source, timeoutMs = 5000, signal) {
     };
     worker.onmessageerror = () => finish(reject, new Error('計算結果を読み取れませんでした。'));
     signal?.addEventListener('abort', abort, { once: true });
-    worker.postMessage({ action, source });
+    worker.postMessage({ action, source, tool });
   });
 }

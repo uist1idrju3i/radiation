@@ -5,6 +5,8 @@ use rad_units::{AngleDeg, ConfidenceLevel, EnergyMeV, FluenceCm2, LetMevCm2Mg, O
 use serde::Deserialize;
 use serde_json::{Value, json};
 
+mod fluence;
+
 const MAX_POINTS: usize = 1024;
 
 #[derive(Deserialize)]
@@ -216,6 +218,11 @@ mod abi {
     #[unsafe(no_mangle)]
     pub extern "C" fn rad_csv_export(ptr: u32, len: u32) -> u32 {
         dispatch(ptr, len, csv_export)
+    }
+
+    #[unsafe(no_mangle)]
+    pub extern "C" fn rad_fluence_eval(ptr: u32, len: u32) -> u32 {
+        dispatch(ptr, len, fluence::evaluate)
     }
 }
 

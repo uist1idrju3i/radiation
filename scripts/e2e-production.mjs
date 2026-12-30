@@ -71,6 +71,7 @@ const sitePages = [
   { route: '/guide/', heading: '技術解説の目次' },
   { route: '/tools/', heading: 'ツール' },
   { route: '/tools/see-cross-section/', heading: '陽子 SEE 断面積' },
+  { route: '/tools/fluence-calculator/', heading: '陽子ビームのフルエンスと照射時間' },
   { route: '/guide/introduction/', heading: '宇宙放射線の影響を知る', title: '宇宙放射線の影響を知る | 技術解説' },
   { route: '/guide/terms-units/', heading: '用語と単位', title: '用語と単位 | 技術解説' },
   { route: '/guide/radiation-detectors/', heading: '放射線の検出とビーム計測', title: '放射線の検出とビーム計測 | 技術解説' },
@@ -337,6 +338,68 @@ async function checkSeeTool(browser) {
       }), 'wrapped Ruby and its highlighting drift at the bottom of the editor');
       assert((await testPage.evaluate(() => window.cspViolations)).length === 0 && errors.length === 0,
         `SEE tool browser errors after editing: ${JSON.stringify(errors)}`);
+      await testPage.locator('#event-log [name="comment"]').fill('計測メモ');
+      await testPage.locator('#event-log button[type="submit"]').click();
+      await testPage.reload();
+      await testPage.getByText('計測メモ', { exact: true }).waitFor();
+      assert(await testPage.locator('#ruby').inputValue() === longSource, 'SEE draft did not preserve Ruby offline');
+    } finally {
+      await ctx.close();
+    }
+  }
+}
+
+async function checkFluenceTool(browser) {
+  for (const [width, colorScheme] of [[320, 'dark'], [1440, 'light']]) {
+    const ctx = await browser.newContext({ viewport: { width, height: 960 }, colorScheme });
+    try {
+      const page = await ctx.newPage();
+      const errors = [];
+      page.on('console', (msg) => { if (msg.type() === 'error') errors.push(msg.text()); });
+      page.on('pageerror', (error) => errors.push(error.message));
+      const route = '/tools/fluence-calculator/';
+      assert((await page.goto(base + route))?.status() === 200, 'fluence page failed to load');
+      await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
+      assert(!await page.locator('.tool-advanced').evaluate((details) => details.open), 'fluence Ruby UI is open by default');
+      await page.locator('#target').fill('20000000');
+      await page.locator('#let').fill('10');
+      await page.locator('#beam-value').fill('1.602176634');
+      await page.locator('#run').click();
+      await page.getByText(/計測中の累積：1\.000000e\+7.*全入射の累積：1\.200000e\+7/).waitFor();
+      assert((await page.locator('#required').textContent()).includes('2.000000e+2 秒'), 'required irradiation time is wrong');
+      assert((await page.locator('#dose').textContent()).includes('1.922612e+1 Gy(Si)'), 'estimated dose is wrong');
+      assert((await page.locator('#beam').textContent()).includes('1.000000e+7 cm⁻²'), 'beam current conversion is wrong');
+      await page.locator('#plot').evaluate((plot) => plot.decode());
+      await page.locator('#event-log [name="kind"]').selectOption('SEL');
+      await page.locator('#event-log [name="comment"]').fill('=1+2, "note"');
+      await page.locator('#event-log button[type="submit"]').click();
+      for (const [button, expected] of [['#save-csv', 'timestamp_utc,event,comment'], ['#save-json', '"event_log"']]) {
+        const pending = page.waitForEvent('download');
+        await page.locator(button).click();
+        const text = fs.readFileSync(await (await pending).path(), 'utf8');
+        assert(text.includes(expected), 'fluence export omitted event log');
+        if (button === '#save-csv') assert(text.includes('"\'=1+2, ""note"""'), 'CSV did not escape the comment');
+      }
+      assert(await page.evaluate(() => document.documentElement.scrollWidth === innerWidth), 'fluence page overflows');
+      const file = path.join(toolsOutDir, `fluence-${width}-${colorScheme}.png`);
+      await page.screenshot({ path: file, fullPage: true });
+      await ctx.setOffline(true);
+      const response = await page.reload();
+      assert(response?.status() === 200 && response.fromServiceWorker(), 'fluence page is not available offline');
+      assert(await page.locator('#beam-value').inputValue() === '1.602176634', 'fluence input did not persist');
+      await page.getByText('=1+2, "note"', { exact: true }).waitFor();
+      await page.locator('#auto-run').check();
+      await page.locator('#direction').selectOption('to_current');
+      await page.locator('#beam-value').fill('10000000');
+      await page.getByText(/換算結果：1\.602177e\+0 pA/).waitFor();
+      await page.locator('#beam-area').fill('0');
+      await page.getByText(/ビーム電流、フラックス、面積、電荷数/).waitFor();
+      page.once('dialog', (dialog) => dialog.accept());
+      await page.locator('#clear-draft').click();
+      await page.waitForFunction(() => !localStorage.getItem('radiation.moe:tools:fluence-calculator:v1'));
+      assert(await page.getByText('=1+2, "note"', { exact: true }).count() === 0, 'clear draft left an event');
+      assert(!errors.length, `fluence browser errors: ${JSON.stringify(errors)}`);
+      console.log(`Fluence tool: ${width}px ${colorScheme}, online and offline drafts, calculation and exports: ok (${file})`);
     } finally {
       await ctx.close();
     }
@@ -369,6 +432,7 @@ try {
   assert(executablePath, 'Google Chrome executable was not found');
   browser = await chromium.launch({ executablePath, headless: true });
   await checkSeeTool(browser);
+  await checkFluenceTool(browser);
   for (const width of [320, 1440]) {
     const tocPage = await browser.newPage({ javaScriptEnabled: false, viewport: { width, height: 900 } });
     try {

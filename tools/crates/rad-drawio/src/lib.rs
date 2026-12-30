@@ -95,6 +95,99 @@ impl Diagram {
             );
         }
     }
+
+    fn line(&mut self, from: (f64, f64), to: (f64, f64), color: &str, dashed: bool) {
+        let (x, y) = from;
+        let (a, b) = to;
+        let dash = if dashed {
+            r#" stroke-dasharray="5 4""#
+        } else {
+            ""
+        };
+        writeln!(self.svg, r#"<path d="M {x:.3},{y:.3} L {a:.3},{b:.3}" stroke="{color}" stroke-width="2" fill="none"{dash}/>"#).unwrap();
+        self.id += 1;
+        let dashed = u8::from(dashed);
+        writeln!(self.cells, r#"<mxCell id="{}" style="endArrow=none;strokeColor={color};strokeWidth=2;dashed={dashed};" parent="1" edge="1"><mxGeometry relative="1" as="geometry"><mxPoint x="{x:.3}" y="{y:.3}" as="sourcePoint"/><mxPoint x="{a:.3}" y="{b:.3}" as="targetPoint"/></mxGeometry></mxCell>"#,self.id).unwrap();
+    }
+}
+
+pub fn fluence_svg(rows: &[rad_see::fluence::Row], target: Option<f64>) -> String {
+    use rad_see::fluence::State;
+    let mut diagram = Diagram {
+        svg: String::new(),
+        cells: String::new(),
+        id: 1,
+    };
+    let duration = rows.last().map_or(1.0, |row| row.end);
+    let flux_max = rows.iter().map(|row| row.segment.flux).fold(0.0, f64::max);
+    let fluence_max = rows
+        .last()
+        .map_or(0.0, |row| row.incident)
+        .max(target.unwrap_or(0.0));
+    let x = |value| X0 + (X1 - X0) * (value / duration);
+    let flux_y = |value| 143.0 - 84.0 * (value / if flux_max > 0.0 { flux_max } else { 1.0 });
+    let fluence_y =
+        |value| 296.0 - 93.0 * (value / if fluence_max > 0.0 { fluence_max } else { 1.0 });
+    let (mut start, mut incident, mut effective, mut previous_flux) = (0.0, 0.0, 0.0, None);
+    diagram.rect(0.0, 0.0, f64::from(WIDTH), f64::from(HEIGHT), "#ffffff");
+    for row in rows {
+        let band = match row.segment.state {
+            State::Active => "#e4f3ea",
+            State::DeadTime => "#ffe8c9",
+            State::Off => "#eef0f3",
+        };
+        diagram.rect(x(start), 59.0, x(row.end) - x(start), 237.0, band);
+        start = row.end;
+    }
+    start = 0.0;
+    for row in rows {
+        let level = flux_y(row.segment.flux);
+        if let Some(previous) = previous_flux {
+            diagram.line((x(start), previous), (x(start), level), INK, false);
+        }
+        diagram.line((x(start), level), (x(row.end), level), INK, false);
+        diagram.line(
+            (x(start), fluence_y(incident)),
+            (x(row.end), fluence_y(row.incident)),
+            UPPER,
+            true,
+        );
+        diagram.line(
+            (x(start), fluence_y(effective)),
+            (x(row.end), fluence_y(row.effective)),
+            MEASURED,
+            false,
+        );
+        (start, incident, effective, previous_flux) =
+            (row.end, row.incident, row.effective, Some(level));
+    }
+    if let Some(value) = target {
+        diagram.line(
+            (X0, fluence_y(value)),
+            (X1, fluence_y(value)),
+            "#8a3879",
+            true,
+        );
+        diagram.label(X0, 376.0, "紫の破線：目標", "#8a3879");
+    }
+    diagram.label(X0, 43.0, "フラックス（cm⁻² s⁻¹）", INK);
+    diagram.label(X0, 189.0, "累積フルエンス（cm⁻²）", INK);
+    diagram.label(8.0, 71.0, &format!("{flux_max:.3e}"), INK);
+    diagram.label(8.0, 213.0, &format!("{fluence_max:.3e}"), INK);
+    if rows.is_empty() {
+        diagram.label(X0, 270.0, "入力された区間はありません", INK);
+    } else {
+        diagram.label(X0, 319.0, "0 秒", INK);
+        diagram.label(X1 - 125.0, 319.0, &format!("{duration:.3e} 秒"), INK);
+    }
+    diagram.label(
+        X0,
+        342.0,
+        "背景：緑＝計測中、橙＝不感時間、灰＝ビーム停止",
+        INK,
+    );
+    diagram.label(X0, 359.0, "青の実線：計測中のみ　茶の破線：全入射", INK);
+    finish(diagram, "fluence", "フルエンスと照射時間")
 }
 
 pub fn see_svg(rows: &[Row]) -> String {
@@ -146,12 +239,16 @@ pub fn see_svg(rows: &[Row]) -> String {
     diagram.label(135.0, 375.0, "測定断面積", MEASURED);
     diagram.marker(271.0, 370.0, true);
     diagram.label(282.0, 375.0, "0件時の片側上限", UPPER);
+    finish(diagram, "see", "陽子 SEE 断面積・0件上限")
+}
+
+fn finish(diagram: Diagram, id: &str, title: &str) -> String {
     let edit_data = format!(
-        r#"<mxfile><diagram id="see" name="SEE"><mxGraphModel page="1" pageScale="1" pageWidth="{WIDTH}" pageHeight="{HEIGHT}"><root><mxCell id="0"/><mxCell id="1" parent="0"/>{}</root></mxGraphModel></diagram></mxfile>"#,
+        r#"<mxfile><diagram id="{id}" name="{id}"><mxGraphModel page="1" pageScale="1" pageWidth="{WIDTH}" pageHeight="{HEIGHT}"><root><mxCell id="0"/><mxCell id="1" parent="0"/>{}</root></mxGraphModel></diagram></mxfile>"#,
         diagram.cells
     );
     format!(
-        r#"<svg xmlns="http://www.w3.org/2000/svg" width="{WIDTH}" height="{HEIGHT}" viewBox="0 0 {WIDTH} {HEIGHT}" content="{}"><title>陽子 SEE 断面積・0件上限</title><g font-family="sans-serif" font-size="14">{}</g></svg>"#,
+        r#"<svg xmlns="http://www.w3.org/2000/svg" width="{WIDTH}" height="{HEIGHT}" viewBox="0 0 {WIDTH} {HEIGHT}" content="{}"><title>{title}</title><g font-family="sans-serif" font-size="14">{}</g></svg>"#,
         xml(&edit_data),
         diagram.svg
     )

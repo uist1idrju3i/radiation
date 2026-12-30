@@ -125,6 +125,31 @@ test("binary64 is round-tripped without turning a non-preset into a confidence p
     assert.equal(result.rows[0].numeric_interval_cm2, null);
 });
 
+test("Ruby subclasses and beam current reach the shared WASM core", async () => {
+    const mruby = await loadMruby();
+    assert.deepEqual(JSON.parse(rubyRun(mruby, "class MySee < Radiation::SEE; end; MySee.new").text).points, []);
+    const { status, text } = rubyRun(mruby, [
+        "class MyFluence < Radiation::Fluence; end",
+        "MyFluence.new do |f|",
+        "  f.segment(flux_cm2_s: 100, duration_s: 20, state: :active)",
+        "  f.segment(flux_cm2_s: 100, duration_s: 2, state: :dead_time)",
+        "  f.target(fluence_cm2: 2000, flux_cm2_s: 100)",
+        "  f.beam(value: 1.602176634, area_cm2: 2)",
+        "end",
+    ].join("\n"));
+    assert.equal(status, 0);
+    const call = await loadCore();
+    const output = call("rad_fluence_eval", text);
+    assert.equal(output.ok, true);
+    assert.equal(output.result.result.incident_cm2, 2200);
+    assert.equal(output.result.result.effective_cm2, 2000);
+    assert.equal(output.result.result.required_time.seconds, 20);
+    assert.ok(Math.abs(output.result.result.beam.flux_cm2_s - 5e6) < 1e-8);
+    assert.match(output.result.svg, /&lt;mxfile&gt;/);
+    assert.deepEqual(JSON.parse(rubyRun(mruby, "Radiation::Fluence.new").text), { segments: [] });
+    assert.equal(rubyRun(mruby, "Radiation::Fluence.new { |f| f.beam(value: 1, area_cm2: 1, charge: 1.5) }").status, 4);
+});
+
 test("Ruby passes unit-named tilt inputs to the same Rust core", async () => {
     const mruby = await loadMruby();
     const call = await loadCore();

@@ -122,6 +122,21 @@
         <p>斜入射換算は粒子が一様な薄い平行層を貫通する近似です。法線からの角度を θ として LET を cos θ で割り、ビームフルエンスに cos θ を掛けます。この換算値をスイープには適用しません。高角度などでの制約は<a href="/guide/see-testing/#tilt-angle">斜入射の適用条件</a>を確認してください。</p>
         <p>設計に使う前に、照射条件、事象の判定基準、数値を原典で確認してください。</p>
       </section>
+      <section class="tool-panel tool-wide" id="event-log" aria-labelledby="event-log-title">
+        <h2 id="event-log-title">事象ログ</h2>
+        <p>追加した時刻（UTC）、発生事象、コメントを記録します。照射条件、Ruby コード、ログはこのブラウザーにだけ保存します。</p>
+        <form class="tool-fields">
+          <label>発生事象<select name="kind"><option>SEU</option><option>SEL</option><option>SEFI</option><option>電源の再投入</option><option>メモ</option></select></label>
+          <label>コメント<input name="comment" maxlength="500"></label>
+          <button type="submit">事象を追加</button>
+        </form>
+        <p role="status"></p>
+        <div class="tool-table-wrap" tabindex="0" role="region" aria-label="事象ログの表">
+          <table class="tool-table" hidden><thead><tr><th scope="col">時刻（UTC）</th><th scope="col">発生事象</th><th scope="col">コメント</th></tr></thead><tbody></tbody></table>
+        </div>
+        <button type="button" id="clear-draft">保存した入力と事象ログを消去</button>
+        <p id="storage-status" role="status"></p>
+      </section>
     </div>
   </main>
   <footer class="site-footer">
