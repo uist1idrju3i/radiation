@@ -83,7 +83,7 @@
           "content": "捕捉粒子と外来粒子の二重補正を避ける\n\n`docs/guide/radiation-belts/index.html` と `docs/trapped-belt-low-orbit.drawio.svg` で、軌道が放射線帯に近づく位置と南大西洋異常の関係を示す。空間分布の模式図と、スペクトル図の軌道条件・平均期間は別の根拠である。局所的な最大と長期平均を区別し、短時間の値をそのまま積み上げない。\n\n`docs/guide/geomagnetic-shielding/index.html#rigidity` と `docs/guide/geomagnetic-shielding/index.html#cutoff` で、磁気剛性が運動量と電荷に関係し、カットオフが場所や入射方向に依存することを説明する。`docs/geomagnetic-filter-workflow.drawio.svg` を用い、捕捉粒子のモデル、地磁気の外で定義された外来粒子、軌道上の観測のどれを入力にしたかによって補正の有無を判断する。カットオフを全粒子が同じエネルギーで遮られる境界とはみなさない。"
         },
         {
-          "content": "`docs/guide/radiation-belts/index.html` と `docs/spectra-belt.drawio.svg`：捕捉粒子と南大西洋異常を取り上げ、年平均と代表4日平均を区別する。"
+          "content": "`docs/guide/radiation-belts/index.html` と `docs/spectra-belt.drawio.svg`：捕捉粒子と南大西洋異常を取り上げ、年平均と代表4日平均を区別する。`docs/guide/radiation-belts/index.html#particle-gyration` と `docs/trapped-particle-gyration-helix.drawio.svg`：磁場が紙面の手前を向く断面では陽子が時計回り、電子が反時計回り。高緯度側で旋回半径が小さくなる理由と、磁気ミラーでの折り返しを模式図で説明する。"
         },
         {
           "content": "`docs/guide/geomagnetic-shielding/index.html#orbit-use`：既に地磁気遮蔽を含む値に同じ補正を重ねず、同じ外来粒子の現地観測値を加算しない。"
@@ -419,7 +419,7 @@
           "content": "`analysis/model-plots/README-dose.md` と `analysis/model-plots/README-worked-plots.md` で計算値、公開曲線、架空例の入力を区別する。`scripts/test_model_plots.py` と `scripts/test_worked_plots.py` の検査が、任務への適用を保証するとは言わない。"
         },
         {
-          "content": "編集可能な `.drawio.svg` は135点。重複を含め138か所に掲載している。図の種類はファイル名や SVG 内の単語だけで決めず、図注、代替テキスト、系列ごとの出典を照合する。"
+          "content": "編集可能な `.drawio.svg` は136点。重複を含め139か所に掲載している。図の種類はファイル名や SVG 内の単語だけで決めず、図注、代替テキスト、系列ごとの出典を照合する。"
         }
       ]
     },
@@ -432,7 +432,7 @@
           "content": "ナビゲーション、キャッシュ、通信制約を別に確認する\n\n`docs/guide/index.html#chapters` の章リンクは JavaScript による書き換えを必要としない。Service Worker の登録、事前キャッシュの完了、オフラインの再訪は `docs/app.js`、`docs/sw.js`、`docs/asset-manifest.json` の動作である。更新時はマニフェストのバージョンとワーカーの期待値を照合し、事前キャッシュを変更するときは `AGENTS.md` の手順に従う。取得できない場合のキャッシュ応答、未キャッシュのページを開いた場合の 404、オンラインで実際に 404 が返る場合を区別する。\n\n`docs/_headers` では配信されたページとワーカーに違う CSP がかかる。本文の通信制限のまま目次や出典への通常のリンクを使えることと、ページからバックグラウンド通信を許可することは別である。`scripts/e2e-production.mjs` では応答ヘッダと動作の両方を確認する。キャッシュ削除の検証を、他サイトのキャッシュや利用者データに影響する操作として説明しない。"
         },
         {
-          "content": "`docs/app.js` が `docs/sw.js` を登録する。`docs/asset-manifest.json` のバージョンは65、事前キャッシュは178件、静的キャッシュ名は `radiation-static-v53`。更新後の値は必ず現行ファイルで照合する。"
+          "content": "`docs/app.js` が `docs/sw.js` を登録する。`docs/asset-manifest.json` のバージョンは66、事前キャッシュは179件、静的キャッシュ名は `radiation-static-v54`。更新後の値は必ず現行ファイルで照合する。"
         },
         {
           "content": "同一オリジンの GET はネットワーク優先。取得に失敗した場合はキャッシュを確認し、キャッシュにも移動先がなければ `docs/404.html` を HTTP 404 として返す。初回の接続と事前キャッシュの完了が前提。"

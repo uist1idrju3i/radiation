@@ -21,7 +21,7 @@ const deepWiki = 'https://deepwiki.com/uist1idrju3i/radiation';
 const mainLinks = [['/guide/', '技術解説'], ['/tools/', 'ツール'], [deepWiki, 'DeepWiki']];
 const footerDisclaimer = '当サイトは現状有姿で提供し、いかなる保証も行いません。';
 const guideDiagrams = {
-  '/guide/radiation-belts/': ['/spectra-belt.drawio.svg', '/trapped-belt-low-orbit.drawio.svg'],
+  '/guide/radiation-belts/': ['/spectra-belt.drawio.svg', '/trapped-belt-low-orbit.drawio.svg', '/trapped-particle-gyration-helix.drawio.svg'],
   '/guide/solar-energetic-particles/': ['/spectra-sep-let.drawio.svg', '/sep-origin-propagation.drawio.svg', '/sep-averaging-windows.drawio.svg'],
   '/guide/galactic-cosmic-rays/': ['/spectra-gcr-let.drawio.svg', '/gcr-modulation-entry.drawio.svg', '/gcr-iron-let-window.drawio.svg'],
   '/guide/geomagnetic-shielding/': ['/geomagnetic-cutoff.drawio.svg', '/geomagnetic-filter-workflow.drawio.svg'],
