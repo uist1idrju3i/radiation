@@ -60,28 +60,44 @@
   border: 1px solid var(--line);
 }
 
-.tool-editor, .tool-code {
-  font-family: ui-monospace, monospace;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
+.tool-advanced { margin-block: 1rem; }
+.tool-advanced summary { cursor: pointer; }
+.tool-code-editor { position: relative; margin-block: .5rem; }
+.tool-panel .tool-editor, .tool-panel .tool-code {
+  box-sizing: border-box;
+  font: 1rem/1.5 ui-monospace, monospace;
+  white-space: pre;
   tab-size: 2;
+  scrollbar-gutter: stable;
+  padding: .5rem;
+  border: 1px solid var(--line);
+  border-radius: .35rem;
+  margin: 0;
 }
-
-.tool-editor { min-height: 13rem; resize: vertical; }
-.tool-code { min-height: 3rem; padding: .5rem; margin: 0; }
+.tool-panel .tool-editor { display: block; position: relative; min-height: 13rem; resize: vertical; overflow: auto; }
+.tool-panel .tool-code { position: absolute; inset: 0; overflow: hidden; pointer-events: none; background: var(--bg); }
+.tool-code code { font: inherit; }
+.tool-panel .tool-editor-overlay { color: transparent; caret-color: var(--text); background: transparent; }
+.tool-editor-overlay::selection { color: transparent; background: color-mix(in srgb, var(--accent) 30%, transparent); }
 
 .tool-table-wrap { max-width: 100%; overflow-x: auto; }
 .tool-table { width: 100%; border-collapse: collapse; }
 .tool-table :is(th, td) { padding: .35rem .5rem; border: 1px solid var(--line); }
 .tool-plot { display: block; max-width: 100%; height: auto; margin-block: 1rem; }
 .tok-comment { color: var(--muted); }
-.tok-keyword, .tok-symbol { color: var(--link); font-weight: 700; }
+.tok-keyword, .tok-symbol { color: var(--link); }
 .tok-string { color: #14683d; }
 .tok-number { color: #8b3c06; }
 
 @media (prefers-color-scheme: dark) {
   .tok-string { color: #8bdfab; }
   .tok-number { color: #ffb987; }
+}
+
+@media (forced-colors: active) {
+  .tool-panel .tool-code { display: none; }
+  .tool-panel .tool-editor-overlay { color: CanvasText; caret-color: CanvasText; background: Canvas; }
+  .tool-editor-overlay::selection { color: HighlightText; background: Highlight; }
 }
 
 @media (max-width: 52rem) {

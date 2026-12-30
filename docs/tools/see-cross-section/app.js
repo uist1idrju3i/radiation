@@ -19,6 +19,7 @@ const presets = {
 let result;
 let running = false;
 let valid = true;
+let rubyDirty = false;
 
 function updateRun() {
   run.disabled = running || !valid || !caps.wasm || !caps.worker;
@@ -58,10 +59,14 @@ function generate() {
   const useTilt = get('use-tilt').checked;
   get('custom-field').hidden = confidence !== 'custom';
   get('tilt-fields').hidden = !useTilt;
+  for (const row of points.children) field(row, 'events').disabled = !field(row, 'observed').checked;
+  if (rubyDirty) {
+    get('gui-status').textContent = '照射条件の変更は編集中の Ruby に反映されません。再生成するまで、編集中のコードで計算します。';
+    return;
+  }
   try {
     const input = [...points.children].map((row) => {
       const observed = field(row, 'observed').checked;
-      field(row, 'events').disabled = !observed;
       return {
         energy_mev: field(row, 'energy').value,
         fluence_cm2: field(row, 'fluence').value,
@@ -107,11 +112,26 @@ get('add-point').addEventListener('click', () => {
 });
 
 function edited() {
-  get('gui-status').textContent = 'Ruby を直接編集しています。照射条件欄には反映されません。';
+  rubyDirty = true;
+  get('regenerate').hidden = false;
+  get('gui-status').textContent = '編集中の Ruby で計算します。照射条件から再生成すると、編集中のコードを置き換えます。';
   valid = true;
   updateRun();
 }
 editor.addEventListener('input', edited);
+get('regenerate').addEventListener('click', () => {
+  rubyDirty = false;
+  generate();
+  if (valid) {
+    get('regenerate').hidden = true;
+    run.focus();
+  } else {
+    rubyDirty = true;
+    valid = true;
+    get('gui-status').textContent += ' 編集中の Ruby は保持されています。';
+    updateRun();
+  }
+});
 
 const format = (value) => value == null ? '—' : value.toExponential(6);
 const observations = { measured: '観測あり', zero_events: '観測して0件', unobserved: '未評価' };

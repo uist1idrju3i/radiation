@@ -42,13 +42,16 @@ export function enableSeeWebMcp(context) {
         return { isError: true, content: [{ type: 'text', text: error.message }] };
       }
     },
-  });
+  }, { signal: controller.signal });
   return () => {
     enabled = false;
-    controller.abort();
-    if (typeof registration === 'function') registration();
-    else if (typeof registration?.unregister === 'function') registration.unregister();
-    else if (typeof registration?.abort === 'function') registration.abort();
-    else context.unregisterTool?.(name);
+    try {
+      if (typeof context.unregisterTool === 'function') context.unregisterTool(name);
+      else if (typeof registration === 'function') registration();
+      else if (typeof registration?.unregister === 'function') registration.unregister();
+      else if (typeof registration?.abort === 'function') registration.abort();
+    } finally {
+      controller.abort();
+    }
   };
 }

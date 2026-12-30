@@ -185,6 +185,14 @@ async function checkSeeTool(browser) {
       await ctx.addInitScript(() => {
         window.cspViolations = [];
         addEventListener('securitypolicyviolation', (event) => window.cspViolations.push(event.violatedDirective));
+        Object.defineProperty(document, 'modelContext', { value: undefined });
+        Object.defineProperty(navigator, 'modelContext', { value: {
+          registerTool(tool, { signal }) {
+            if (window.seeTool) throw new Error('duplicate tool');
+            window.seeTool = tool;
+            signal.addEventListener('abort', () => { window.seeTool = null; }, { once: true });
+          },
+        } });
       });
       const testPage = await ctx.newPage();
       const errors = [];
@@ -208,19 +216,25 @@ async function checkSeeTool(browser) {
         }
         await testPage.locator('#preset').selectOption('sweep');
         await testPage.locator('#use-tilt').check();
+        const advanced = testPage.locator('.tool-advanced');
+        assert(!await advanced.evaluate((details) => details.open), 'Ruby settings are open by default');
         assert((await testPage.locator('#ruby').inputValue()).includes('Radiation::SEE.with_tilt'), 'GUI did not generate Ruby');
+        assert(await testPage.getByRole('button', { name: '計算を実行', exact: true }).isVisible(), 'run button is inside Ruby settings');
         await testPage.locator('#run').focus();
         await testPage.locator('#run').press('Enter');
         await testPage.getByText('未評価', { exact: true }).waitFor();
         assert(await testPage.getByText('観測して0件', { exact: true }).count() === 1, '0 events were not distinguished');
         assert((await testPage.locator('#tilt-result').textContent()).includes('2.000000e+1'), 'tilt calculation is incorrect');
         await testPage.locator('#plot').evaluate((plot) => plot.decode());
-        assert(await testPage.locator('#highlighted .tok-number').count() > 0, 'Ruby was not highlighted');
         assert(await testPage.evaluate(() => document.documentElement.scrollWidth === innerWidth), 'SEE tool overflows');
         assert((await testPage.evaluate(() => window.cspViolations)).length === 0, 'SEE tool CSP violation');
         assert(errors.length === 0, `SEE tool browser errors: ${JSON.stringify(errors)}`);
         const file = path.join(toolsOutDir, `see-${width}-${colorScheme}-${offline ? 'offline' : 'online'}.png`);
         await testPage.screenshot({ path: file, fullPage: true });
+        await advanced.locator('summary').click();
+        await advanced.locator('#highlighted .tok-number').first().waitFor();
+        assert(await testPage.evaluate(() => document.documentElement.scrollWidth === innerWidth), 'expanded Ruby editor overflows');
+        if (!offline) await testPage.screenshot({ path: path.join(toolsOutDir, `see-${width}-${colorScheme}-ruby.png`), fullPage: true });
         console.log(`SEE tool: ${width}px ${colorScheme}, ${offline ? 'offline' : 'online'}: ok (${file})`);
       }
       const downloads = [
@@ -241,7 +255,13 @@ async function checkSeeTool(browser) {
       await testPage.getByText('Ruby ファイルを読み込みました。コードはまだ実行していません。').waitFor();
       await testPage.locator('#run').click();
       await testPage.getByText(/^0 点。/).waitFor();
+      await testPage.locator('#preset').selectOption('single');
+      assert(await testPage.locator('#ruby').inputValue() === 'Radiation::SEE.sweep([])', 'GUI discarded imported Ruby');
+      await testPage.locator('#regenerate').click();
+      assert((await testPage.locator('#ruby').inputValue()).includes('Radiation::SEE.point'), 'explicit regeneration failed');
       await testPage.locator('#ruby').fill('while true; end');
+      await testPage.locator('#preset').selectOption('sweep');
+      assert(await testPage.locator('#ruby').inputValue() === 'while true; end', 'GUI discarded edited Ruby');
       await testPage.locator('#run').click();
       await testPage.getByText(/上限を超え|制限時間を超え/).waitFor();
       assert(await testPage.evaluate(async () => {
@@ -253,6 +273,14 @@ async function checkSeeTool(browser) {
           return error.message.includes('制限時間を超え');
         }
       }), 'Worker wall-clock deadline was not enforced');
+      const mcp = testPage.locator('#webmcp');
+      assert(!await testPage.evaluate(() => Boolean(window.seeTool)), 'WebMCP registered without consent');
+      await mcp.check();
+      assert(await testPage.evaluate(() => Boolean(window.seeTool)), 'WebMCP registration failed');
+      await mcp.uncheck();
+      assert(!await testPage.evaluate(() => Boolean(window.seeTool)), 'WebMCP tool survived opting out');
+      await mcp.check();
+      assert(await testPage.evaluate(() => Boolean(window.seeTool)), 'WebMCP did not register again');
       assert((await testPage.evaluate(() => window.cspViolations)).length === 0 && errors.length === 0,
         `SEE tool browser errors after editing: ${JSON.stringify(errors)}`);
     } finally {

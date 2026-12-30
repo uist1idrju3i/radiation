@@ -27,7 +27,7 @@
     <p class="intro">陽子照射のフルエンスと事象数から、デバイス当たりの単一事象効果（SEE）断面積を求めます。入力はブラウザー内で処理します。</p>
     <noscript><p>計算には JavaScript、Web Worker、WebAssembly が必要です。</p></noscript>
     <div class="tool-layout">
-      <section class="tool-panel" aria-labelledby="conditions-title">
+      <section class="tool-panel tool-wide" aria-labelledby="conditions-title">
         <h2 id="conditions-title">照射条件</h2>
         <p>入力に合わせて Ruby コードを生成します。</p>
         <form id="conditions">
@@ -61,23 +61,25 @@
               <label>ビームフルエンス（cm⁻²）<input id="beam" type="number" step="any" value="1e7"></label>
             </div>
           </fieldset>
-          <p id="gui-status" role="status"></p>
         </form>
-      </section>
-      <section class="tool-panel" aria-labelledby="ruby-title">
-        <h2 id="ruby-title">Ruby</h2>
-        <p id="editor-description">生成されたコードをそのまま実行するか、書き換えて独自のスイープを作れます。照射条件を変更するとコードを再生成できます。</p>
-        <label for="ruby">Ruby コード</label>
-        <textarea class="tool-editor" id="ruby" spellcheck="false" autocapitalize="off" aria-describedby="editor-description"></textarea>
-        <details open>
-          <summary>構文の色分け</summary>
-          <pre class="tool-code" aria-hidden="true"><code id="highlighted"></code></pre>
+        <details class="tool-advanced">
+          <summary>高度な設定（Ruby）</summary>
+          <p id="editor-description">コードを書き換えて、独自のスイープを作れます。</p>
+          <label for="ruby">Ruby コード</label>
+          <div class="tool-code-editor">
+            <pre class="tool-code" aria-hidden="true"><code id="highlighted"></code></pre>
+            <textarea class="tool-editor" id="ruby" wrap="off" spellcheck="false" autocapitalize="off" aria-describedby="editor-description gui-status"></textarea>
+          </div>
+          <div class="tool-actions">
+            <button id="copy" type="button">Ruby をコピー</button>
+            <button id="save-ruby" type="button">.rb を保存</button>
+            <label>Ruby ファイルを開く<input id="open-ruby" type="file" accept=".rb,text/plain"></label>
+          </div>
         </details>
+        <p id="gui-status" role="status"></p>
         <div class="tool-actions">
-          <button id="run" class="tool-primary" type="button" disabled>Ruby を実行</button>
-          <button id="copy" type="button">Ruby をコピー</button>
-          <button id="save-ruby" type="button">.rb を保存</button>
-          <label>Ruby ファイルを開く<input id="open-ruby" type="file" accept=".rb,text/plain"></label>
+          <button id="run" class="tool-primary" type="button" disabled>計算を実行</button>
+          <button id="regenerate" type="button" hidden>照射条件から Ruby を再生成</button>
         </div>
         <p id="run-status" role="status" aria-live="polite"></p>
       </section>
