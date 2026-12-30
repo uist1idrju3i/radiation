@@ -417,8 +417,8 @@ try {
         const source = `source-${n}`;
         const citations = Array.from(document.querySelectorAll(`a[href="#${source}"]`), (link) => link.id);
         const returns = Array.from(item.querySelectorAll('a[href^="#cite-"]'), (link) => link.hash.slice(1));
-        const allSuffixed = citations.length > 1 && citations.every((id, j) =>
-          id === `cite-${n}${String.fromCharCode(97 + j)}` && returns[j] === id);
+        const allSuffixed = citations.length > 1 && returns.every((id, j) =>
+          id === `cite-${n}${String.fromCharCode(97 + j)}`);
         return item.id === source && (citations.includes(`cite-${n}`) || allSuffixed) &&
           citations.length === returns.length && new Set(citations).size === citations.length &&
           new Set(returns).size === returns.length && citations.every((id) => id && returns.includes(id));

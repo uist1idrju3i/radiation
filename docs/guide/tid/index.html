@@ -38,7 +38,7 @@
     <section>
       <h2 id="device-response">回路のどの値が変わるか</h2>
       <p>金属酸化膜半導体（Metal–Oxide–Semiconductor、MOS）では、捕獲電荷や界面準位がチャネルの形成に影響し、しきい値を変えます。変化の向きや大きさは構造と測定条件によります。素子を分離する酸化膜に電荷が残り、意図しない経路を電流が流れると、待機電流が増えることもあります<a id="cite-2b" href="#source-2" aria-label="出典 2b">[2b]</a>。バイポーラ素子では界面での再結合が増えると、同じコレクタ電流を流すのに、より大きなベース電流が必要になり、利得が落ちます。143A の表2.3-1 は変化の傾向で、部品の耐量を示す表ではありません<a id="cite-1b" href="#source-1" aria-label="出典 1b">[1b]</a>。</p>
-      <p>しきい値のずれを符号付きで比較すると、正の酸化膜捕獲電荷の寄与は n チャネル（NMOS）でも p チャネル（PMOS）でも負側です。しきい値付近での界面準位の寄与は典型的には NMOS で正側、PMOS で負側です。二つの寄与を合わせたずれは素子構造や測定条件によります。素子分離酸化膜に沿う寄生リークは主チャネルとは別の経路なので、しきい値とオフ時の電流を分けて測ります<a id="cite-2c" href="#source-2" aria-label="出典 2c">[2c]</a>。レイアウトでの対策は<a href="/guide/hardening/#guard-ring-elt">ガードリングと閉じたゲート</a>を参照してください。</p>
+      <p>しきい値のずれを符号付きで比較すると、正の酸化膜捕獲電荷の寄与は n チャネル（NMOS）でも p チャネル（PMOS）でも負側です。しきい値付近での界面準位の寄与は典型的には NMOS で正側、PMOS で負側です。二つの寄与を合わせたずれは素子構造や測定条件によります。素子分離酸化膜に沿う寄生リークは主チャネルとは別の経路なので、しきい値とオフ時の電流を分けて測ります<a id="cite-2d" href="#source-2" aria-label="出典 2d">[2d]</a>。レイアウトでの対策は<a href="/guide/hardening/#guard-ring-elt">ガードリングと閉じたゲート</a>を参照してください。</p>
       <figure class="guide-diagram">
         <img src="/tid-mos-threshold-and-leakage.drawio.svg" alt="NMOS と PMOS で酸化膜捕獲電荷と界面準位がしきい値を動かす向きを比べ、NMOS の主チャネルと素子分離部の寄生リーク経路を示す。" width="420" height="474" loading="lazy">
         <figcaption>模式図。しきい値の変化量や素子の寸法は示していません。</figcaption>
@@ -50,7 +50,7 @@
         <img src="/tid-eldrs.drawio.svg" width="420" height="548" alt="同じ吸収線量で比べると、一部のリニア・バイポーラ集積回路では、低線量率で照射したほうが電気的特性の劣化が大きくなります。図は酸化膜内の再結合と界面準位が増える過程も示します。" loading="lazy">
         <figcaption>低線量率増速劣化（ELDRS）の模式図。曲線は測定値ではありません。</figcaption>
       </figure>
-      <p>バイアスは酸化膜内の電界を変え、温度や経過時間は捕獲電荷の回復や界面準位の寄与に影響します。しきい値のずれが照射後に反対方向へ進むリバウンド（Rebound）や、一部のリニアバイポーラで低線量率ほど同じ線量での劣化が大きい低線量率増速劣化（Enhanced Low Dose Rate Sensitivity、ELDRS）がその例です<a id="cite-2d" href="#source-2" aria-label="出典 2d">[2d]</a><a id="cite-1c" href="#source-1" aria-label="出典 1c">[1c]</a>。無通電や高線量率を一律に厳しい条件とはみなせません。条件の決め方は<a href="/guide/tid-testing/">TID 試験</a>を参照してください。</p>
+      <p>バイアスは酸化膜内の電界を変え、温度や経過時間は捕獲電荷の回復や界面準位の寄与に影響します。しきい値のずれが照射後に反対方向へ進むリバウンド（Rebound）や、一部のリニアバイポーラで低線量率ほど同じ線量での劣化が大きい低線量率増速劣化（Enhanced Low Dose Rate Sensitivity、ELDRS）がその例です<a id="cite-2c" href="#source-2" aria-label="出典 2c">[2c]</a><a id="cite-1c" href="#source-1" aria-label="出典 1c">[1c]</a>。無通電や高線量率を一律に厳しい条件とはみなせません。条件の決め方は<a href="/guide/tid-testing/">TID 試験</a>を参照してください。</p>
       <p>一部のリニア・バイポーラ回路を使った実験では、封止内の分子状水素が線量率に対する応答に影響しました<a id="cite-4" href="#source-4" aria-label="出典 4">[4]</a>。図の水素関連反応はシリコンと酸化膜の境界に界面準位が増える経路の一例です。すべての部品が同じ仕組みで劣化するという意味ではありません。</p>
     </section>
     <section>
