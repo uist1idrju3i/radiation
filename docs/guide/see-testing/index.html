@@ -33,6 +33,7 @@
         <li><a href="#test-conditions">重イオンと照射条件</a></li>
         <li><a href="#health-monitoring">素子別の健全性確認</a></li>
         <li><a href="#test-operations">照射中・照射後の操作</a></li>
+        <li><a href="#cumulative-dose">SEE 試験で累積する線量と損傷</a></li>
         <li><a href="#cross-section">断面積・作図・0件</a></li>
         <li><a href="#proton-see-plot">陽子照射と取扱い</a></li>
         <li><a href="#alternative-methods">代替法と予測</a></li>
@@ -108,6 +109,21 @@
         <img src="/see-test-flow.drawio.svg" width="420" height="336" alt="基準測定後に照射し、規定フルエンスか必要事象数に達したら終了。保護停止時は機能と電気特性を確認し、復帰した場合だけ再開を判断。">
         <figcaption>照射の打ち切りと復帰を記録する流れ。破壊や電気特性の変化があった試料は、元の状態へ戻った試料と区別します。</figcaption>
       </figure>
+      <h2 id="cumulative-dose">SEE 試験でも電離線量と変位損傷が累積する</h2>
+      <p>SEE を数える照射でも、粒子が材料を電離するため、事象が0件でも総電離線量（Total Ionizing Dose、TID）は増えます。陽子などによる変位損傷（Displacement Damage、DD）も蓄積し得ます。同じ供試品を粒子種・エネルギー・角度を変えて使うときは、試料ごとに照射履歴を引き継ぎます。監視を止めていた時間もビームが当たっていれば線量に含めます。これは事象の断面積に使う<a href="#event-counting">有効フルエンス</a>とは別です。</p>
+      <p>対象層を一様な単一エネルギーのビームが貫き、層内で電離の質量阻止能 <var>L</var><sub>ion</sub>（ここで用いる LET）がほぼ一定で、二次粒子によるエネルギーの持込み・持出しの差を無視できるとき、1ランの吸収線量は次式で概算できます。<var>Φ</var> はその層に到達する粒子の<strong>ビームに垂直な面</strong>でのフルエンスです。<a id="cite-40" href="#source-40" aria-label="出典 40">[40]</a></p>
+      <p><var>D</var> [Gy] ≈ 1.602 176 634 × 10<sup>−7</sup> × <var>L</var><sub>ion</sub> [MeV·cm²/mg] × <var>Φ</var> [cm<sup>−2</sup>]</p>
+      <p>積の単位は MeV/mg です。1 MeV = 1.602 176 634 × 10<sup>−13</sup> J、1 mg = 10<sup>−6</sup> kg、1 Gy = 1 J/kg です。計算例として、Si 中で <var>L</var><sub>ion</sub> = 10 MeV·cm²/mg、<var>Φ</var> = 10<sup>7</sup> cm<sup>−2</sup> なら、約16 Gy(Si)（1.6 krad(Si)）です。同じ材料の各ランの線量を足します。この式には SEE の角度補正で使う実効 LET を代入しません。粒子が層内で止まる、阻止能が深さで大きく変わる、二次粒子が効く場合は、対象材料の線量測定や輸送計算を使います。Si の線量を酸化膜の線量とはみなしません。変位損傷線量（Displacement Damage Dose、DDD）は電離 LET ではなく、<a href="/guide/displacement-damage/#niel">対象材料の NIEL と粒子種・エネルギー別のフルエンス</a>から別に求めます。</p>
+      <figure class="guide-diagram">
+        <img src="/see-testing-cumulative-tid.drawio.svg" width="420" height="660" loading="lazy" alt="同じ供試品の複数ランで、電離線量と変位損傷が蓄積する。電流の急な段差と遮断後の復帰、照射に伴う基準値のずれ、再測定でも残る損傷を別々に調べる。試料ごとの線量を追い、ラン間で基準を測り、上限に達する前に交換する。">
+        <figcaption>模式図。電流波形と電源再投入の結果だけでは、SEL、TID、破壊を確定できません。</figcaption>
+      </figure>
+      <ul>
+        <li><strong>電流が急に段差を示す：</strong>SEL や μSEL の候補です。保護条件に達したら、原因の判定を待たずに遮断します。安全確認後、試験計画が許す場合だけ電源を再投入し、基準電流と機能が戻ったかを確認します。復帰だけで SEL と断定はできません。</li>
+        <li><strong>照射につれて基準値がずれる：</strong>TID による漏れ電流の増加やしきい値の変化などを疑います。同じ温度・電源電圧・待機状態で静止電源電流 <var>I</var><sub>DDQ</sub> と機能を測り、電源再投入後も差が残るかを調べます。変位損傷、温度、動作状態の変化も候補です。</li>
+        <li><strong>故障や漏れが残る：</strong>SEB や SEGR などの破壊が疑われる場合は試料を隔離し、安全な測定条件で漏れ電流などを確認します。電源再投入を繰り返して判定しません。</li>
+      </ul>
+      <p>試験前に、許容する累積線量・損傷と基準値の変化を定めます。ランの間に同じ条件で基準を再測定し、次の照射で上限に達する見込みがあるか、許容範囲を外れたら新しい試料に替えます。劣化後は SEE 感度や断面積が変わり得るため、初期状態と一緒に集計しません。<a href="#cite-10e">打ち切り条件</a>と<a href="/guide/tid-testing/#health-monitoring">TID 試験での測定項目</a>も参照してください。</p>
       <h2 id="cross-section">発生断面積（Event Cross Section）</h2>
       <p>事象ごとに、監視が有効だった間のフルエンスを使います。断面積には規格化に使った部品数またはビット数を添えます。</p>
       <p>照射試験で観測した事象数を入射フルエンスで割って、事象の起こりやすさを面積の次元で表す量です。部品あたりの cm²/device か、評価対象ビット数で規格化した cm²/bit かで値の意味が異なります。事象の種類、部品の動作条件、ビットなどの分母が同じか確認します。</p>
@@ -293,6 +309,7 @@
         <li id="source-37"><a href="https://sma.jaxa.jp/techdoc.html">JAXA JERG-2-143A（2023年 A 改定）</a> §2.5.4 (1)。（2026年12月21日確認） <a href="#cite-37" aria-label="出典 37 の引用箇所へ戻る">引用箇所へ戻る</a></li>
         <li id="source-38"><a href="https://sma.jaxa.jp/techdoc.html">JAXA JERG-2-141（宇宙環境標準、2010年制定・NOTICE-1）</a>§9.4.4・§9.6。 <a href="#cite-38" aria-label="出典 38 の引用箇所へ戻る">引用箇所へ戻る</a></li>
         <li id="source-39"><a href="https://sma.jaxa.jp/techdoc.html">JAXA JERG-2-143A（耐放射線設計標準、2023年 A 改定）</a>§2.5.2–2.5.5、図2.5-1。 <a href="#cite-39a" aria-label="出典 39a の引用箇所へ戻る">引用箇所aへ戻る</a> <a href="#cite-39b" aria-label="出典 39b の引用箇所へ戻る">引用箇所bへ戻る</a></li>
+        <li id="source-40"><a href="https://www.bipm.org/en/publications/si-brochure">BIPM 国際単位系（SI）文書 第9版</a>（吸収線量の SI 単位、接頭語）、<a href="https://physics.nist.gov/cgi-bin/cuu/Value?evj">NIST、2022 CODATA 推奨値</a>（eV–J 換算）。この単位換算と、薄い層での電離の質量阻止能から式を導出しました。（2026年12月30日確認） <a href="#cite-40" aria-label="出典 40 の引用箇所へ戻る">引用箇所へ戻る</a></li>
       </ol>
       <p class="source">出典10–31・38–39の公開資料・データの確認日：<time datetime="2026-12-20">2026年12月20日</time>。</p>
     </section>
