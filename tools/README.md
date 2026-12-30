@@ -21,6 +21,7 @@
 - `rad_drawio_svg` と `rad_csv_export` は `op` を除いたスイープ入力を受け、編集可能な SVG または CSV を文字列で返します。
 - `rad_fluence_eval` は `Radiation::Fluence.new` が組み立てた区間と任意の線量・電流換算の条件を受け、結果、CSV、編集可能な SVG をまとめて返します。不感時間中のフルエンスは全入射にのみ加算します。電流の検算例：電荷数1、面積2 cm²、1.602176634 pA なら 5 × 10⁶ cm⁻² s⁻¹（テストの絶対許容差 10⁻⁸）。電気素量は [BIPM の SI 定義](https://www.bipm.org/en/measurement-units/si-defining-constants)に従います。
 - `rad_ruby_highlight` は Ruby ソース文字列そのものを受け、エスケープ済み文字列と固定クラスの span だけを返します。ハイライトはツール用の字句表示で、Ruby 全文法の構文解析とは異なります。
+- `rad_tid_eval` は `Radiation::TID.new` のブロックに追加した1〜32件の条件から、結果、CSV、編集可能な SVG をまとめて返します。入力材料を保ったまま線量の単位を換算し、異なる吸収材料の線量を比較しません。
 
 ## mruby WASM（試作）
 
@@ -40,6 +41,22 @@ node --test tools/mruby-wasm/rad_mruby.test.mjs
 
 生成した `tools/target/mruby-wasm/rad-mruby.mjs` の既定 export で初期化します。ホストは `HEAPU8` の `_rad_input()` が示す位置に UTF-8 ソースを書き込み、`_rad_run(byteLength)` を呼びます。出力は呼び出し後の `HEAPU8` から `_rad_output()` と `_rad_output_len()` を使って読み、次の実行前にコピーします。`puts`、`print`、`p` の出力と例外の詳細は別のバッファーに保持し、ファイルや標準出力には書き込みません。実行ごとに VM を作り直し、状態は共有しません。
 
+```ruby
+Radiation::TID.new do |tid|
+  tid.dose(material: :si_o2, value: 1, from: :krad, to: :gy)
+  tid.areal_density(density_g_cm3: 2.7, thickness_mm: 1)
+  tid.ionizing_estimate(material: :si, let_mev_cm2_mg: 10, fluence_cm2: 1e7)
+  tid.margin(material: :si, shielding_mm: 1, design_dose: 40, design_unit: :gy, rdm: 1.5,
+             tested_dose: 6, tested_unit: :krad, tested_material: :si, output_unit: :krad)
+end
+```
+
+ブロック内のメソッドは条件を順に追加し、同じオブジェクトを返します。指定のない試験線量は `nil` で、必要線量だけを計算します。試験線量を入れる場合は吸収材料も必要です。遮蔽厚は予測条件の記録で、輸送は計算しません。試験・ロットの根拠と設計条件は[設計マージンの解説](../docs/guide/tid-assessment-and-design-margin/index.html)を参照してください。
+
+マージンの予測線量・試験線量・表示単位は個別に指定できます。指定がなければ Gy です。CSV と JSON には表示単位の値と Gy 換算値を残します。保存済み Ruby の `design_gy:` と `tested_gy:` も Gy として使えます。必要線量との比較では、丸め誤差を吸収するため、Gy 換算値の差が8 ULP以内なら同じ線量水準と見なします。これは線量測定の許容差ではありません。
+
+換算の参照値：1 krad(SiO₂) = 10 Gy(SiO₂)、2.7 g/cm³ × 1 mm = 0.27 g/cm²。質量 LET 10 MeV·cm²/mg、フルエンス 10⁷ cm⁻² なら 16.02176634 Gy（絶対許容差 10⁻¹³ Gy）。`1.602176634 × 10⁻⁷` は [BIPM の電気素量の定義](https://www.bipm.org/en/measurement-units/si-defining-constants)と MeV・mg の接頭語に基づく係数です。電離阻止能が層内でほぼ一定で、入力が同じ材料と照射面を基準とする場合の概算です。
+
 入力は 64 KiB、出力は 192 KiB、スイープは 1024 点、命令数は 100 万、WASM メモリは 32 MiB が上限です。戻り値は成功（0）、入力長不正または NUL あり（1）、構文エラー（2）、Ruby 実行エラー（3）、仕様の形または値の型が不正（4）、VM 初期化エラー（5）、命令数超過（6）です。失敗時は部分出力を返しません。命令数の上限は構文解析やネイティブ処理の所要時間を制限しません。公開時は Worker の強制停止で実時間の上限も設けます。
 
 ## 検証
@@ -48,15 +65,17 @@ node --test tools/mruby-wasm/rad_mruby.test.mjs
 
 ### 形式検証
 
-`tools/` で次を実行します。CI でも同じ検証を実行します。
+`tools/` で次を実行します。CI では Kani と既存の `see-division.g` を実行します。
 
 ```sh
 cargo install --locked kani-verifier --version 0.69.0
 cargo kani setup
 cargo kani --workspace -Z stubbing
 gappa proofs/see-division.g
+gappa proofs/tid-products.g
 ```
 
 - Kani は全 binary64 入力について各物理量のコンストラクターが受理する範囲と、妥当な照射条件で未評価の観測に推定値が付かないことを検査します。0件上限は4つの信頼水準とフルエンス 1・2 cm⁻²、観測ありの断面積は事象数 1〜256 とフルエンス 1・2 cm⁻² を検査します。斜入射では正で1以下の余弦を仮定し、限定した入力で除算と積の結果を検査します。三角関数自体の証明ではありません。
 - Gappa はフルエンス `[2^-20, 2^67]`、binary64 に変換済みの事象数 `[1, 2^64]`、0件上限の分子 `[0.5, 5]` について、最近接・偶数丸めでの除算結果が正の有限値となり、相対丸め誤差が `2^-53` 以下であることを検査します。整数から binary64 への変換、分子の対数、物理モデルの妥当性、配布 WASM と Rust ソースの等価性は証明の対象外です。
 - 正の有限フルエンスでも、除算結果がオーバーフローしたり丸めでゼロになったりする場合があります。実装はそのとき値でなくエラーを返します。Kani が未評価と区別する0件分岐で保持するのは上限と信頼水準で、点推定の0は出力への変換時に付けます。
+- TID の Kani 検査は材料不一致とゼロ密度の拒否、整数 RDM 1〜255 の格子で必要線量が有限・非負かつ単調になることを対象とします。Gappa は証明ファイルの入力区間で係数の binary64 化後の積の丸め誤差が相対 `2^-51` 以下であることを検査します。TID の物理モデル、入力の測定誤差、格子外の単調性を証明するものではありません。

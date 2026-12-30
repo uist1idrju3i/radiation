@@ -34,6 +34,12 @@ const fs = require("node:fs");
   }
   const { points, presets, ruby } = JSON.parse(fs.readFileSync(0, "utf8"));
   const sweep = (confidence, points) => call("rad_see_eval", {op: "sweep", confidence, points});
+  const tid = (conditions) => call("rad_tid_eval", {conditions});
+  const dose = {op: "dose", material: "si_o2", value: 1, from: "krad", to: "gy"};
+  const areal = {op: "areal_density", density_g_cm3: 2.7, thickness_mm: 1};
+  const letDose = {op: "ionizing_estimate", material: "si", let_mev_cm2_mg: 10, fluence_cm2: 1e7};
+  const margin = {op: "margin", material: "si", design_gy: 40, rdm: 1.5, eldrs_factor: 1.25,
+    lot_factor: 1.1, tested_gy: 80, tested_material: "si"};
   const tilt = (angle_deg, let_mev_cm2_mg_si, beam_fluence_cm2) =>
     call("rad_see_eval", {op: "tilt", angle_deg, let_mev_cm2_mg_si, beam_fluence_cm2});
   const invalid = wasm.rad_see_eval(1, 10);
@@ -56,6 +62,8 @@ const fs = require("node:fs");
     empty: sweep(0.95, []),
     small: sweep(1e-20, points.slice(0, 1)),
     tilt: [tilt(0, 10, 1e7), tilt(30, 10, 1e7), tilt(60, 10, 1e7)],
+    tid: tid([dose, areal, letDose, margin]),
+    badTid: [tid([]), tid([{...margin, tested_material: "al"}]), tid([{...dose, value: -1}])],
     csv: call("rad_csv_export", {confidence: 0.95, points}),
     svg: call("rad_drawio_svg", {confidence: 0.95, points}),
     emptySvg: call("rad_drawio_svg", {confidence: 0.95, points: []}),
@@ -164,6 +172,7 @@ def main():
     assert set(out["exports"]) - {"__data_end", "__heap_base"} == {
         "memory", "alloc", "dealloc", "result_len",
         "rad_see_eval", "rad_drawio_svg", "rad_csv_export", "rad_ruby_highlight", "rad_fluence_eval",
+        "rad_tid_eval",
     }
 
     for nominal, envelope, numerator in zip(decimals, out["bounds"], out["numerators"], strict=True):
@@ -193,6 +202,19 @@ def main():
     assert all(not item["ok"] for item in out["bad"])
     assert out["blockedAlloc"] == [0, 0]
 
+    dose, areal, let_dose, margin = out["tid"]["result"]["result"]["rows"]
+    assert dose["value"] == 10 and dose["material"] == "si_o2"
+    assert abs(Fraction(areal["areal_g_cm2"]) - Fraction("0.27")) < Fraction("1e-16")
+    expected_gy = Fraction("1.602176634e-7") * 10 * 10**7
+    assert abs(Fraction(let_dose["gy"]) - expected_gy) < Fraction("1e-13")
+    assert abs(Fraction(let_dose["rad"]) - expected_gy * 100) < Fraction("1e-11")
+    expected_required = 40 * Fraction("1.25") * Fraction("1.1") * Fraction("1.5")
+    assert abs(Fraction(margin["required_gy"]) - expected_required) < Fraction("1e-13")
+    assert not margin["meets_level"] and all(not error["ok"] for error in out["badTid"])
+    tid_csv = list(DictReader(out["tid"]["result"]["csv"].splitlines()))
+    assert float(tid_csv[3]["result_required_gy"]) == margin["required_gy"]
+    verify_svg(out["tid"]["result"]["svg"])
+
     lines = out["csv"]["result"].splitlines()
     meta = dict(line[2:].split("=", 1) for line in lines if line.startswith("# "))
     assert set(meta) == {"tool", "version", "model", "reference", "confidence", "units"}
@@ -215,7 +237,7 @@ def main():
 
     print(f"WASM: {wasm.stat().st_size} bytes, 0 imports")
     print("Exports: " + " ".join(out["exports"]))
-    print("Independent WASM checks: Poisson intervals, tilt, errors, CSV, draw.io XML, Ruby escaping: OK")
+    print("Independent WASM checks: Poisson intervals, tilt, TID, errors, CSV, draw.io XML, Ruby escaping: OK")
 
 
 if __name__ == "__main__":

@@ -8,4 +8,5 @@ license.workspace = true
 [dependencies]
 rad-units.workspace = true
 rad-see.workspace = true
+rad-tid.workspace = true
 serde_json.workspace = true

@@ -1,4 +1,57 @@
 module Radiation
+  class TID
+    def initialize
+      @conditions = []
+      yield self if block_given?
+    end
+
+    def dose(material:, value:, from:, to:)
+      @conditions << { op: :dose,
+                       material: material, value: value,
+                       from: from, to: to }
+      self
+    end
+
+    def areal_density(density_g_cm3:, thickness_mm: nil, areal_g_cm2: nil)
+      @conditions << { op: :areal_density,
+                       density_g_cm3: density_g_cm3, thickness_mm: thickness_mm,
+                       areal_g_cm2: areal_g_cm2 }
+      self
+    end
+
+    def ionizing_estimate(material:, let_mev_cm2_mg:, fluence_cm2:)
+      @conditions << { op: :ionizing_estimate,
+                       material: material, let_mev_cm2_mg: let_mev_cm2_mg,
+                       fluence_cm2: fluence_cm2 }
+      self
+    end
+
+    def margin(material:, rdm:, design_dose: nil, design_unit: :gy, tested_dose: nil, tested_unit: :gy,
+               output_unit: :gy, shielding_mm: nil, eldrs_factor: 1.0, lot_factor: 1.0, tested_material: nil,
+               design_gy: nil, tested_gy: nil)
+      if !design_gy.nil? && (!design_dose.nil? || design_unit != :gy)
+        raise ArgumentError, "design_gy cannot be combined with design_dose or a non-Gy unit"
+      end
+      if !tested_gy.nil? && (!tested_dose.nil? || tested_unit != :gy)
+        raise ArgumentError, "tested_gy cannot be combined with tested_dose or a non-Gy unit"
+      end
+      design_dose = design_gy if design_dose.nil?
+      tested_dose = tested_gy if tested_dose.nil?
+      raise ArgumentError, "design_dose is required" if design_dose.nil?
+
+      @conditions << { op: :margin,
+                       material: material, shielding_mm: shielding_mm, design_dose: design_dose, design_unit: design_unit,
+                       rdm: rdm, eldrs_factor: eldrs_factor, lot_factor: lot_factor,
+                       tested_dose: tested_dose, tested_unit: tested_unit, tested_material: tested_material,
+                       output_unit: output_unit }
+      self
+    end
+
+    def to_h
+      { conditions: @conditions }
+    end
+  end
+
   class Fluence
     def initialize
       @segments = []

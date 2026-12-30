@@ -41,7 +41,7 @@ const display = (value) => value === '' || value == null ? '未入力'
 const weibullModes = { off: '表示しない', fit: '観測点から参考フィット', manual: '手入力' };
 const displayWeibullMode = (value) => Object.hasOwn(weibullModes, value) ? weibullModes[value] : display(value);
 
-function rubyDiff(before, after) {
+export function rubyDiff(before, after) {
   const oldLines = before.split('\n');
   const newLines = after.split('\n');
   let first = 0;
@@ -84,7 +84,11 @@ function draftDiff(previous, current) {
   return changes;
 }
 
-export function createDraft(name, status, restore, previousFluence) {
+export function createDraft(name, status, restore, previousFluence, {
+  scope: scopeText = '試験計画、試験結果の入力と Ruby を復元します。',
+  valid = (state) => state?.fields && typeof state.source === 'string' && Array.isArray(state.points ?? state.rows),
+  describe = draftDiff,
+} = {}) {
   const key = draftKey(name);
   const details = document.createElement('details');
   const summary = document.createElement('summary');
@@ -93,7 +97,7 @@ export function createDraft(name, status, restore, previousFluence) {
   const empty = document.createElement('p');
   empty.textContent = '保存履歴はありません。';
   const scope = document.createElement('p');
-  scope.textContent = '試験計画、試験結果の入力と Ruby を復元します。';
+  scope.textContent = scopeText;
   details.append(summary, scope, empty, list);
   status.after(details);
   savedStatus(status);
@@ -102,8 +106,7 @@ export function createDraft(name, status, restore, previousFluence) {
   let timer;
   let history = [];
   const readHistory = (saved) => (Array.isArray(saved?.history) ? saved.history.slice(-20) : []).filter((entry) =>
-    Number.isFinite(entry?.timestamp) && entry.state?.fields && typeof entry.state.source === 'string'
-    && Array.isArray(entry.state.points ?? entry.state.rows));
+    Number.isFinite(entry?.timestamp) && valid(entry.state));
 
   function render() {
     list.replaceChildren();
@@ -117,7 +120,8 @@ export function createDraft(name, status, restore, previousFluence) {
       button.addEventListener('click', () => restore(entry.state));
       const diff = document.createElement('pre');
       diff.className = 'tool-history-diff';
-      const changes = draftDiff(history[index - 1]?.state, entry.state);
+      const previous = history[index - 1];
+      const changes = previous ? describe(previous.state, entry.state) : ['この履歴で最も古い状態'];
       diff.textContent = changes.length ? changes.join('\n') : '変更なし';
       row.append(clock(entry.timestamp) + ' ', button, diff);
       list.append(row);

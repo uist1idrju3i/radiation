@@ -71,6 +71,7 @@ const sitePages = [
   { route: '/guide/', heading: '技術解説の目次' },
   { route: '/tools/', heading: 'ツール' },
   { route: '/tools/see-cross-section/', heading: '陽子 SEE 試験' },
+  { route: '/tools/tid-rdm/', heading: 'TID・面密度・設計マージン' },
   { route: '/guide/introduction/', heading: '宇宙放射線の影響を知る', title: '宇宙放射線の影響を知る | 技術解説' },
   { route: '/guide/terms-units/', heading: '用語と単位', title: '用語と単位 | 技術解説' },
   { route: '/guide/radiation-detectors/', heading: '放射線の検出とビーム計測', title: '放射線の検出とビーム計測 | 技術解説' },
@@ -189,6 +190,131 @@ const results = {
 let browser;
 let context;
 let failure = null;
+
+
+async function checkTidTool(browser) {
+  const route = '/tools/tid-rdm/';
+  for (const [width, colorScheme] of [[320, 'dark'], [1440, 'light']]) {
+    const context = await browser.newContext({ viewport: { width, height: 960 }, colorScheme, acceptDownloads: true });
+    try {
+      const page = await context.newPage();
+      const violations = [];
+      const errors = [];
+      page.on('pageerror', (error) => errors.push(error.message));
+      await page.exposeFunction('tidViolation', (directive) => violations.push(directive));
+      await page.addInitScript(() => document.addEventListener('securitypolicyviolation',
+        (event) => window.tidViolation(event.effectiveDirective)));
+      await page.goto(base + route, { waitUntil: 'networkidle' });
+      assert(await page.locator('details.tool-panel[open]').count() === 0, 'TID panels should start collapsed');
+      const open = (id) => page.locator('a[href="#' + id + '"]').click();
+      const run = (id) => page.locator('#' + id + ' [data-run]').click();
+      const body = (id) => page.locator('#' + id + ' tbody');
+      const waitText = (id, text) => body(id).getByText(text, { exact: true }).waitFor();
+      await open('units');
+      await run('units');
+      await waitText('units', '10 Gy(Si)');
+      await waitText('units', '0.27 g/cm²');
+      const dose = page.locator('#units [data-key="dose-value"]');
+      const thickness = page.locator('#units [data-key="thickness_mm"]');
+      await dose.fill('');
+      await run('units');
+      await waitText('units', '0.27 g/cm²');
+      assert(await body('units').getByText('10 Gy(Si)', { exact: true }).count() === 0, 'TID retained dose without input');
+      await thickness.fill('');
+      await run('units');
+      await page.locator('#units [data-status]').filter({ hasText: 'いずれかを入力してください。' }).waitFor();
+      await dose.fill('1');
+      await run('units');
+      await waitText('units', '10 Gy(Si)');
+      assert(await body('units').getByText('0.27 g/cm²', { exact: true }).count() === 0, 'TID retained areal density without input');
+      await thickness.fill('1');
+      await open('let');
+      await run('let');
+      await body('let').getByText(/16\.02176634.* Gy\(Si\)/).waitFor();
+      await open('margin');
+      await run('margin');
+      await waitText('margin', '必要線量以上');
+
+      const margin = page.locator('#margin');
+      for (const [format, extension] of [['svg', '.drawio.svg'], ['csv', '.csv'], ['json', '.json'], ['rb', '.rb']]) {
+        const download = page.waitForEvent('download');
+        await margin.locator('[data-save="' + format + '"]').click();
+        const file = await download;
+        assert(file.suggestedFilename().endsWith(extension), 'unexpected TID ' + format + ' filename');
+        const text = fs.readFileSync(await file.path(), 'utf8');
+        if (format === 'svg') assert(text.includes('<text') && text.includes('&lt;mxfile&gt;') && !text.includes('foreignObject'), 'unsafe or uneditable TID SVG');
+        if (format === 'json') assert(JSON.parse(text).rows[0].required_gy === 60, 'incorrect TID JSON');
+        if (format === 'csv') assert(text.includes('required_gy') && text.includes('60'), 'incorrect TID CSV');
+        if (format === 'rb') assert(text.includes('Radiation::TID.new do |tid|'), 'incorrect TID Ruby');
+      }
+      await page.locator('#add-case').click();
+      const cases = margin.locator('fieldset');
+      const factor = cases.last().locator('[data-key="rdm"]');
+      await factor.fill('2');
+      assert(await margin.locator('[data-output]').isHidden(), 'editing must invalidate TID exports');
+      await run('margin');
+      await waitText('margin', '80 Gy(Si)');
+      await waitText('margin', '必要線量未満');
+      assert(await page.evaluate(() => document.documentElement.scrollWidth === innerWidth), 'TID page overflow');
+      assert(await body('margin').locator('td').last().evaluate((td) => getComputedStyle(td).whiteSpace === 'nowrap'), 'TID values wrap');
+      await page.locator('#storage-status[data-state="ok"]').filter({ hasText: '最終保存' }).waitFor();
+      await page.getByText('保存履歴（元に戻す）', { exact: true }).click();
+      await page.getByText(/条件 2・要求 RDM：未入力 → 2/).waitFor();
+      await factor.fill('');
+      await run('margin');
+      await margin.locator('[data-status]').filter({ hasText: /要求 RDMを入力/ }).waitFor();
+      await factor.fill('2');
+      const tested = cases.last().locator('[data-key="tested_gy"]');
+      await tested.fill('');
+      await tested.pressSequentially('6e');
+      assert(await tested.evaluate((input) => input.validity.badInput), 'TID test did not create incomplete numeric input');
+      await run('margin');
+      await margin.locator('[data-status]').filter({ hasText: '比較する試験線量を有効な数値で入力' }).waitFor();
+      assert(await margin.locator('[data-output]').isHidden(), 'TID accepted incomplete optional numeric input');
+      await tested.fill('60');
+      await cases.last().locator('[data-key="tested_material"]').selectOption('si_o2');
+      await factor.fill('2');
+      await run('margin');
+      await margin.locator('[data-status]').filter({ hasText: '同じ材料' }).waitFor();
+      await page.getByRole('button', { name: 'この状態へ戻す' }).last().click();
+      await run('margin');
+      await waitText('margin', '必要線量以上');
+
+      const unitCase = cases.first();
+      await unitCase.locator('[data-key="design_gy"]').fill('4');
+      await unitCase.locator('[data-key="design_unit"]').selectOption('krad');
+      await unitCase.locator('[data-key="tested_gy"]').fill('6000');
+      await unitCase.locator('[data-key="tested_unit"]').selectOption('rad');
+      await unitCase.locator('[data-key="output_unit"]').selectOption('krad');
+      await run('margin');
+      await waitText('margin', '必要線量以上');
+      assert(await body('margin').getByText('6 krad(Si)', { exact: true }).count() === 2, 'TID margin did not show both doses in krad');
+
+      await open('ruby-panel');
+      const ruby = page.locator('#ruby');
+      await ruby.fill('puts "TID ready"\nRadiation::TID.new do |tid|\n  tid.dose(material: :si_o2, value: 1, from: :krad, to: :gy)\nend');
+      await run('ruby-panel');
+      await waitText('ruby-panel', '10 Gy(SiO₂)');
+      await page.locator('#ruby-console').filter({ hasText: 'TID ready' }).waitFor();
+      await ruby.fill('one = 1\none = )');
+      await run('ruby-panel');
+      await page.locator('#ruby-console').filter({ hasText: /SyntaxError: input\.rb:2:/ }).waitFor();
+      await page.evaluate(async () => {
+        await navigator.serviceWorker.ready;
+      });
+      await page.waitForFunction(() => navigator.serviceWorker.controller !== null);
+      await context.setOffline(true);
+      await page.reload({ waitUntil: 'networkidle' });
+      await open('margin');
+      await run('margin');
+      await waitText('margin', '必要線量以上');
+      assert(violations.length === 0 && errors.length === 0, 'TID policy or JS errors: ' + [...violations, ...errors]);
+      await page.screenshot({ path: path.join(toolsOutDir, 'tid-' + width + '-' + colorScheme + '-offline.png'), fullPage: true });
+    } finally {
+      await context.close();
+    }
+  }
+}
 
 async function checkSeeTool(browser) {
   fs.mkdirSync(toolsOutDir, { recursive: true });
@@ -677,6 +803,7 @@ try {
   browser = await chromium.launch({ executablePath, headless: true });
   await checkSeeTool(browser);
   await checkFluenceTool(browser);
+  await checkTidTool(browser);
   for (const width of [320, 1440]) {
     const tocPage = await browser.newPage({ javaScriptEnabled: false, viewport: { width, height: 900 } });
     try {
@@ -950,6 +1077,7 @@ try {
     await assertSiteIdentity(title, route);
     if (route === '/tools/') {
       assert(await page.locator('main a[href="/tools/see-cross-section/"]').isVisible(), 'SEE tool is not listed');
+      assert(await page.locator('main a[href="/tools/tid-rdm/"]').isVisible(), 'TID tool is not listed');
       assert(await page.locator('main a[href="/tools/fluence-calculator/"]').count() === 0, 'standalone fluence tool is still listed');
       assert(await page.locator('main a[href="/guide/"]').count() === 0, 'tools page repeats the guide navigation link');
     }
@@ -1099,7 +1227,7 @@ try {
   assert(await plannedEntries.count() === 0, 'the guide still has unpublished topics');
   assert(await guideEntries.locator('dd .source a[href^="#source-"]').count() === await guideEntries.count(),
     'guide topics are missing source information');
-  for (const { route, heading } of sitePages.slice(6)) {
+  for (const { route, heading } of sitePages.slice(sitePages.findIndex(({ route }) => route === '/guide/references/') + 1)) {
     assert(await guideEntries.getByRole('link', { name: heading, exact: true }).getAttribute('href') === route,
       `guide is missing a link to ${route}`);
   }

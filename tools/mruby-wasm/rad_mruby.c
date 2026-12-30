@@ -202,6 +202,78 @@ static int write_fluence(mrb_state *mrb, struct run *run, mrb_value value) {
   return APPEND(run, "}");
 }
 
+static int write_tid(mrb_state *mrb, struct run *run, mrb_value value) {
+  if (!mrb_hash_p(value) || mrb_hash_size(mrb, value) != 1) return 0;
+  mrb_value conditions = field(mrb, value, "conditions");
+  if (!mrb_array_p(conditions) || RARRAY_LEN(conditions) > 32 ||
+      !APPEND(run, "{\"conditions\":[")) return 0;
+  const char *const materials[] = {"si", "si_o2", "al"};
+  const char *const units[] = {"gy", "rad", "krad"};
+  for (mrb_int i = 0; i < RARRAY_LEN(conditions); ++i) {
+    mrb_value row = mrb_ary_ref(mrb, conditions, i);
+    if (!mrb_hash_p(row) || (i != 0 && !APPEND(run, ","))) return 0;
+    mrb_value op = field(mrb, row, "op");
+    if (!mrb_symbol_p(op)) return 0;
+    if (mrb_symbol(op) == mrb_intern_lit(mrb, "dose")) {
+      if (mrb_hash_size(mrb, row) != 5 ||
+          !APPEND(run, "{\"op\":\"dose\"") ||
+          !APPEND(run, ",\"material\":") ||
+          !fixed_symbol(mrb, run, field(mrb, row, "material"), materials, 3) ||
+          !APPEND(run, ",\"value\":") ||
+          !number(run, field(mrb, row, "value")) ||
+          !APPEND(run, ",\"from\":") ||
+          !fixed_symbol(mrb, run, field(mrb, row, "from"), units, 3) ||
+          !APPEND(run, ",\"to\":") ||
+          !fixed_symbol(mrb, run, field(mrb, row, "to"), units, 3)) return 0;
+    } else if (mrb_symbol(op) == mrb_intern_lit(mrb, "areal_density")) {
+      if (mrb_hash_size(mrb, row) != 4 ||
+          !APPEND(run, "{\"op\":\"areal_density\"") ||
+          !APPEND(run, ",\"density_g_cm3\":") ||
+          !number(run, field(mrb, row, "density_g_cm3")) ||
+          !APPEND(run, ",\"thickness_mm\":") ||
+          !(mrb_nil_p(field(mrb, row, "thickness_mm")) ? APPEND(run, "null") : number(run, field(mrb, row, "thickness_mm"))) ||
+          !APPEND(run, ",\"areal_g_cm2\":") ||
+          !(mrb_nil_p(field(mrb, row, "areal_g_cm2")) ? APPEND(run, "null") : number(run, field(mrb, row, "areal_g_cm2")))) return 0;
+    } else if (mrb_symbol(op) == mrb_intern_lit(mrb, "ionizing_estimate")) {
+      if (mrb_hash_size(mrb, row) != 4 ||
+          !APPEND(run, "{\"op\":\"ionizing_estimate\"") ||
+          !APPEND(run, ",\"material\":") ||
+          !fixed_symbol(mrb, run, field(mrb, row, "material"), materials, 3) ||
+          !APPEND(run, ",\"let_mev_cm2_mg\":") ||
+          !number(run, field(mrb, row, "let_mev_cm2_mg")) ||
+          !APPEND(run, ",\"fluence_cm2\":") ||
+          !number(run, field(mrb, row, "fluence_cm2"))) return 0;
+    } else if (mrb_symbol(op) == mrb_intern_lit(mrb, "margin")) {
+      if (mrb_hash_size(mrb, row) != 12 ||
+          !APPEND(run, "{\"op\":\"margin\"") ||
+          !APPEND(run, ",\"material\":") ||
+          !fixed_symbol(mrb, run, field(mrb, row, "material"), materials, 3) ||
+          !APPEND(run, ",\"shielding_mm\":") ||
+          !(mrb_nil_p(field(mrb, row, "shielding_mm")) ? APPEND(run, "null") : number(run, field(mrb, row, "shielding_mm"))) ||
+          !APPEND(run, ",\"design_dose\":") ||
+          !number(run, field(mrb, row, "design_dose")) ||
+          !APPEND(run, ",\"design_unit\":") ||
+          !fixed_symbol(mrb, run, field(mrb, row, "design_unit"), units, 3) ||
+          !APPEND(run, ",\"output_unit\":") ||
+          !fixed_symbol(mrb, run, field(mrb, row, "output_unit"), units, 3) ||
+          !APPEND(run, ",\"rdm\":") ||
+          !number(run, field(mrb, row, "rdm")) ||
+          !APPEND(run, ",\"eldrs_factor\":") ||
+          !number(run, field(mrb, row, "eldrs_factor")) ||
+          !APPEND(run, ",\"lot_factor\":") ||
+          !number(run, field(mrb, row, "lot_factor")) ||
+          !APPEND(run, ",\"tested_dose\":") ||
+          !(mrb_nil_p(field(mrb, row, "tested_dose")) ? APPEND(run, "null") : number(run, field(mrb, row, "tested_dose"))) ||
+          !APPEND(run, ",\"tested_unit\":") ||
+          !fixed_symbol(mrb, run, field(mrb, row, "tested_unit"), units, 3) ||
+          !APPEND(run, ",\"tested_material\":") ||
+          !(mrb_nil_p(field(mrb, row, "tested_material")) ? APPEND(run, "null") : fixed_symbol(mrb, run, field(mrb, row, "tested_material"), materials, 3))) return 0;
+    } else return 0;
+    if (!APPEND(run, "}")) return 0;
+  }
+  return APPEND(run, "]}");
+}
+
 static void tick(mrb_state *mrb, const struct mrb_irep *irep, const mrb_code *pc, mrb_value *regs) {
   (void)irep;
   (void)pc;
@@ -290,6 +362,7 @@ static mrb_value run_source(mrb_state *mrb, void *data) {
   struct RClass *radiation = mrb_module_get(mrb, "Radiation");
   struct RClass *see = mrb_class_get_under(mrb, radiation, "SEE");
   struct RClass *fluence = mrb_class_get_under(mrb, radiation, "Fluence");
+  struct RClass *tid = mrb_class_get_under(mrb, radiation, "TID");
   mrb_ccontext_free(mrb, run->context);
   run->context = NULL;
 
@@ -302,12 +375,15 @@ static mrb_value run_source(mrb_state *mrb, void *data) {
   if (parser && parser->nerr) run->syntax_line = parser->error_buffer[0].lineno;
   mrb_value value = mrb_load_exec(mrb, parser, run->context);
   int fluence_result = !mrb->exc && mrb_obj_is_kind_of(mrb, value, fluence);
-  if (!mrb->exc && (fluence_result || mrb_obj_is_kind_of(mrb, value, see))) {
+  int tid_result = !mrb->exc && mrb_obj_is_kind_of(mrb, value, tid);
+  if (!mrb->exc && (tid_result || fluence_result || mrb_obj_is_kind_of(mrb, value, see))) {
     value = mrb_funcall(mrb, value, "to_h", 0);
   }
   mrb->code_fetch_hook = NULL;
   if (run->status != BUDGET_EXCEEDED && !mrb->exc) {
-    run->status = (fluence_result ? write_fluence(mrb, run, value) : write_spec(mrb, run, value)) ? OK : INVALID_RESULT;
+    int valid = tid_result ? write_tid(mrb, run, value)
+      : fluence_result ? write_fluence(mrb, run, value) : write_spec(mrb, run, value);
+    run->status = valid ? OK : INVALID_RESULT;
   }
   return value;
 }

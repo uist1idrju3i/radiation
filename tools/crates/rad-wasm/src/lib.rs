@@ -7,6 +7,7 @@ use serde::Deserialize;
 use serde_json::{Value, json};
 
 mod fluence;
+mod tid;
 
 const MAX_POINTS: usize = 1024;
 
@@ -288,6 +289,11 @@ mod abi {
     #[unsafe(no_mangle)]
     pub extern "C" fn rad_fluence_eval(ptr: u32, len: u32) -> u32 {
         dispatch(ptr, len, fluence::evaluate)
+    }
+
+    #[unsafe(no_mangle)]
+    pub extern "C" fn rad_tid_eval(ptr: u32, len: u32) -> u32 {
+        dispatch(ptr, len, tid::evaluate_request)
     }
 }
 

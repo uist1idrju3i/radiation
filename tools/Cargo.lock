@@ -37,6 +37,7 @@ name = "rad-drawio"
 version = "0.1.0"
 dependencies = [
  "rad-see",
+ "rad-tid",
  "rad-units",
 ]
 
@@ -45,6 +46,7 @@ name = "rad-export"
 version = "0.1.0"
 dependencies = [
  "rad-see",
+ "rad-tid",
  "rad-units",
  "serde_json",
 ]
@@ -61,6 +63,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "rad-tid"
+version = "0.1.0"
+dependencies = [
+ "serde",
+]
+
+[[package]]
 name = "rad-units"
 version = "0.1.0"
 
@@ -72,6 +81,7 @@ dependencies = [
  "rad-export",
  "rad-ruby-hl",
  "rad-see",
+ "rad-tid",
  "rad-units",
  "serde",
  "serde_json",
