@@ -61,7 +61,11 @@ self.onmessage = async ({ data: { action, source, tool } }) => {
       self.postMessage({ ok: true, result: { ...call('rad_shielding_eval', spec), highlighted, log } });
       return;
     }
-    if (tool === 'ddd' && Array.isArray(spec.bins)) {
+    if (tool === 'see-rate' && Array.isArray(spec.bins) && 'response' in spec) {
+      self.postMessage({ ok: true, result: { ...call('rad_see_rate_eval', spec), highlighted, log } });
+      return;
+    }
+    if (tool === 'ddd' && Array.isArray(spec.bins) && 'reference' in spec) {
       self.postMessage({ ok: true, result: { ...call('rad_ddd_eval', spec), highlighted, log } });
       return;
     }

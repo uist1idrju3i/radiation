@@ -69,8 +69,7 @@ static int number(struct run *run, mrb_value value) {
   return len > 0 && (size_t)len < sizeof(buf) && append(run, buf, (size_t)len);
 }
 
-static int events(struct run *run, mrb_value value) {
-  if (mrb_nil_p(value)) return APPEND(run, "{\"status\":\"unobserved\"}");
+static int u64_string(struct run *run, mrb_value value) {
   char buf[20];
   const char *digits;
   size_t len;
@@ -94,8 +93,13 @@ static int events(struct run *run, mrb_value value) {
   } else {
     return 0;
   }
-  return APPEND(run, "{\"status\":\"observed\",\"events\":\"") &&
-         append(run, digits, len) && APPEND(run, "\"}");
+  return APPEND(run, "\"") && append(run, digits, len) && APPEND(run, "\"");
+}
+
+static int events(struct run *run, mrb_value value) {
+  if (mrb_nil_p(value)) return APPEND(run, "{\"status\":\"unobserved\"}");
+  return APPEND(run, "{\"status\":\"observed\",\"events\":") &&
+         u64_string(run, value) && APPEND(run, "}");
 }
 
 static int write_tilt(mrb_state *mrb, struct run *run, mrb_value value) {
@@ -161,6 +165,78 @@ static int fixed_symbol(mrb_state *mrb, struct run *run, mrb_value value, const 
     }
   }
   return 0;
+}
+
+static int rate_number(mrb_state *mrb, struct run *run, mrb_value value, const char *key, int optional) {
+  mrb_value n = field(mrb, value, key);
+  return APPEND(run, ",\"") && append(run, key, strlen(key)) && APPEND(run, "\":") &&
+         (optional && mrb_nil_p(n) ? APPEND(run, "null") : number(run, n));
+}
+
+static int rate_coordinate(mrb_state *mrb, struct run *run, mrb_value row, int let_axis) {
+  const char *key = let_axis ? "let_mev_cm2_mg" : "energy_mev";
+  const char *other = let_axis ? "energy_mev" : "let_mev_cm2_mg";
+  return mrb_nil_p(field(mrb, row, other)) &&
+         APPEND(run, "{\"") && append(run, key, strlen(key)) && APPEND(run, "\":") &&
+         number(run, field(mrb, row, key));
+}
+
+static int write_rate_response(mrb_state *mrb, struct run *run, mrb_value response, int let_axis) {
+  if (!mrb_hash_p(response)) return 0;
+  mrb_value kind = field(mrb, response, "kind");
+  if (!mrb_symbol_p(kind)) return 0;
+  if (mrb_symbol(kind) == mrb_intern_lit(mrb, "weibull")) {
+    if (!APPEND(run, "{\"kind\":\"weibull\"")) return 0;
+    const char *const keys[] = {"sigma_sat_cm2", "threshold", "w", "s", "min", "max"};
+    for (size_t i = 0; i < sizeof(keys) / sizeof(*keys); ++i) {
+      if (!rate_number(mrb, run, response, keys[i], 0)) return 0;
+    }
+    return APPEND(run, "}");
+  }
+  if (mrb_symbol(kind) != mrb_intern_lit(mrb, "table")) return 0;
+  const char *const modes[] = {"linear", "log_linear"};
+  mrb_value points = field(mrb, response, "points");
+  if (!mrb_array_p(points) || RARRAY_LEN(points) > 64 ||
+      !APPEND(run, "{\"kind\":\"table\",\"interpolation\":") ||
+      !fixed_symbol(mrb, run, field(mrb, response, "interpolation"), modes, 2) ||
+      !APPEND(run, ",\"points\":[")) return 0;
+  for (mrb_int i = 0; i < RARRAY_LEN(points); ++i) {
+    mrb_value point = mrb_ary_ref(mrb, points, i);
+    if (!mrb_hash_p(point) || (i != 0 && !APPEND(run, ",")) ||
+        !rate_coordinate(mrb, run, point, let_axis) ||
+        !rate_number(mrb, run, point, "sigma_cm2", 0) || !APPEND(run, "}")) return 0;
+  }
+  return APPEND(run, "]}");
+}
+
+static int write_see_rate(mrb_state *mrb, struct run *run, mrb_value value) {
+  if (!mrb_hash_p(value)) return 0;
+  const char *const axes[] = {"proton_energy_mev", "heavy_ion_let_mev_cm2_mg"};
+  mrb_value axis = field(mrb, value, "axis");
+  mrb_value bins = field(mrb, value, "bins");
+  mrb_value poisson = field(mrb, value, "poisson");
+  if (!mrb_symbol_p(axis) || !mrb_array_p(bins) || RARRAY_LEN(bins) > 64 ||
+      (!mrb_true_p(poisson) && !mrb_false_p(poisson)) ||
+      !APPEND(run, "{\"axis\":") || !fixed_symbol(mrb, run, axis, axes, 2) ||
+      !rate_number(mrb, run, value, "mission_days", 1) ||
+      !rate_number(mrb, run, value, "mission_years", 1) ||
+      !APPEND(run, ",\"device_count\":") || !u64_string(run, field(mrb, value, "device_count")) ||
+      !APPEND(run, ",\"poisson\":") ||
+      !(mrb_true_p(poisson) ? APPEND(run, "true") : APPEND(run, "false"))) return 0;
+  int let_axis = mrb_symbol(axis) == mrb_intern_cstr(mrb, axes[1]);
+  if (!APPEND(run, ",\"response\":")) return 0;
+  mrb_value response = field(mrb, value, "response");
+  if (!(mrb_nil_p(response) ? APPEND(run, "null") : write_rate_response(mrb, run, response, let_axis)) ||
+      !APPEND(run, ",\"bins\":[")) return 0;
+  for (mrb_int i = 0; i < RARRAY_LEN(bins); ++i) {
+    mrb_value bin = mrb_ary_ref(mrb, bins, i);
+    if (!mrb_hash_p(bin) || (i != 0 && !APPEND(run, ",")) ||
+        !rate_coordinate(mrb, run, bin, let_axis) ||
+        !rate_number(mrb, run, bin, "bin_width", 1) ||
+        !rate_number(mrb, run, bin, "flux_cm2_s", 1) ||
+        !rate_number(mrb, run, bin, "fluence_cm2", 1) || !APPEND(run, "}")) return 0;
+  }
+  return APPEND(run, "]}");
 }
 
 static int write_fluence(mrb_state *mrb, struct run *run, mrb_value value) {
@@ -456,6 +532,7 @@ static mrb_value run_source(mrb_state *mrb, void *data) {
   struct RClass *tid = mrb_class_get_under(mrb, radiation, "TID");
   struct RClass *ddd = mrb_class_get_under(mrb, radiation, "DDD");
   struct RClass *shielding = mrb_class_get_under(mrb, radiation, "Shielding");
+  struct RClass *see_rate = mrb_class_get_under(mrb, radiation, "SEERate");
   mrb_ccontext_free(mrb, run->context);
   run->context = NULL;
 
@@ -471,12 +548,13 @@ static mrb_value run_source(mrb_state *mrb, void *data) {
   int tid_result = !mrb->exc && mrb_obj_is_kind_of(mrb, value, tid);
   int ddd_result = !mrb->exc && mrb_obj_is_kind_of(mrb, value, ddd);
   int shielding_result = !mrb->exc && mrb_obj_is_kind_of(mrb, value, shielding);
-  if (!mrb->exc && (shielding_result || ddd_result || tid_result || fluence_result || mrb_obj_is_kind_of(mrb, value, see))) {
+  int rate_result = !mrb->exc && mrb_obj_is_kind_of(mrb, value, see_rate);
+  if (!mrb->exc && (rate_result || shielding_result || ddd_result || tid_result || fluence_result || mrb_obj_is_kind_of(mrb, value, see))) {
     value = mrb_funcall(mrb, value, "to_h", 0);
   }
   mrb->code_fetch_hook = NULL;
   if (run->status != BUDGET_EXCEEDED && !mrb->exc) {
-    int valid = shielding_result ? write_shielding(mrb, run, value)
+    int valid = rate_result ? write_see_rate(mrb, run, value) : shielding_result ? write_shielding(mrb, run, value)
       : ddd_result ? write_ddd(mrb, run, value) : tid_result ? write_tid(mrb, run, value)
       : fluence_result ? write_fluence(mrb, run, value) : write_spec(mrb, run, value);
     run->status = valid ? OK : INVALID_RESULT;

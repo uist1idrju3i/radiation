@@ -74,6 +74,7 @@ const sitePages = [
   { route: '/tools/tid-rdm/', heading: 'TID・面密度・設計マージン' },
   { route: '/tools/ddd-niel/', heading: 'DDD・NIEL 等価フルエンス' },
   { route: '/tools/shielding-dose-curve/', heading: '遮蔽厚・面密度・線量曲線比較' },
+  { route: '/tools/see-rate-convolution/', heading: 'SEE 発生率畳み込み・軌道環境概算' },
   { route: '/guide/introduction/', heading: '宇宙放射線の影響を知る', title: '宇宙放射線の影響を知る | 技術解説' },
   { route: '/guide/terms-units/', heading: '用語と単位', title: '用語と単位 | 技術解説' },
   { route: '/guide/radiation-detectors/', heading: '放射線の検出とビーム計測', title: '放射線の検出とビーム計測 | 技術解説' },
@@ -193,6 +194,100 @@ let browser;
 let context;
 let failure = null;
 
+
+async function checkSeeRateTool(browser) {
+  const route = '/tools/see-rate-convolution/';
+  for (const [width, colorScheme] of [[320, 'dark'], [1440, 'light']]) {
+    const context = await browser.newContext({ viewport: { width, height: 960 }, colorScheme, acceptDownloads: true });
+    try {
+      const page = await context.newPage();
+      const errors = [];
+      page.on('pageerror', (error) => errors.push(error.message));
+      await page.exposeFunction('rateViolation', (directive) => errors.push(directive));
+      await page.addInitScript(() => document.addEventListener('securitypolicyviolation',
+        (event) => window.rateViolation(event.effectiveDirective)));
+      const settings = base + '/tools/';
+      await page.goto(settings, { waitUntil: 'networkidle' });
+      const link = page.locator('main a[href="' + route + '"]');
+      const open = () => page.locator('a[href="#spectrum"]').click();
+      await link.click();
+      assert(await page.locator('details.tool-panel[open]').count() === 0, 'SEE rate panels start collapsed');
+      const form = page.locator('#spectrum');
+      const ruby = page.locator('#ruby-panel');
+      const run = (panel) => panel.locator('[data-run]').click();
+      const expected = (value) => form.locator('[data-expected]').filter({ hasText: value }).waitFor();
+      await open();
+      await run(form);
+      await expected('1.000000e-2');
+      await form.locator('[data-coverage]').filter({ hasText: '5.000000e+1 %' }).waitFor();
+      await form.getByRole('cell', { name: '未評価', exact: true }).waitFor();
+      if (width === 320) await checkNarrowTable(page, '#spectrum .tool-table-wrap', 'td:nth-child(3)');
+      for (const [key, ext] of [['svg', '.drawio.svg'], ['csv', '.csv'], ['json', '.json'], ['rb', '.rb']]) {
+        const pending = page.waitForEvent('download');
+        await form.locator('[data-save="' + key + '"]').click();
+        assert((await pending).suggestedFilename().endsWith(ext), 'SEE rate download: ' + ext);
+      }
+      const secondBin = page.locator('#bins fieldset').nth(1).locator('[data-key="coordinate"]');
+      await secondBin.fill('20');
+      await run(form);
+      await expected('1.500000e-2');
+      await form.locator('[data-coverage]').filter({ hasText: '2.500000e+1 %' }).waitFor();
+      await form.getByRole('cell', { name: '一部未評価', exact: true }).waitFor();
+      await secondBin.fill('24');
+      await page.locator('#exposure').selectOption('fluence');
+      await page.locator('#axis').selectOption('heavy_ion_let_mev_cm2_mg');
+      await page.locator('#model').selectOption('weibull');
+      await form.locator('[data-key="mission"]').fill('');
+      await run(form);
+      await expected('6.321206e-2');
+      await form.locator('[data-rate]').filter({ hasText: '期間フルエンスからは算出しません' }).waitFor();
+      const mission = form.locator('[data-key="mission"]');
+      const devices = form.locator('[data-key="device_count"]');
+      await mission.pressSequentially('6e');
+      assert(await mission.evaluate((field) => field.validity.badInput), 'SEE rate incomplete optional number fixture');
+      await run(form);
+      await form.locator('[data-status]').filter({ hasText: '期間に数値を入力してください' }).waitFor();
+      assert(await form.locator('[data-output]').isHidden(), 'SEE rate stale output after bad input');
+      await devices.fill('3');
+      await page.reload({ waitUntil: 'domcontentloaded' });
+      await open();
+      assert(await devices.inputValue() === '3', 'SEE rate saves device count despite incomplete period');
+      const history = page.locator('#storage-status + details');
+      await history.locator('summary').click();
+      await history.locator('pre').filter({ hasText: '台数：1 → 3' }).first().waitFor();
+      await history.getByRole('button', { name: 'この状態へ戻す' }).last().click();
+      assert(await devices.inputValue() === '1', 'SEE rate restores original device count');
+      assert(await page.locator('#axis').inputValue() === 'proton_energy_mev', 'SEE rate restores original axis');
+      await page.locator('a[href="#ruby-panel"]').click();
+      assert(await ruby.locator('details[open]').count() === 1, 'SEE rate Ruby reference starts expanded');
+      const source = await page.locator('#ruby').inputValue();
+      await page.locator('#ruby').fill('puts "rate console"\np :recorded\n' + source);
+      await run(ruby);
+      await page.locator('#ruby-console').filter({ hasText: 'rate console' }).filter({ hasText: ':recorded' }).waitFor();
+      await ruby.locator('[data-output]').waitFor();
+      await page.locator('#ruby').fill('value = 1\nvalue = )');
+      await run(ruby);
+      await page.locator('#ruby-console').filter({ hasText: 'SyntaxError: input.rb:2:' }).waitFor();
+      await page.locator('#ruby').fill(source);
+      await page.goto(settings, { waitUntil: 'networkidle' });
+      await page.locator('#auto-run').check();
+      await link.click();
+      await page.locator('#auto-run:checked').waitFor();
+      await page.evaluate(() => navigator.serviceWorker.ready);
+      await page.waitForFunction(() => navigator.serviceWorker.controller !== null);
+      await context.setOffline(true);
+      await page.reload({ waitUntil: 'domcontentloaded' });
+      await open();
+      await expected('1.000000e-2');
+      await form.locator('img').evaluate((img) => img.decode());
+      await page.screenshot({ path: path.join(toolsOutDir, `see-rate-${width}-${colorScheme}-offline.png`), fullPage: true });
+      assert(errors.length === 0, 'SEE rate page/CSP errors: ' + errors.join(', '));
+      console.log(`SEE rate tool: ${width}px ${colorScheme}, online and offline: ok`);
+    } finally {
+      await context.close();
+    }
+  }
+}
 
 async function checkShieldingTool(browser) {
   const route = '/tools/shielding-dose-curve/';
@@ -978,6 +1073,7 @@ try {
   await checkTidTool(browser);
   await checkDddTool(browser);
   await checkShieldingTool(browser);
+  await checkSeeRateTool(browser);
   for (const width of [320, 1440]) {
     const tocPage = await browser.newPage({ javaScriptEnabled: false, viewport: { width, height: 900 } });
     try {
@@ -1254,6 +1350,7 @@ try {
       assert(await page.locator('main a[href="/tools/tid-rdm/"]').isVisible(), 'TID tool is not listed');
       assert(await page.locator('main a[href="/tools/ddd-niel/"]').isVisible(), 'DDD tool is not listed');
       assert(await page.locator('main a[href="/tools/shielding-dose-curve/"]').isVisible(), 'shielding tool is not listed');
+      assert(await page.locator('main a[href="/tools/see-rate-convolution/"]').isVisible(), 'SEE rate tool is not listed');
       assert(await page.locator('main a[href="/tools/fluence-calculator/"]').count() === 0, 'standalone fluence tool is still listed');
       assert(await page.locator('main a[href="/guide/"]').count() === 0, 'tools page repeats the guide navigation link');
     }

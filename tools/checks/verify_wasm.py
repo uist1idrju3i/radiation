@@ -2,7 +2,7 @@ from csv import DictReader
 from fractions import Fraction
 from html.parser import HTMLParser
 import json
-from math import inf, nextafter
+from math import expm1, inf, nextafter
 from pathlib import Path
 import subprocess
 from xml.etree import ElementTree as ET
@@ -46,6 +46,11 @@ const fs = require("node:fs");
       {name: "B", points: [shieldSample(1, 32), shieldSample(3, 8)]},
     ], queries: [{al_mm: 1}, {areal_g_cm2: 0.54}, {al_mm: 4}], target: {dose: 40, rdm: 2}};
   const shielding = (input) => call("rad_shielding_eval", input);
+  const rateInput = {axis: "proton_energy_mev", device_count: "1", mission_days: 1000 / 86400, poisson: true,
+    response: {kind: "table", interpolation: "linear", points: [
+      {energy_mev: 10, sigma_cm2: 1e-7}, {energy_mev: 20, sigma_cm2: 1e-7}]},
+    bins: [12, 24].map(energy_mev => ({energy_mev, bin_width: 2, flux_cm2_s: 50}))};
+  const rate = input => call("rad_see_rate_eval", input);
   const dose = {op: "dose", material: "si_o2", value: 1, from: "krad", to: "gy"};
   const areal = {op: "areal_density", density_g_cm3: 2.7, thickness_mm: 1};
   const letDose = {op: "ionizing_estimate", material: "si", let_mev_cm2_mg: 10, fluence_cm2: 1e7};
@@ -80,6 +85,8 @@ const fs = require("node:fs");
     badDdd: [ddd([]), ddd(spectrum, {...ref, material: "ga_as"}),
       ddd(spectrum, {...ref, niel_mev_cm2_g: 0}), ddd([bin(1, 1e300, 1e100)])],
     shielding: shielding(shield),
+    seeRate: rate(rateInput),
+    invalidSeeRate: rate({...rateInput, bins: []}),
     badShielding: [shielding({...shield, curves: []}), shielding({...shield, density_g_cm3: null}),
       shielding({...shield, curves: [{name: "A", points: [shieldSample(1, 40), shieldSample(1, 10)]}]})],
     csv: call("rad_csv_export", {confidence: 0.95, points}),
@@ -193,6 +200,7 @@ def main():
         "rad_tid_eval",
         "rad_ddd_eval",
         "rad_shielding_eval",
+        "rad_see_rate_eval",
     }
 
     for nominal, envelope, numerator in zip(decimals, out["bounds"], out["numerators"], strict=True):
@@ -265,6 +273,19 @@ def main():
     verify_svg(shielding["svg"])
     assert all(not error["ok"] for error in out["badShielding"])
 
+    rate = out["seeRate"]["result"]
+    result = rate["result"]["result"]
+    assert abs(result["events_per_second_per_device"] - 1e-5) < 1e-20
+    assert abs(result["expected_events"] - 0.01) < 1e-17
+    assert abs(result["probability_at_least_one"] + expm1(-0.01)) < 1e-17
+    assert result["unevaluated_fraction"] == 0.5 and result["rows"][1]["sigma_cm2"] is None
+    rate_rows = list(DictReader(rate["csv"].splitlines()))
+    assert [row["coverage"] for row in rate_rows] == ["evaluated", "unevaluated"]
+    assert abs(float(rate_rows[0]["contribution_per_device"]) - 1e-5) < 1e-20
+    assert not rate_rows[1]["contribution_per_device"]
+    verify_svg(rate["svg"])
+    assert not out["invalidSeeRate"]["ok"]
+
     lines = out["csv"]["result"].splitlines()
     meta = dict(line[2:].split("=", 1) for line in lines if line.startswith("# "))
     assert set(meta) == {"tool", "version", "model", "reference", "confidence", "units"}
@@ -287,7 +308,7 @@ def main():
 
     print(f"WASM: {wasm.stat().st_size} bytes, 0 imports")
     print("Exports: " + " ".join(out["exports"]))
-    print("Independent WASM checks: Poisson intervals, tilt, TID, DDD, shielding, errors, CSV, draw.io XML, Ruby escaping: OK")
+    print("Independent WASM checks: Poisson intervals, tilt, TID, DDD, shielding, SEE rate, errors, CSV, draw.io XML, Ruby escaping: OK")
 
 
 if __name__ == "__main__":

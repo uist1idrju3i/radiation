@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SEE 発生率畳み込み・軌道環境概算 | radiation.moe</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/tools/lib/tools.css">
+  <script src="/app.js" defer></script>
+  <script type="module" src="/tools/see-rate-convolution/app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">本文へ移動</a>
+  <header class="site-header"><div class="shell header-inner">
+    <a class="brand" href="/">radiation.moe</a>
+    <nav aria-label="メインメニュー">
+      <a href="/guide/">技術解説</a>
+      <a href="/tools/" aria-current="location">ツール</a>
+      <a href="https://deepwiki.com/uist1idrju3i/radiation">DeepWiki</a>
+    </nav>
+  </div></header>
+  <main id="main" class="shell prose" tabindex="-1">
+    <h1>SEE 発生率畳み込み・軌道環境概算</h1>
+    <p class="intro">手元の軌道環境スペクトルと試験断面積を組み合わせ、単一事象効果 (SEE) の発生率や期待件数を概算します。軌道や遮蔽条件からスペクトルを生成する機能はありません。</p>
+    <p>初期値は計算方法を示すための (例) です。標準値ではありません。計算はブラウザー内で行い、入力を送信しません。</p>
+    <noscript><p>計算には JavaScript、Web Worker、WebAssembly が必要です。</p></noscript>
+    <div class="tool-storage"><p id="storage-status" role="status"></p></div>
+    <p><label><input id="auto-run" type="checkbox"> 自動的に再計算</label></p>
+    <p id="auto-status" role="status"></p>
+    <p><label><input id="webmcp" type="checkbox" aria-describedby="mcp-status" disabled> WebMCP を有効化する</label></p>
+    <p id="mcp-status" role="status"></p>
+    <nav class="tool-workflow" aria-label="計算の選択">
+      <a href="#spectrum">スペクトルと断面積</a><a href="#ruby-panel">Ruby</a>
+    </nav>
+    <div class="tool-layout">
+      <details class="tool-panel tool-wide" id="spectrum">
+        <summary><h2>スペクトルと断面積</h2></summary>
+        <form novalidate>
+          <fieldset id="settings">
+            <legend>計算条件</legend>
+            <div class="tool-fields">
+              <label><span>粒子と横軸</span> <select id="axis" data-key="axis"><option value="proton_energy_mev">陽子エネルギー (MeV)</option><option value="heavy_ion_let_mev_cm2_mg">重イオンの Si LET (MeV·cm²/mg)</option></select></label>
+              <label><span>スペクトルの種類</span> <select id="exposure" data-key="exposure"><option value="flux">微分フラックス</option><option value="fluence">期間フルエンス</option></select></label>
+              <label><span>期間の単位</span> <select id="duration" data-key="duration"><option value="mission_days">日</option><option value="mission_years">年 (365.25 日)</option></select></label>
+              <label ><span>期間</span> <input data-key="mission" type="number" min="0" step="any" value="0.011574074074074073"></label>
+              <label><span>台数</span> <input data-key="device_count" type="text" inputmode="numeric" maxlength="20" value="1"></label>
+            </div>
+            <p><label><input data-key="poisson" type="checkbox"> 独立な事象を仮定し、1件以上の確率を計算する</label> <span class="tool-hint"><span class="tool-help" tabindex="0" role="img" aria-label="ポアソン確率の説明" aria-describedby="poisson-tip">?</span><span class="tool-tip" id="poisson-tip" role="tooltip">装置や事象が互いに独立で、微分フラックスの場合は発生率が期間中一定と仮定します。未評価ビンからの事象は含めません。</span></span></p>
+          </fieldset>
+          <fieldset id="response">
+            <legend>断面積 <span class="tool-hint"><span class="tool-help" tabindex="0" role="img" aria-label="断面積の説明" aria-describedby="sigma-tip">?</span><span class="tool-tip" id="sigma-tip" role="tooltip">評価する事象について、装置1台当たりの断面積を cm² で入力します。0件の観測上限を測定値0として置き換えないでください。</span></span></legend>
+            <div class="tool-fields"><label><span>応答</span> <select id="model" data-key="model"><option value="table">測定点</option><option value="weibull">Weibull</option></select></label></div>
+            <div id="table-settings">
+              <div class="tool-fields"><label><span>補間</span> <select id="interpolation" data-key="interpolation"><option value="linear">線形</option><option value="log_linear">対数線形</option></select></label></div>
+              <p>対数線形補間では断面積を対数に変換して補間するため、すべての断面積に正値が必要です。</p>
+              <div id="points"></div>
+              <div class="tool-actions"><button type="button" id="add-point">測定点を追加</button></div>
+            </div>
+            <div class="tool-fields" id="weibull-settings" hidden>
+              <label ><span>飽和断面積 (cm²/台)</span> <input data-key="sigma_sat_cm2" type="number" min="0" step="any" value="1e-6"></label>
+              <label data-unit="axis"><span>しきい値</span> <input data-key="threshold" type="number" min="0" step="any" value="10"></label>
+              <label data-unit="axis"><span>幅</span> <input data-key="w" type="number" min="0" step="any" value="2"></label>
+              <label ><span>形状 (無次元)</span> <input data-key="s" type="number" min="0" step="any" value="1"></label>
+              <label data-unit="axis"><span>適用範囲の下端</span> <input data-key="min" type="number" min="0" step="any" value="10"></label>
+              <label data-unit="axis"><span>適用範囲の上端</span> <input data-key="max" type="number" min="0" step="any" value="20"></label>
+            </div>
+          </fieldset>
+          <p>装置位置での、全方向に規格化済みのスペクトルを入力してください。sr⁻¹、片面の値、MeV/核子の値は変換しません。軸や期間の単位を変えても、入力値は換算しません。微分フラックスはビン幅を掛け、期間フルエンスには幅や期間を重ねて掛けません。期間フルエンスを選んだ場合は、期間を空欄にできます。</p>
+          <p>測定点の両端または Weibull の適用範囲内だけを評価します。微分フラックスはビンの中で一定とみなし、範囲内に入る幅だけを使います。断面積はその区間の中央で求めます。幅がない期間フルエンスはビン中心で評価します。ビンは昇順に並べ、幅がある場合は重ねないでください。断面積が急に変わる区間では、ビンを細かくしてください。</p>
+          <div id="bins"></div>
+          <div class="tool-actions"><button type="button" id="add-bin">ビンを追加</button><button type="submit" data-run>計算する</button></div>
+        </form>
+        <p data-status role="status"></p>
+      </details>
+      <details class="tool-panel tool-wide" id="ruby-panel">
+        <summary><h2>計算条件を直接入力（Ruby）</h2></summary>
+        <label for="ruby">Ruby コード (例)</label>
+        <div class="tool-code-editor">
+          <pre class="tool-code" aria-hidden="true"><code id="highlighted"></code></pre>
+          <textarea class="tool-editor" id="ruby" spellcheck="false" autocapitalize="off"></textarea>
+        </div>
+        <h3 id="ruby-console-title">mruby コンソール</h3>
+        <pre class="tool-console" id="ruby-console" role="status" aria-labelledby="ruby-console-title" tabindex="0">未実行です。</pre>
+        <button id="clear-console" type="button">コンソールを消去</button>
+        <details open>
+          <summary>Ruby のクラスとメソッド</summary>
+          <dl>
+            <dt><code>Radiation::SEERate.new(axis:, device_count:, mission_days: nil, mission_years: nil, poisson: false) do |r| … end</code></dt>
+            <dd>軸は <code>:proton_energy_mev</code> または <code>:heavy_ion_let_mev_cm2_mg</code>。台数は正の整数か10進数字列です。期間は日または年で指定します。期間フルエンスだけなら省略できます。最後に SEERate オブジェクトを返してください。</dd>
+            <dt><code>r.weibull(sigma_sat_cm2:, threshold:, w:, s:, min:, max:)</code></dt>
+            <dd>飽和断面積は装置1台当たりの cm²、形状 <code>s</code> は無次元です。しきい値、幅 <code>w</code>、適用範囲の両端は選んだ軸の単位で指定します。</dd>
+            <dt><code>r.table(interpolation: :linear) { |t| t.point(energy_mev: …, sigma_cm2: …) }</code></dt>
+            <dd>測定点を2～64件追加します。重イオンでは <code>energy_mev:</code> の代わりに <code>let_mev_cm2_mg:</code> を使います。補間は <code>:linear</code> または <code>:log_linear</code> です。Weibull と測定点のどちらか一方を指定してください。</dd>
+            <dt><code>r.bin(energy_mev: …, bin_width: …, flux_cm2_s: …)</code></dt>
+            <dd>ビンを1～64件追加します。重イオンでは <code>let_mev_cm2_mg:</code> を使います。幅は軸の単位、<code>flux_cm2_s:</code> は cm⁻² s⁻¹ を軸の単位で割った微分値です。ビンに積算済みの期間フルエンスを使う場合は、幅と微分フラックスの代わりに <code>fluence_cm2:</code> を指定します。</dd>
+          </dl>
+        </details>
+        <div class="tool-actions"><button type="button" data-run>計算する</button></div>
+        <p data-status role="status"></p>
+      </details>
+    </div>
+    <template id="point-template">
+      <fieldset><legend></legend>
+        <div class="tool-fields">
+          <label data-unit="axis"><span>座標</span> <input data-key="coordinate" type="number" min="0" step="any"></label>
+          <label ><span>断面積 (cm²/台)</span> <input data-key="sigma_cm2" type="number" min="0" step="any"></label>
+        </div>
+        <div class="tool-actions"><button type="button" data-remove>測定点を削除</button></div>
+      </fieldset>
+    </template>
+    <template id="bin-template">
+      <fieldset><legend></legend>
+        <div class="tool-fields">
+          <label data-unit="axis"><span>ビン中心</span> <input data-key="coordinate" type="number" min="0" step="any"></label>
+          <label data-unit="axis" data-flux><span>ビン幅</span> <input data-key="bin_width" type="number" min="0" step="any"></label>
+          <label data-unit="flux" data-flux><span>微分フラックス</span> <input data-key="flux_cm2_s" type="number" min="0" step="any"></label>
+          <label data-fluence><span>ビンの期間フルエンス (cm⁻²)</span> <input data-key="fluence_cm2" type="number" min="0" step="any"></label>
+        </div>
+        <div class="tool-actions"><button type="button" data-remove>ビンを削除</button></div>
+      </fieldset>
+    </template>
+    <template id="output-template">
+      <div data-output hidden>
+        <p data-axis></p>
+        <p data-exposure></p>
+        <p data-coverage role="status"></p>
+        <dl>
+          <dt>評価済みビンの発生率 (件/s/台、件/日/台、件/年/台)</dt><dd data-rate></dd>
+          <dt>評価済みビンからの期間内の期待件数 (全台)</dt><dd data-expected></dd>
+          <dt>評価済みビンから1件以上の参考確率 (全台)</dt><dd data-probability></dd>
+        </dl>
+        <div class="tool-table-wrap" role="region" aria-label="ビンごとの計算結果" tabindex="0">
+          <table class="tool-table">
+            <thead><tr><th scope="col">ビン</th><th scope="col" data-coordinate></th><th scope="col" data-integrated></th><th scope="col" data-missing></th><th scope="col">評価座標</th><th scope="col">断面積 (cm²/台)</th><th scope="col">評価範囲</th><th scope="col" data-contribution></th><th scope="col" data-cumulative></th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <img class="tool-plot" alt="ビンごとの SEE 寄与を示す棒グラフ。未評価のビンと各値は直前の表でも確認できます。">
+        <div class="tool-actions"><button type="button" data-save="svg">.drawio.svg を保存</button><button type="button" data-save="csv">.csv を保存</button><button type="button" data-save="json">.json を保存</button><button type="button" data-save="rb">.rb を保存</button></div>
+      </div>
+    </template>
+    <p>計算モデル：bin-center-see-v1。環境や断面積の既定データは同梱していません。結果に測定誤差や環境モデルの不確かさは含めません。設計に使う前に、<a href="/guide/see-rate-prediction/">SEE 発生率予測の解説</a>を参照し、スペクトルの軌道・期間・遮蔽条件と、試験で定義した事象・粒子・断面積の単位を照合してください。</p>
+  </main>
+  <footer class="site-footer"><div class="shell footer-inner">
+    <p class="footer-disclaimer">当サイトは現状有姿で提供し、いかなる保証も行いません。</p>
+    <nav aria-label="プロジェクト情報"><a href="https://github.com/uist1idrju3i/radiation">GitHub</a></nav>
+  </div></footer>
+</body>
+</html>

@@ -45,6 +45,7 @@ version = "0.1.0"
 dependencies = [
  "rad-ddd",
  "rad-see",
+ "rad-see-rate",
  "rad-shielding",
  "rad-tid",
  "rad-units",
@@ -56,6 +57,7 @@ version = "0.1.0"
 dependencies = [
  "rad-ddd",
  "rad-see",
+ "rad-see-rate",
  "rad-shielding",
  "rad-tid",
  "rad-units",
@@ -71,6 +73,14 @@ name = "rad-see"
 version = "0.1.0"
 dependencies = [
  "rad-units",
+]
+
+[[package]]
+name = "rad-see-rate"
+version = "0.1.0"
+dependencies = [
+ "rad-see",
+ "serde",
 ]
 
 [[package]]
@@ -101,6 +111,7 @@ dependencies = [
  "rad-export",
  "rad-ruby-hl",
  "rad-see",
+ "rad-see-rate",
  "rad-shielding",
  "rad-tid",
  "rad-units",

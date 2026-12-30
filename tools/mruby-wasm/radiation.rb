@@ -1,4 +1,58 @@
 module Radiation
+  class SEERate
+    class Table
+      def initialize(interpolation:)
+        @interpolation = interpolation
+        @points = []
+      end
+
+      def point(energy_mev: nil, let_mev_cm2_mg: nil, sigma_cm2:)
+        @points << { energy_mev: energy_mev, let_mev_cm2_mg: let_mev_cm2_mg, sigma_cm2: sigma_cm2 }
+        self
+      end
+
+      def to_h
+        { kind: :table, interpolation: @interpolation, points: @points }
+      end
+    end
+
+    def initialize(axis:, device_count:, mission_days: nil, mission_years: nil, poisson: false)
+      @axis = axis
+      @device_count = device_count
+      @mission_days = mission_days
+      @mission_years = mission_years
+      @poisson = poisson
+      @response = nil
+      @bins = []
+      yield self if block_given?
+    end
+
+    def weibull(sigma_sat_cm2:, threshold:, w:, s:, min:, max:)
+      raise ArgumentError, "Specify one response" unless @response.nil?
+      @response = { kind: :weibull, sigma_sat_cm2: sigma_sat_cm2, threshold: threshold, w: w, s: s, min: min, max: max }
+      self
+    end
+
+    def table(interpolation: :linear)
+      raise ArgumentError, "Specify one response" unless @response.nil?
+      table = Table.new(interpolation: interpolation)
+      yield table
+      @response = table.to_h
+      self
+    end
+
+    def bin(energy_mev: nil, let_mev_cm2_mg: nil, bin_width: nil, flux_cm2_s: nil, fluence_cm2: nil)
+      @bins << { energy_mev: energy_mev, let_mev_cm2_mg: let_mev_cm2_mg, bin_width: bin_width,
+                 flux_cm2_s: flux_cm2_s, fluence_cm2: fluence_cm2 }
+      self
+    end
+
+    def to_h
+      { axis: @axis, mission_days: @mission_days, mission_years: @mission_years, device_count: @device_count,
+        poisson: @poisson, response: @response, bins: @bins }
+    end
+  end
+
   class Shielding
     class Curve
       def initialize(name:)
