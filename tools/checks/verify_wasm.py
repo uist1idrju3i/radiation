@@ -53,6 +53,8 @@ const fs = require("node:fs");
   const rate = input => call("rad_see_rate_eval", input);
   const starInput = {particle: "proton", material: "al", energies_mev: [0.001, 10], degrader: {areal_density_g_cm2: 0.1}};
   const star = input => call("rad_star_eval", input);
+  const fieldInput = {year: 2025, points: [{coordinates: "geodetic", lat_deg: 35, lon_deg: 139, alt_km: 500}]};
+  const igrf = input => call("rad_igrf_eval", input);
   const dose = {op: "dose", material: "si_o2", value: 1, from: "krad", to: "gy"};
   const areal = {op: "areal_density", density_g_cm3: 2.7, thickness_mm: 1};
   const letDose = {op: "ionizing_estimate", material: "si", let_mev_cm2_mg: 10, fluence_cm2: 1e7};
@@ -89,6 +91,8 @@ const fs = require("node:fs");
     shielding: shielding(shield),
     star: star(starInput),
     badStar: [star({...starInput, energies_mev: []}), star({...starInput, energies_mev: [10001]})],
+    igrf: igrf(fieldInput),
+    badIgrf: [igrf({...fieldInput, points: []}), igrf({...fieldInput, year: 2030.001})],
     seeRate: rate(rateInput),
     invalidSeeRate: rate({...rateInput, bins: []}),
     badShielding: [shielding({...shield, curves: []}), shielding({...shield, density_g_cm3: null}),
@@ -206,6 +210,7 @@ def main():
         "rad_shielding_eval",
         "rad_see_rate_eval",
         "rad_star_eval",
+        "rad_igrf_eval",
     }
 
     for nominal, envelope, numerator in zip(decimals, out["bounds"], out["numerators"], strict=True):
@@ -285,6 +290,14 @@ def main():
     assert all(not response["ok"] for response in out["badStar"])
     assert list(DictReader(star["csv"].splitlines()))[1]["csda_g_cm2"] == "0.1705"
     verify_svg(star["svg"])
+    igrf = out["igrf"]["result"]
+    (field,) = igrf["result"]["rows"]
+    assert abs(field["total_nt"] - 36736) < 1
+    assert 0 < field["vertical_cutoff_dipole_gv"] < 15
+    assert all(not response["ok"] for response in out["badIgrf"])
+    (csv_field,) = list(DictReader(igrf["csv"].splitlines()))
+    assert abs(float(csv_field["total_nt"]) - field["total_nt"]) < 1e-8
+    verify_svg(igrf["svg"])
     assert all(not error["ok"] for error in out["badShielding"])
 
     rate = out["seeRate"]["result"]
@@ -322,7 +335,7 @@ def main():
 
     print(f"WASM: {wasm.stat().st_size} bytes, 0 imports")
     print("Exports: " + " ".join(out["exports"]))
-    print("Independent WASM checks: Poisson intervals, tilt, TID, DDD, shielding, SEE rate, STAR, errors, CSV, draw.io XML, Ruby escaping: OK")
+    print("Independent WASM checks: Poisson intervals, tilt, TID, DDD, shielding, SEE rate, STAR, IGRF, errors, CSV, draw.io XML, Ruby escaping: OK")
 
 
 if __name__ == "__main__":

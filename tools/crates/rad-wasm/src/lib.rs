@@ -8,6 +8,7 @@ use serde_json::{Value, json};
 
 mod ddd;
 mod fluence;
+mod igrf;
 mod see_rate;
 mod shielding;
 mod star;
@@ -318,6 +319,11 @@ mod abi {
     #[unsafe(no_mangle)]
     pub extern "C" fn rad_star_eval(ptr: u32, len: u32) -> u32 {
         dispatch(ptr, len, star::evaluate_request)
+    }
+
+    #[unsafe(no_mangle)]
+    pub extern "C" fn rad_igrf_eval(ptr: u32, len: u32) -> u32 {
+        dispatch(ptr, len, igrf::evaluate_request)
     }
 }
 

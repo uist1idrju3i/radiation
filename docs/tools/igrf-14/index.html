@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>IGRF-14 地磁気・双極子近似 | radiation.moe</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/tools/lib/tools.css">
+  <script src="/app.js" defer></script>
+  <script type="module" src="/tools/igrf-14/app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">本文へ移動</a>
+  <header class="site-header"><div class="shell header-inner">
+    <a class="brand" href="/">radiation.moe</a>
+    <nav aria-label="メインメニュー">
+      <a href="/guide/">技術解説</a>
+      <a href="/tools/" aria-current="location">ツール</a>
+      <a href="https://deepwiki.com/uist1idrju3i/radiation">DeepWiki</a>
+    </nav>
+  </div></header>
+  <main id="main" class="shell prose" tabindex="-1">
+    <h1>IGRF-14 地磁気・双極子近似</h1>
+    <p class="intro">国際標準地球磁場（International Geomagnetic Reference Field, IGRF）の第14世代で、指定した年と地点の主磁場を計算します。北・東・下向きの成分、全磁力、水平分力、伏角、偏角を表示します。<sup><a id="igrf-ref" href="#src-igrf">[1]</a></sup></p>
+    <p>双極子磁気緯度、双極子 L、Størmer の鉛直遮断剛性は、IGRF の一次係数から求めた中心双極子による近似です。全磁場を使った McIlwain L や粒子軌道の追跡結果ではありません。外部磁場や磁気嵐、斜め方向からの入射は扱いません。<sup><a id="cutoff-ref" href="#src-cutoff">[2]</a></sup></p>
+    <p>対象年は1900.0～2030.0です。2025～2030年には年変化の予測値を使います。地点や年代によってモデルと観測値の差は異なり、表示桁は精度の保証ではありません。設計に使う前に、<a href="/guide/geomagnetic-shielding/">地磁気遮蔽の解説</a>と原典で適用条件を確認してください。</p>
+    <p>初期値は (例) です。入力はブラウザー内で処理し、送信しません。</p>
+    <noscript><p>計算には JavaScript、Web Worker、WebAssembly が必要です。</p></noscript>
+    <div class="tool-storage"><p id="storage-status" role="status"></p></div>
+    <p><label><input id="auto-run" type="checkbox"> 自動的に再計算</label></p>
+    <p id="auto-status" role="status"></p>
+    <p><label><input id="webmcp" type="checkbox" aria-describedby="mcp-status" disabled> WebMCP を有効化する</label></p>
+    <p id="mcp-status" role="status"></p>
+    <nav class="tool-workflow" aria-label="計算の選択"><a href="#field-panel">地点と磁場</a><a href="#ruby-panel">Ruby</a></nav>
+    <div class="tool-layout">
+      <details class="tool-panel tool-wide" id="field-panel">
+        <summary><h2>地点と磁場</h2></summary>
+        <form novalidate>
+          <fieldset>
+            <legend>計算条件</legend>
+            <label><span>十進年</span>
+              <span class="tool-hint"><span class="tool-help" tabindex="0" role="img" aria-label="十進年の説明" aria-describedby="year-tip">?</span><span class="tool-tip" id="year-tip" role="tooltip">年と、その年に経過した割合の和です。2025.5 は2025年の中ごろを表します。</span></span>
+              <input id="year" type="number" min="1900" max="2030" step="any" value="2025">
+            </label>
+            <p>経度は東を正とします。測地高度は WGS 84 楕円体から、地心高度は基準半径 6,371.2 km から測ります。</p>
+            <div id="points"></div>
+            <div class="tool-actions"><button type="button" id="add-point">地点を追加</button></div>
+          </fieldset>
+          <div class="tool-actions"><button type="submit" data-run>計算する</button></div>
+        </form>
+        <p data-status role="status"></p>
+      </details>
+      <details class="tool-panel tool-wide" id="ruby-panel">
+        <summary><h2>計算条件を直接入力（Ruby）</h2></summary>
+        <label for="ruby">Ruby コード (例)</label>
+        <div class="tool-code-editor">
+          <pre class="tool-code" aria-hidden="true"><code id="highlighted"></code></pre>
+          <textarea class="tool-editor" id="ruby" spellcheck="false" autocapitalize="off"></textarea>
+        </div>
+        <h3 id="ruby-console-title">mruby コンソール</h3>
+        <pre class="tool-console" id="ruby-console" role="status" aria-labelledby="ruby-console-title" tabindex="0">未実行です。</pre>
+        <button id="clear-console" type="button">コンソールを消去</button>
+        <details open>
+          <summary>Ruby のクラスとメソッド</summary>
+          <dl>
+            <dt><code>Radiation::IGRF.new(year:) do |m| … end</code></dt>
+            <dd>1900.0～2030.0の十進年を指定します。</dd>
+            <dt><code>m.point(lat_deg:, lon_deg:, alt_km:, coordinates: :geodetic)</code></dt>
+            <dd>緯度・経度を度、高度を km で指定します。測地座標は <code>:geodetic</code>（既定）、地心座標は <code>:geocentric</code>。地点は1～64件です。</dd>
+          </dl>
+        </details>
+        <div class="tool-actions"><button type="button" data-run>計算する</button></div>
+        <p data-status role="status"></p>
+      </details>
+    </div>
+    <template id="point-template">
+      <fieldset>
+        <legend></legend>
+        <div class="tool-fields">
+          <label><span>座標系</span> <select data-key="coordinates"><option value="geodetic">測地（WGS 84）</option><option value="geocentric">地心</option></select></label>
+          <label><span>緯度 (°)</span> <input data-key="lat_deg" type="number" min="-90" max="90" step="any"></label>
+          <label><span>経度 (°)</span> <input data-key="lon_deg" type="number" step="any"></label>
+          <label><span>高度 (km)</span> <input data-key="alt_km" type="number" step="any"></label>
+        </div>
+        <button type="button" data-remove>この地点を削除</button>
+      </fieldset>
+    </template>
+    <template id="output-template">
+      <div data-output hidden>
+        <p data-model></p>
+        <p>双極子 L <span class="tool-hint"><span class="tool-help" tabindex="0" role="img" aria-label="双極子 L の説明">?</span><span class="tool-tip" role="tooltip">中心双極子の磁力線が磁気赤道と交わるときの地心距離を、基準半径の倍数で表します。</span></span> と鉛直遮断剛性 <span class="tool-hint"><span class="tool-help" tabindex="0" role="img" aria-label="鉛直遮断剛性の説明">?</span><span class="tool-tip" role="tooltip">中心双極子を仮定し、局所の鉛直方向から入射する荷電粒子が到達する剛性のしきい値です。GV はギガボルトです。</span></span> は近似です。値を定義できない場合は「—」で表示します。</p>
+        <div class="tool-table-wrap" role="region" aria-label="地点別の地磁気と双極子近似" tabindex="0">
+          <table class="tool-table">
+            <thead><tr><th scope="col">地点</th><th scope="col">北 (nT)</th><th scope="col">東 (nT)</th><th scope="col">下 (nT)</th><th scope="col">全磁力 (nT)</th><th scope="col">水平 (nT)</th><th scope="col">伏角 (°)</th><th scope="col">偏角 (°)</th><th scope="col">双極子磁気緯度 (°)</th><th scope="col">双極子 L</th><th scope="col">鉛直遮断剛性・双極子近似 (GV)</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <img class="tool-plot" alt="地点の入力順に全磁力と双極子近似の鉛直遮断剛性を示すグラフ。軸は地点番号です。">
+        <div class="tool-actions"><button type="button" data-save="svg">.drawio.svg を保存</button><button type="button" data-save="csv">.csv を保存</button><button type="button" data-save="json">.json を保存</button><button type="button" data-save="rb">.rb を保存</button></div>
+      </div>
+    </template>
+    <section class="citations" aria-labelledby="sources">
+      <h2 id="sources">出典</h2>
+      <ol>
+        <li id="src-igrf">International Association of Geomagnetism and Aeronomy, <a href="https://doi.org/10.5281/zenodo.14218973">IGRF-14</a>, 2024、<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>。係数は <a href="https://www.ngdc.noaa.gov/IAGA/vmod/coeffs/igrf14coeffs.txt">NOAA 配布のテキスト</a>を使用し、計算は独自に実装しました（確認日：2026年12月30日）。 <a href="#igrf-ref" aria-label="本文の引用箇所に戻る">↩</a></li>
+        <li id="src-cutoff">D. F. Smart and M. A. Shea, <a href="https://doi.org/10.1016/j.asr.2004.09.015">A review of geomagnetic cutoff rigidities for earth-orbiting spacecraft</a>, Advances in Space Research 36, 2012–2020 (2005). <a href="#cutoff-ref" aria-label="本文の引用箇所に戻る">↩</a></li>
+      </ol>
+    </section>
+  </main>
+  <footer class="site-footer"><div class="shell footer-inner">
+    <p>当サイトは現状有姿で提供し、いかなる保証も行いません。</p>
+    <a href="https://github.com/uist1idrju3i/radiation">GitHub</a>
+  </div></footer>
+</body>
+</html>

@@ -8,6 +8,24 @@ const rustPath = new URL("../target/wasm32-unknown-unknown/release/rad_wasm.wasm
 const encoder = new TextEncoder();
 const decoder = new TextDecoder("utf-8", { fatal: true });
 
+test("IGRF DSL preserves coordinate conventions, replays Ruby and rejects invalid requests", async () => {
+    const mruby = await loadMruby();
+    const call = await loadCore();
+    const open = "Radiation::IGRF.new(year: 2025.0)";
+    const run = (source) => {
+        const spec = rubyRun(mruby, source);
+        assert.equal(spec.status, 0);
+        return call("rad_igrf_eval", spec.text);
+    };
+    const out = run(open + " do |m|; m.point(lat_deg: 35, lon_deg: 139, alt_km: 500); m.point(lat_deg: 0, lon_deg: 0, alt_km: 0, coordinates: :geocentric); end").result;
+    assert.ok(Math.abs(out.result.rows[0].total_nt - 36736) < 1);
+    assert.equal(out.result.input.points[1].coordinates, "geocentric");
+    assert.deepEqual(run(out.rb).result.result, out.result);
+    assert.equal(run(open).ok, false);
+    assert.equal(run(open + ".point(lat_deg: 91, lon_deg: 0, alt_km: 0)").ok, false);
+    assert.notEqual(rubyRun(mruby, open + ".point(lat_deg: 0, lon_deg: 0, alt_km: 0, coordinates: :other)").status, 0);
+});
+
 test("STAR DSL runs, replays exports and separates empty and invalid input", async () => {
     const mruby = await loadMruby();
     const call = await loadCore();

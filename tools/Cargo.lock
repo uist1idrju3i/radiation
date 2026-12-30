@@ -44,6 +44,7 @@ name = "rad-drawio"
 version = "0.1.0"
 dependencies = [
  "rad-ddd",
+ "rad-igrf",
  "rad-see",
  "rad-see-rate",
  "rad-shielding",
@@ -57,6 +58,7 @@ name = "rad-export"
 version = "0.1.0"
 dependencies = [
  "rad-ddd",
+ "rad-igrf",
  "rad-see",
  "rad-see-rate",
  "rad-shielding",
@@ -64,6 +66,13 @@ dependencies = [
  "rad-tid",
  "rad-units",
  "serde_json",
+]
+
+[[package]]
+name = "rad-igrf"
+version = "0.1.0"
+dependencies = [
+ "serde",
 ]
 
 [[package]]
@@ -118,6 +127,7 @@ dependencies = [
  "rad-ddd",
  "rad-drawio",
  "rad-export",
+ "rad-igrf",
  "rad-ruby-hl",
  "rad-see",
  "rad-see-rate",

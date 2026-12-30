@@ -1,5 +1,5 @@
 {
-  "version": 97,
+  "version": 98,
   "precache": [
     "/asset-manifest.json",
     "/",
@@ -53,6 +53,8 @@
     "/tools/see-rate-convolution/app.js",
     "/tools/nist-star/",
     "/tools/nist-star/app.js",
+    "/tools/igrf-14/",
+    "/tools/igrf-14/app.js",
     "/tools/lib/auto-recalc.js",
     "/tools/lib/capabilities.js",
     "/tools/lib/io.js",
