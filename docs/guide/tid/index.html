@@ -44,11 +44,14 @@
         <figcaption>模式図。しきい値の変化量や素子の寸法は示していません。</figcaption>
       </figure>
       <h3 id="fet-structure-tid">FET の構造が違うと、どこを測るか</h3>
+      <p>報告の測定条件を確認する際は、<a href="/guide/references/#reports">試験報告・会議録</a>から原典をたどれます。</p>
+      <p>電界効果トランジスタ（Field-Effect Transistor、FET）の断面は、電荷が残る膜や界面、その電荷の影響を受けるチャネル、測定で変化を確かめる特性の順に読みます。</p>
       <p>平面バルク MOSFET では、素子分離の酸化膜に捕獲された電荷が主チャネルの端に寄生経路を作る場合があります。絶縁体上の Si（Silicon On Insulator、SOI）では、埋め込み酸化膜（Buried Oxide、BOX）の電荷が裏界面の電位を変えます。バルクのフィン型電界効果トランジスタ（Fin Field-Effect Transistor、FinFET）でも、浅い溝で分離した絶縁膜に沿って、フィン下部にリークが生じた試験例があります。全周ゲート（Gate-All-Around、GAA）の図はゲートの配置だけを示したものです。構造名で耐量を順位付けせず、しきい値とオフ電流を同じ照射・測定条件で比べます<a id="cite-6" href="#source-6" aria-label="出典 6">[6]</a>。</p>
       <figure class="guide-diagram">
         <img src="/tid-fet-structure-cross-sections.drawio.svg" width="420" height="713" alt="平面バルクの素子分離端、SOI の埋め込み酸化膜と裏界面、FinFET のフィン下部を対比し、GAA ではゲートがナノシートの全周を囲う構造を示す。" loading="lazy">
         <figcaption>模式図。主チャネルのしきい値と寄生経路の漏れ電流は別々に測ります。GAA の断面は特定の劣化機構や耐量を示すものではありません。</figcaption>
       </figure>
+      <p>この違いを試験で調べるときは、<a href="/guide/tid-testing/#bias-temperature">照射中と測定時のバイアス・温度</a>を区別します。素子分離端の漏れを抑えるレイアウトは<a href="/guide/hardening/#guard-ring-elt">ガードリングと閉じたゲート</a>、回路での症状は<a href="/guide/device-radiation-effects/#logic-processors">ロジックとプロセッサの影響</a>を参照してください。</p>
       <h3 id="supply-current">静止電源電流はなぜ増えることがあるか</h3>
       <p>素子分離酸化膜に正電荷がたまると、主チャネルをオフにしていても分離部に沿って電流が流れる場合があります。こうした寄生リークはCMOS 回路の静止電源電流を増やす原因の一つです<a id="cite-2e" href="#source-2" aria-label="出典 2e">[2e]</a>。照射前と各線量ステップで、測定時の温度、電源電圧、動作モードと負荷をそろえて比べます。</p>
       <figure class="guide-diagram">

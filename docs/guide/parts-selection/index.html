@@ -25,8 +25,10 @@
     <p class="intro">宇宙機に使う部品は、耐放射線品という表示や記憶セルの種類だけでは選べません。ミッションで使う型・ロット・実装に対し、必要な耐性をどの資料や試験で確かめるかを説明します。放射線影響の全体像は<a href="/guide/introduction/">導入</a>を参照してください。</p>
     <section>
       <h2 id="requirements">ミッション要求と部品の証拠</h2>
+      <p>採否を判断するときは、任務の要求に照らして<a href="#evidence">使える証拠</a>を選び、部品単体だけでは満たせない要求は<a href="#system-assurance">機器の対策と試験</a>で確かめます。フラッシュを選ぶ場合は<a href="#flash">記憶セルと制御回路の例</a>からも読めます。</p>
       <p><a href="#evidence">互換性・品質保証・放射線耐性を別々に判定する転記例</a>から、どの欄の証拠が不足しているか確認できます。</p>
       <h3 id="mission-rha">耐放射線保証の計画</h3>
+      <p>追加試験を計画するときは、<a href="/guide/tid-testing/#test-dose">線量と合否</a>、<a href="/guide/see-testing/#event-counting">事象の定義と監視</a>、<a href="/guide/displacement-damage-testing/#response-metric">変位損傷の評価指標</a>を分けて決めます。適用する規格は<a href="/guide/references/#standards">設計・試験規格の一覧</a>から原典を確認します。</p>
       <p>耐放射線保証（Radiation Hardness Assurance、RHA）は、環境を決め、部品・機器の応答を評価し、任務の要求を満たす根拠を記録する一連の作業です。軌道、設計寿命、部品位置の遮蔽、電圧・温度・動作モードを決めてから、評価量を現象ごとに分けます。JERG-2-141 は環境仕様と評価の入力、JERG-2-143A は部品耐性と機器設計を扱います。ECSS-Q-ST-60-15C Rev.1 は宇宙用電子部品等の保証要求を扱う別の規格です。案件で適用する版、変更する条項と理由（テーラリング）、承認者を記録します。 <a id="cite-1" href="#source-1" aria-label="出典 1">[1]</a> <a id="cite-2a" href="#source-2" aria-label="出典 2a">[2a]</a> <a id="cite-3" href="#source-3" aria-label="出典 3">[3]</a></p>
       <ul>
         <li><strong>全電離線量（Total Ionizing Dose、TID）：</strong><a href="/guide/shielding-dose/">部品位置の累積線量</a>に設計マージンを加え、同じ材料表示の耐量と比較します。電流、電圧、遅延などの限界値、線量率、通電条件、照射後の測定時期を決めます。</li>
@@ -171,6 +173,7 @@
     <section>
       <h2 id="flash">フラッシュメモリを選ぶ例</h2>
       <h3 id="slc-tid">SLC と TID：読み出しの余裕</h3>
+      <p>同じダイを使う場合でも、セルに何段階の状態を持たせるかと、配列や読出し回路の設計は別です。<a href="/guide/device-radiation-effects/#flash-storage-stack">電荷を保持する層と読出し電流</a>を起点に、どの条件で読出し余裕を確認したかを調べます。</p>
       <p>フラッシュメモリでは、浮遊ゲート（Floating Gate）や電荷トラップ（Charge Trap）に蓄えた電荷が、セルのしきい電圧を変えます。1セル1ビット（Single-Level Cell、SLC）は2状態を1本の読み出し境界で区別します。1セル2ビットの多値セル（Multi-Level Cell、MLC）は4状態を3本の境界で区別します。同じしきい電圧範囲により多くの状態を置くなら、一般に状態間の余裕は狭くなります。照射・保持中に分布が移動したり広がったりし、一部が境界を越えると読み値が変わります。ずれる向きや大きさが全ての状態で同じとは限りません。 <a id="cite-8a" href="#source-8" aria-label="出典 8a">[8a]</a></p>
       <figure class="guide-diagram">
         <img src="/flash-slc-mlc.drawio.svg" width="420" height="455" alt="SLC の二つの分布を読み出し境界1本、2ビット MLC の四つの分布を3本で区別する。照射後を表す破線は分布の移動と広がりの例で、境界を越えると読み値が変わる。">
@@ -178,6 +181,7 @@
       </figure>
       <p>JPL の比較では、公称 25 nm の 32 Gbit SLC と 64 Gbit の2ビット MLC を、室温、コバルト60のガンマ線、静的バイアス 3.6 V、0.50 Gy(Si)/s（50 rad(Si)/s）で照射し、ビット誤りと消去・書き込みの機能を調べました。同じ公称世代でも容量や回路は同一ではありません。報告ではビット誤りを追う条件と、測定点ごとに消去・再書き込みする条件も分けています。本例を浮遊ゲート対電荷トラップ、専用 SLC 対多値セルを1ビットで使う疑似 SLC（Pseudo-SLC）の優劣には使えません。採用時は世代、温度、保存データ、照射条件、保持時間と書換履歴をそろえます。 <a id="cite-9" href="#source-9" aria-label="出典 9">[9]</a></p>
       <h3 id="peripherals">セル・内蔵周辺回路・外付けコントローラ</h3>
+      <p>フラッシュで電荷を保持する位置と、読み書きの制御回路の違いは、<a href="/guide/device-radiation-effects/#flash-storage-stack">フラッシュセルの断面</a>から確認できます。</p>
       <p>セルの保持誤りとは別に、内蔵の昇圧回路（Charge Pump）、センス増幅器（Sense Amplifier）、コマンドを進める内部状態機械（State Machine）にも故障経路があります。書き込み・消去に必要な内部電圧は昇圧回路が供給します。読み出しに成功しても、書き込み・消去が動くとは限りません。また、書き込みに失敗したという観測だけでは昇圧回路が原因とはいえません。 <a id="cite-8b" href="#source-8" aria-label="出典 8b">[8b]</a></p>
       <figure class="guide-diagram">
         <img src="/flash-failure-paths.drawio.svg" width="420" height="335" alt="外付けコントローラとフラッシュ内蔵の状態機械を分け、読み出しを担当するセンス増幅器と、書き込み・消去に電圧を供給する昇圧回路を示す。セル配列には保持誤りという別の故障経路がある。">

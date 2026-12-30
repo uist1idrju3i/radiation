@@ -228,6 +228,7 @@
       <h3 id="tid">全電離線量（Total Ionizing Dose、TID）</h3>
       <p>電離による吸収線量を、評価する期間や照射工程について積み上げた量です。その蓄積で部品の電気特性などが変わる現象を、当サイトでは「トータルドーズ効果」と呼びます。線量と劣化の大きさは別の量です。</p>
       <p class="source"><a id="cite-15" href="#source-15" aria-label="出典 15">[15]</a></p>
+      <p>線量を比べるときは、期間や照射工程とともに、Gy(Si) のように吸収した材料を確かめます。線量が同じでも、<a href="/guide/tid/#fet-structure-tid">FET の構造</a>によって影響が現れる場所や電気特性は異なります。</p>
       <p><a href="/guide/tid-testing/#bias-temperature">TID 試験の温度・通電条件と照射後のアニール</a>で詳しく説明します。</p>
       <h3 id="dose-rate">線量率（Dose Rate）</h3>
       <p>単位時間あたりの線量です。たとえば Gy(Si)/s と表します。試験結果を比較するときは、最終的な吸収線量だけでなく、照射中の線量率や部品の動作状態も確認します。</p>
@@ -247,6 +248,7 @@
       <h3 id="ddd">変位損傷線量（Displacement Damage Dose、DDD）</h3>
       <p>フルエンスを NIEL で重み付けして、変位損傷を評価する量です。エネルギーに分布があるときは、微分フルエンスと対応する NIEL の積をエネルギーについて積分します。NIEL を MeV·cm²/g、フルエンスを cm⁻² で扱う場合、DDD は MeV/g です。電離による吸収線量や、実測した部品の劣化と同じ量ではありません。</p>
       <p class="source"><a id="cite-19" href="#source-19" aria-label="出典 19">[19]</a></p>
+      <p>比較する値には対象材料とフルエンスの積算条件を添えます。基準粒子のフルエンスに換算する場合は、<a href="/guide/displacement-damage-and-solar-cell-prediction/#equivalent-fluence">DDD と等価フルエンスの計算例</a>を参照してください。</p>
       <h3 id="equivalent-fluence">等価フルエンス（Equivalent Fluence）</h3>
       <p>異なる粒子やエネルギーの照射を、評価対象に同等の損傷を与える基準粒子・基準エネルギーのフルエンスで表した量です。太陽電池の相対損傷係数（Relative Damage Coefficient、RDC）法では、セルの試験データを用いて換算します。単位がともに cm⁻² でも、基準粒子・基準エネルギー、材料や評価する特性が異なる値はそのまま比較できません。</p>
       <p class="source"><a id="cite-20" href="#source-20" aria-label="出典 20">[20]</a></p>
@@ -345,6 +347,7 @@
       <p>典型的なセルはキャパシタの電荷で値を保持し、漏れによる電荷の減少をリフレッシュで補います。照射後の保持時間短縮や粒子による反転を評価します。 <a id="cite-40" href="#source-40" aria-label="出典 40">[40]</a> <a id="cite-41a" href="#source-41" aria-label="出典 41a">[41a]</a></p>
       <h3 id="sram">SRAM（Static Random Access Memory、静的メモリ）</h3>
       <p>電源がある間は帰還回路で状態を保持し、DRAM のような周期リフレッシュを必要としません。粒子の電荷で状態が反転し得るため、同時反転とビット配置も調べます。 <a id="cite-41b" href="#source-41" aria-label="出典 41b">[41b]</a></p>
+      <p><a href="/guide/device-radiation-effects/#volatile-cell-internals">SRAM と DRAM の記憶ノードの図</a>では、帰還で保つ状態と、容量に蓄える電荷を比較できます。</p>
       <h3 id="magnetic-core-memory">磁気コアメモリ（Magnetic Core Memory）</h3>
       <p>磁性体の小さなリングの残留磁化で値を保持し、巻線で選択します。記憶は半導体の電荷保持と異なりますが、選択・検出回路を含む装置の耐放射線性とは別です。 <a id="cite-42" href="#source-42" aria-label="出典 42">[42]</a></p>
       <h3 id="vacuum-tube">真空管（Vacuum Tube）</h3>

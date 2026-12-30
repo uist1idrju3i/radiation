@@ -25,12 +25,14 @@
     <p class="intro">一つの粒子が回路に入り、短いパルスを作るだけで終わることもあれば、記憶した値の反転や部品の破壊につながることもあります。粒子が作った電荷のうち、どこにどれだけ集まるかが出発点です。</p>
     <section>
       <h2 id="charge-collection">一粒子からどう電流が生じるか</h2>
+      <p>粒子が材料に付与したエネルギーと、接合に集まる電荷は別の量です。集まった電荷が回路に及ぼす影響は、<a href="/guide/device-radiation-effects/#logic-processors">ロジックの過渡・反転・機能中断</a>と<a href="/guide/device-radiation-effects/#volatile-cell-internals">記憶ノードの変化</a>で見比べられます。</p>
       <p>シングルイベント効果（Single Event Effects、SEE）の起点には、重イオンなどの直接電離と、陽子や中性子の反応で生じた反跳核などによる電離があります。陽子自身の直接電離も感度の高い素子では起点になりえます<a id="cite-1a" href="#source-1" aria-label="出典 1a">[1a]</a><a id="cite-2" href="#source-2" aria-label="出典 2">[2]</a>。電子と正孔の一部は電界で移動したり拡散したりして感応領域に集まり、過渡電流を生じます。同じ線エネルギー付与（Linear Energy Transfer、LET）でも、飛跡と接合部の位置関係や回路状態によって収集量と応答は変わります<a id="cite-1b" href="#source-1" aria-label="出典 1b">[1b]</a><a id="cite-3" href="#source-3" aria-label="出典 3">[3]</a>。粒子が生じる場所は<a href="/guide/secondary-radiation/">二次放射線と中性子</a>を参照してください。</p>
       <figure class="guide-diagram">
         <img src="/see-charge-collection.drawio.svg" width="392" height="312" alt="粒子が作った電荷の一部が接合部に集まって電流になる。動作条件によってパルス、反転、機能中断、過電流や破壊につながる。">
         <figcaption>粒子が作った電荷の一部が接合部に集まって電流になる。動作条件によってパルス、反転、機能中断、過電流や破壊につながる。 矢印や図形の大きさは測定値を表しません。</figcaption>
       </figure>
       <h3 id="junction-funneling">逆バイアス接合はどこから電荷を集めるか</h3>
+      <p>電極に着く前の電荷の移動を信号として測る例は、<a href="/guide/radiation-detectors/#pin-detector-drift">Si PIN 検出器の誘導信号</a>を参照してください。</p>
       <p>逆バイアスした pn 接合では、空乏層の電界が電子と正孔を分けます。粒子が高密度の電荷を作ると、飛跡に沿って電界が一時的に変わり、照射前の空乏層の外からも電荷を集める場合があります。これがファネリング（Funneling）です。電界の弱い領域から拡散で届く電荷もあります。電荷が作られた範囲と、端子の過渡電流に寄与する範囲は同じではありません<a id="cite-9" href="#source-9" aria-label="出典 9">[9]</a>。</p>
       <figure class="guide-diagram">
         <img src="/see-reverse-junction-funneling.drawio.svg" width="420" height="484" alt="逆バイアス接合で電子は n 側、正孔は p 側に移る。飛跡に沿う一時的な電界の変化と、空乏層の外からの拡散を区別する。" loading="lazy">
@@ -47,6 +49,7 @@
     </section>
     <section>
       <h2 id="damage">過電流と素子破壊はどう違うか</h2>
+      <p>パワー素子に永久損傷が残ったか調べるときは、<a href="/guide/device-radiation-effects/#power-devices">損傷箇所と観測端子</a>を区別します。</p>
       <p>シングルイベントラッチアップ（Single Event Latch-up、SEL）は寄生経路が導通し、粒子が去っても過電流が続く現象です。電源遮断で解除できる場合も、発熱で壊れる場合もあります。シングルイベント焼損（Single Event Burnout、SEB）は主にパワー素子の破壊、シングルイベントゲート破壊（Single Event Gate Rupture、SEGR）はゲート絶縁膜の破壊です。起こりやすさは素子構造、電圧、温度などで変わります<a id="cite-1d" href="#source-1" aria-label="出典 1d">[1d]</a>。保護は<a href="/guide/see-mitigation/">回路とシステムでの SEE 対策</a>で扱います。</p>
       <figure class="guide-diagram">
         <img src="/see-destructive-modes.drawio.svg" alt="SEL の寄生経路による持続過電流、SEB の素子内部の破壊、SEGR のゲート絶縁膜の破壊を対比。" width="420" height="628" loading="lazy">
@@ -61,6 +64,8 @@
     </section>
     <section>
       <h2 id="sel-current-signatures">SEL と μSEL で電源電流はどう変わるか</h2>
+      <p>遮断後も電流だけで復帰を判定せず、<a href="/guide/see-mitigation/#recovery-verification">機能と冗長性が戻るか</a>を確かめます。</p>
+      <p>粒子が通り過ぎた後も電流が流れる経路は、前節の<a href="#bulk-cmos-latchup">バルク CMOS の断面</a>に示しています。波形を試験で記録するときは、<a href="/guide/see-testing/#event-counting">事象の数え方と監視区間</a>も決めます。</p>
       <p>SEL で寄生経路が導通すると、電源電流が急に増え、粒子が通り過ぎても続くことがあります。低電流のラッチアップはマイクロ SEL（Micro Single Event Latch-up、μSEL）とも呼ばれ、小さな段差が通常の負荷変動に埋もれることがあります。Swift の Xilinx 7-Series FPGA の報告では、補助電源の電流が段階的に増え、利用者回路のリセットや再設定では消えず、電源の再投入で元に戻りました。同報告が提案した直列抵抗を伴うラッチアップは仮説です<a id="cite-5" href="#source-5" aria-label="出典 5">[5]</a>。同系列では、別の研究が発光観察と照射範囲を絞る手法で低電流ラッチアップの発生箇所を特定しました<a id="cite-6" href="#source-6" aria-label="出典 6">[6]</a>。</p>
       <figure class="guide-diagram">
         <img src="/see-sel-current-signatures.drawio.svg" alt="共通の時間軸で通常の負荷変動、短い過渡、SEL の大きな持続電流、μSEL の小さな持続段差を比べる。" width="420" height="471" loading="lazy">

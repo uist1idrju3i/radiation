@@ -89,7 +89,7 @@ def panel(plot, top, title, xlabel, ylabel, curves, bounds, *, fe=False, styles=
     for exp in range(math.ceil(xmin), math.floor(xmax) + 1):
         tick = x(10**exp)
         plot.line([(tick, ceiling), (tick, floor)], "#dce3eb")
-        plot.text(tick - 22, floor + 1, 44, f"{10**exp:g}", 12, "center")
+        plot.text(tick - 22, floor + 7, 44, f"{10**exp:g}", 12, "center")
     for exp in range(ymin, ymax + 1, max(1, math.ceil((ymax - ymin) / 5))):
         axis = y(exp)
         plot.line([(left, axis), (right, axis)], "#dce3eb")

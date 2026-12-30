@@ -71,7 +71,7 @@ def drawing(data, proton_peak):
         for exp in range(math.ceil(xmin), math.floor(xmax) + 1):
             tick = x(10 ** exp)
             plot.line([(tick, ceiling), (tick, floor)], "#dce3eb")
-            plot.text(tick - 22, floor + 1, 44, f"{10**exp:g}", 13, "center")
+            plot.text(tick - 22, floor + 7, 44, f"{10**exp:g}", 13, "center")
         for exp in range(ymin, ymax + 1, max(1, math.ceil((ymax - ymin) / 5))):
             axis = y(exp)
             plot.line([(left, axis), (right, axis)], "#dce3eb")
@@ -81,7 +81,7 @@ def drawing(data, proton_peak):
             peak_energy, peak_let = proton_peak
             ref = x(peak_energy)
             plot.line([(ref, ceiling), (ref, floor)], "#64748b", 1, "3 3")
-            plot.text(right - 235, top + 2, 235, f"Si 中の陽子 LET ピーク：{peak_let:.2f} MeV·cm²/mg", 11, "right")
+            plot.text(right - 219, top + 2, 235, f"Si 中の陽子 LET ピーク：{peak_let:.2f} MeV·cm²/mg", 11, "right")
         for j, orbit in enumerate(ORBITS):
             values = sorted((e, v) for (o, m, e), v in data.items() if (o, m) == (orbit, model))
             for run in positive_runs(values):
@@ -91,7 +91,7 @@ def drawing(data, proton_peak):
                 else:
                     px, py = points[0]
                     plot.box(px - 2, py - 2, 4, 4, "", f"ellipse;fillColor={COLORS[j]};strokeColor=none;")
-        plot.text(left, floor + 21, right - left, "運動エネルギー（MeV）", 13, "center")
+        plot.text(left, floor + 27, right - left, "運動エネルギー（MeV）", 13, "center")
     plot.text(18, 531, 380, "LEO・GEO：年平均。SSO：代表4日平均。", 13)
     plot.text(18, 550, 380, "未定義・ゼロは非表示。磁気圏外は適用外。", 13)
     return plot

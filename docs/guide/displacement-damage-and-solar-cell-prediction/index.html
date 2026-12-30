@@ -34,6 +34,7 @@
     </section>
     <section>
       <h2 id="equivalent-fluence">NIEL で損傷線量と等価フルエンスをどう得るか</h2>
+      <p>まず対象材料と照射位置のスペクトルを決めて DDD を積算します。基準粒子と基準エネルギーを選ぶのは、その DDD を等価フルエンスで表す段階です。</p>
       <p>エネルギー区間ごとの積算フルエンスに、対象材料でその粒子に対応する質量非イオン化エネルギー損失（Non-Ionizing Energy Loss、NIEL）を掛けて足すと、変位損傷線量（Displacement Damage Dose、DDD）を得ます。MeV·cm²/g × cm⁻² の結果は MeV/g です。同じ材料の基準粒子・基準エネルギーの質量 NIEL で割ると、等価フルエンス（cm⁻²）になります。材料、変位しきいエネルギー、NIEL 関数と版を固定し、異なる基準の等価値を足し合わせません<a id="cite-1b" href="#source-1" aria-label="出典 1b">[1b]</a><a id="cite-3a" href="#source-3" aria-label="出典 3a">[3a]</a>。</p>
       <p>架空の単位確認では、Si に入射した陽子の二つのエネルギー区間について、仮のフルエンスを 2 × 10⁶、1 × 10⁶ cm⁻²、対応する仮の質量 NIEL を 0.01、0.02 MeV·cm²/g とすると、和は 4 × 10⁴ MeV/g です。基準粒子の仮の質量 NIEL が 0.01 MeV·cm²/g なら等価フルエンスは 4 × 10⁶ cm⁻² です。実際のエネルギーや不確かさは設定しておらず、Si の物性値や設計値には使えません。</p>
     </section>
@@ -43,6 +44,7 @@
     </section>
     <section>
       <h2 id="solar-cells">太陽電池の RDC 法と DDD 法はどう違うか</h2>
+      <p>同じセルの照射データを使う場合でも、RDC 法と DDD 法では換算の係数と照射応答曲線の横軸が異なります。一方の結果をそのまま他方の入力には使いません。</p>
       <table class="effects-table">
         <caption>変位損傷の評価方式と照合する試験</caption>
         <thead><tr><th scope="col">方式</th><th scope="col">入力・基準と出力</th><th scope="col">試験で照合するもの</th></tr></thead>

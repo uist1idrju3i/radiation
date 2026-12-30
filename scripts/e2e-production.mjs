@@ -578,7 +578,7 @@ try {
   ].join(','), 'guide did not group particle transport and shielding in the expected order');
   assert((await chapterEntries('assessment'))[1] === '/guide/irene-dose-results/', 'IRENE is not listed after the environment specification');
   const readingPaths = page.getByRole('navigation', { name: '目的に合わせた読み方' });
-  for (const href of ['#environment', '#effects', '/guide/radiation-environment-specification/', '/guide/radiation-test-report-reading/']) {
+  for (const href of ['#environment', '#effects', '/guide/radiation-environment-specification/', '/guide/radiation-test-report-reading/', '/guide/device-radiation-effects/']) {
     assert(await readingPaths.locator(`a[href="${href}"]`).count() === 1, `guide reading paths are missing ${href}`);
   }
   assert(await readingPaths.getByRole('link', { name: '許容停止時間を満たすか確かめる', exact: true }).getAttribute('href') ===
@@ -626,6 +626,24 @@ try {
   }
   await termsIndex.getByRole('link', { name: '吸収線量', exact: true }).click();
   assert(await page.locator('#absorbed-dose:target').count() === 1, 'glossary index did not reach absorbed dose');
+  await termsIndex.locator('a[href="#tid"]').click();
+  await page.locator('main a[href="/guide/tid/#fet-structure-tid"]').click();
+  assert(await page.locator('#fet-structure-tid:target').count() === 1, 'glossary did not lead to the FET structure offline');
+  await page.locator('main a[href="/guide/tid-testing/#bias-temperature"]').first().click();
+  assert(await page.locator('#bias-temperature:target').count() === 1, 'FET structure did not lead to TID test conditions offline');
+  await page.locator('main a[href="/guide/tid/#fet-structure-tid"]').click();
+  assert(await page.locator('#fet-structure-tid:target').count() === 1, 'TID test conditions did not link back to the FET structure offline');
+  await page.goto(`${base}/guide/see-testing/#event-counting`);
+  await page.locator('main a[href="/guide/see/#sel-current-signatures"]').click();
+  assert(await page.locator('#sel-current-signatures:target').count() === 1, 'SEE event counting did not lead to SEL waveforms offline');
+  await page.locator('main a[href="/guide/see-testing/#event-counting"]').click();
+  assert(await page.locator('#event-counting:target').count() === 1, 'SEL waveforms did not link back to SEE event counting offline');
+  await page.goto(`${base}/guide/radiation-detectors/#pin-detector-drift`);
+  await page.locator('main a[href="/guide/see/#junction-funneling"]').click();
+  assert(await page.locator('#junction-funneling:target').count() === 1, 'PIN detector did not lead to reverse-biased junction collection offline');
+  await page.locator('main a[href="/guide/radiation-detectors/#pin-detector-drift"]').click();
+  assert(await page.locator('#pin-detector-drift:target').count() === 1, 'reverse-biased junction did not link back to the PIN detector offline');
+  await page.goto(`${base}${termsRoute}#absorbed-dose`);
   const originalViewport = page.viewportSize();
   await page.setViewportSize({ width: 320, height: originalViewport.height });
   const unitsTable = page.getByRole('table', { name: 'エネルギー積分量とエネルギー微分量の単位例' });
@@ -717,10 +735,14 @@ try {
   const shieldingLinks = await page.locator('main a[href^="/"]').evaluateAll((links) =>
     [...new Set(links.map((link) => link.href))]);
   for (const href of shieldingLinks) {
-    const response = await page.goto(href);
+    const target = new URL(href);
+    const fragment = target.hash.slice(1);
+    target.hash = '';
+    const response = await page.goto(target.href);
     assert(response?.status() === 200, `shielding article has an unavailable link: ${href}`);
-    if (new URL(href).hash) {
-      assert(await page.locator('main :target').count() === 1, `shielding article has an unavailable fragment: ${href}`);
+    if (fragment) {
+      assert(await page.evaluate((id) => !!document.getElementById(id), fragment),
+        `shielding article has an unavailable fragment: ${href}`);
     }
   }
   await page.goto(`${base}/guide/see-mitigation/`);
@@ -738,10 +760,14 @@ try {
   const mitigationLinks = await page.locator('main a[href^="/"]').evaluateAll((links) =>
     [...new Set(links.map((link) => link.href))]);
   for (const href of mitigationLinks) {
-    const response = await page.goto(href);
+    const target = new URL(href);
+    const fragment = target.hash.slice(1);
+    target.hash = '';
+    const response = await page.goto(target.href);
     assert(response?.status() === 200, `SEE mitigation article has an unavailable link: ${href}`);
-    if (new URL(href).hash) {
-      assert(await page.locator('main :target').count() === 1, `SEE mitigation article has an unavailable fragment: ${href}`);
+    if (fragment) {
+      assert(await page.evaluate((id) => !!document.getElementById(id), fragment),
+        `SEE mitigation article has an unavailable fragment: ${href}`);
     }
   }
   await page.goto(`${base}${termsRoute}`);

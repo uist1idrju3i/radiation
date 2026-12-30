@@ -78,6 +78,7 @@
     </section>
     <section>
       <h2 id="semiconductor-effects">半導体に何が起こるか</h2>
+      <p>部品の症状から調べるときは、<a href="/guide/device-radiation-effects/">デバイス別の放射線影響</a>で異常が生じる場所と測る量を確認できます。照射環境が分かっている場合は、次の比較から該当する現象をたどれます。</p>
       <p>トータルドーズ効果（Total Ionizing Dose Effects、TID 効果）と変位損傷（Displacement Damage）は、照射の影響が積み重なる現象です。シングルイベント効果（Single Event Effects、SEE）は単一の粒子の入射で生じ、記憶データの反転から素子の破損まで起こり得ます。</p>
       <p class="source"><a id="cite-7" href="#source-7" aria-label="出典 7">[7]</a></p>
       <figure class="guide-diagram">
@@ -141,6 +142,7 @@
     </section>
     <section>
       <h2>環境から判断までの流れ</h2>
+      <p><a href="/guide/radiation-environment-specification/#handoff">環境仕様の引渡し</a>から、部品位置の評価、試験の条件、<a href="/guide/parts-selection/#system-assurance">機器としての判定</a>へ進みます。現象と測定量の対応を先に調べるときは、<a href="/guide/tid/#fet-structure-tid">FET の構造別応答</a>、<a href="/guide/see/#sel-current-signatures">SEL の電流波形</a>、<a href="/guide/device-radiation-effects/">デバイス別の解説</a>を参照してください。</p>
       <figure class="guide-diagram">
         <img src="/radiation-design-flow.drawio.svg" width="369" height="460" alt="環境の見積もりから遮蔽、部品位置での評価、部品の応答確認を経て要求を判定します。満たせば設計を進め、満たさなければ対策後の条件で評価し直します。">
         <figcaption>環境から設計判断までの模式図。出典は手順の末尾に示します。</figcaption>

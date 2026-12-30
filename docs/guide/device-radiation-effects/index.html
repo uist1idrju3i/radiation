@@ -36,6 +36,7 @@
     </nav>
     <section>
       <h2 id="logic-processors">CMOS ロジック・MPU・MCU・SoC</h2>
+      <p>短い出力パルスには<a href="/guide/see/#junction-funneling">逆バイアス接合で電荷が集まる過程</a>が関係します。累積照射で生じるしきい値や漏れの変化は、<a href="/guide/tid/#fet-structure-tid">FET の構造別の応答</a>を参照してください。</p>
       <p>相補型金属酸化膜半導体（Complementary Metal–Oxide–Semiconductor、CMOS）で作る組合せ回路では、粒子が生じさせた電荷を接合が集めると、一時的なパルスが出ます。これが単一イベント過渡（Single Event Transient、SET）です。パルスが次段まで伝わり、値を取り込む時刻と重なると、誤った値が残ります。レジスタやキャッシュの保持点に直接電荷が集まり、状態が反転する単一イベントアップセット（Single Event Upset、SEU）とは、異常の起点が違います<a id="cite-1" href="#source-1" aria-label="出典 1">[1]</a>。</p>
       <figure class="guide-diagram">
         <img src="/device-logic-processor-effects.drawio.svg" alt="組合せ回路の電荷収集から短いパルスが出る経路、レジスタやキャッシュが反転する経路、周辺回路の制御異常で応答が途絶える経路を示す。" width="420" height="477" loading="lazy">
@@ -52,6 +53,7 @@
       </figure>
       <p>動的ランダムアクセスメモリ（Dynamic Random Access Memory、DRAM）は、セルの容量に蓄えた電荷で値を表し、リフレッシュで電荷を補います。粒子の通過で電荷が増減し、次に読み出したときに判定境界を越えるのがセルの反転です。これとは別に、累積劣化で漏れが増えると、リフレッシュしない状態で値を保てる時間が短くなります。64 Mbit DRAM の全電離線量（Total Ionizing Dose、TID）試験では保持時間、電源電流、機能を別々に測っています<a id="cite-5" href="#source-5" aria-label="出典 5">[5]</a>。</p>
       <h3 id="volatile-cell-internals">6T SRAM と 1T1C DRAM の記憶ノード</h3>
+      <p>ビット反転と保持時間の短縮は分けて測ります。用語の違いは<a href="/guide/terms-units/#dram">DRAM と SRAM の定義</a>、対策の違いは<a href="/guide/see-mitigation/#refresh">リフレッシュとスクラビング</a>で確認できます。</p>
       <p>6トランジスタ（6T）SRAM は、二つのインバータを交差接続して状態を保ちます。オフ側のドレイン接合で集めた電荷が記憶ノードを十分に乱すと、帰還で状態が反転します。1トランジスタ・1キャパシタ（1T1C）DRAM では、一粒子が蓄積電荷を変える場合と、漏れの増加で蓄積電荷が早く減る場合を分けます<a id="cite-26" href="#source-26" aria-label="出典 26">[26]</a>。</p>
       <figure class="guide-diagram">
         <img src="/device-volatile-memory-cell-internals.drawio.svg" width="420" height="562" alt="6T SRAM の交差帰還と選択トランジスタ、1T1C DRAM の蓄積容量と記憶ノードを示す。" loading="lazy">
@@ -63,6 +65,8 @@
       <h2 id="nonvolatile-memory">不揮発性メモリ：記憶素子と周辺 CMOS</h2>
       <p>NOR と NAND はフラッシュメモリのセル接続方式です。NOR では番地を指定して読み出しやすく、NAND では直列につないだセルをページ単位で読み書きする構造です。フラッシュや電気的消去・書込み可能な読出し専用メモリ（Electrically Erasable Programmable Read-Only Memory、EEPROM）では、浮遊ゲートなどの蓄積電荷でしきい値を決めるセルがあります。電荷が失われたり絶縁層に捕獲されたりすると、読出しの判定境界までの余裕に影響します。28C256 EEPROM の試験では、書込みと読出しで異常が現れる線量が異なりました<a id="cite-7" href="#source-7" aria-label="出典 7">[7]</a>。<a href="/guide/parts-selection/#device-comparison">フラッシュの記憶方式と部品比較</a>も参照してください。</p>
       <h3 id="flash-storage-stack">フラッシュセルはどこに電荷を蓄えるか</h3>
+      <p>セルの違いから部品を選ぶ場合は、<a href="/guide/parts-selection/#slc-tid">読出し余裕の評価</a>も確認します。</p>
+      <p>読出しの誤りがセルの保持状態から生じたのか、コマンド処理など周辺回路から生じたのかは、<a href="/guide/parts-selection/#peripherals">セルと周辺回路を分ける試験</a>で調べます。</p>
       <p>浮遊ゲート型では導電層、電荷捕獲型では絶縁層内の準位に電荷を蓄えます。保持電荷や絶縁膜に捕獲された電荷が変わると、しきい値が動き、同じ読出し電圧でもセル電流が変わります。セルの劣化と昇圧・制御回路の異常は、保持データと命令の実行結果を分けて調べます<a id="cite-27" href="#source-27" aria-label="出典 27">[27]</a>。</p>
       <figure class="guide-diagram">
         <img src="/device-flash-charge-storage-cross-sections.drawio.svg" width="420" height="505" alt="フラッシュセルの制御ゲートと Si チャネルの間にある導電性浮遊ゲートと絶縁性の電荷捕獲層を比較する。" loading="lazy">
@@ -76,6 +80,7 @@
     </section>
     <section>
       <h2 id="fpga">FPGA：設定の訂正と機能の復帰</h2>
+      <p><a href="/guide/hardening/#antifuse-cross-section">アンチヒューズの断面</a>に示す接続の保持と、利用者回路や周辺回路が正常に動作することは別に確かめます。</p>
       <p>利用者が論理や配線を指定できる回路（Field-Programmable Gate Array、FPGA）では、設定素子が論理の種類や配線の接続を決めます。SRAM 型では設定ビットの反転が論理や配線を変え得ます。フラッシュ型が設定を蓄積電荷で保持するのに対し、アンチヒューズ型の設定はプログラム時に作った固定の導通経路です。設定素子の保持原理が異なっても、利用者の記憶素子やクロック回路の構造まで同じとは限りません<a id="cite-10" href="#source-10" aria-label="出典 10">[10]</a>。</p>
       <figure class="guide-diagram">
         <img src="/device-fpga-architecture-effects.drawio.svg" alt="設定方式の違いと、設定とは別にブロック RAM、利用者のフリップフロップ、クロック、入出力、電源で起こる異常を示す。" width="420" height="537" loading="lazy">
@@ -91,6 +96,7 @@
         <figcaption>模式図。入力、基準、出力のどこを測るかは、部品が回路の中で担う役割に合わせて選びます。</figcaption>
       </figure>
       <h3 id="bipolar-recombination">エミッタ周縁とベース内部で起こる再結合</h3>
+      <p>電流利得 <var>h</var><sub>FE</sub> は同じコレクタ電流で比べます。利得だけでは再結合が増えた場所を特定できないので、<a href="/guide/tid-testing/#dose-rate">TID 試験の線量率</a>と<a href="/guide/displacement-damage/#measurement-conditions">変位損傷の測定条件</a>を確認します。</p>
       <p>縦型 npn 素子では、電離でできた界面準位がエミッタとベースの接合の周縁で再結合を増やす場合があります。一方、変位損傷で生じたベース内部の欠陥も再結合の原因です。同じコレクタ電流を得るのにより大きなベース電流が必要なら、電流利得は下がります。ただし、利得の低下だけでは二つの機構を区別できません<a id="cite-28" href="#source-28" aria-label="出典 28">[28]</a>。</p>
       <figure class="guide-diagram">
         <img src="/device-bipolar-recombination-cross-section.drawio.svg" width="420" height="482" alt="縦型バイポーラ素子で、酸化膜に接するエミッタ周縁とベース内部の欠陥での再結合を分ける。" loading="lazy">
@@ -101,6 +107,7 @@
     </section>
     <section>
       <h2 id="power-devices">パワー半導体：高電界の場所と故障の見分け方</h2>
+      <p>照射中の過電流が止まっても、ゲート絶縁膜などの特性が元に戻ったとは限りません。断面ごとの観測端子を確認してから、<a href="/guide/see-mitigation/#seb-segr-set">保護の適用範囲と損傷の確認</a>へ進みます。</p>
       <p>シリコン（Si）のパワー MOSFET（Metal–Oxide–Semiconductor Field-Effect Transistor、金属酸化膜半導体電界効果トランジスタ）は、オフ状態でドレインとソースの間の電圧を支えます。粒子で生じた電荷をドリフト領域などの高電界部が集め、局所的に電流が集中して過熱すると、単一イベント焼損（Single Event Burnout、SEB）に至る場合があります。別の経路ではゲート酸化膜にかかる電界が一時的に高まり、単一イベントゲート破壊（Single Event Gate Rupture、SEGR）が起こります<a id="cite-17" href="#source-17" aria-label="出典 17">[17]</a>。<a href="/guide/see/#damage">破壊や発熱を伴う SEE</a>も参照してください。</p>
       <figure class="guide-diagram">
         <img src="/device-power-semiconductor-effects.drawio.svg" alt="オフ状態の高電界部とゲート側に着目し、Si と SiC の MOSFET、横型 GaN HEMT で焼損、ゲート破壊、漏れ、しきい値変動を調べる場所を比べる。" width="420" height="542" loading="lazy">
@@ -125,6 +132,7 @@
       <h2 id="optoelectronics">光半導体・イメージセンサ・太陽電池</h2>
       <p>電荷結合素子（Charge-Coupled Device、CCD）は、画素に蓄えた電荷を次々に送って読み出します。転送中に欠陥が電子を捕まえ、次の転送に間に合わず放出すると、元の画素の信号が減って後続の画素に信号が残ります。陽子照射試験では電荷転送効率（Charge Transfer Efficiency、CTE）の低下と暗電流の増加が観測されました<a id="cite-21" href="#source-21" aria-label="出典 21">[21]</a>。CMOS イメージセンサ（CMOS Image Sensor、CIS）は、画素内の回路で電荷を信号に変えて読み出します。暗電流の大きな画素（ホットピクセル）がどれだけ増えたかは、平均暗電流だけでは分かりません。陽子と中性子の照射試験では画素別の暗電流分布も比較しています<a id="cite-22" href="#source-22" aria-label="出典 22">[22]</a>。</p>
       <h3 id="image-pixel-cross-section">CMOS 画素の暗電荷はどこで生じるか</h3>
+      <p>暗電荷がたまる場所と、信号を読み出すまでの転送経路を分けて読みます。<a href="/guide/displacement-damage/#carrier-effects">CCD の転送中に信号電荷が捕まる過程</a>とは別の現象です。</p>
       <p>4トランジスタ（4T）画素の一例では、ピン留めフォトダイオード（Pinned Photodiode、PPD）に蓄えた電子を、転送ゲートを開いて浮遊拡散（Floating Diffusion、FD）へ送ります。暗時には転送ゲート付近の界面や結晶内の欠陥が電荷の発生に関わる場合があります。発生箇所は画素構造によるため、暗信号と転送後に残る電荷を分け、温度と積分時間をそろえて比べます<a id="cite-30" href="#source-30" aria-label="出典 30">[30]</a>。</p>
       <figure class="guide-diagram">
         <img src="/device-pinned-photodiode-pixel-cross-section.drawio.svg" width="420" height="444" alt="ピン留めフォトダイオードの表面層、電子の蓄積領域、転送ゲートと浮遊拡散の位置を示し、界面とバルクの暗電荷源を分ける。" loading="lazy">
