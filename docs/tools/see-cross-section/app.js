@@ -25,32 +25,35 @@ let valid = true;
 let rubyDirty = false;
 let autoTimer;
 let recalculate = false;
+let pointRevision = 0;
 let restoring = true;
 const storageStatus = get('storage-status');
 const draft = createDraft('see-cross-section', storageStatus, (state) => {
   if (running || fluence.running()) return;
   draft.flush();
   showResult(null);
+  restoring = true;
   restoreDraft(state);
   if (state.fluence) fluence.restoreDraft(state.fluence);
+  restoring = false;
+  draft.save(state.fluence ? { ...seeDraftState(), fluence: fluence.draftState() } : seeDraftState());
   draft.flush();
 }, 'fluence-calculator');
 const eventLog = createEventLog(get('event-log'), 'see-cross-section', caps.download, storageStatus, 'fluence-calculator');
 const draftFields = ['confidence', 'custom', 'use-tilt', 'let', 'angle', 'beam', 'preset'];
 
-function draftState() {
+function seeDraftState() {
   return {
     fields: Object.fromEntries(draftFields.map((id) => [id, get(id).type === 'checkbox' ? get(id).checked : get(id).value])),
     points: [...points.children].map((row) => ['energy', 'fluence', 'events', 'observed']
       .map((name) => name === 'observed' ? field(row, name).checked : field(row, name).value)),
     source: editor.value,
     rubyDirty,
-    fluence: fluence.draftState(),
   };
 }
 
 function saveDraft() {
-  if (!restoring) draft.save(draftState());
+  if (!restoring) draft.save(seeDraftState());
 }
 
 function restoreDraft(saved) {
@@ -246,6 +249,7 @@ async function calculate(signal) {
   if (running || !valid || !caps.wasm || !caps.worker) return;
   cancelAutomaticRun();
   const source = editor.value;
+  const submittedRevision = pointRevision;
   running = true;
   updateRun();
   showResult(null);
@@ -253,12 +257,14 @@ async function calculate(signal) {
   try {
     const data = await requestWorker('run', source, undefined, signal);
     signal?.throwIfAborted();
-    ruby.showResult(source, data.highlighted);
-    showResult(data);
-    status.textContent = '計算が完了しました。結果は実行時の Ruby コードに対応します。';
+    if (pointRevision === submittedRevision) {
+      ruby.showResult(source, data.highlighted);
+      showResult(data);
+      status.textContent = '計算が完了しました。結果は実行時の Ruby コードに対応します。';
+    }
     return data;
   } catch (error) {
-    status.textContent = error.message;
+    if (pointRevision === submittedRevision) status.textContent = error.message;
     if (signal) throw error;
   } finally {
     running = false;
@@ -316,6 +322,10 @@ function exportJson(filename, primary) {
 
 function useFluence(value) {
   if (points.children.length >= 64) return '照射点が64点に達しています。';
+  pointRevision++;
+  cancelAutomaticRun();
+  showResult(null);
+  status.textContent = '照射点を追加したため、SEE の計算結果を消去しました。';
   const row = addPoint(['', String(value), null]);
   get('preset').value = '';
   renumber();
@@ -337,11 +347,14 @@ async function runMcpRuby(source, signal) {
 autoRun.checked = false;
 autoRun.disabled = !caps.wasm || !caps.worker;
 const saved = draft.load();
-const fluence = createFluence({ saveDraft, useFluence, exportJson, initial: saved?.fluence });
+const fluence = createFluence({
+  saveDraft: (state) => { if (!restoring) draft.save({ fluence: state }); },
+  useFluence, exportJson, initial: saved?.fluence,
+});
 setPreset('single');
 restoreDraft(saved);
 restoring = false;
-draft.initialize(draftState());
+draft.initialize({ ...seeDraftState(), fluence: fluence.draftState() });
 bindWebMcpPreference(mcp, get('mcp-status'), Boolean(caps.modelContext && caps.wasm && caps.worker),
   () => {
     const stopSee = enableRubyWebMcp(caps.modelContext, 'radiation_see_run_ruby',

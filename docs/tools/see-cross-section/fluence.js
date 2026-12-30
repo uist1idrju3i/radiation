@@ -43,7 +43,7 @@ export function createFluence({ saveDraft, useFluence, exportJson, initial }) {
   }
 
   function save() {
-    if (!initializing) saveDraft();
+    if (!initializing) saveDraft(draftState());
   }
 
   function updateRows() {

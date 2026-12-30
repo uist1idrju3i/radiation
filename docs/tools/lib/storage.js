@@ -87,11 +87,14 @@ export function createDraft(name, status, restore, previousFluence) {
   function flush() {
     clearTimeout(timer);
     if (!pending) return;
-    const state = pending;
+    const patch = pending;
     pending = undefined;
     accessStorage((store) => {
       const saved = JSON.parse(store.getItem(key));
       const snapshots = readHistory(saved);
+      const current = Object.fromEntries(Object.keys(baseline.state)
+        .map((field) => [field, saved?.[field] ?? baseline.state[field]]));
+      const state = { ...current, ...patch };
       if (same(snapshots.at(-1)?.state, state)) {
         return null;
       }
@@ -123,7 +126,7 @@ export function createDraft(name, status, restore, previousFluence) {
       baseline = { timestamp: Date.now(), state };
     },
     save(state) {
-      pending = state;
+      pending = { ...pending, ...state };
       clearTimeout(timer);
       timer = setTimeout(flush, 450);
     },

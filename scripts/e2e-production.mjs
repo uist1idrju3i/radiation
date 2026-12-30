@@ -442,6 +442,17 @@ async function checkFluenceTool(browser) {
       await other.reload();
       await otherLog.getByText('=1+2, "note"', { exact: true }).waitFor();
       await otherLog.getByText('別のタブ', { exact: true }).waitFor();
+      const draftKey = 'radiation.moe:tools:see-cross-section:v1';
+      await other.locator('[name="duration"]').first().fill('120');
+      await other.waitForFunction((key) => JSON.parse(localStorage.getItem(key))?.fluence?.rows[0][2] === '120', draftKey);
+      await page.locator('#confidence').selectOption('0.9');
+      await page.waitForFunction((key) => JSON.parse(localStorage.getItem(key))?.fields.confidence === '0.9', draftKey);
+      assert(await page.evaluate((key) => JSON.parse(localStorage.getItem(key)).fluence.rows[0][2], draftKey) === '120',
+        'saving SEE overwrote the newer fluence segment in another tab');
+      await other.locator('[name="duration"]').first().fill('100');
+      await other.waitForFunction((key) => JSON.parse(localStorage.getItem(key))?.fluence?.rows[0][2] === '100', draftKey);
+      assert(await other.evaluate((key) => JSON.parse(localStorage.getItem(key)).fields.confidence, draftKey) === '0.9',
+        'saving fluence overwrote the newer SEE confidence in another tab');
       await other.close();
       const logDownload = page.waitForEvent('download');
       await saveLog.click();
@@ -471,7 +482,14 @@ async function checkFluenceTool(browser) {
       if (width === 320) await runHelp.hover();
       assert(width !== 320 || await runTip.isVisible(), 'mobile help tooltip is unavailable');
       if (width === 320) await page.screenshot({ path: path.join(toolsOutDir, 'help-320-dark.png') });
+      await page.locator('#run').click();
+      await page.locator('#rows').getByText('観測して0件', { exact: true }).waitFor();
       await page.locator('#transfer-fluence').click();
+      assert(!await page.locator('#exports').isVisible(), 'transfer left pre-transfer SEE results visible');
+      const afterTransfer = page.waitForEvent('download');
+      await page.locator('#fluence-save-json').click();
+      assert(JSON.parse(fs.readFileSync(await (await afterTransfer).path(), 'utf8')).see === null,
+        'transfer left pre-transfer SEE results in the JSON export');
       const transferred = page.locator('#points fieldset').last();
       assert(await transferred.locator('[name="fluence"]').inputValue() === '10000000'
         && !await transferred.locator('[name="observed"]').isChecked()
