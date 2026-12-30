@@ -16,7 +16,7 @@ export function requestWorker(action, source, timeoutMs = 5000, signal, tool = '
     }
     worker.onmessage = ({ data }) => {
       if (data.ok) finish(resolve, data.result);
-      else finish(reject, new Error(data.error));
+      else finish(reject, Object.assign(new Error(data.error), { log: data.log }));
     };
     worker.onerror = (event) => {
       event.preventDefault();

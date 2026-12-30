@@ -7,12 +7,15 @@
 #include <mruby/compile.h>
 #include <mruby/error.h>
 #include <mruby/hash.h>
+#include <mruby/internal.h>
 #include <mruby/numeric.h>
 #include <mruby/string.h>
 
 enum {
   MAX_SOURCE = 64 * 1024,
   MAX_SPEC = 192 * 1024,
+  MAX_LOG = 8 * 1024,
+  MAX_ERROR = 4 * 1024,
   MAX_POINTS = 1024,
   MAX_OPCODES = 1000000
 };
@@ -28,6 +31,9 @@ static const char dsl[] = {
 static char source[MAX_SOURCE];
 static char output[MAX_SPEC];
 static size_t output_len;
+static char log_output[MAX_LOG + 1];
+static char error_output[MAX_ERROR + 1];
+static size_t log_len, error_len;
 
 struct run {
   size_t length;
@@ -103,7 +109,9 @@ static int write_tilt(mrb_state *mrb, struct run *run, mrb_value value) {
 }
 
 static int write_sweep(mrb_state *mrb, struct run *run, mrb_value value) {
-  if (!mrb_hash_p(value) || mrb_hash_size(mrb, value) != 2) return 0;
+  if (!mrb_hash_p(value)) return 0;
+  mrb_value curve = field(mrb, value, "weibull");
+  if (mrb_hash_size(mrb, value) != (mrb_nil_p(curve) ? 2 : 3)) return 0;
   mrb_value points = field(mrb, value, "points");
   if (!mrb_array_p(points) || RARRAY_LEN(points) > MAX_POINTS) return 0;
   if (!APPEND(run, "{\"confidence\":") ||
@@ -119,7 +127,18 @@ static int write_sweep(mrb_state *mrb, struct run *run, mrb_value value) {
         !APPEND(run, ",\"observation\":") || !events(run, mrb_hash_get(mrb, row, events_key)) ||
         !APPEND(run, "}")) return 0;
   }
-  return APPEND(run, "]}");
+  if (!APPEND(run, "]")) return 0;
+  if (mrb_symbol_p(curve) && mrb_symbol(curve) == mrb_intern_lit(mrb, "fit")) {
+    if (!APPEND(run, ",\"weibull\":\"fit\"")) return 0;
+  } else if (!mrb_nil_p(curve)) {
+    if (!mrb_hash_p(curve) || mrb_hash_size(mrb, curve) != 4 ||
+        !APPEND(run, ",\"weibull\":{\"sigma_sat_cm2\":") || !number(run, field(mrb, curve, "sigma_sat_cm2")) ||
+        !APPEND(run, ",\"e_th_mev\":") || !number(run, field(mrb, curve, "e_th_mev")) ||
+        !APPEND(run, ",\"w_mev\":") || !number(run, field(mrb, curve, "w_mev")) ||
+        !APPEND(run, ",\"s\":") || !number(run, field(mrb, curve, "s")) ||
+        !APPEND(run, "}")) return 0;
+  }
+  return APPEND(run, "}");
 }
 
 static int write_spec(mrb_state *mrb, struct run *run, mrb_value value) {
@@ -194,12 +213,71 @@ static void tick(mrb_state *mrb, const struct mrb_irep *irep, const mrb_code *pc
   --run->remaining;
 }
 
+static void capture(char *buffer, size_t *used, size_t cap, const char *bytes, size_t len) {
+  const size_t left = cap - (*used < cap ? *used : cap);
+  size_t count = len < left ? len : left;
+  if (count) memcpy(buffer + *used, bytes, count);
+  *used += count;
+  if (len > count) *used = cap + 1;
+}
+
+static mrb_value log_values(mrb_state *mrb, int newline, int inspect) {
+  const mrb_value *argv;
+  mrb_int argc;
+  mrb_get_args(mrb, "*", &argv, &argc);
+  if (!argc && newline && !inspect) capture(log_output, &log_len, MAX_LOG, "\n", 1);
+  for (mrb_int i = 0; i < argc && log_len <= MAX_LOG; ++i) {
+    int arena = mrb_gc_arena_save(mrb);
+    mrb_value str = inspect ? mrb_inspect(mrb, argv[i]) : mrb_obj_as_string(mrb, argv[i]);
+    size_t len = (size_t)RSTRING_LEN(str);
+    const char *ptr = RSTRING_PTR(str);
+    capture(log_output, &log_len, MAX_LOG, ptr, len);
+    if (newline && (!len || ptr[len - 1] != '\n')) capture(log_output, &log_len, MAX_LOG, "\n", 1);
+    mrb_gc_arena_restore(mrb, arena);
+  }
+  if (!inspect || !argc) return mrb_nil_value();
+  return argc == 1 ? argv[0] : mrb_ary_new_from_values(mrb, argc, argv);
+}
+
+static mrb_value log_print(mrb_state *mrb, mrb_value self) {
+  (void)self;
+  return log_values(mrb, 0, 0);
+}
+
+static mrb_value log_puts(mrb_state *mrb, mrb_value self) {
+  (void)self;
+  return log_values(mrb, 1, 0);
+}
+
+static mrb_value log_p(mrb_state *mrb, mrb_value self) {
+  (void)self;
+  return log_values(mrb, 1, 1);
+}
+
+static void capture_error_string(mrb_value str) {
+  if (mrb_string_p(str))
+    capture(error_output, &error_len, MAX_ERROR, RSTRING_PTR(str), (size_t)RSTRING_LEN(str));
+}
+
+static mrb_value capture_exception(mrb_state *mrb, void *data) {
+  mrb_value value = *(mrb_value *)data;
+  const char *name = mrb_obj_classname(mrb, value);
+  capture(error_output, &error_len, MAX_ERROR, name, strlen(name));
+  capture(error_output, &error_len, MAX_ERROR, ": ", 2);
+  capture_error_string(mrb_exc_mesg_get(mrb, mrb_exc_ptr(value)));
+  mrb_value frames = mrb_exc_backtrace(mrb, value);
+  for (mrb_int i = 0; mrb_array_p(frames) && i < RARRAY_LEN(frames) && i < 12; ++i) {
+    capture(error_output, &error_len, MAX_ERROR, "\n", 1);
+    capture_error_string(mrb_ary_ref(mrb, frames, i));
+  }
+  return mrb_nil_value();
+}
+
 static mrb_value run_source(mrb_state *mrb, void *data) {
   struct run *run = data;
-  mrb_undef_method(mrb, mrb->kernel_module, "p");
-  mrb_undef_method(mrb, mrb->kernel_module, "print");
-  mrb_undef_class_method(mrb, mrb->kernel_module, "p");
-  mrb_undef_class_method(mrb, mrb->kernel_module, "print");
+  mrb_define_module_function(mrb, mrb->kernel_module, "p", log_p, MRB_ARGS_ANY());
+  mrb_define_module_function(mrb, mrb->kernel_module, "print", log_print, MRB_ARGS_ANY());
+  mrb_define_module_function(mrb, mrb->kernel_module, "puts", log_puts, MRB_ARGS_ANY());
   run->context = mrb_ccontext_new(mrb);
   run->context->capture_errors = TRUE;
   (void)mrb_load_nstring_cxt(mrb, dsl, sizeof(dsl), run->context);
@@ -213,6 +291,7 @@ static mrb_value run_source(mrb_state *mrb, void *data) {
   run->status = RUBY_ERROR;
   run->context = mrb_ccontext_new(mrb);
   run->context->capture_errors = TRUE;
+  mrb_ccontext_filename(mrb, run->context, "input.rb");
   mrb->code_fetch_hook = tick;
   mrb_value value = mrb_load_nstring_cxt(mrb, source, run->length, run->context);
   int fluence_result = !mrb->exc && mrb_obj_is_kind_of(mrb, value, fluence);
@@ -240,6 +319,7 @@ size_t rad_output_len(void) {
 
 int rad_run(size_t len) {
   output_len = 0;
+  log_len = error_len = 0;
   if (len == 0 || len > sizeof(source) || memchr(source, '\0', len)) return INVALID_SOURCE;
 
   mrb_state *mrb = mrb_open();
@@ -250,12 +330,22 @@ int rad_run(size_t len) {
   mrb_bool raised;
   mrb_value value = mrb_protect_error(mrb, run_source, &run, &raised);
   mrb->code_fetch_hook = NULL;
-  if (run.status == RUBY_ERROR) {
+  if (run.status == RUBY_ERROR || run.status == BUDGET_EXCEEDED) {
     if (!raised && mrb->exc) value = mrb_obj_value(mrb->exc);
-    if ((raised || mrb->exc) && mrb_obj_is_kind_of(mrb, value, syntax)) run.status = SYNTAX_ERROR;
+    if ((raised || mrb->exc) && mrb_type(value) == MRB_TT_EXCEPTION) {
+      if (run.status == RUBY_ERROR && mrb_obj_is_kind_of(mrb, value, syntax)) run.status = SYNTAX_ERROR;
+      mrb_gc_protect(mrb, value);
+      mrb->exc = NULL;
+      (void)mrb_protect_error(mrb, capture_exception, &value, &raised);
+    }
   }
   if (run.context) mrb_ccontext_free(mrb, run.context);
   mrb_close(mrb);
   if (run.status == OK) output_len = run.written;
   return run.status;
 }
+
+const char *rad_log(void) { return log_output; }
+size_t rad_log_len(void) { return log_len; }
+const char *rad_error(void) { return error_output; }
+size_t rad_error_len(void) { return error_len; }

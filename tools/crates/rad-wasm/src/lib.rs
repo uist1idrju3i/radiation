@@ -1,5 +1,6 @@
 #![cfg(any(target_arch = "wasm32", test))]
 
+use rad_see::weibull::{Weibull, reference_fit};
 use rad_see::{Condition, Row, sweep, tilt};
 use rad_units::{AngleDeg, ConfidenceLevel, EnergyMeV, FluenceCm2, LetMevCm2Mg, Observation};
 use serde::Deserialize;
@@ -46,6 +47,25 @@ struct Point {
 struct Sweep {
     confidence: f64,
     points: Vec<Point>,
+    weibull: Option<WeibullRequest>,
+}
+
+#[derive(Deserialize)]
+#[serde(untagged, deny_unknown_fields)]
+enum WeibullRequest {
+    Manual {
+        sigma_sat_cm2: f64,
+        e_th_mev: f64,
+        w_mev: f64,
+        s: f64,
+    },
+    Automatic(FitMode),
+}
+
+#[derive(Deserialize)]
+#[serde(rename_all = "snake_case")]
+enum FitMode {
+    Fit,
 }
 
 #[derive(Deserialize)]
@@ -73,7 +93,13 @@ fn numeric<T>(result: Result<T, rad_units::Error>) -> Result<T, String> {
     result.map_err(|e| e.to_string())
 }
 
-fn evaluate_sweep(request: Sweep) -> Result<(Vec<Row>, ConfidenceLevel), String> {
+struct SweepResult {
+    rows: Vec<Row>,
+    confidence: ConfidenceLevel,
+    curve: Option<(Weibull, &'static str)>,
+}
+
+fn evaluate_sweep(request: Sweep) -> Result<SweepResult, String> {
     if request.points.len() > MAX_POINTS {
         return Err(format!("points: maximum {MAX_POINTS}"));
     }
@@ -93,14 +119,41 @@ fn evaluate_sweep(request: Sweep) -> Result<(Vec<Row>, ConfidenceLevel), String>
             convert().map_err(|err| format!("points[{i}]: {err}"))
         })
         .collect::<Result<Vec<_>, _>>()?;
-    Ok((numeric(sweep(&points, confidence))?, confidence))
+    let rows = numeric(sweep(&points, confidence))?;
+    let curve = match request.weibull {
+        Some(WeibullRequest::Manual { sigma_sat_cm2, e_th_mev, w_mev, s }) => Some((
+            Weibull::new(sigma_sat_cm2, e_th_mev, w_mev, s)
+                .ok_or("ワイブル曲線のパラメーターが範囲外です。")?, "manual",
+        )),
+        Some(WeibullRequest::Automatic(FitMode::Fit)) => Some((
+            reference_fit(&rows)
+                .ok_or("参考フィットには、事象を1件以上観測した照射点が異なる陽子エネルギーで2点以上必要です。")?,
+            "reference_fit",
+        )),
+        None => None,
+    };
+    Ok(SweepResult {
+        rows,
+        confidence,
+        curve,
+    })
 }
 
 fn see_eval(input: &str) -> Output {
     match parse(input)? {
         Request::Sweep(request) => {
-            let (rows, confidence) = evaluate_sweep(request)?;
-            Ok(rad_export::snapshot(&rows, confidence))
+            let SweepResult {
+                rows,
+                confidence,
+                curve,
+            } = evaluate_sweep(request)?;
+            let mut result = rad_export::snapshot(&rows, confidence);
+            if let Some((curve, source)) = curve {
+                let [sigma_sat_cm2, e_th_mev, w_mev, s] = curve.parameters();
+                result["weibull"] = json!({ "sigma_sat_cm2": sigma_sat_cm2, "e_th_mev": e_th_mev,
+                    "w_mev": w_mev, "s": s, "source": source });
+            }
+            Ok(result)
         }
         Request::Tilt(request) => {
             let (effective_let, fluence) = numeric(tilt(
@@ -119,13 +172,25 @@ fn see_eval(input: &str) -> Output {
 }
 
 fn drawio_svg(input: &str) -> Output {
-    let (rows, _) = evaluate_sweep(parse(input)?)?;
-    Ok(json!(rad_drawio::see_svg(&rows)))
+    let SweepResult { rows, curve, .. } = evaluate_sweep(parse(input)?)?;
+    Ok(json!(rad_drawio::see_svg(
+        &rows,
+        curve.map(|(curve, _)| curve)
+    )))
 }
 
 fn csv_export(input: &str) -> Output {
-    let (rows, confidence) = evaluate_sweep(parse(input)?)?;
-    Ok(json!(rad_export::csv(&rows, confidence)))
+    let SweepResult {
+        rows,
+        confidence,
+        curve,
+    } = evaluate_sweep(parse(input)?)?;
+    let mut csv = rad_export::csv(&rows, confidence);
+    if let Some((curve, source)) = curve {
+        let [sat, threshold, width, shape] = curve.parameters();
+        csv.insert_str(0, &format!("# weibull={source},sigma_sat_cm2={sat},e_th_mev={threshold},w_mev={width},s={shape}\n"));
+    }
+    Ok(json!(csv))
 }
 
 fn ruby_highlight(input: &str) -> Output {

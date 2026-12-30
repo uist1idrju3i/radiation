@@ -1,6 +1,6 @@
 import { detectCapabilities } from '../lib/capabilities.js';
 import { copySource, downloadFile, readRubyFile } from '../lib/io.js';
-import { createRubyEditor } from '../lib/ruby-editor.js';
+import { bindRubyConsole, createRubyEditor } from '../lib/ruby-editor.js';
 import { makeSweepSource } from '../lib/see-source.js';
 import { createDraft } from '../lib/storage.js';
 import { bindWebMcpPreference, enableRubyWebMcp } from '../lib/webmcp.js';
@@ -12,6 +12,7 @@ const get = (id) => document.getElementById(id);
 const caps = detectCapabilities();
 const editor = get('ruby');
 const ruby = createRubyEditor(editor, get('highlighted'));
+const rubyConsole = bindRubyConsole(get('ruby-console'), get('clear-console'));
 const points = get('points');
 const run = get('run');
 const autoRun = get('auto-run');
@@ -39,7 +40,8 @@ const draft = createDraft('see-cross-section', storageStatus, (state) => {
   draft.save(state.fluence ? { ...seeDraftState(), fluence: fluence.draftState() } : seeDraftState());
   draft.flush();
 }, 'fluence-calculator');
-const draftFields = ['confidence', 'custom', 'use-tilt', 'let', 'angle', 'beam', 'preset'];
+const draftFields = ['confidence', 'custom', 'use-tilt', 'let', 'angle', 'beam', 'preset',
+  'weibull-mode', 'weibull-sat', 'weibull-threshold', 'weibull-width', 'weibull-shape'];
 
 function seeDraftState() {
   return {
@@ -62,6 +64,7 @@ function restoreDraft(saved) {
     const value = saved.fields?.[id];
     if (input.type === 'checkbox') input.checked = value === true;
     else if (typeof value === 'string') input.value = value;
+    else if (id.startsWith('weibull-')) input.value = id === 'weibull-mode' ? 'off' : '';
   }
   points.replaceChildren();
   for (const row of saved.points.slice(0, 64)) {
@@ -126,6 +129,8 @@ function addPoint([energy, fluence, events]) {
 
 function generate() {
   const confidence = get('confidence').value;
+  const weibullMode = get('weibull-mode').value;
+  get('weibull-fields').hidden = weibullMode !== 'manual';
   const useTilt = get('use-tilt').checked;
   get('custom-field').hidden = confidence !== 'custom';
   get('tilt-fields').hidden = !useTilt;
@@ -149,7 +154,13 @@ function generate() {
       angle_deg: get('angle').value,
       beam_fluence_cm2: get('beam').value,
     } : null;
-    ruby.setSource(makeSweepSource(input, confidence === 'custom' ? get('custom').value : confidence, tilt));
+    const weibull = weibullMode === 'manual' ? {
+      sigma_sat_cm2: get('weibull-sat').value,
+      e_th_mev: get('weibull-threshold').value,
+      w_mev: get('weibull-width').value,
+      s: get('weibull-shape').value,
+    } : weibullMode === 'fit' ? 'fit' : null;
+    ruby.setSource(makeSweepSource(input, confidence === 'custom' ? get('custom').value : confidence, tilt, weibull));
     get('gui-status').textContent = '';
     valid = true;
   } catch (error) {
@@ -217,6 +228,14 @@ function showResult(data) {
   result = data;
   const snapshot = data?.result;
   const tilt = data?.tilt;
+  const weibull = snapshot?.weibull;
+  const weibullBox = get('weibull-result');
+  weibullBox.hidden = !weibull;
+  weibullBox.textContent = weibull
+    ? (weibull.source === 'reference_fit' ? 'ワイブル参考フィット：' : 'ワイブル曲線（手入力）：')
+      + 'σ_sat = ' + format(weibull.sigma_sat_cm2) + ' cm²、E_th = ' + format(weibull.e_th_mev)
+      + ' MeV、W = ' + format(weibull.w_mev) + ' MeV、s = ' + format(weibull.s)
+    : '';
   const rows = get('rows');
   rows.replaceChildren();
   for (const row of snapshot?.rows ?? []) {
@@ -252,15 +271,18 @@ async function calculate(signal) {
   updateRun();
   showResult(null);
   status.textContent = '計算中です。';
+  rubyConsole(status.textContent);
   try {
     const data = await requestWorker('run', source, undefined, signal);
     signal?.throwIfAborted();
     ruby.showResult(source, data.highlighted);
     showResult(data);
     status.textContent = '計算が完了しました。結果は実行時の Ruby コードに対応します。';
+    rubyConsole(status.textContent, data.log);
     return data;
   } catch (error) {
     status.textContent = error.message;
+    rubyConsole(error.message, error.log);
     if (signal) throw error;
   } finally {
     running = false;

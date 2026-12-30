@@ -217,6 +217,7 @@ async function checkSeeTool(browser) {
         }
         await testPage.locator('#preset').selectOption('sweep');
         await testPage.locator('#use-tilt').check();
+        await testPage.locator('#weibull-mode').selectOption('fit');
         const advanced = testPage.locator('#see-points .tool-advanced');
         assert(!await advanced.evaluate((details) => details.open), 'Ruby settings are open by default');
         assert((await testPage.locator('#ruby').inputValue()).includes('see.tilt'), 'GUI did not generate Ruby');
@@ -228,6 +229,7 @@ async function checkSeeTool(browser) {
         await testPage.getByText('未評価', { exact: true }).waitFor();
         assert(await testPage.getByText('観測して0件', { exact: true }).count() === 1, '0 events were not distinguished');
         assert((await testPage.locator('#tilt-result').textContent()).includes('2.000000e+1'), 'tilt calculation is incorrect');
+        await testPage.locator('#weibull-result').getByText(/ワイブル参考フィット：.*σ_sat.*E_th/).waitFor();
         await testPage.locator('#plot').evaluate((plot) => plot.decode());
         assert(await testPage.evaluate(() => document.documentElement.scrollWidth === innerWidth), 'SEE tool overflows');
         assert((await testPage.evaluate(() => window.cspViolations)).length === 0, 'SEE tool CSP violation');
@@ -235,9 +237,12 @@ async function checkSeeTool(browser) {
         const file = path.join(toolsOutDir, `see-${width}-${colorScheme}-${offline ? 'offline' : 'online'}.png`);
         await testPage.screenshot({ path: file, fullPage: true });
         await advanced.locator(':scope > summary').click();
+        assert(await advanced.locator('details[open] > summary').getByText('Ruby のクラスとメソッド').isVisible(),
+          'Ruby reference started closed');
         await advanced.locator('#highlighted .tok-number').first().waitFor();
         assert(await testPage.evaluate(() => document.documentElement.scrollWidth === innerWidth), 'expanded Ruby editor overflows');
         if (!offline) await testPage.screenshot({ path: path.join(toolsOutDir, `see-${width}-${colorScheme}-ruby.png`), fullPage: true });
+        await testPage.locator('#weibull-mode').selectOption('off');
         console.log(`SEE tool: ${width}px ${colorScheme}, ${offline ? 'offline' : 'online'}: ok (${file})`);
       }
       const downloads = [
@@ -266,7 +271,7 @@ async function checkSeeTool(browser) {
       await testPage.locator('#preset').selectOption('sweep');
       assert(await testPage.locator('#ruby').inputValue() === 'while true; end', 'GUI discarded edited Ruby');
       await testPage.locator('#run').click();
-      await testPage.getByText(/上限を超え|制限時間を超え/).waitFor();
+      await testPage.locator('#run-status').getByText(/上限を超え|制限時間を超え/).waitFor();
       await testPage.locator('#auto-run').check();
       await testPage.locator('#ruby').fill('Radiation::SEE.new');
       assert(await testPage.getByText(/^0 点。/).count() === 0, 'Ruby recalculated before the edit was committed');
@@ -278,7 +283,7 @@ async function checkSeeTool(browser) {
       await testPage.waitForFunction(() => document.querySelectorAll('#rows tr').length === 1);
       await testPage.locator('#ruby').fill('nil');
       await testPage.locator('#ruby').blur();
-      await testPage.getByText(/Ruby が返した計算条件/).waitFor();
+      await testPage.locator('#run-status').getByText(/Ruby が返した計算条件/).waitFor();
       await testPage.locator('#auto-run').uncheck();
       assert(await testPage.evaluate(async () => {
         const { requestWorker } = await import('/tools/lib/worker-host.js');
@@ -502,9 +507,15 @@ async function checkFluenceTool(browser) {
       const fluenceEditor = page.locator('#fluence-ruby');
       await rubySettings.click();
       const generated = await fluenceEditor.inputValue();
-      await fluenceEditor.fill(generated.replace('\nend', '\n  beam.beam(value: 1.602176634, area_cm2: 2)\nend'));
+      await fluenceEditor.fill('puts "<console>"\n' + generated.replace('\nend', '\n  beam.beam(value: 1.602176634, area_cm2: 2)\nend'));
       await page.locator('#fluence-run').click();
       await page.locator('#fluence-beam').getByText(/5\.000000e\+6 cm⁻²/).waitFor();
+      await page.locator('#fluence-ruby-console').getByText(/<console>.*計算が完了しました。/s).waitFor();
+      await fluenceEditor.fill('print "before "\nraise ArgumentError, "bad input"');
+      await page.locator('#fluence-run').click();
+      await page.locator('#fluence-ruby-console').getByText(/before .*ArgumentError: bad input.*input\.rb:2/s).waitFor();
+      await page.locator('#fluence-clear-console').click();
+      await page.locator('#fluence-ruby-console').getByText('消去しました。', { exact: true }).waitFor();
       await page.locator('#fluence-regenerate').click();
       assert(!await page.locator('#fluence-beam').getByText(/5\.000000e\+6 cm⁻²/).count(),
         'old Ruby conversion remained visible after regeneration');

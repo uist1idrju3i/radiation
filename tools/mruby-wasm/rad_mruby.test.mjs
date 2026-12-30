@@ -197,10 +197,55 @@ test("Ruby cannot use I/O, filesystem, host/time APIs or dynamic source evaluati
         "[:IO, :File, :Dir, :Socket, :Process, :Time, :ENV].each do |name|",
         "  raise name.to_s if Object.const_defined?(name)",
         "end",
-        "[:eval, :require, :load, :system, :exec, :sleep, :rand, :p, :print, :puts, :printf].each do |name|",
+        "[:eval, :require, :load, :system, :exec, :sleep, :rand, :printf].each do |name|",
         "  raise name.to_s if Kernel.respond_to?(name) || respond_to?(name, true)",
         "end",
         "Radiation::SEE.sweep([])",
     ].join("\n"));
     assert.equal(result.status, 0);
+});
+
+test("console output and exceptions are bounded, isolated, and separate from the spec", async () => {
+    const mruby = await loadMruby();
+    const read = (ptr, len, cap = len) => decoder.decode(mruby.HEAPU8.subarray(ptr, ptr + Math.min(len, cap)));
+    const log = () => read(mruby._rad_log(), mruby._rad_log_len(), 8192);
+    const error = () => read(mruby._rad_error(), mruby._rad_error_len(), 4096);
+    const { status, text } = rubyRun(mruby, 'print "A"; Kernel.puts "B"; p [1, 2]; Radiation::SEE.new');
+    assert.equal(status, 0);
+    assert.deepEqual(JSON.parse(text).points, []);
+    assert.equal(log(), "AB\n[1, 2]\n");
+    assert.equal(error(), "");
+
+    assert.equal(rubyRun(mruby, 'puts "before"\nraise ArgumentError, "bad input"').status, 3);
+    assert.equal(log(), "before\n");
+    assert.match(error(), /ArgumentError: bad input[\s\S]*input\.rb:2/);
+    assert.equal(rubyRun(mruby, "def (").status, 2);
+    assert.match(error(), /^SyntaxError: .+/);
+    assert.equal(log(), "");
+
+    assert.equal(rubyRun(mruby, 'print "x" * 9000; Radiation::SEE.new').status, 0);
+    assert.equal(log(), "x".repeat(8192));
+    assert.ok(mruby._rad_log_len() > 8192);
+    assert.equal(error(), "");
+    assert.equal(rubyRun(mruby, "").status, 1);
+    assert.equal(log(), "");
+});
+
+test("manual and fitted Weibull requests reach the Rust evaluator", async () => {
+    const mruby = await loadMruby();
+    const call = await loadCore();
+    const run = (body) => {
+        const { status, text } = rubyRun(mruby, "Radiation::SEE.new do |see|\n" + body + "\nend");
+        assert.equal(status, 0);
+        return text;
+    };
+    const manual = run("see.weibull(sigma_sat_cm2: 1e-6, e_th_mev: 10, w_mev: 15, s: 2)");
+    assert.equal(call("rad_see_eval", '{"op":"sweep",' + manual.slice(1)).result.weibull.source, "manual");
+    assert.match(call("rad_csv_export", manual).result, /# weibull=manual,/);
+    assert.match(call("rad_drawio_svg", manual).result, /<path [^>]*stroke="#704898"/);
+    assert.match(call("rad_drawio_svg", manual).result, /strokeColor=#704898/);
+    const insufficient = run("see.fit_weibull");
+    assert.equal(call("rad_see_eval", '{"op":"sweep",' + insufficient.slice(1)).ok, false);
+    const fit = run("see.fit_weibull\nsee.point(energy_mev: 15, fluence_cm2: 1e7, events: 1)\nsee.point(energy_mev: 30, fluence_cm2: 1e7, events: 3)");
+    assert.equal(call("rad_see_eval", '{"op":"sweep",' + fit.slice(1)).result.weibull.source, "reference_fit");
 });

@@ -1,5 +1,13 @@
 import { requestWorker } from './worker-host.js';
 
+export function bindRubyConsole(output, clear) {
+  const show = (status, log) => {
+    output.textContent = log ? `${log}${log.endsWith('\n') ? '' : '\n'}${status}` : status;
+  };
+  clear.addEventListener('click', () => show('消去しました。'));
+  return show;
+}
+
 export function createRubyEditor(input, highlighted) {
   const backdrop = highlighted.parentElement;
   let timer;

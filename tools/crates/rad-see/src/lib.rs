@@ -3,6 +3,8 @@ use rad_units::{
     Observation,
 };
 
+pub mod weibull;
+
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Interval {
     pub lower: f64,

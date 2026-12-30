@@ -36,7 +36,9 @@ node --test tools/mruby-wasm/rad_mruby.test.mjs
 
 `Radiation::SEE.new(confidence: 0.95)` にブロックを渡し、`see.point(energy_mev:, fluence_cm2:, events:)` で点を加えます。事象数は非負整数または十進文字列で指定し、未観測は `nil` にします。点を追加しなければ空のスイープになります。`see.tilt(let_mev_cm2_mg_si:, beam_fluence_cm2:, angle_deg: 0.0)` はスイープとは別の斜入射条件を設定します。最後の式が返したオブジェクトを JSON に変換し、物理量の範囲検証と計算は Rust が行います。以前の `Radiation::SEE.sweep` などが返す仕様も引き続き読み込めます。ホストはスイープに `op: "sweep"` を加えて `rad_see_eval` に渡し、出力関数には元の仕様を渡します。斜入射の仕様には `op: "tilt"` が含まれます。
 
-生成した `tools/target/mruby-wasm/rad-mruby.mjs` の既定 export で初期化します。ホストは `HEAPU8` の `_rad_input()` が示す位置に UTF-8 ソースを書き込み、`_rad_run(byteLength)` を呼びます。出力は呼び出し後の `HEAPU8` から `_rad_output()` と `_rad_output_len()` を使って読み、次の実行前にコピーします。実行ごとに VM を作り直し、状態は共有しません。
+`see.weibull(sigma_sat_cm2:, e_th_mev:, w_mev:, s:)` は陽子エネルギーに対する手入力の曲線を設定します。しきい値では断面積は0、しきい値に幅を足したエネルギーでは飽和値の約63.2%です。`see.fit_weibull` は正の観測断面積だけを使い、対数断面積の残差平方和を最小にする組を有限の候補から選びます。これは参考フィットで、係数の一意性や信頼区間は保証しません。
+
+生成した `tools/target/mruby-wasm/rad-mruby.mjs` の既定 export で初期化します。ホストは `HEAPU8` の `_rad_input()` が示す位置に UTF-8 ソースを書き込み、`_rad_run(byteLength)` を呼びます。出力は呼び出し後の `HEAPU8` から `_rad_output()` と `_rad_output_len()` を使って読み、次の実行前にコピーします。`puts`、`print`、`p` の出力と例外の詳細は別のバッファーに保持し、ファイルや標準出力には書き込みません。実行ごとに VM を作り直し、状態は共有しません。
 
 入力は 64 KiB、出力は 192 KiB、スイープは 1024 点、命令数は 100 万、WASM メモリは 32 MiB が上限です。戻り値は成功（0）、入力長不正または NUL あり（1）、構文エラー（2）、Ruby 実行エラー（3）、仕様の形または値の型が不正（4）、VM 初期化エラー（5）、命令数超過（6）です。失敗時は部分出力を返しません。命令数の上限は構文解析やネイティブ処理の所要時間を制限しません。公開時は Worker の強制停止で実時間の上限も設けます。
 

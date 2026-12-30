@@ -160,6 +160,14 @@ details.tool-panel > summary > h2 { display: inline; }
 
 .tool-advanced-group { position: relative; margin-block: 1rem; }
 .tool-advanced summary { cursor: pointer; padding-inline-end: 1.8rem; }
+.tool-console {
+  max-height: 12rem;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  padding: .5rem;
+  border: 1px solid var(--line);
+}
 .tool-advanced-help { position: absolute; inset-block-start: 0; inset-inline-end: 0; }
 .tool-advanced-help .tool-tip { inset-inline: auto 0; }
 .tool-code-editor { position: relative; margin-block: .5rem; }

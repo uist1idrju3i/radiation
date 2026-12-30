@@ -31,6 +31,8 @@ const labels = {
   'use-tilt': '斜入射換算', let: 'シリコンの LET', angle: '入射角', beam: 'ビームフルエンス',
   direction: '換算方向', 'beam-value': '換算する値', 'beam-unit': '電流単位',
   'beam-area': '照射面積', 'beam-charge': '電荷数',
+  'weibull-mode': 'ワイブル曲線', 'weibull-sat': '飽和断面積', 'weibull-threshold': 'しきいエネルギー',
+  'weibull-width': 'ワイブル曲線の幅', 'weibull-shape': 'ワイブル曲線の形状係数',
 };
 const display = (value) => value === '' || value == null ? '未入力'
   : typeof value === 'boolean' ? (value ? 'はい' : 'いいえ')

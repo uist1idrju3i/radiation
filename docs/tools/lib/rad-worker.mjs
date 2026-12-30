@@ -29,12 +29,18 @@ function invoke(core, name, source) {
 function evaluateRuby(vm, bytes) {
   vm.HEAPU8.set(bytes, vm._rad_input());
   const status = vm._rad_run(bytes.length);
-  if (status !== 0) throw new Error(rubyErrors[status] ?? rubyErrors[5]);
   const ptr = vm._rad_output();
-  return JSON.parse(decoder.decode(vm.HEAPU8.subarray(ptr, ptr + vm._rad_output_len())));
+  const display = new TextDecoder();
+  const read = (ptr, length, limit) => display.decode(vm.HEAPU8.subarray(ptr, ptr + Math.min(length, limit)))
+    + (length > limit ? '\n…（上限に達しました）' : '');
+  const log = read(vm._rad_log(), vm._rad_log_len(), 8192);
+  const detail = read(vm._rad_error(), vm._rad_error_len(), 4096);
+  const spec = status === 0 && JSON.parse(decoder.decode(vm.HEAPU8.subarray(ptr, ptr + vm._rad_output_len())));
+  return { spec, log, detail, status };
 }
 
 self.onmessage = async ({ data: { action, source, tool } }) => {
+  let log = '';
   try {
     if (typeof source !== 'string' || source.length > 65536 || encoder.encode(source).length > 65536) {
       throw new Error('Ruby の入力は UTF-8 で 64 KiB 以下にしてください。');
@@ -46,10 +52,13 @@ self.onmessage = async ({ data: { action, source, tool } }) => {
       return;
     }
     if (action !== 'run') throw new Error('未対応の操作です。');
-    const spec = evaluateRuby(await loadMruby(), encoder.encode(source));
+    const ruby = evaluateRuby(await loadMruby(), encoder.encode(source));
+    log = ruby.log;
+    if (ruby.status !== 0) throw new Error([rubyErrors[ruby.status] ?? rubyErrors[5], ruby.detail].filter(Boolean).join('\n'));
+    const { spec } = ruby;
     const call = (fn, value) => invoke(core, fn, JSON.stringify(value));
     if (tool === 'fluence' && Array.isArray(spec.segments)) {
-      self.postMessage({ ok: true, result: { spec, ...call('rad_fluence_eval', spec), highlighted } });
+      self.postMessage({ ok: true, result: { spec, ...call('rad_fluence_eval', spec), highlighted, log } });
       return;
     }
     if (tool !== 'see' || Array.isArray(spec.segments)) {
@@ -61,8 +70,8 @@ self.onmessage = async ({ data: { action, source, tool } }) => {
     const tilt = tiltSpec ? call('rad_see_eval', tiltSpec) : null;
     const csv = sweep ? call('rad_csv_export', sweep) : null;
     const svg = sweep ? call('rad_drawio_svg', sweep) : null;
-    self.postMessage({ ok: true, result: { spec, result, tilt, csv, svg, highlighted } });
+    self.postMessage({ ok: true, result: { spec, result, tilt, csv, svg, highlighted, log } });
   } catch (error) {
-    self.postMessage({ ok: false, error: error instanceof Error ? error.message : String(error) });
+    self.postMessage({ ok: false, error: error instanceof Error ? error.message : String(error), log });
   }
 };

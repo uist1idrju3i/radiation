@@ -1,6 +1,6 @@
 import { detectCapabilities } from '../lib/capabilities.js';
 import { copySource, downloadFile, readRubyFile } from '../lib/io.js';
-import { createRubyEditor } from '../lib/ruby-editor.js';
+import { bindRubyConsole, createRubyEditor } from '../lib/ruby-editor.js';
 import { enableRubyWebMcp } from '../lib/webmcp.js';
 import { requestWorker } from '../lib/worker-host.js';
 
@@ -12,6 +12,7 @@ export function createFluence({ saveDraft, autoEnabled, exportJson, initial }) {
   const segments = get('segments');
   const editor = get('ruby');
   const ruby = createRubyEditor(editor, get('highlighted'));
+  const rubyConsole = bindRubyConsole(get('ruby-console'), get('clear-console'));
   const run = get('run');
   const regenerate = get('regenerate');
   const status = get('run-status');
@@ -202,10 +203,12 @@ export function createFluence({ saveDraft, autoEnabled, exportJson, initial }) {
     const submittedBeamRevision = beamRevision;
     show(null);
     status.textContent = '計算中です。';
+    rubyConsole(status.textContent);
     try {
       const data = await requestWorker('run', source, undefined, signal, 'fluence');
       signal?.throwIfAborted();
       ruby.showResult(source, data.highlighted);
+      rubyConsole('計算が完了しました。', data.log);
       if (revision === submittedRevision) {
         show(data, beamRevision === submittedBeamRevision && !beamButton.disabled);
         status.textContent = '計算が完了しました。';
@@ -213,6 +216,7 @@ export function createFluence({ saveDraft, autoEnabled, exportJson, initial }) {
       return data;
     } catch (error) {
       if (revision === submittedRevision) status.textContent = error.message;
+      rubyConsole(error.message, error.log);
       if (signal) throw error;
     } finally {
       running = false;

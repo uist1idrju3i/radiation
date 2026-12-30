@@ -1,3 +1,4 @@
+use rad_see::weibull::Weibull;
 use rad_see::{Estimate, Row};
 use std::fmt::Write;
 
@@ -178,7 +179,7 @@ pub fn fluence_svg(rows: &[rad_see::fluence::Row]) -> String {
     finish(diagram, "fluence", "フルエンスと照射時間")
 }
 
-pub fn see_svg(rows: &[Row]) -> String {
+pub fn see_svg(rows: &[Row], curve: Option<Weibull>) -> String {
     let mut diagram = Diagram {
         svg: String::new(),
         cells: String::new(),
@@ -200,11 +201,35 @@ pub fn see_svg(rows: &[Row]) -> String {
     diagram.label(25.0, 31.0, "陽子 SEE 断面積・0件上限（cm²/device）", INK);
     diagram.rect(X0, Y0, 1.0, Y1 - Y0, INK);
     diagram.rect(X0, Y1, X1 - X0, 1.0, INK);
-    if points.is_empty() {
+    if points.is_empty() && curve.is_none() {
         diagram.label(X0 + 12.0, 170.0, "表示できる観測点がありません", INK);
     } else {
-        let xmax = points.iter().map(|p| p.0).fold(0.0_f64, f64::max);
-        let ymax = points.iter().map(|p| p.1).fold(0.0_f64, f64::max);
+        let mut xmax = points.iter().map(|p| p.0).fold(0.0_f64, f64::max);
+        let mut ymax = points.iter().map(|p| p.1).fold(0.0_f64, f64::max);
+        if let Some(curve) = curve {
+            const COLOR: &str = "#704898";
+            let [sat, threshold, width, _] = curve.parameters();
+            if xmax <= threshold {
+                xmax = (threshold + width * 5.0).min(f64::MAX);
+            }
+            ymax = ymax.max(sat);
+            let point = |t: f64| {
+                (
+                    X0 + (X1 - X0) * t,
+                    Y1 - (Y1 - Y0) * (curve.evaluate(xmax * t) / ymax),
+                )
+            };
+            for i in 0..96 {
+                diagram.line(
+                    point(f64::from(i) / 96.0),
+                    point(f64::from(i + 1) / 96.0),
+                    COLOR,
+                    false,
+                );
+            }
+            diagram.line((435.0, 370.0), (453.0, 370.0), COLOR, false);
+            diagram.label(459.0, 375.0, "ワイブル曲線", COLOR);
+        }
         for n in 0..=4 {
             let t = f64::from(n) / 4.0;
             let x = X0 + (X1 - X0) * t;
@@ -248,7 +273,7 @@ mod tests {
 
     #[test]
     fn empty_plot_has_native_text_and_edit_data() {
-        let svg = see_svg(&[]);
+        let svg = see_svg(&[], None);
         assert!(svg.contains("表示できる観測点がありません"));
         assert!(svg.contains("<text"));
         assert!(svg.contains("content=\"&lt;mxfile&gt;"));

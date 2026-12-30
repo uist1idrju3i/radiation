@@ -16,7 +16,7 @@ function eventsLiteral(value) {
   return count <= BigInt(Number.MAX_SAFE_INTEGER) ? count.toString() : JSON.stringify(value);
 }
 
-export function makeSweepSource(points, confidence, tilt = null) {
+export function makeSweepSource(points, confidence, tilt = null, weibull = null) {
   const lines = ['Radiation::SEE.new(confidence: ' + decimal(confidence, '信頼水準') + ') do |see|'];
   for (const point of points) {
     const energy = decimal(point.energy_mev, 'エネルギー');
@@ -28,5 +28,11 @@ export function makeSweepSource(points, confidence, tilt = null) {
     '    let_mev_cm2_mg_si: ' + decimal(tilt.let_mev_cm2_mg_si, 'LET') + ',',
     '    beam_fluence_cm2: ' + decimal(tilt.beam_fluence_cm2, 'ビームフルエンス') + ',',
     '    angle_deg: ' + decimal(tilt.angle_deg, '角度') + ')');
+  if (weibull === 'fit') lines.push('  see.fit_weibull');
+  else if (weibull) lines.push('  see.weibull(',
+    '    sigma_sat_cm2: ' + decimal(weibull.sigma_sat_cm2, '飽和断面積') + ',',
+    '    e_th_mev: ' + decimal(weibull.e_th_mev, 'しきいエネルギー') + ',',
+    '    w_mev: ' + decimal(weibull.w_mev, '幅') + ',',
+    '    s: ' + decimal(weibull.s, '形状係数') + ')');
   return [...lines, 'end', ''].join('\n');
 }

@@ -32,6 +32,7 @@ module Radiation
       @confidence = confidence
       @points = []
       @tilt = nil
+      @weibull = nil
       yield self if block_given?
     end
 
@@ -48,7 +49,18 @@ module Radiation
 
     def to_h
       sweep = self.class.sweep(@points, confidence: @confidence)
+      sweep = sweep.merge(weibull: @weibull) if @weibull
       @tilt ? self.class.with_tilt(sweep, @tilt) : sweep
+    end
+
+    def weibull(sigma_sat_cm2:, e_th_mev:, w_mev:, s:)
+      @weibull = { sigma_sat_cm2: sigma_sat_cm2, e_th_mev: e_th_mev, w_mev: w_mev, s: s }
+      self
+    end
+
+    def fit_weibull
+      @weibull = :fit
+      self
     end
 
     def self.point(energy_mev:, fluence_cm2:, events:)

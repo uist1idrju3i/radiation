@@ -76,7 +76,7 @@ flags=(
   -sEXPORT_KEEPALIVE=1
   -sSTACK_OVERFLOW_CHECK=2 '-sINCOMING_MODULE_JS_API=[]'
   '-Wl,--wrap=__wasi_fd_write' '-Wl,--wrap=__wasi_fd_seek' '-Wl,--wrap=__wasi_fd_close'
-  '-sEXPORTED_FUNCTIONS=_rad_input,_rad_run,_rad_output,_rad_output_len'
+  '-sEXPORTED_FUNCTIONS=_rad_input,_rad_run,_rad_output,_rad_output_len,_rad_log,_rad_log_len,_rad_error,_rad_error_len'
   -sEXPORTED_RUNTIME_METHODS=HEAPU8
 )
 emcc "$app/rad_mruby.c" "$app/no_wasi_io.c" "$out/build/rad-mruby/lib/libmruby.a" \
