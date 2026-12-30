@@ -535,6 +535,9 @@ async function checkFluenceTool(browser) {
       const svgFile = await svgDownload;
       assert(svgFile.suggestedFilename() === 'fluence-calculator.drawio.svg' && await svgFile.failure() === null,
         'fluence SVG download failed');
+      await page.locator('#fluence-beam-value').fill('3.204353268');
+      await page.locator('#fluence-beam-run').click();
+      await page.locator('#fluence-beam').getByText(/2\.000000e\+7 cm⁻²/).waitFor();
       for (const [button, expected] of [['#fluence-save-csv', 'state,flux_cm2_s,duration_s,end_s,effective_cm2,incident_cm2'], ['#fluence-save-json', '"fluence"']]) {
         const pending = page.waitForEvent('download');
         await page.locator(button).click();
@@ -544,24 +547,33 @@ async function checkFluenceTool(browser) {
           const combined = JSON.parse(text);
           assert(combined.see.spec.points.length === 1 && combined.fluence.result.effective_cm2 === 1e7,
             'unified JSON did not include both calculations');
-          assert(combined.fluence.spec.beam.area_cm2 === 1 && Math.abs(combined.fluence.result.beam.flux_cm2_s - 1e7) < 1e-8
-            && combined.result.beam.current === 1.602176634, 'JSON did not include standalone conversion');
+          assert(combined.fluence.spec.beam.area_cm2 === 1 && Math.abs(combined.fluence.result.beam.flux_cm2_s - 2e7) < 2e-8
+            && combined.result.beam.current === 3.204353268, 'JSON did not include latest standalone conversion');
         } else {
           const beamLines = text.split('\n').filter((line) => line.startsWith('# beam_flux_cm2_s='));
           const flux = Number(beamLines[0]?.match(/^# beam_flux_cm2_s=([^,]+),/)?.[1]);
-          assert(beamLines.length === 1 && Math.abs(flux - 1e7) < 1e-8 && beamLines[0].includes(',current=1.602176634,'),
-            'CSV did not include standalone conversion exactly once');
+          assert(beamLines.length === 1 && Math.abs(flux - 2e7) < 2e-8 && beamLines[0].includes(',current=3.204353268,'),
+            'CSV did not include latest standalone conversion exactly once');
         }
       }
       assert(await page.evaluate(() => document.documentElement.scrollWidth === innerWidth), 'fluence page overflows');
       const file = path.join(toolsOutDir, `fluence-${width}-${colorScheme}.png`);
       await page.screenshot({ path: file, fullPage: true });
+      const area = page.locator('#fluence-beam-area');
+      await area.fill('0');
+      await page.locator('#fluence-beam-run').click();
+      await page.locator('#fluence-beam').getByText(/ビーム電流、フラックス、面積、電荷数/).waitFor();
+      const staleExport = page.waitForEvent('download');
+      await page.locator('#fluence-save-json').click();
+      const afterFailure = JSON.parse(fs.readFileSync(await (await staleExport).path(), 'utf8'));
+      assert(afterFailure.fluence.result.beam === null, 'failed conversion left stale beam values in the export');
+      await area.fill('1');
       await ctx.setOffline(true);
       const response = await page.reload();
       assert(response?.status() === 200 && response.fromServiceWorker(), 'fluence page is not available offline');
       if (!await plan.locator('#fluence-run').isVisible()) await plan.locator(':scope > summary').click();
       if (!await conversion.locator('#fluence-beam-run').isVisible()) await conversion.locator(':scope > summary').click();
-      assert(await page.locator('#fluence-beam-value').inputValue() === '1.602176634', 'fluence input did not persist');
+      assert(await page.locator('#fluence-beam-value').inputValue() === '3.204353268', 'fluence input did not persist');
       await page.locator('#auto-run').check();
       await page.locator('#fluence-direction').selectOption('to_current');
       await page.locator('#fluence-beam-value').fill('10000000');
