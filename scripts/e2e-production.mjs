@@ -262,6 +262,12 @@ async function checkBeltTool(browser) {
       await form.locator('img').evaluate((img) => img.decode());
       if (width === 320) await checkNarrowTable(page, '#lookup .tool-table-wrap', 'td:nth-child(2)');
       await page.screenshot({ path: path.join(toolsOutDir, `ae8-ap8-${width}-${colorScheme}-offline.png`), fullPage: true });
+      const license = '/tools/ae8-ap8/nasa-osa-1.3/';
+      const licenseLink = page.getByRole('link', { name: 'NASA Open Source Agreement 1.3（原文）' });
+      assert(await licenseLink.getAttribute('href') === license, 'AE-8/AP-8 links to the canonical license URL');
+      await licenseLink.click();
+      await page.getByRole('heading', { name: 'NASA Open Source Agreement 1.3' }).waitFor();
+      assert(new URL(page.url()).pathname === license, 'AE-8/AP-8 license opens offline without a redirect');
       assert(errors.length === 0, 'AE-8/AP-8 page/CSP errors: ' + errors.join(', '));
       console.log(`AE-8/AP-8 tool: ${width}px ${colorScheme}, online and offline: ok`);
     } finally {

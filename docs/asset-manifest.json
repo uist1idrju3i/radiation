@@ -1,5 +1,5 @@
 {
-  "version": 99,
+  "version": 100,
   "precache": [
     "/asset-manifest.json",
     "/",
@@ -57,7 +57,7 @@
     "/tools/igrf-14/app.js",
     "/tools/ae8-ap8/",
     "/tools/ae8-ap8/app.js",
-    "/tools/ae8-ap8/nasa-license.html",
+    "/tools/ae8-ap8/nasa-osa-1.3/",
     "/tools/lib/auto-recalc.js",
     "/tools/lib/capabilities.js",
     "/tools/lib/io.js",

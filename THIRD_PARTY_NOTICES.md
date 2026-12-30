@@ -6,7 +6,7 @@ Copyright © 2020 United States Government as represented by the Administrator
 of the National Aeronautics and Space Administration. No copyright is claimed
 in the United States under Title 17, U.S. Code. All Other Rights Reserved.
 Licensed under the [NASA Open Source Agreement 1.3](tools/crates/rad-ae8-ap8/LICENSE-NASA.txt).
-The browser distribution includes [the agreement](docs/tools/ae8-ap8/nasa-license.html).
+The browser distribution includes [the agreement](docs/tools/ae8-ap8/nasa-osa-1.3/index.html).
 NASA does not endorse or warrant this modified distribution.
 
 Source: [NASA RADBELT at da9235ed8624824b756074378038b80a626a96bc](https://github.com/nasa/radbelt/tree/da9235ed8624824b756074378038b80a626a96bc).
