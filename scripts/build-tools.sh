@@ -4,8 +4,11 @@ set -euo pipefail
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 out="$root/docs/tools/lib/wasm"
 "$root/scripts/build-mruby-wasm.sh"
-cargo build --manifest-path "$root/tools/Cargo.toml" --offline --locked \
-  --release --target wasm32-unknown-unknown -p rad-wasm
+(
+  cd "$root/tools"
+  cargo build --config 'build.warnings="deny"' --offline --locked \
+    --release --target wasm32-unknown-unknown -p rad-wasm
+)
 mkdir -p "$out"
 
 python3 - "$root/tools/target/wasm32-unknown-unknown/release/rad_wasm.wasm" "$out/rad-wasm.mjs" <<'PY'

@@ -55,6 +55,7 @@ def main():
         )
     files = [ROOT / file for file in [
         "LICENSE", "THIRD_PARTY_NOTICES.md", "tools/Cargo.toml", "tools/Cargo.lock",
+        "tools/rust-toolchain.toml",
         "tools/checks/shieldose2_tables.f90", "tools/checks/shieldose2_reference.f90",
         "tools/checks/shieldose2_reference.py", "docs/tools/shieldose2/source/index.html",
         "tools/checks/package_shieldose2_source.py",

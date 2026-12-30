@@ -20,7 +20,7 @@ resolver = "3"
 [workspace.package]
 version = "0.1.0"
 edition = "2024"
-rust-version = "1.90"
+rust-version = "1.101"
 license = "BSD-3-Clause"
 
 [workspace.dependencies]
@@ -40,8 +40,24 @@ rad-ruby-hl = { path = "crates/rad-ruby-hl" }
 serde = { version = "1.0.229", features = ["derive"] }
 serde_json = { version = "1.0.154", features = ["float_roundtrip"] }
 
+[workspace.lints.rust]
+unsafe_code = "deny"
+unsafe_op_in_unsafe_fn = "deny"
+raw_borrows_via_references = "deny"
+suspicious_runtime_symbol_definitions = "deny"
+unexpected_cfgs = { level = "warn", check-cfg = ["cfg(kani)"] }
+
+[workspace.lints.clippy]
+dbg_macro = "deny"
+redundant_clone = "deny"
+
 [profile.release]
 opt-level = "z"
-lto = true
+lto = "fat"
 codegen-units = 1
 panic = "abort"
+strip = "symbols"
+trim-paths = "object"
+debug-assertions = false
+overflow-checks = true
+incremental = false

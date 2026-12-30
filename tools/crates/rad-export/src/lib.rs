@@ -1,3 +1,5 @@
+#![forbid(unsafe_code)]
+
 use rad_see::{Estimate, Row};
 use rad_units::{ConfidenceLevel, Observation};
 use serde_json::{Value, json};

@@ -206,6 +206,7 @@ fn ruby_highlight(input: &str) -> Output {
 }
 
 #[cfg(target_arch = "wasm32")]
+#[allow(unsafe_code, reason = "the browser ABI requires fixed export names")]
 mod abi {
     use super::*;
     use std::cell::RefCell;

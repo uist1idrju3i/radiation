@@ -25,10 +25,10 @@
     <h2>改変版をビルドして使う</h2>
     <ol>
       <li>このサイトのリポジトリーをクローンし、ソース一式を展開します。クローン中の <code>tools/</code> を、展開した対応ソースの <code>tools/</code> と置き換えます。</li>
-      <li><code>tools/crates/rad-shieldose2/</code> のデータや実装を改変します。Rust の <code>wasm32-unknown-unknown</code> ターゲットで、以下のコマンドを実行します。</li>
+      <li><code>tools/crates/rad-shieldose2/</code> のデータや実装を改変します。rustup を用意し、以下のコマンドを実行します。<code>tools/rust-toolchain.toml</code> が Rust と WASM ターゲットの版を指定します。</li>
     </ol>
-    <pre><code>rustup target add wasm32-unknown-unknown
-cargo build --manifest-path tools/Cargo.toml --locked --release --target wasm32-unknown-unknown -p rad-wasm</code></pre>
+    <pre><code>cd tools
+cargo build --locked --release --target wasm32-unknown-unknown -p rad-wasm</code></pre>
     <p>生成された <code>rad_wasm.wasm</code> を Base64 に変換し、クローンした公開ツリーの <code>docs/tools/lib/wasm/rad-wasm.mjs</code> の <code>atob("…")</code> のデータと置き換えます。別ポートでローカルサーバーを起動して開くと、既存のサービスワーカーのキャッシュを使わずに試せます。署名やサーバー認証は不要です。ライブラリーの改変をデバッグするためのリバースエンジニアリングを妨げる条件は設けません。</p>
   </main>
   <footer class="site-footer"><div class="shell">当サイトは現状有姿で提供し、いかなる保証も行いません。</div></footer>

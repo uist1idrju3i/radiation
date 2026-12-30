@@ -1,3 +1,5 @@
+#![forbid(unsafe_code)]
+
 use rad_see::weibull::Weibull;
 use rad_see::{Estimate, Row};
 use std::fmt::Write;

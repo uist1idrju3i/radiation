@@ -1,3 +1,5 @@
+#![forbid(unsafe_code)]
+
 use rad_units::{
     AngleDeg, ConfidenceLevel, CrossSectionCm2, EnergyMeV, Error, FluenceCm2, LetMevCm2Mg,
     Observation,

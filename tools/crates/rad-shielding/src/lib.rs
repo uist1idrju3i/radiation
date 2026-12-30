@@ -1,3 +1,5 @@
+#![forbid(unsafe_code)]
+
 pub use rad_tid::{Material, Unit};
 use serde::{Deserialize, Serialize};
 

@@ -1,5 +1,5 @@
 {
-  "version": 101,
+  "version": 102,
   "precache": [
     "/asset-manifest.json",
     "/",
