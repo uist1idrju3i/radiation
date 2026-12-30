@@ -283,13 +283,7 @@ pub fn evaluate(input: &Input) -> Result<ResultSet, String> {
         max_energy_mev: last.energy_mev,
         degrader_g_cm2,
         rows,
-        curve: points
-            .iter()
-            .enumerate()
-            .filter_map(|(i, p)| {
-                (i % points.len().div_ceil(64) == 0 || i + 1 == points.len()).then_some(*p)
-            })
-            .collect(),
+        curve: points,
     })
 }
 
@@ -358,6 +352,24 @@ mod tests {
         input.energies_mev = vec![e];
         input.degrader = None;
         assert!((evaluate(&input).unwrap().rows[0].csda_g_cm2 - r.csda_g_cm2).abs() < 1e-14);
+    }
+
+    #[test]
+    fn plot_curve_retains_every_table_node() {
+        let mut input = sample();
+        input.energies_mev = vec![1_500.0];
+        let result = evaluate(&input).unwrap();
+        let (_, table) = table(input.particle, input.material).unwrap();
+        assert_eq!(result.curve.len(), table.len());
+        for (actual, expected) in result.curve.iter().zip(table) {
+            assert_eq!(actual.energy_mev, expected.energy_mev);
+            assert_eq!(actual.stopping_mev_cm2_g, expected.stopping_mev_cm2_g);
+            assert_eq!(actual.csda_g_cm2, expected.csda_g_cm2);
+        }
+        let row = &result.rows[0];
+        let plotted = lookup(&result.curve, row.energy_mev, false).unwrap();
+        assert_eq!(plotted.stopping_mev_cm2_g, row.stopping_mev_cm2_g);
+        assert_eq!(plotted.csda_g_cm2, row.csda_g_cm2);
     }
 
     #[test]
