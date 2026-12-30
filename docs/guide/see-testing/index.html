@@ -31,6 +31,7 @@
       <ul>
         <li><a href="#event-counting">対象と事象の定義</a></li>
         <li><a href="#test-conditions">重イオンと照射条件</a></li>
+        <li><a href="#sample-preparation">樹脂除去・基板の薄化</a></li>
         <li><a href="#health-monitoring">素子別の健全性確認</a></li>
         <li><a href="#test-operations">照射中・照射後の操作</a></li>
         <li><a href="#cumulative-dose">SEE 試験で累積する線量と損傷</a></li>
@@ -102,6 +103,18 @@
         <img src="/see-test-geometry.drawio.svg" width="420" height="308" alt="法線から角度 θ で入るイオンは、薄い感応層を貫通するときの距離が t/cos θ。別のイオンは上層で止まり感応層に届かない。">
         <figcaption>重イオンの照射配置の模式図。傾斜の換算を使う前に、上層通過後の飛程が足りるかを確認します。</figcaption>
       </figure>
+      <h3 id="sample-preparation">感応領域まで重イオンを届かせる試料加工</h3>
+      <p>樹脂封止（モールド）は、必ずしも除去する必要はありません。高エネルギーの重イオンや陽子など、試験目的に合うビームが未加工の封止を通って感応領域全体に届き、必要な残存飛程と LET または粒子エネルギーを確保できるなら、未加工のまま照射できます。粒子が樹脂や Si 基板で止まる場合などは、ダイの向きとビームの通り道に合わせて、樹脂の除去・部分切削や Si 基板の薄化を選びます。陽子を同じ LET の重イオンの代わりに使えるとは限りません。<a href="#proton-see-plot">陽子による SEE</a>も参照してください。 <a id="cite-41" href="#source-41" aria-label="出典 41">[41]</a></p>
+      <figure class="guide-diagram">
+        <img src="/see-testing-decapsulation-range.drawio.svg" width="420" height="735" loading="lazy" alt="三つの断面を比較する。未加工では飛程が足りないと樹脂内で止まる。表面側では樹脂を薄く残してワイヤとダイを覆っても、残存飛程と LET が足りれば感応層を貫く。裏面側では Si 基板を薄くし、反対側の感応層を貫く。">
+        <figcaption>模式図。表面側の断面は樹脂を薄く残す例です。試験条件を満たす高エネルギーの重イオンや陽子なら、樹脂を加工せずに照射できます。各層の厚さと粒子の停止位置は実寸ではありません。</figcaption>
+      </figure>
+      <ul>
+        <li><strong>表面側から照射する場合：</strong>照射範囲の樹脂を取り除く開封（Decapsulation、デキャップ）と、樹脂を薄く残す部分切削を使い分けます。必要な飛程と LET が得られるなら、ダイ表面やボンドワイヤを覆う樹脂を残して保護できます。樹脂を残す場合は、照射範囲内の残存厚さとそのばらつきを測り、樹脂と充填材（フィラー）の組成・含有率を仕様や分析で確認して、飛程と LET の計算に含めます。加工でダイやワイヤを傷めず、斜入射のビームを開口の縁やワイヤで遮らないようにします。樹脂を除去しても、保護膜（パッシベーション）、金属配線、層間絶縁膜はビームの通り道に残ります。</li>
+        <li><strong>裏面側から照射する場合：</strong>フリップチップでは回路面が接続バンプ側を向きます。裏側の樹脂や蓋があれば開口し、Si 基板が厚すぎる場合は、感応領域に達する前に止まらないよう裏から切削・研磨して薄くします。ボール・グリッド・アレイ（Ball Grid Array、BGA）は外部端子の形式なので、名称だけでダイの向きや加工面を決めません。</li>
+        <li><strong>加工後の飛程と LET：</strong>照射範囲で残った樹脂や Si の厚さとばらつきを測り、保護膜・配線層など直接測れない層は断面資料などで見積もります。材料ごとに減速を計算し、厚さ <var>t</var> の平行な層を法線から角度 θ で貫く場合は、経路長 <var>t</var>/cos θ を使います。単に感応領域へ届くだけでなく、その全域を十分な残存飛程で通過し、深さや厚さのばらつきを含めて LET が評価できることを確認します。一定に近い LET で比較する試験では、感応領域を<a href="/guide/energy-loss/#bragg-peak">ブラッグピーク</a>や停止位置から十分手前に置きます。</li>
+        <li><strong>加工後の健全性：</strong>照射前に開口、ワイヤやダイの損傷、残留物を確認し、加工前と同じ電圧・温度・負荷で静止電流、漏れ、機能を比べます。薄化や樹脂除去で放熱経路、機械的強度、取扱い条件が変わるため、固定方法と試験中の素子温度も確認します。加工後の基準が許容範囲を外れた試料は、そのまま照射に使いません。</li>
+      </ul>
       <h2 id="beam-flux-fluence">フラックス・フルエンスと打ち切り</h2>
       <p>ビームの均一な領域に供試体が入るように配置し、校正済みの<a href="/guide/radiation-detectors/#current">ビームモニタ</a>で照射位置のフラックス（単位時間・面積当たり）と積算フルエンスを記録します。フラックスを上げすぎると、パルスが重なったり、読み出しやリセットが追いつかなかったりします。死時間中に受けた量と検出可能だった量を区別します。ビームが変動する場合には有効な時間帯の粒子数を積算します。 <a id="cite-10d" href="#source-10" aria-label="出典 10d">[10d]</a></p>
       <p>試験前に最大フルエンス、必要事象数、保護停止の条件を決めます。電流と温度を連続監視し、過電流などの異常時は供試体を保護してビームを止めます。再開は復帰操作後に基準の電気特性と機能が戻ったと確認できた場合だけです。積算した TID や変位損傷でも事象の応答が変わり得るため、基準条件を途中で再測定し、変化があれば新しい試料への切り替えを検討します。 <a id="cite-10e" href="#source-10" aria-label="出典 10e">[10e]</a></p>
@@ -310,6 +323,7 @@
         <li id="source-38"><a href="https://sma.jaxa.jp/techdoc.html">JAXA JERG-2-141（宇宙環境標準、2010年制定・NOTICE-1）</a>§9.4.4・§9.6。 <a href="#cite-38" aria-label="出典 38 の引用箇所へ戻る">引用箇所へ戻る</a></li>
         <li id="source-39"><a href="https://sma.jaxa.jp/techdoc.html">JAXA JERG-2-143A（耐放射線設計標準、2023年 A 改定）</a>§2.5.2–2.5.5、図2.5-1。 <a href="#cite-39a" aria-label="出典 39a の引用箇所へ戻る">引用箇所aへ戻る</a> <a href="#cite-39b" aria-label="出典 39b の引用箇所へ戻る">引用箇所bへ戻る</a></li>
         <li id="source-40"><a href="https://www.bipm.org/en/publications/si-brochure">BIPM 国際単位系（SI）文書 第9版</a>（吸収線量の SI 単位、接頭語）、<a href="https://physics.nist.gov/cgi-bin/cuu/Value?evj">NIST、2022 CODATA 推奨値</a>（eV–J 換算）。この単位換算と、薄い層での電離の質量阻止能から式を導出しました。（2026年12月30日確認） <a href="#cite-40" aria-label="出典 40 の引用箇所へ戻る">引用箇所へ戻る</a></li>
+        <li id="source-41">K. A. LaBel、L. M. Cohn、<a href="https://ntrs.nasa.gov/citations/20050243591">Radiation Testing and Evaluation Issues for Modern Integrated Circuits</a>（2005年、NASA NTRS 20050243591）、§3.3・§5.1（開封・パッケージによる到達制約）。 <a href="#cite-41" aria-label="出典 41 の引用箇所へ戻る">引用箇所へ戻る</a></li>
       </ol>
       <p class="source">出典10–31・38–39の公開資料・データの確認日：<time datetime="2026-12-20">2026年12月20日</time>。</p>
     </section>

@@ -59,7 +59,7 @@ const guideDiagrams = {
   '/guide/displacement-damage-testing/': ['/displacement-test-flow.drawio.svg'],
   '/guide/radiation-test-report-reading/': ['/radiation-report-review.drawio.svg'],
   '/guide/tid-testing/': ['/tid-test-sequence.drawio.svg', '/tid-annealing-timeline.drawio.svg', '/tid-eldrs.drawio.svg', '/tid-cobalt60-dosimetry.drawio.svg', '/tid-test-step-operations.drawio.svg'],
-  '/guide/see-testing/': ['/let-cross-section.drawio.svg', '/proton-cross-section.drawio.svg', '/see-test-geometry.drawio.svg', '/see-test-flow.drawio.svg', '/see-alternative-methods.drawio.svg', '/proton-activation-handling.drawio.svg', '/see-effective-fluence-window.drawio.svg', '/see-test-operations-power-cycle.drawio.svg', '/see-testing-cumulative-tid.drawio.svg'],
+  '/guide/see-testing/': ['/let-cross-section.drawio.svg', '/proton-cross-section.drawio.svg', '/see-test-geometry.drawio.svg', '/see-testing-decapsulation-range.drawio.svg', '/see-test-flow.drawio.svg', '/see-alternative-methods.drawio.svg', '/proton-activation-handling.drawio.svg', '/see-effective-fluence-window.drawio.svg', '/see-test-operations-power-cycle.drawio.svg', '/see-testing-cumulative-tid.drawio.svg'],
   '/guide/shielding/': ['/shielding-areal-density.drawio.svg', '/shielding-layout.drawio.svg', '/shielding-graded-z.drawio.svg'],
   '/guide/see-mitigation/': ['/availability-series-parallel.drawio.svg', '/sel-protection-timing.drawio.svg', '/memory-scrub-refresh.drawio.svg', '/see-recovery-timeline.drawio.svg'],
   '/guide/hardening/': ['/hardening-substrates.drawio.svg', '/hardening-layout.drawio.svg', '/hardening-dice-tmr.drawio.svg', '/ecc-interleaving.drawio.svg', '/hardening-guard-gate-timing.drawio.svg', '/hardening-antifuse-link-cross-section.drawio.svg'],
