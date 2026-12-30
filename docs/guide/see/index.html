@@ -21,8 +21,21 @@
     </div>
   </header>
   <main id="main" class="shell prose" tabindex="-1">
+    <nav class="article-location" aria-label="この記事の章">
+      <a href="/guide/#effects">半導体・材料への影響の章へ</a>
+    </nav>
     <h1>シングルイベント効果（SEE）</h1>
     <p class="intro">一つの粒子が回路に入り、短いパルスを作るだけで終わることもあれば、記憶した値の反転や部品の破壊につながることもあります。粒子が作った電荷のうち、どこにどれだけ集まるかが出発点です。</p>
+    <nav class="contents article-index" aria-label="このページの目次">
+      <strong>このページの目次</strong>
+      <ul>
+        <li><a href="#charge-collection">電荷の収集</a></li>
+        <li><a href="#non-destructive">パルスと誤り</a></li>
+        <li><a href="#damage">過電流と素子破壊</a></li>
+        <li><a href="#sel-current-signatures">SEL の電流波形</a></li>
+        <li><a href="#diagnosis">症状の切り分け</a></li>
+      </ul>
+    </nav>
     <section>
       <h2 id="charge-collection">一粒子からどう電流が生じるか</h2>
       <p>粒子が材料に付与したエネルギーと、接合に集まる電荷は別の量です。集まった電荷が回路に及ぼす影響は、<a href="/guide/device-radiation-effects/#logic-processors">ロジックの過渡・反転・機能中断</a>と<a href="/guide/device-radiation-effects/#volatile-cell-internals">記憶ノードの変化</a>で見比べられます。</p>
@@ -78,6 +91,13 @@
       <h2 id="diagnosis">同じ症状をどう切り分けるか</h2>
       <p>リセットや過電流だけでは、起点の部品も SEE だったかどうかも分かりません。電源やソフトウェアの異常、<a href="/guide/spacecraft-charging/">帯電から起きる放電</a>も候補です。事象の前後の動作モードと部品ごとの監視点をそろえ、記録できない範囲も残します。JERG-2-143A §2.5.4 はアナログ IC 全般で SET の可能性を検討するよう求めています<a id="cite-1e" href="#source-1" aria-label="出典 1e">[1e]</a>。断面積と事象の数え方は<a href="/guide/see-testing/">SEE 試験</a>を参照してください。</p>
     </section>
+    <nav class="article-neighbors" aria-label="章内の記事移動">
+      <ul>
+        <li><a rel="prev" href="/guide/displacement-damage/">前の記事：変位損傷</a></li>
+        <li><a rel="next" href="/guide/device-radiation-effects/">次の記事：代表的な半導体デバイスの放射線影響</a></li>
+        <li><a href="/guide/#topic-see">目次のこの記事に戻る</a></li>
+      </ul>
+    </nav>
     <p><a href="/guide/">技術解説の目次に戻る</a></p>
     <section class="citations" aria-labelledby="sources">
       <h2 id="sources">出典</h2>

@@ -188,6 +188,29 @@ try {
   const executablePath = chromeExecutable();
   assert(executablePath, 'Google Chrome executable was not found');
   browser = await chromium.launch({ executablePath, headless: true });
+  for (const width of [320, 1440]) {
+    const tocPage = await browser.newPage({ javaScriptEnabled: false, viewport: { width, height: 900 } });
+    try {
+      await tocPage.goto(`${base}/guide/`);
+      const chapterNav = tocPage.getByRole('navigation', { name: '章の一覧' });
+      assert(await chapterNav.locator('xpath=preceding-sibling::*[1][self::h1]').count() === 1,
+        'chapter shortcuts did not immediately follow the title');
+      const boxes = await chapterNav.getByRole('link').evaluateAll((links) =>
+        links.map((link) => {
+          const { top, bottom, height } = link.getBoundingClientRect();
+          return { top, bottom, height };
+        }));
+      assert(boxes.length === 8 && boxes.every(({ top, bottom, height }) => top >= 0 && bottom < 900 && height >= 44),
+        `guide chapter shortcuts were not all visible and tappable at ${width}px without JavaScript`);
+      const testing = chapterNav.locator('a[href="#testing"]');
+      await testing.focus();
+      await testing.press('Enter');
+      assert(new URL(tocPage.url()).hash === '#testing' && await tocPage.locator('#testing:target').count() === 1,
+        'keyboard chapter jump did not land on the testing chapter without JavaScript');
+    } finally {
+      await tocPage.close();
+    }
+  }
   context = await browser.newContext();
   const page = await context.newPage();
   page.setDefaultTimeout(15000);
@@ -577,6 +600,10 @@ try {
     '/guide/energy-loss/', '/guide/secondary-radiation/', '/guide/orbit-environments/', '/guide/shielding-dose/',
   ].join(','), 'guide did not group particle transport and shielding in the expected order');
   assert((await chapterEntries('assessment'))[1] === '/guide/irene-dose-results/', 'IRENE is not listed after the environment specification');
+  assert((await chapterEntries('testing')).join(',') === [
+    '/guide/radiation-detectors/', '/guide/tid-testing/', '/guide/displacement-damage-testing/',
+    '/guide/see-testing/', '/guide/radiation-test-report-reading/',
+  ].join(','), 'guide did not order testing topics from measurement to use of results');
   const readingPaths = page.getByRole('navigation', { name: '目的に合わせた読み方' });
   for (const href of ['#environment', '#effects', '/guide/radiation-environment-specification/', '/guide/radiation-test-report-reading/', '/guide/device-radiation-effects/']) {
     assert(await readingPaths.locator(`a[href="${href}"]`).count() === 1, `guide reading paths are missing ${href}`);
@@ -591,13 +618,26 @@ try {
     assert(await guideEntries.getByRole('link', { name: heading, exact: true }).getAttribute('href') === route,
       `guide is missing a link to ${route}`);
   }
-  await page.getByRole('link', { name: '参考資料', exact: true }).click();
+  await guideEntries.getByRole('link', { name: '参考資料', exact: true }).click();
   assert(page.url() === `${base}/guide/references/`, 'guide did not lead to reference materials');
   await page.getByRole('link', { name: '技術解説の目次に戻る', exact: true }).click();
   await page.getByRole('link', { name: '導入：宇宙放射線の影響を知る', exact: true }).click();
   assert(page.url() === `${base}/guide/introduction/` && await hasHeading('宇宙放射線の影響を知る') === 1,
     'guide table of contents did not lead to the introduction offline');
   assert(await globalNav.locator('[aria-current="location"][href="/guide/"]').count() === 1, 'introduction did not show the parent section');
+  const chapterLocation = page.getByRole('navigation', { name: 'この記事の章' });
+  assert(await chapterLocation.getByRole('link').getAttribute('href') === '/guide/#basics',
+    'introduction did not have a link to its chapter');
+  const chapterNeighbors = page.getByRole('navigation', { name: '章内の記事移動' });
+  assert(await chapterNeighbors.locator('a[rel="prev"]').count() === 0, 'first article had a previous article');
+  await chapterNeighbors.locator('a[rel="next"]').click();
+  assert(page.url() === `${base}/guide/terms-units/` && await chapterNeighbors.locator('a[rel="next"]').count() === 0,
+    'last article did not end the chapter navigation offline');
+  await chapterNeighbors.locator('a[rel="prev"]').click();
+  assert(page.url() === `${base}/guide/introduction/`, 'previous article did not return to the introduction offline');
+  await chapterNeighbors.getByRole('link', { name: '目次のこの記事に戻る' }).click();
+  assert(await page.locator('#topic-introduction:target').count() === 1, 'article did not return to its entry offline');
+  await guideEntries.getByRole('link', { name: '導入：宇宙放射線の影響を知る', exact: true }).click();
   const introductionHeadings = await page.getByRole('heading', { level: 2 }).allTextContents();
   assert(introductionHeadings.join('|') === [
     '宇宙で放射線が問題になる理由', '放射線はどこから来るか', '半導体に何が起こるか',
@@ -802,10 +842,13 @@ try {
   await page.getByRole('link', { name: '放射線の検出とビーム計測', exact: true }).click();
   assert(page.url() === `${base}${detectorRoute}` && await hasHeading('放射線の検出とビーム計測') === 1,
     'guide table of contents did not reach the radiation detectors page offline');
+  const detectorIndex = page.getByRole('navigation', { name: 'このページの目次' });
+  await detectorIndex.getByRole('link', { name: '付与エネルギーと LET' }).click();
+  assert(await page.locator('#energy-let:target').count() === 1, 'detector index did not reach the energy and LET section offline');
   await page.goto(`${base}/guide/introduction/`, { waitUntil: 'load' });
   const readingLinks = await readingSection.getByRole('link').evaluateAll((links) => links.map((link) => link.getAttribute('href')));
   assert([...new Set(readingLinks)].sort().join(',') ===
-    ['/guide/#effects', '/guide/#environment', '/guide/#reading-paths', '/guide/#transport', termsRoute].join(','),
+    ['/guide/#chapters', '/guide/#effects', '/guide/#environment', '/guide/#reading-paths', '/guide/#transport', termsRoute].join(','),
     'introduction did not route readers to the expected guide pages and chapters');
   await page.goto(`${base}/guide/introduction/#internal-charging`, { waitUntil: 'load' });
   assert(await page.locator('#internal-charging:target').count() === 1, 'the original charging fragment is missing');
@@ -839,16 +882,16 @@ try {
     ['radiation-test-report-reading', '試験報告の読み方', 'conditions', 'parts-selection#evidence'],
   ]) {
     const route = `/guide/${slug}/`;
-    await page.getByRole('link', { name: heading, exact: true }).click();
+    await guideEntries.getByRole('link', { name: heading, exact: true }).click();
     assert(page.url() === `${base}${route}` && await page.locator(`h2#${section}`).count() === 1,
       `guide table of contents did not reach ${route} offline`);
     const [relatedSlug, relatedAnchor] = related.split('#');
     const relatedRoute = `/guide/${relatedSlug}/`;
     const relatedHref = relatedAnchor ? `${relatedRoute}#${relatedAnchor}` : relatedRoute;
-    const relatedLink = page.locator(`main a[href="${relatedHref}"]`);
+    const relatedLink = page.locator(`main a[href="${relatedHref}"]:not(.article-neighbors a)`);
     await (relatedAnchor ? relatedLink.filter({ hasText: '部品選定と耐放射線保証' }) : relatedLink).click();
     assert(page.url() === `${base}${relatedHref}`, `${route} did not reach ${relatedHref} offline`);
-    await page.locator(`main a[href="${route}"]`).click();
+    await page.locator(`main a[href="${route}"]:not(.article-neighbors a)`).click();
     assert(page.url() === `${base}${route}`, `${relatedRoute} did not link back to ${route} offline`);
     await page.getByRole('link', { name: '技術解説の目次に戻る', exact: true }).click();
   }

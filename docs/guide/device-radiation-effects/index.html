@@ -21,12 +21,16 @@
     </div>
   </header>
   <main id="main" class="shell prose" tabindex="-1">
+    <nav class="article-location" aria-label="この記事の章">
+      <a href="/guide/#effects">半導体・材料への影響の章へ</a>
+    </nav>
     <h1>代表的な半導体デバイスの放射線影響</h1>
     <p class="intro">同じ放射線でも、信号を処理する回路、値を記憶する素子、電力や光を扱う素子では、影響が表れる場所が違います。デバイスの構造から、何が変わり、どの信号や特性を測れば確かめられるかを順にたどります。</p>
-    <nav aria-label="デバイス別の目次">
+    <nav class="contents article-index" aria-label="このページの目次">
+      <strong>このページの目次</strong>
       <ul>
-        <li><a href="#logic-processors">CMOS ロジック・MPU・MCU・SoC</a></li>
-        <li><a href="#sram-dram">SRAM・DRAM／SDRAM</a></li>
+        <li><a href="#logic-processors">ロジックとプロセッサ</a></li>
+        <li><a href="#sram-dram">SRAM・DRAM</a></li>
         <li><a href="#nonvolatile-memory">不揮発性メモリ</a></li>
         <li><a href="#fpga">FPGA</a></li>
         <li><a href="#bipolar-linear">バイポーラ線形 IC</a></li>
@@ -145,6 +149,13 @@
       <p>発光ダイオード（Light-Emitting Diode、LED）では、結晶の欠陥を介して電子と正孔が光を出さずに再結合すると、同じ順方向電流でも光量が低下します。光結合器では発光側と受光側のどちらの劣化でも電流伝達比（Current Transfer Ratio、CTR）が下がり得るため、入力電流・出力側電圧・温度をそろえて測ります<a id="cite-23" href="#source-23" aria-label="出典 23">[23]</a>。フォトダイオードでは、欠陥を介して生じた電荷が暗電流に加わるため、同じ逆バイアスと温度で比べます<a id="cite-24" href="#source-24" aria-label="出典 24">[24]</a>。</p>
       <p>太陽電池では、光で生じた電荷が電極へ届く前に欠陥で再結合すると、回収できる電流が減ります。短絡電流だけで発電量を判断せず、同じ照明とセル温度で電流–電圧曲線を取り、最大出力を確かめます<a id="cite-25" href="#source-25" aria-label="出典 25">[25]</a>。<a href="/guide/displacement-damage/#measurement-conditions">変位損傷の測定条件</a>と<a href="/guide/solar-cell-radiation-degradation/#cell-output">太陽電池の出力劣化</a>を参照してください。</p>
     </section>
+    <nav class="article-neighbors" aria-label="章内の記事移動">
+      <ul>
+        <li><a rel="prev" href="/guide/see/">前の記事：シングルイベント効果（SEE）</a></li>
+        <li><a rel="next" href="/guide/solar-cell-radiation-degradation/">次の記事：太陽電池の放射線劣化</a></li>
+        <li><a href="/guide/#topic-device-radiation-effects">目次のこの記事に戻る</a></li>
+      </ul>
+    </nav>
     <p><a href="/guide/">技術解説の目次に戻る</a></p>
     <section>
       <h2 id="sources">出典</h2>

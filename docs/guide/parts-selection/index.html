@@ -21,8 +21,21 @@
     </div>
   </header>
   <main id="main" class="shell prose" tabindex="-1">
+    <nav class="article-location" aria-label="この記事の章">
+      <a href="/guide/#mitigation">部品選定・設計・運用の章へ</a>
+    </nav>
     <h1>部品選定と耐放射線保証</h1>
     <p class="intro">宇宙機に使う部品は、耐放射線品という表示や記憶セルの種類だけでは選べません。ミッションで使う型・ロット・実装に対し、必要な耐性をどの資料や試験で確かめるかを説明します。放射線影響の全体像は<a href="/guide/introduction/">導入</a>を参照してください。</p>
+    <nav class="contents article-index" aria-label="このページの目次">
+      <strong>このページの目次</strong>
+      <ul>
+        <li><a href="#mission-rha">要求と保証の計画</a></li>
+        <li><a href="#evidence">試験の証拠と追加試験</a></li>
+        <li><a href="#flight-heritage">飛行実績の扱い</a></li>
+        <li><a href="#system-assurance">機器としての保証</a></li>
+        <li><a href="#flash">フラッシュの選定例</a></li>
+      </ul>
+    </nav>
     <section>
       <h2 id="requirements">ミッション要求と部品の証拠</h2>
       <p>採否を判断するときは、任務の要求に照らして<a href="#evidence">使える証拠</a>を選び、部品単体だけでは満たせない要求は<a href="#system-assurance">機器の対策と試験</a>で確かめます。フラッシュを選ぶ場合は<a href="#flash">記憶セルと制御回路の例</a>からも読めます。</p>
@@ -207,6 +220,12 @@
       <h2 id="memory-terms">部品とメモリの用語</h2>
       <p>NAND と NOR はフラッシュ内のセルの接続方式、SLC は1セル1ビット（2状態）、ここでいう MLC は1セル2ビット（4状態）です。記録するビット数と読み分ける状態数は別です。選定候補に出てくる他の記憶方式や部品の呼び方は、<a href="/guide/terms-units/#parts-and-memory">用語と単位「部品とメモリの種類」</a>にまとめています。</p>
     </section>
+    <nav class="article-neighbors" aria-label="章内の記事移動">
+      <ul>
+        <li><a rel="next" href="/guide/shielding/">次の記事：遮蔽による対策とその限界</a></li>
+        <li><a href="/guide/#topic-parts-selection">目次のこの記事に戻る</a></li>
+      </ul>
+    </nav>
     <p><a href="/guide/">技術解説の目次に戻る</a></p>
     <section class="citations" aria-labelledby="sources">
       <h2 id="sources">出典</h2>

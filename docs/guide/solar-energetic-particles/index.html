@@ -21,12 +21,18 @@
     </div>
   </header>
   <main id="main" class="shell prose" tabindex="-1">
+    <nav class="article-location" aria-label="この記事の章">
+      <a href="/guide/#environment">放射線環境の章へ</a>
+    </nav>
     <h1>太陽高エネルギー粒子</h1>
     <p class="intro">太陽高エネルギー粒子（Solar Energetic Particles、SEP）は事象ごとに強度・組成・継続時間が変わります。単一事象の平均値を、ミッション期間の平均や最悪時の値と混同しないでください。</p>
-    <figure class="guide-diagram">
-      <img src="/sep-origin-propagation.drawio.svg" width="420" height="507" alt="太陽フレアやコロナ質量放出に伴う衝撃波で加速された粒子は、らせん状の惑星間磁場に沿って伝わります。地球では磁気カットオフが低い極域に届きやすく、事象中はフルエンスが増えます。" loading="lazy">
-      <figcaption>太陽高エネルギー粒子が加速されて地球近傍に届くまでの模式図。粒子の実際の軌跡や距離は示していません。</figcaption>
-    </figure>
+    <section id="production-and-propagation">
+      <h2>粒子はどう加速され、地球に届くか</h2>
+      <figure class="guide-diagram">
+        <img src="/sep-origin-propagation.drawio.svg" width="420" height="507" alt="太陽フレアやコロナ質量放出に伴う衝撃波で加速された粒子は、らせん状の惑星間磁場に沿って伝わります。地球では磁気カットオフが低い極域に届きやすく、事象中はフルエンスが増えます。" loading="lazy">
+        <figcaption>太陽高エネルギー粒子が加速されて地球近傍に届くまでの模式図。粒子の実際の軌跡や距離は示していません。</figcaption>
+      </figure>
+    </section>
     <section>
       <h2>一つの事象を4軌道で比べる</h2>
       <p>Mewaldt ら（2005）<a id="cite-1" href="#source-1" aria-label="出典 1">[1]</a>とCaltech の公開データ<a id="cite-2" href="#source-2" aria-label="出典 2">[2]</a>から、2003年10月28日11:00 UTC に始まる33時間の事象を選びました。H・He・O のエネルギー別フルエンスを33時間で割り、平均フラックスに換算しました。地磁気の透過計算では、SAMPEX/MAST の同事象の観測（Labrador ら、図1）<a id="cite-3" href="#source-3" aria-label="出典 3">[3]</a>から、酸素の平均電荷数を約6.8と読み取り、測定帯15〜60 MeV/核子の外でも同じ値を仮定しました。</p>
@@ -47,6 +53,13 @@
       </figure>
     </section>
     <p>軌道や電荷状態で到達条件が変わる理由は<a href="/guide/geomagnetic-shielding/">地磁気による遮蔽</a>、観測の帯域や時間窓の確認方法は<a href="/guide/observation-data/">観測データの読み方</a>を参照してください。</p>
+    <nav class="article-neighbors" aria-label="章内の記事移動">
+      <ul>
+        <li><a rel="prev" href="/guide/radiation-belts/">前の記事：放射線帯と南大西洋異常</a></li>
+        <li><a rel="next" href="/guide/galactic-cosmic-rays/">次の記事：銀河宇宙線</a></li>
+        <li><a href="/guide/#topic-solar-energetic-particles">目次のこの記事に戻る</a></li>
+      </ul>
+    </nav>
     <p><a href="/guide/">技術解説の目次に戻る</a></p>
     <section class="citations" aria-labelledby="sources">
       <h2 id="sources">出典</h2>
