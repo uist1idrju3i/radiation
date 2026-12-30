@@ -205,12 +205,20 @@
         <li><strong>非破壊 SEE：</strong>SEU（反転）、SET（一過性のパルス）、復帰可能な SEFI（機能中断）を区別して監視します。捕捉陽子の寄与が重要な低地球軌道などでは、陽子エネルギーごとの事象別断面積 σ<sub>p</sub>(<var>E</var>) を測り、部品位置での<a href="#orbital-see-rate">陽子スペクトルと組み合わせて発生率を見積もります</a>。重イオンの LET しきい値だけから陽子断面積は決まりません。</li>
         <li><strong>破壊的 SEE：</strong>過電流による損傷を伴う SEL、パワー素子の SEB（焼損）・SEGR（ゲート破壊）を非破壊事象と分けて扱います。SEL は保護遮断で復帰する場合もあるため、発生と恒久損傷を別に記録します。陽子でも素子やバイアスによって破壊が起こり、<a href="#cite-8">SiC MOSFET の陽子による SEB</a>は実測されています。陽子で0件なら、そのエネルギー・バイアス・フルエンスでの断面積の上限を示します。高 LET の重イオンに対する耐性までは確認できないため、両方の粒子が評価対象なら陽子試験は重イオン試験を補うものです。</li>
       </ul>
-      <p>試験点は、部品位置の陽子スペクトル、施設が供給できるビーム、素子の電圧などの試験条件から選びます。<strong>70 MeV</strong> は中間の測定点の例で、必要なら 20・30・50 MeV などの低い点も加えてエネルギーに対する変化を調べます。<strong>150 MeV と 200 MeV</strong> は高エネルギー側の測定点の例です。高エネルギー側で断面積が頭打ちになるか、変化し続けるかは実測で確かめます。陽子エネルギーを上げても、二次粒子の LET が一律に高くなるわけではありません。</p>
+      <p><strong>70 MeV と 80 MeV はどちらも実際に使われた測定点ですが、一律に選ぶ標準値ではありません。</strong> Liu らの 65 nm CMOS の SET 試験では、70・80・100 MeV を使いました。試験点は、部品位置の陽子スペクトル、施設の一次ビームと減速して得られるエネルギー、素子のバイアスなどの試験条件から選びます。 <a id="cite-44" href="#source-44" aria-label="出典 44">[44]</a></p>
+      <p>断面積のエネルギー依存性を調べるときは、70 MeV か 80 MeV かを先に決めるより、低〜中エネルギー側（例：20〜50 MeV、70・80 MeV）から高エネルギー側（例：150・200 MeV）まで、必要な範囲に複数点を置きます。断面積 σ<sub>p</sub>(<var>E</var>) がどこで立ち上がり、高エネルギー側で頭打ちになるか、それとも変化し続けるかを実測で確かめます。どの値も一律の合否基準ではなく、陽子エネルギーを上げても、二次粒子の LET が一律に高くなるわけではありません。</p>
       <p>NIST PSTAR の均質な Si での連続減速近似（CSDA）の飛程は、70・150・200 MeV の順に約 5.19・19.8・32.4 g/cm² です。飛程が十分なら樹脂を残したまま照射できますが、Si の飛程をそのまま樹脂や金属に当てはめません。<a href="#cite-10f">規格の適用範囲</a>と個々の試験点を区別し、施設の設定値と、減速材・窓・空気・封止材を通過した後のダイ位置でのエネルギーとその広がりを記録します。 <a id="cite-43b" href="#source-43" aria-label="出典 43b">[43b]</a> <a id="cite-31b" href="#source-31" aria-label="出典 31b">[31b]</a></p>
       <figure class="guide-diagram">
-        <img src="/see-testing-proton-destructive-vs-nondestructive.drawio.svg" width="420" height="676" loading="lazy" alt="陽子自身の直接電離、核反応などで生じた二次粒子の電離、高 LET の重イオンを比較する。陽子試験では非破壊の反転・パルス・復帰可能な機能中断と、焼損などの恒久損傷を区別する。陽子で破壊が0件でも重イオン耐性は示せない。70 MeV は中間、150・200 MeV は高エネルギー側の試験点の例で、ダイでの実エネルギーを確認する。">
-        <figcaption>模式図。陽子の入射エネルギーと、陽子・二次イオン・重イオンが Si 中で与える LET は別の量です。図のエネルギーは試験点の例で、合否や破壊発生の境界ではありません。</figcaption>
+        <img src="/see-testing-proton-destructive-vs-nondestructive.drawio.svg" width="420" height="676" loading="lazy" alt="陽子自身の直接電離、核反応などで生じた二次粒子の電離、高 LET の重イオンを比較する。陽子試験では非破壊の反転・パルス・復帰可能な機能中断と、焼損などの恒久損傷を区別する。陽子で破壊が0件でも重イオン耐性は示せない。施設や試験目的に応じ、20〜50、70・80、150・200 MeV などから複数点を選び、断面積の立ち上がりや飽和の有無を調べる。ダイでの実エネルギーを確認する。">
+        <figcaption>模式図。陽子の入射エネルギーと、陽子・二次イオン・重イオンが Si 中で与える LET は別の量です。図のエネルギーは施設と試験目的に応じて選ぶ試験点の例で、合否や破壊発生の境界ではありません。</figcaption>
       </figure>
+      <p><strong>ビームタイムが限られ、高エネルギー側だけを測る場合：</strong>たとえば 150 MeV または 200 MeV の1点で、指定したバイアスとフルエンスで事象が起きるかを一次スクリーニングできます。対象の事象が核反応によるもので、高エネルギー側の断面積が飽和し、評価するエネルギー範囲でそれを超えないと別のデータなどから見込めるなら、その値を使って軌道上の発生率の上限を概算できます。1点の試験から得た保証上限ではありません。高エネルギー側だけでは次のことが分かりません。</p>
+      <ul>
+        <li><strong>低エネルギーでの直接電離：過小評価のおそれ。</strong>反転に必要な電荷が小さい素子では、数 MeV 以下の陽子が感応領域の近くで止まりかけると、直接電離による SEU の断面積が高エネルギー側の値を上回ることがあります。<a href="#proton-see-plot">32 nm SOI SRAM の測定例</a>のような低エネルギー側のピークは、高エネルギーの試験では捉えられません。</li>
+        <li><strong>核反応による断面積の立ち上がり：過大評価のおそれ。</strong>20〜50 MeV などの中低エネルギー側で実際の断面積が高エネルギー側より小さく、その帯域の陽子が部品位置で多い場合、高エネルギー側の断面積をその帯域にも当てはめると、軌道上の発生率を過大に見積もります。影響の大きさは捕捉陽子や太陽高エネルギー粒子のスペクトルと遮蔽に依存します。</li>
+        <li><strong>高エネルギー側での飽和の有無。</strong>高エネルギーの1点だけでは、断面積が頭打ちになったのか、まだ変化しているのかを区別できません。<a href="#cite-8">SiC MOSFET の SEB の実測例</a>では、高いエネルギーの条件ほど断面積が大きくなりました。</li>
+      </ul>
+      <p>追加の試験点は、部品位置でのスペクトルと素子の感度から選びます。直接電離が懸念されるなら数 MeV 以下、核反応による断面積の立ち上がりが発生率を左右するなら中低エネルギー側、飽和を仮定するなら比較できる高エネルギー側の別の点を優先します。測らなかった範囲と、発生率の計算に使った仮定は試験報告に残します。</p>
       <h2 id="proton-see-plot">陽子照射試験の断面積</h2>
       <p>陽子でも測定点や誤差棒を同じ方法で描けます。横軸は LET ではなく、素子の活性面での陽子エネルギー（MeV）です。事象と発生の仕組みで曲線の読み方が変わります。</p>
       <ol>
@@ -363,6 +371,7 @@
         <li id="source-41">K. A. LaBel、L. M. Cohn、<a href="https://ntrs.nasa.gov/citations/20050243591">Radiation Testing and Evaluation Issues for Modern Integrated Circuits</a>（2005年、NASA NTRS 20050243591）、§3.3・§5.1（開封・パッケージによる到達制約）。 <a href="#cite-41" aria-label="出典 41 の引用箇所へ戻る">引用箇所へ戻る</a></li>
         <li id="source-42">Yinhong Luo ほか、<a href="https://doi.org/10.1088/1674-4926/36/11/114009">Impacts of test factors on heavy ion single event multiple-cell upsets in nanometer-scale SRAM</a>（2015年、Journal of Semiconductors 36(11), 114009、公開要旨）。65 nm SRAM での傾斜角・素子の向きによる複数セル反転の変化（2026年12月30日確認）。 <a href="#cite-42" aria-label="出典 42 の引用箇所へ戻る">引用箇所へ戻る</a> <a href="#cite-42b" aria-label="出典 42b の引用箇所へ戻る">引用箇所bへ戻る</a></li>
         <li id="source-43"><a href="https://physics.nist.gov/PhysRefData/Star/Text/PSTAR.html">NIST PSTAR, Stopping-Power &amp; Range Tables for Protons</a>、Si の電子質量阻止能（MeV·cm²/g を1000で割って MeV·cm²/mg に換算）と 70・150・200 MeV の CSDA 飛程（2026年12月30日確認）。 <a href="#cite-43" aria-label="出典 43 の引用箇所へ戻る">引用箇所へ戻る</a> <a href="#cite-43b" aria-label="出典 43b の引用箇所へ戻る">引用箇所bへ戻る</a></li>
+        <li id="source-44"><a href="https://doi.org/10.1007/s11432-017-9254-2">Liu ほか, High energy proton and heavy ion induced single event transient in 65-nm CMOS technology</a>、Science China Information Sciences 60, 120405（2017年）、Experiment details。 <a href="#cite-44" aria-label="出典 44 の引用箇所へ戻る">引用箇所へ戻る</a></li>
       </ol>
       <p class="source">出典10–31・38–39の公開資料・データの確認日：<time datetime="2026-12-20">2026年12月20日</time>。</p>
     </section>
