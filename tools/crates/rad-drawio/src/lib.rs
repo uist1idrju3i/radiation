@@ -213,19 +213,20 @@ pub fn see_svg(rows: &[Row], curve: Option<Weibull>) -> String {
                 xmax = (threshold + width * 5.0).min(f64::MAX);
             }
             ymax = ymax.max(sat);
-            let point = |t: f64| {
+            let point = |energy: f64| {
                 (
-                    X0 + (X1 - X0) * t,
-                    Y1 - (Y1 - Y0) * (curve.evaluate(xmax * t) / ymax),
+                    X0 + (X1 - X0) * (energy / xmax),
+                    Y1 - (Y1 - Y0) * (curve.evaluate(energy) / ymax),
                 )
             };
-            for i in 0..96 {
-                diagram.line(
-                    point(f64::from(i) / 96.0),
-                    point(f64::from(i + 1) / 96.0),
-                    COLOR,
-                    false,
-                );
+            if xmax > threshold {
+                let mut previous = point(threshold);
+                for i in 1..=96 {
+                    let energy = threshold + (xmax - threshold) * (f64::from(i) / 96.0);
+                    let next = point(energy);
+                    diagram.line(previous, next, COLOR, false);
+                    previous = next;
+                }
             }
             diagram.line((435.0, 370.0), (453.0, 370.0), COLOR, false);
             diagram.label(459.0, 375.0, "ワイブル曲線", COLOR);
@@ -270,6 +271,31 @@ fn finish(diagram: Diagram, id: &str, title: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use rad_see::Condition;
+    use rad_units::{CrossSectionCm2, EnergyMeV, FluenceCm2, Observation};
+
+    #[test]
+    fn weibull_rise_starts_at_threshold_between_grid_points() {
+        let rows = [Row {
+            condition: Condition {
+                energy: EnergyMeV::new(200.0).unwrap(),
+                fluence: FluenceCm2::new(1e7).unwrap(),
+                observation: Observation::Observed(1),
+            },
+            estimate: Estimate::Measured(CrossSectionCm2::new(1e-7).unwrap()),
+        }];
+        let curve = Weibull::new(1e-7, 199.0, 1.0, 1.0).unwrap();
+        let svg = see_svg(&rows, Some(curve));
+        let x = X0 + (X1 - X0) * (199.0 / 200.0);
+        let first = svg
+            .lines()
+            .find(|line| line.contains("stroke=\"#704898\""))
+            .unwrap();
+        assert!(first.starts_with(&format!("<path d=\"M {x:.3},{Y1:.3} L ")));
+        assert!(svg.contains(&format!(
+            "&lt;mxPoint x=&quot;{x:.3}&quot; y=&quot;{Y1:.3}&quot; as=&quot;sourcePoint&quot;/&gt;"
+        )));
+    }
 
     #[test]
     fn empty_plot_has_native_text_and_edit_data() {
