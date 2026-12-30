@@ -280,9 +280,7 @@ function changed(panel) {
   if (panel === rubyPanel) draft.save({ source: input.value });
   else {
     updateRows();
-    if (![...formPanel.querySelectorAll('input[type="number"]')].some((field) => field.validity?.badInput)) {
-      draft.save({ comparison: readForm() });
-    }
+    draft.save({ comparison: readForm() });
   }
   schedule(panel);
 }

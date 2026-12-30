@@ -237,6 +237,11 @@ async function checkShieldingTool(browser) {
       await run(form);
       await form.locator('[data-status]').filter({ hasText: 'Al の密度に数値を入力してください' }).waitFor();
       assert(await form.locator('[data-output]').isHidden(), 'shielding stale result after invalid input');
+      await page.locator('#rdm').fill('3');
+      assert(await density.evaluate((field) => field.validity.badInput), 'incomplete density remains while editing RDM');
+      await page.reload({ waitUntil: 'domcontentloaded' });
+      await page.locator('a[href="#curves-panel"]').click();
+      assert(await page.locator('#rdm').inputValue() === '3', 'draft preserves RDM while density is incomplete');
       await density.fill('2.7');
       const history = page.locator('#storage-status + details');
       await history.locator('summary').click();
