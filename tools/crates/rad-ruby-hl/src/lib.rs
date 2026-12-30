@@ -1,3 +1,5 @@
+#![forbid(unsafe_code)]
+
 use std::fmt::Write;
 
 const KEYWORDS: &[&str] = &[

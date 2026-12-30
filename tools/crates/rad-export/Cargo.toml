@@ -17,3 +17,6 @@ rad-units.workspace = true
 rad-see.workspace = true
 rad-tid.workspace = true
 serde_json.workspace = true
+
+[lints]
+workspace = true

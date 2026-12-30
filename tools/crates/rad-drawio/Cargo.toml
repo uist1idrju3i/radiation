@@ -16,3 +16,6 @@ rad-shieldose2.workspace = true
 rad-units.workspace = true
 rad-see.workspace = true
 rad-tid.workspace = true
+
+[lints]
+workspace = true

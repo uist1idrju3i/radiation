@@ -8,5 +8,5 @@ license.workspace = true
 [dependencies]
 rad-units.workspace = true
 
-[lints.rust]
-unexpected_cfgs = { level = "warn", check-cfg = ["cfg(kani)"] }
+[lints]
+workspace = true

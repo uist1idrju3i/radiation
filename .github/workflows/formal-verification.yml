@@ -32,6 +32,11 @@ jobs:
           persist-credentials: false
       - name: Test Rust workspace
         run: cargo test --locked --workspace
+      - name: Check Rust formatting and lints
+        run: |
+          cargo fmt --all -- --check
+          cargo clippy --locked --workspace --all-targets -- -D warnings
+          cargo clippy --locked --release --target wasm32-unknown-unknown -p rad-wasm -- -D warnings
       - name: Install Kani
         run: |
           cargo install --locked kani-verifier --version 0.69.0

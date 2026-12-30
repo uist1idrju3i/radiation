@@ -1,3 +1,5 @@
+#![forbid(unsafe_code)]
+
 use serde::{Deserialize, Serialize};
 
 pub const VERSION: &str = "NIST STAR 1.2";

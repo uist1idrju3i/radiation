@@ -216,6 +216,7 @@ def main():
         "rad_star_eval",
         "rad_igrf_eval",
         "rad_ae8_ap8_eval",
+        "rad_shieldose2_eval",
     }
 
     for nominal, envelope, numerator in zip(decimals, out["bounds"], out["numerators"], strict=True):

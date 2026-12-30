@@ -9,5 +9,5 @@ license.workspace = true
 rad-tid.workspace = true
 serde.workspace = true
 
-[lints.rust]
-unexpected_cfgs = { level = "warn", check-cfg = ["cfg(kani)"] }
+[lints]
+workspace = true

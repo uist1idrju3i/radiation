@@ -2,6 +2,14 @@
 
 ここは開発用の Cargo workspace です。公開サイトの技術ツールは、`scripts/build-tools.sh` が `docs/tools/lib/wasm/` に生成する WASM を使います。
 
+## Rust のビルド設定
+
+`tools/` で Cargo を実行すると、`rust-toolchain.toml` が指定する Rust 1.101.0 と WASM ターゲットを使います。配布用のビルドは `Cargo.lock` を固定し、取得済みの依存だけを使います。
+
+[BeagleV-Fire の Rust 設定](https://github.com/uist1idrju3i/study-BeagleV-Fire/blob/768c1e78048635c1b7d2a1d3cbb5a6bfcf06a345/docs/build-options.md#rust-と-wasm-のビルド方針)を参考に、リリースでは整数のオーバーフロー検査を有効にし、シンボルを除去します。Fat LTO、単一コード生成単位、パニック時の中断を使い、増分コンパイルとデバッグ用の表明は無効にします。ブラウザーへ配る WASM はサイズを優先して `opt-level = "z"` とします。Linux ELF のリンカーオプション、RISC-V 用 CPU 設定、`no_std` 用の WASM ターゲットは適用しません。Rust 1.101 の `trim-paths = "object"` で、配布物にビルド環境の絶対パスが残るのを防ぎます。
+
+計算用クレートでは `unsafe` を禁止します。WASM ABI の例外は固定した公開名を付けるためのモジュールだけです。Rust 1.98 以降のランタイムシンボル検査と 1.99 以降の生ポインター借用検査も使います。CI はホストと WASM の両方で Clippy を実行します。
+
 ## 数値の扱い
 
 物理量は IEEE 754 の倍精度（`f64`）に固定します。事象数は整数 `u64` とし、JSON では JavaScript が大きな整数を丸めないよう十進文字列にします。事象数を断面積に換算するときだけ `f64` に変換し、2^53 を超える数では丸めがあり得ます。材料・単位は型とフィールド名で区別します。有限値のみ受理し、丸めによるゼロへの消失やオーバーフローを検出した場合はエラーにします。
@@ -12,7 +20,7 @@
 
 ## WASM ABI（試作）
 
-`cargo build --release --target wasm32-unknown-unknown -p rad-wasm` でビルドし、外部 import のないモジュールを `WebAssembly.instantiate(bytes)` で初期化します。ネットワーク経由で読む方法はこの基盤に含めません。
+`tools/` で `cargo build --locked --release --target wasm32-unknown-unknown -p rad-wasm` を実行し、外部 import のないモジュールを `WebAssembly.instantiate(bytes)` で初期化します。ネットワーク経由で読む方法はこの基盤に含めません。
 
 - `alloc(byteLength)` は入力領域のポインタを返します。上限 256 KiB、同時に1つ。拒否は0。ホストは確保した長さだけ書き込みます。`dealloc(ptr)` で解放します。
 - 各関数は入力ポインタと UTF-8 バイト数を受け取り、出力ポインタを返します。`result_len()` は出力バイト数です。出力は次の処理要求まで有効で、ホストはメモリが伸びる可能性を考慮し、処理後に `memory.buffer` から読みます。
@@ -35,7 +43,7 @@
 git submodule update --init --depth 1 -- vendor/emsdk vendor/mruby
 git -C vendor/mruby submodule update --init --depth 1 -- mrbgems/mruby-compiler/lib/prism
 scripts/build-mruby-wasm.sh
-cargo build --manifest-path tools/Cargo.toml --locked --release --target wasm32-unknown-unknown -p rad-wasm
+(cd tools && cargo build --locked --release --target wasm32-unknown-unknown -p rad-wasm)
 node --test tools/mruby-wasm/rad_mruby.test.mjs
 ```
 

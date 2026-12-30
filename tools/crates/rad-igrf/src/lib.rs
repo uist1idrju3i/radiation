@@ -1,3 +1,5 @@
+#![forbid(unsafe_code)]
+
 use serde::{Deserialize, Serialize};
 
 pub const VERSION: &str = "IGRF-14";
@@ -182,9 +184,11 @@ fn field(coeff: &Coefficients, point: Point) -> Option<Field> {
     let sin_dipole = ((clat * (a * clon + b * slon) + c * slat) / strength).clamp(-1.0, 1.0);
     let cos_squared = 1.0 - sin_dipole * sin_dipole;
     let r = radius / REFERENCE_RADIUS_KM;
-    let l = (cos_squared > 0.0)
-        .then(|| r / cos_squared)
-        .filter(|x| x.is_finite());
+    let l = if cos_squared > 0.0 {
+        Some(r / cos_squared).filter(|x| x.is_finite())
+    } else {
+        None
+    };
     let cutoff = 2.997_924_58e-7 * strength * REFERENCE_RADIUS_KM / 4.0 * (cos_squared / r).powi(2);
     (total.is_finite() && cutoff.is_finite()).then(|| Field {
         north_nt: north,
