@@ -21,8 +21,22 @@
     </div>
   </header>
   <main id="main" class="shell prose" tabindex="-1">
+    <nav class="article-location" aria-label="この記事の章">
+      <a href="/guide/#effects">半導体・材料への影響の章へ</a>
+    </nav>
     <h1>トータルドーズ効果（TID）</h1>
     <p class="intro">放射線による電離が積み重なると、半導体は動作を続けていても、漏れ電流やしきい値が変わります。原因が分かると、耐性を確かめるために何を測ればよいかが見えてきます。</p>
+    <nav class="contents article-index" aria-label="このページの目次">
+      <strong>このページの目次</strong>
+      <ul>
+        <li><a href="#dose">積算する線量</a></li>
+        <li><a href="#charge-trapping">酸化膜と界面</a></li>
+        <li><a href="#fet-structure-tid">FET の構造</a></li>
+        <li><a href="#supply-current">電源電流の変化</a></li>
+        <li><a href="#conditions">応答が変わる条件</a></li>
+        <li><a href="#design-input">設計に渡す情報</a></li>
+      </ul>
+    </nav>
     <section>
       <h2 id="dose">何を積算するか</h2>
       <p><a href="/guide/terms-units/#tid">全電離線量（Total Ionizing Dose、TID）</a>は、電離によって材料の単位質量に付与されたエネルギーを積算した量です。Gy(Si) と Gy(SiO₂) は評価材料が異なり、単位換算だけでは互いに置き換えられません。JERG-2-143A §2.3 冒頭は「トータルドーズ効果」を広く使い、<a href="/guide/displacement-damage/">変位損傷</a>も含めます。ここでは電離による累積影響を扱います<a id="cite-1a" href="#source-1" aria-label="出典 1a">[1a]</a>。</p>
@@ -74,6 +88,12 @@
       <h2 id="design-input">設計には何を渡すか</h2>
       <p>JERG-2-141 の参照軌道の線量は、個別部品の耐量でも、実装位置の線量でもありません<a id="cite-3" href="#source-3" aria-label="出典 3">[3]</a>。143A の設計手順に沿って、部品位置と評価材料を示した予測線量、照射・測定条件が分かる耐性データ、回路として許容できる特性範囲をそろえます<a id="cite-1d" href="#source-1" aria-label="出典 1d">[1d]</a>。予測は<a href="/guide/shielding-dose/">遮蔽と線量の見積もり</a>、素子構造での対策は<a href="/guide/hardening/">耐放射線化技術</a>で扱います。</p>
     </section>
+    <nav class="article-neighbors" aria-label="章内の記事移動">
+      <ul>
+        <li><a rel="next" href="/guide/displacement-damage/">次の記事：変位損傷</a></li>
+        <li><a href="/guide/#topic-tid">目次のこの記事に戻る</a></li>
+      </ul>
+    </nav>
     <p><a href="/guide/">技術解説の目次に戻る</a></p>
     <section class="citations" aria-labelledby="sources">
       <h2 id="sources">出典</h2>

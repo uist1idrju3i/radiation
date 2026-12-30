@@ -21,8 +21,20 @@
     </div>
   </header>
   <main id="main" class="shell prose" tabindex="-1">
+    <nav class="article-location" aria-label="この記事の章">
+      <a href="/guide/#transport">粒子の輸送・遮蔽の章へ</a>
+    </nav>
     <h1>粒子が物質に与えるエネルギー</h1>
     <p class="intro">同じエネルギーで入射した粒子でも、なぜ止まる深さや材料への影響が違うのでしょうか。<a href="/guide/terms-units/#particles">粒子種</a>と<a href="/guide/terms-units/#absorbed-dose">吸収線量</a>を前提に、試験の粒子が部品の感応領域まで届くかを考えます。</p>
+    <nav class="contents article-index" aria-label="このページの目次">
+      <strong>このページの目次</strong>
+      <ul>
+        <li><a href="#range">通過と停止</a></li>
+        <li><a href="#let">LET と付与エネルギー</a></li>
+        <li><a href="#niel">非イオン化エネルギー損失</a></li>
+        <li><a href="#measurement-choice">試験で使う量</a></li>
+      </ul>
+    </nav>
     <section>
       <h2 id="stopping-power">阻止能（Stopping Power）</h2>
       <p>粒子が物質中を進むとき、単位経路長あたりに失うエネルギーです。物質の密度で割った質量阻止能は MeV·cm²/g などで表します。全阻止能と、電子との相互作用など特定の過程の寄与を区別し、粒子、エネルギー、通過する材料を確認します。</p>
@@ -104,11 +116,17 @@
       </figure>
     </section>
     <section>
-      <h2>試験や線量評価で使う量を選ぶ</h2>
+      <h2 id="measurement-choice">試験や線量評価で使う量を選ぶ</h2>
       <p><a href="/guide/radiation-detectors/#energy-let">検出器を通過する粒子の測定</a>では、粒子が有感層に届くかだけでなく、その層の中でどれだけエネルギーを付与したかを区別します。</p>
       <p>粒子が感応領域に届くかは飛程で、局所の電離で起きる事象をどう測るかは<a href="/guide/see-testing/">SEE 試験</a>で確認します。部品位置で長期に積み上がる電離線量を求めるときは、入射粒子のスペクトルと遮蔽を使って<a href="/guide/shielding-dose/">遮蔽と線量の見積もり</a>に進みます。</p>
       <p>試験計画では、たとえば Si の射影飛程 0.711 mm という値を見つけても、それをそのままパッケージを含む最大厚さにせず、粒子種・入口エネルギー、上層の材料と厚さ、感応領域で必要な LET を一組として記録します。電離線量は Gy(Si) などで照射条件と照合し、合否の判断は<a href="/guide/tid-testing/">TID 試験</a>の条件と分けて記録します。変位損傷を予測するときは、DDD の計算条件に加え、対象部品で測定した特性と照射後の測定条件も残します。</p>
     </section>
+    <nav class="article-neighbors" aria-label="章内の記事移動">
+      <ul>
+        <li><a rel="next" href="/guide/secondary-radiation/">次の記事：二次放射線と中性子</a></li>
+        <li><a href="/guide/#topic-energy-loss">目次のこの記事に戻る</a></li>
+      </ul>
+    </nav>
     <p><a href="/guide/">技術解説の目次に戻る</a></p>
     <section class="citations" aria-labelledby="sources">
       <h2 id="sources">出典</h2>

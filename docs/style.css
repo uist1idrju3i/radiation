@@ -302,6 +302,177 @@ li + li {
   margin-block-end: 0;
 }
 
+.guide-index {
+  padding-block-start: clamp(1rem, 4vw, 2.5rem);
+}
+
+.chapter-jump ol,
+.reading-options,
+.reading-tasks,
+.article-index ul,
+.article-neighbors ul {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chapter-jump li,
+.reading-paths li,
+.article-index li,
+.article-neighbors li {
+  min-width: 0;
+  margin: 0;
+}
+
+.chapter-jump ol {
+  width: 100%;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5rem), 1fr));
+}
+
+.chapter-jump a,
+.reading-options li > a,
+.reading-tasks a,
+.chapter-topics dt a,
+.chapter-return,
+.article-index a,
+.article-neighbors a,
+.article-location a {
+  display: flex;
+  box-sizing: border-box;
+  align-items: center;
+  width: fit-content;
+  min-height: 2.75rem;
+  padding-block: 0.25rem;
+}
+
+.chapter-jump a {
+  width: 100%;
+  height: 100%;
+  padding-inline: 0.5rem;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  background: var(--surface);
+  font-size: 0.9rem;
+  line-height: 1.35;
+}
+
+.reading-paths {
+  display: block;
+  margin-block: 1.5rem;
+}
+
+.reading-options {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: 0.75rem;
+}
+
+.reading-options li {
+  padding: 0.25rem 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  background: var(--surface);
+}
+
+.reading-options p {
+  margin-block: 0 0.5rem;
+  font-size: 0.95rem;
+  font-weight: 400;
+}
+
+.reading-tasks {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  margin-block-start: 0.5rem;
+}
+
+.chapter {
+  padding-block: 0.5rem;
+  border-block-start: 1px solid var(--line);
+}
+
+.chapter h2,
+.chapter h3 {
+  margin-block-end: 0.25rem;
+}
+
+.chapter-topics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+  gap: 0.25rem 1.5rem;
+  margin-block: 0.5rem 1rem;
+}
+
+.chapter-topics > div + div {
+  margin-block-start: 0;
+}
+
+.chapter-topics > div {
+  min-width: 0;
+  border-block-end: 1px solid var(--line);
+}
+
+.chapter-topics dd {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 0.5rem;
+  color: var(--muted);
+}
+
+.chapter-topics dd .source {
+  font-size: 0.85rem;
+}
+
+.chapter-topics > :target,
+.chapter:target,
+.chapter:has(h2:target),
+.chapter-jump:target {
+  outline: 2px solid var(--focus);
+  outline-offset: 0.2rem;
+}
+
+.chapter-return,
+.article-location {
+  font-size: 0.9rem;
+}
+
+.article-location {
+  margin-block-end: 0.5rem;
+}
+
+.article-index,
+.article-neighbors {
+  display: block;
+}
+
+.article-index ul,
+.article-neighbors ul {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+}
+
+.article-index ul {
+  gap: 0 0.75rem;
+  margin-block-start: 0.25rem;
+}
+
+.article-index a,
+.article-neighbors a {
+  font-weight: 400;
+}
+
+.article-neighbors {
+  margin-block: 1.5rem;
+  padding-block: 0.5rem;
+  border-block: 1px solid var(--line);
+}
+
+@media (min-width: 44rem) {
+  .chapter-jump ol {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
 @media (max-width: 32rem) {
   .header-inner {
     align-items: flex-start;

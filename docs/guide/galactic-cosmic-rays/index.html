@@ -21,12 +21,18 @@
     </div>
   </header>
   <main id="main" class="shell prose" tabindex="-1">
+    <nav class="article-location" aria-label="この記事の章">
+      <a href="/guide/#environment">放射線環境の章へ</a>
+    </nav>
     <h1>銀河宇宙線</h1>
     <p class="intro">銀河宇宙線（Galactic Cosmic Rays、GCR）の重イオンは、粒子数が少なくてもシリコン（Si）へ大きなエネルギーを付与することがあります。ここでは太陽活動と地磁気の影響を分けて比べます。</p>
-    <figure class="guide-diagram">
-      <img src="/gcr-modulation-entry.drawio.svg" width="420" height="518" alt="銀河宇宙線は太陽系外からほぼ等方的に届きます。低エネルギー成分は太陽活動の極大期に弱くなり、地球近傍では磁気硬度が高い粒子ほど地磁気の影響を受けにくくなります。" loading="lazy">
-      <figcaption>銀河宇宙線に対する太陽圏と地磁気の作用を分けた模式図。強度や磁場の広がりは定量的に示していません。</figcaption>
-    </figure>
+    <section id="modulation-and-shielding">
+      <h2>太陽圏と地磁気は何を変えるか</h2>
+      <figure class="guide-diagram">
+        <img src="/gcr-modulation-entry.drawio.svg" width="420" height="518" alt="銀河宇宙線は太陽系外からほぼ等方的に届きます。低エネルギー成分は太陽活動の極大期に弱くなり、地球近傍では磁気硬度が高い粒子ほど地磁気の影響を受けにくくなります。" loading="lazy">
+        <figcaption>銀河宇宙線に対する太陽圏と地磁気の作用を分けた模式図。強度や磁場の広がりは定量的に示していません。</figcaption>
+      </figure>
+    </section>
     <section>
       <h2>どの粒子がどの軌道に届くか</h2>
       <p>ISO 15390:2004<a id="cite-1a" href="#source-1" aria-label="出典 1a">[1a]</a> の公開表1にある H〜Ni（原子番号 Z=1〜28）の入射スペクトルを用いました。太陽活動が強い時期には、太陽風と太陽圏磁場による変調で、とくに低エネルギーの GCR が減ります。地球軌道では、さらに地磁気によって、運動量を電荷で割った磁気硬度の低い粒子が入射しにくくなります。図は各軌道の天頂を向く平板の片面を横切るフラックスで、4π方向の合計ではありません。</p>
@@ -53,6 +59,13 @@
       <p>作図用入力での微分フラックスは、ACE/CRIS Level 2<a id="cite-9" href="#source-9" aria-label="出典 9">[9]</a>の同期間・同エネルギービンの実測に対し、極大期で O が +90.6〜+110.1%、Fe が +70.4〜+124.1%、極小期で O が −32.3〜−25.6%、Fe が −21.8〜−14.1%でした。この差を曲線の調整や全元素の誤差上限には使っていません。入力と検算の詳細は計算の検証記録<a id="cite-3d" href="#source-3" aria-label="出典 3d">[3d]</a>を参照してください。</p>
     </section>
     <p>到達条件の原理は<a href="/guide/geomagnetic-shielding/">地磁気による遮蔽</a>、実測とモデルを比べる前の確認項目は<a href="/guide/observation-data/">観測データの読み方</a>を参照してください。</p>
+    <nav class="article-neighbors" aria-label="章内の記事移動">
+      <ul>
+        <li><a rel="prev" href="/guide/solar-energetic-particles/">前の記事：太陽高エネルギー粒子</a></li>
+        <li><a rel="next" href="/guide/geomagnetic-shielding/">次の記事：地磁気による遮蔽</a></li>
+        <li><a href="/guide/#topic-galactic-cosmic-rays">目次のこの記事に戻る</a></li>
+      </ul>
+    </nav>
     <p><a href="/guide/">技術解説の目次に戻る</a></p>
     <section class="citations" aria-labelledby="sources">
       <h2 id="sources">出典</h2>

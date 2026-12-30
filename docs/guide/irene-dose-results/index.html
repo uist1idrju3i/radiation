@@ -21,8 +21,20 @@
     </div>
   </header>
   <main id="main" class="shell prose" tabindex="-1">
+    <nav class="article-location" aria-label="この記事の章">
+      <a href="/guide/#assessment">評価・予測の章へ</a>
+    </nav>
     <h1>IRENE の捕捉粒子線量の比較</h1>
     <p class="intro">同じ軌道でも、遮蔽の厚さや形状、環境モデル、採用する統計によって線量の見積もりは変わります。ここでは条件をそろえて、その違いを比べます。計算方法の前提は<a href="/guide/shielding-dose/#dose-depth-curve">線量–深さ曲線の解説</a>を参照してください。</p>
+    <nav class="contents article-index" aria-label="このページの目次">
+      <strong>このページの目次</strong>
+      <ul>
+        <li><a href="#irene-relative-dose">年間線量と遮蔽厚</a></li>
+        <li><a href="#incident-fluence">入射フルエンス</a></li>
+        <li><a href="#one-day-statistics">1日計算の統計</a></li>
+        <li><a href="#time-step">時間刻み</a></li>
+      </ul>
+    </nav>
     <ul>
       <li><a href="#irene-relative-dose">3軌道（SSO は 600 km）の365日計算：年間線量と遮蔽厚</a></li>
       <li><a href="#irene-relative-percentiles">Mean と百分位</a></li>
@@ -122,6 +134,13 @@
         <figcaption>800 km の例におけるフラックスの絶対相対差。両方の平均が正の点だけを掲載しました。AE8 MAX の中央値は0.55%、最大1.4%、AP8 MIN は中央値0.39%、最大1.4%です。</figcaption>
       </figure>
     </section>
+    <nav class="article-neighbors" aria-label="章内の記事移動">
+      <ul>
+        <li><a rel="prev" href="/guide/radiation-environment-specification/">前の記事：放射線環境仕様のつくり方</a></li>
+        <li><a rel="next" href="/guide/tid-assessment-and-design-margin/">次の記事：TID の評価と設計マージン</a></li>
+        <li><a href="/guide/#topic-irene-dose-results">目次のこの記事に戻る</a></li>
+      </ul>
+    </nav>
     <p><a href="/guide/">技術解説の目次に戻る</a></p>
     <section class="citations" aria-labelledby="sources">
       <h2 id="sources">出典</h2>

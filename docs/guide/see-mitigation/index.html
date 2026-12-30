@@ -21,8 +21,21 @@
     </div>
   </header>
   <main id="main" class="shell prose" tabindex="-1">
+    <nav class="article-location" aria-label="この記事の章">
+      <a href="/guide/#mitigation">部品選定・設計・運用の章へ</a>
+    </nav>
     <h1>回路とシステムでの SEE 対策</h1>
     <p class="intro">粒子1個によるシングルイベント効果（Single-Event Effects、SEE）が起きたとき、何を検知し、どう復帰させるのでしょうか。回路の破損、データの損失、機器の停止は別々に考えます。<a href="/guide/terms-units/#see">SEE の種類</a>と<a href="/guide/see-testing/#test-conditions">試験条件の決め方</a>も参照できます。</p>
+    <nav class="contents article-index" aria-label="このページの目次">
+      <strong>このページの目次</strong>
+      <ul>
+        <li><a href="#sel-protection">過電流の保護</a></li>
+        <li><a href="#seb-segr-set">素子破壊と過渡</a></li>
+        <li><a href="#restart">再起動と復旧</a></li>
+        <li><a href="#scrubbing">メモリの訂正と保持</a></li>
+        <li><a href="#recovery-verification">停止時間の検証</a></li>
+      </ul>
+    </nav>
       <table class="effects-table">
         <caption>SEE 対策で何を確かめるか</caption>
         <thead><tr><th scope="col">判断</th><th scope="col">確認する記録</th></tr></thead>
@@ -109,6 +122,12 @@
       </ul>
       <p>切り替えの信頼性は、異常を検知し、故障系を隔離し、健全な予備系に切り替え、許容時間内に正しい出力を確認できたかで評価します。通常の出力だけでは、予備系の故障や投票で隠れた不一致は見つかりません。独立した監視、切り替えの定期確認、機器での故障注入で、切り替え器・投票器・制御器自体の SEE や、見逃し、誤切り替えを含めて確かめます。単独の故障で止まる経路は、電源の分離や独立した復帰経路などで除去・隔離し、残るなら許容条件と承認を記録します。 <a id="cite-15a" href="#source-15" aria-label="出典 15a">[15a]</a></p>
     </section>
+    <nav class="article-neighbors" aria-label="章内の記事移動">
+      <ul>
+        <li><a rel="prev" href="/guide/hardening/">前の記事：耐放射線化技術（RHBP／RHBD）</a></li>
+        <li><a href="/guide/#topic-see-mitigation">目次のこの記事に戻る</a></li>
+      </ul>
+    </nav>
     <p><a href="/guide/">技術解説の目次に戻る</a></p>
     <section class="citations" aria-labelledby="sources">
       <h2 id="sources">出典</h2>

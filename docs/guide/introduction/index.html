@@ -21,8 +21,20 @@
     </div>
   </header>
   <main id="main" class="shell prose" tabindex="-1">
+    <nav class="article-location" aria-label="この記事の章">
+      <a href="/guide/#basics">導入・用語の章へ</a>
+    </nav>
     <h1>宇宙放射線の影響を知る</h1>
     <p class="intro">宇宙機の回路や部品を設計する技術者、小型衛星などで民生部品を検討する方、半導体の基礎を学んだ学生に向けた導入です。宇宙放射線の専門知識は前提にしません。</p>
+    <nav class="contents article-index" aria-label="このページの目次">
+      <strong>このページの目次</strong>
+      <ul>
+        <li><a href="#radiation-sources">放射線の起源</a></li>
+        <li><a href="#semiconductor-effects">半導体への影響</a></li>
+        <li><a href="#internal-charging">内部帯電</a></li>
+        <li><a href="#design-flow">環境から判断まで</a></li>
+      </ul>
+    </nav>
     <ul>
       <li>どんな粒子が機器に届くか</li>
       <li>半導体にどんな変化が起こるか</li>
@@ -34,7 +46,7 @@
       <p class="source"><a id="cite-1" href="#source-1" aria-label="出典 1">[1]</a></p>
     </section>
     <section>
-      <h2>放射線はどこから来るか</h2>
+      <h2 id="radiation-sources">放射線はどこから来るか</h2>
       <dl class="reference-list">
         <div>
           <dt>捕捉放射線帯（Trapped Radiation Belts）</dt>
@@ -141,7 +153,7 @@
       <p class="source"><a id="cite-14" href="#source-14" aria-label="出典 14">[14]</a></p>
     </section>
     <section>
-      <h2>環境から判断までの流れ</h2>
+      <h2 id="design-flow">環境から判断までの流れ</h2>
       <p><a href="/guide/radiation-environment-specification/#handoff">環境仕様の引渡し</a>から、部品位置の評価、試験の条件、<a href="/guide/parts-selection/#system-assurance">機器としての判定</a>へ進みます。現象と測定量の対応を先に調べるときは、<a href="/guide/tid/#fet-structure-tid">FET の構造別応答</a>、<a href="/guide/see/#sel-current-signatures">SEL の電流波形</a>、<a href="/guide/device-radiation-effects/">デバイス別の解説</a>を参照してください。</p>
       <figure class="guide-diagram">
         <img src="/radiation-design-flow.drawio.svg" width="369" height="460" alt="環境の見積もりから遮蔽、部品位置での評価、部品の応答確認を経て要求を判定します。満たせば設計を進め、満たさなければ対策後の条件で評価し直します。">
@@ -197,12 +209,18 @@
     <section>
       <h2>読み進め方</h2>
       <p>初めて学ぶ方は、<a href="/guide/terms-units/">用語と単位</a>を手元に置き、<a href="/guide/#environment">放射線環境</a>、<a href="/guide/#transport">物質中の相互作用</a>、<a href="/guide/#effects">半導体・材料の影響</a>の順に進みます。</p>
-      <p>設計・試験を進める方は、目次の<a href="/guide/#reading-paths">目的に合わせた読み方</a>から、環境仕様、部品・遮蔽の評価、試験報告、停止時間の確認へ進めます。</p>
+      <p>次の記事は<a href="/guide/#chapters">章の一覧</a>から、設計・試験で確かめたいことは<a href="/guide/#reading-paths">目的に合わせた読み方</a>から探せます。</p>
     </section>
     <section>
       <h2>参考資料</h2>
       <p>規格や観測データ、部品の試験報告を探すときは、<a href="/guide/references/">参考資料</a>をご覧ください。</p>
     </section>
+    <nav class="article-neighbors" aria-label="章内の記事移動">
+      <ul>
+        <li><a rel="next" href="/guide/terms-units/">次の記事：用語と単位</a></li>
+        <li><a href="/guide/#topic-introduction">目次のこの記事に戻る</a></li>
+      </ul>
+    </nav>
     <p><a href="/guide/">技術解説の目次に戻る</a></p>
     <section class="citations" aria-labelledby="sources">
       <h2 id="sources">出典</h2>
