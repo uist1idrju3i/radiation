@@ -48,7 +48,7 @@ const guideDiagrams = {
     '/device-bipolar-recombination-cross-section.drawio.svg', '/device-vertical-mosfet-breakdown-cross-section.drawio.svg',
     '/device-gan-hemt-heterostructure-cross-section.drawio.svg', '/device-pinned-photodiode-pixel-cross-section.drawio.svg',
   ],
-  '/guide/displacement-damage/': ['/displacement-defects.drawio.svg', '/ccd-charge-transfer-traps.drawio.svg', '/optocoupler-displacement-paths.drawio.svg', '/ddd-dose-vs-readout-conditions.drawio.svg'],
+  '/guide/displacement-damage/': ['/displacement-defects.drawio.svg', '/ccd-charge-transfer-traps.drawio.svg', '/optocoupler-displacement-paths.drawio.svg', '/ddd-dose-vs-readout-conditions.drawio.svg', '/dd-test-operations-and-readout.drawio.svg'],
   '/guide/solar-cell-radiation-degradation/': ['/solar-cell-loss-paths.drawio.svg', '/solar-cell-iv.drawio.svg', '/solar-cell-eol-power.drawio.svg', '/solar-cell-junction-recombination-cross-section.drawio.svg'],
   '/guide/material-degradation-atomic-oxygen-uv/': ['/material-exposure-paths.drawio.svg', '/misse-atomic-oxygen.drawio.svg', '/atomic-oxygen-coating-defect.drawio.svg'],
   '/guide/spacecraft-charging/': ['/spacecraft-charge-balance.drawio.svg', '/internal-charging.drawio.svg', '/spacecraft-charging-design-checks.drawio.svg'],
@@ -58,8 +58,8 @@ const guideDiagrams = {
   '/guide/displacement-damage-and-solar-cell-prediction/': ['/displacement-prediction-flow.drawio.svg', '/solar-cell-rdc-ddd.drawio.svg'],
   '/guide/displacement-damage-testing/': ['/displacement-test-flow.drawio.svg'],
   '/guide/radiation-test-report-reading/': ['/radiation-report-review.drawio.svg'],
-  '/guide/tid-testing/': ['/tid-test-sequence.drawio.svg', '/tid-annealing-timeline.drawio.svg', '/tid-eldrs.drawio.svg', '/tid-cobalt60-dosimetry.drawio.svg'],
-  '/guide/see-testing/': ['/let-cross-section.drawio.svg', '/proton-cross-section.drawio.svg', '/see-test-geometry.drawio.svg', '/see-test-flow.drawio.svg', '/see-alternative-methods.drawio.svg', '/proton-activation-handling.drawio.svg', '/see-effective-fluence-window.drawio.svg'],
+  '/guide/tid-testing/': ['/tid-test-sequence.drawio.svg', '/tid-annealing-timeline.drawio.svg', '/tid-eldrs.drawio.svg', '/tid-cobalt60-dosimetry.drawio.svg', '/tid-test-step-operations.drawio.svg'],
+  '/guide/see-testing/': ['/let-cross-section.drawio.svg', '/proton-cross-section.drawio.svg', '/see-test-geometry.drawio.svg', '/see-test-flow.drawio.svg', '/see-alternative-methods.drawio.svg', '/proton-activation-handling.drawio.svg', '/see-effective-fluence-window.drawio.svg', '/see-test-operations-power-cycle.drawio.svg'],
   '/guide/shielding/': ['/shielding-areal-density.drawio.svg', '/shielding-layout.drawio.svg', '/shielding-graded-z.drawio.svg'],
   '/guide/see-mitigation/': ['/availability-series-parallel.drawio.svg', '/sel-protection-timing.drawio.svg', '/memory-scrub-refresh.drawio.svg', '/see-recovery-timeline.drawio.svg'],
   '/guide/hardening/': ['/hardening-substrates.drawio.svg', '/hardening-layout.drawio.svg', '/hardening-dice-tmr.drawio.svg', '/ecc-interleaving.drawio.svg', '/hardening-guard-gate-timing.drawio.svg', '/hardening-antifuse-link-cross-section.drawio.svg'],
@@ -470,7 +470,7 @@ try {
   assert(await page.locator('#source-32:target').count() === 1, 'SEE alternative methods source is missing');
   await page.locator('#source-32 a[href="#cite-32c"]').click();
   assert(await page.locator('#cite-32c:target').count() === 1, 'SEE source did not return to the laser citation');
-  await page.locator('a[href="/guide/see-mitigation/#recovery-verification"]').click();
+  await page.getByRole('link', { name: '回復の検証', exact: true }).click();
   await page.locator('#recovery-verification:target').waitFor({ state: 'attached' });
   await page.goto(`${base}/guide/tid-testing/`);
   const tidDestinations = await page.locator('main a[href]').evaluateAll((anchors) => [...new Set(anchors

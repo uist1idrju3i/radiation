@@ -1,5 +1,5 @@
 {
-  "version": 66,
+  "version": 67,
   "precache": [
     "/asset-manifest.json",
     "/",
@@ -100,6 +100,7 @@
     "/displacement-test-flow.drawio.svg",
     "/radiation-report-review.drawio.svg",
     "/tid-test-sequence.drawio.svg",
+    "/tid-test-step-operations.drawio.svg",
     "/let-cross-section.drawio.svg",
     "/availability-series-parallel.drawio.svg",
     "/sel-protection-timing.drawio.svg",
@@ -110,6 +111,7 @@
     "/proton-cross-section.drawio.svg",
     "/see-test-geometry.drawio.svg",
     "/see-test-flow.drawio.svg",
+    "/see-test-operations-power-cycle.drawio.svg",
     "/see-alternative-methods.drawio.svg",
     "/spectra-belt.drawio.svg",
     "/spectra-gcr-let.drawio.svg",
@@ -159,6 +161,7 @@
     "/tid-supply-current-vs-dose.drawio.svg",
     "/see-sel-current-signatures.drawio.svg",
     "/ddd-dose-vs-readout-conditions.drawio.svg",
+    "/dd-test-operations-and-readout.drawio.svg",
     "/device-logic-processor-effects.drawio.svg",
     "/device-sram-dram-effects.drawio.svg",
     "/device-nvm-cell-and-periphery.drawio.svg",
