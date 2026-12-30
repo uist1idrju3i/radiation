@@ -1,4 +1,62 @@
 module Radiation
+  class Shielding
+    class Curve
+      def initialize(name:)
+        @name = name
+        @points = []
+      end
+
+      def point(al_mm: nil, areal_g_cm2: nil, dose:)
+        @points << { depth: Shielding.depth(al_mm, areal_g_cm2), dose: dose }
+        self
+      end
+
+      def to_h
+        { name: @name, points: @points }
+      end
+    end
+
+    def self.depth(al_mm, areal_g_cm2)
+      if al_mm.nil? == areal_g_cm2.nil?
+        raise ArgumentError, "Specify exactly one of al_mm: and areal_g_cm2:"
+      end
+      { al_mm: al_mm, areal_g_cm2: areal_g_cm2 }
+    end
+
+    def initialize(material:, unit:, axis: :al_mm, density_g_cm3: nil)
+      @material = material
+      @unit = unit
+      @axis = axis
+      @density_g_cm3 = density_g_cm3
+      @curves = []
+      @queries = []
+      @target = nil
+      yield self if block_given?
+    end
+
+    def curve(name:)
+      curve = Curve.new(name: name)
+      yield curve
+      @curves << curve
+      self
+    end
+
+    def query(al_mm: nil, areal_g_cm2: nil)
+      @queries << Shielding.depth(al_mm, areal_g_cm2)
+      self
+    end
+
+    def target(dose:, rdm: 1.0)
+      @target = { dose: dose, rdm: rdm }
+      self
+    end
+
+    def to_h
+      { material: @material, unit: @unit, axis: @axis, density_g_cm3: @density_g_cm3,
+        curves: @curves.map { |curve| curve.to_h }, queries: @queries, target: @target }
+    end
+  end
+
   class DDD
     def initialize(material:, reference_particle:, reference_niel_mev_cm2_g:, reference_energy_mev: nil)
       if reference_particle == :electron_1mev

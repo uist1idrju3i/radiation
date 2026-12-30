@@ -8,6 +8,117 @@ pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 pub const MODEL: &str = "poisson-zero-one-sided";
 pub const REFERENCE: &str = "/guide/see-testing/#cross-section";
 
+pub fn shielding_snapshot(input: &rad_shielding::Input, result: &rad_shielding::Results) -> Value {
+    json!({"tool":"shielding-dose-curve", "version":VERSION, "model":"log-linear-depth-v1",
+        "input":input, "result":result})
+}
+
+pub fn shielding_csv(input: &rad_shielding::Input, result: &rad_shielding::Results) -> String {
+    use rad_shielding::Required;
+    let mut out = String::from(
+        "tool,model,material,dose_unit,depth_unit,density_g_cm3,kind,curve_index,curve,depth,dose,ratio_to_first,difference_from_first,status,target_dose,rdm,effective_limit\r\n",
+    );
+    let show = |value: Option<f64>| value.map_or_else(String::new, |x| x.to_string());
+    let mut append = |kind, i: usize, name: &str, depth, dose, ratio, difference, status| {
+        let escaped = name.replace('"', "\"\"");
+        let prefix = if name.trim_start().starts_with(['=', '+', '-', '@']) {
+            "'"
+        } else {
+            ""
+        };
+        write!(out, "shielding-dose-curve,log-linear-depth-v1,{},{},{},{},{kind},{},\"{prefix}{escaped}\",{},{},{},{},{status},{},{},{}\r\n",
+            input.material.label(),input.unit.label(),input.axis.label(),show(input.density_g_cm3),i+1,show(depth),show(dose),
+            show(ratio),show(difference),show(input.target.map(|t|t.dose)),show(input.target.map(|t|t.rdm)),show(result.effective_limit)).unwrap();
+    };
+    for (i, curve) in result.curves.iter().enumerate() {
+        for p in &curve.points {
+            append(
+                "point",
+                i,
+                &curve.name,
+                Some(p.depth),
+                Some(p.dose),
+                None,
+                None,
+                "sample",
+            );
+        }
+        for query in &result.queries {
+            let value = &query.values[i];
+            let status = if value.out_of_range {
+                "out_of_range"
+            } else if value.ratio.is_none() {
+                "ratio_unavailable"
+            } else {
+                "ok"
+            };
+            append(
+                "query",
+                i,
+                &curve.name,
+                Some(query.depth),
+                value.dose,
+                value.ratio,
+                value.difference,
+                status,
+            );
+        }
+        if let Some(required) = result.required.get(i) {
+            let (depth, status) = match required {
+                Required::AtFirstPoint { depth } => (Some(*depth), "at_first_point"),
+                Required::Crossing { depth } => (Some(*depth), "crossing"),
+                Required::NotReached => (None, "not_reached"),
+            };
+            append("target", i, &curve.name, depth, None, None, None, status);
+        }
+    }
+    out
+}
+
+pub fn shielding_ruby(input: &rad_shielding::Input) -> String {
+    use rad_shielding::{Axis, Depth, Material, Unit};
+    let material = match input.material {
+        Material::Si => "si",
+        Material::SiO2 => "si_o2",
+        Material::Al => "al",
+    };
+    let unit = match input.unit {
+        Unit::Gy => "gy",
+        Unit::Rad => "rad",
+        Unit::Krad => "krad",
+    };
+    let axis = match input.axis {
+        Axis::AlMm => "al_mm",
+        Axis::ArealGCm2 => "areal_g_cm2",
+    };
+    let density = input
+        .density_g_cm3
+        .map_or(String::new(), |d| format!(", density_g_cm3: {d:?}"));
+    let mut out = format!(
+        "Radiation::Shielding.new(material: :{material}, unit: :{unit}, axis: :{axis}{density}) do |sh|\n"
+    );
+    let depth = |d: Depth| match d.al_mm {
+        Some(x) => format!("al_mm: {x:?}"),
+        None => format!("areal_g_cm2: {:?}", d.areal_g_cm2.unwrap()),
+    };
+    for curve in &input.curves {
+        let name = curve.name.replace('\\', "\\\\").replace('\'', "\\'");
+        writeln!(out, "  sh.curve(name: '{name}') do |c|").unwrap();
+        for p in &curve.points {
+            writeln!(out, "    c.point({}, dose: {:?})", depth(p.depth), p.dose).unwrap();
+        }
+        out.push_str("  end\n");
+    }
+    for q in &input.queries {
+        writeln!(out, "  sh.query({})", depth(*q)).unwrap();
+    }
+    if let Some(t) = input.target {
+        writeln!(out, "  sh.target(dose: {:?}, rdm: {:?})", t.dose, t.rdm).unwrap();
+    }
+    out.push_str("end\n");
+    out
+}
+
 pub fn ddd_snapshot(input: &rad_ddd::Input, result: &rad_ddd::ResultSet) -> Value {
     json!({ "tool": "ddd-niel", "version": VERSION, "model": "bin-niel-v1",
         "source": "/guide/displacement-damage/", "input": input, "result": result })

@@ -70,6 +70,39 @@ test("DDD block, normalized reference, and replayable exports", async () => {
     assert.equal(rubyRun(mruby, start.replace("0.002", "0.002, reference_energy_mev: false")).status, 3);
 });
 
+test("Shielding DSL runs in mruby and replays exported Ruby", async () => {
+    const mruby = await loadMruby();
+    const call = await loadCore();
+    const start = "Radiation::Shielding.new(material: :si, unit: :krad, density_g_cm3: 2.7)";
+    const source = start + ` do |sh|
+  sh.curve(name: %q(A'&")) do |c|
+    c.point(al_mm: 1, dose: 40).point(al_mm: 3, dose: 10)
+  end
+  sh.query(areal_g_cm2: 0.54).query(al_mm: 4)
+  sh.target(dose: 40, rdm: 2)
+end`;
+    const run = (code) => {
+        const { status, text } = rubyRun(mruby, code);
+        assert.equal(status, 0);
+        return call("rad_shielding_eval", text);
+    };
+    const { result: output } = run(source);
+    const { input, result } = output.result;
+    assert.equal(input.unit, "krad");
+    assert.equal(input.curves[0].name, "A'&\"");
+    assert.ok(Math.abs(result.queries[0].values[0].dose - 20) < 1e-12);
+    assert.equal(result.queries[1].values[0].out_of_range, true);
+    assert.ok(Math.abs(result.required[0].depth - 2) < 1e-12);
+    assert.deepEqual(run(output.rb).result, output);
+    assert.equal(run(start).ok, false);
+    assert.equal(run(source.replace("al_mm: 3", "al_mm: 1")).ok, false);
+    assert.equal(run(source.replace("al_mm: 3", "al_mm: 0")).ok, false);
+    assert.equal(run(source.replace("dose: 40", "dose: 0")).ok, false);
+    assert.equal(rubyRun(mruby, source.replace(":krad", ":unknown")).status, 4);
+    assert.equal(rubyRun(mruby, source.replace("dose: 40", "dose: 1.0 / 0.0")).status, 4);
+    assert.equal(rubyRun(mruby, source.replace("al_mm: 4", "")).status, 3);
+});
+
 function rubyRun(mruby, source) {
     const bytes = encoder.encode(source);
     assert.ok(bytes.length <= 65536);

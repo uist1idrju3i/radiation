@@ -9,6 +9,7 @@ license.workspace = true
 crate-type = ["cdylib"]
 
 [dependencies]
+rad-shielding.workspace = true
 rad-ddd.workspace = true
 rad-units.workspace = true
 rad-see.workspace = true

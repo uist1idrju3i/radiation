@@ -39,6 +39,13 @@ const fs = require("node:fs");
   const ddd = (bins, reference = ref) => call("rad_ddd_eval", {material: "si", reference, bins});
   const bin = (energy_mev, fluence_cm2, niel_mev_cm2_g) => ({particle: "proton", energy_mev, fluence_cm2, niel_mev_cm2_g});
   const spectrum = [bin(10, 1e8, 0.005), bin(20, 2e7, 0.004), bin(30, 0, 0.01)];
+  const shieldSample = (al_mm, dose) => ({depth: {al_mm}, dose});
+  const shield = {material: "si", unit: "krad", axis: "areal_g_cm2", density_g_cm3: 2.7,
+    curves: [
+      {name: "A", points: [shieldSample(1, 40), shieldSample(3, 10), shieldSample(4, 12)]},
+      {name: "B", points: [shieldSample(1, 32), shieldSample(3, 8)]},
+    ], queries: [{al_mm: 1}, {areal_g_cm2: 0.54}, {al_mm: 4}], target: {dose: 40, rdm: 2}};
+  const shielding = (input) => call("rad_shielding_eval", input);
   const dose = {op: "dose", material: "si_o2", value: 1, from: "krad", to: "gy"};
   const areal = {op: "areal_density", density_g_cm3: 2.7, thickness_mm: 1};
   const letDose = {op: "ionizing_estimate", material: "si", let_mev_cm2_mg: 10, fluence_cm2: 1e7};
@@ -72,6 +79,9 @@ const fs = require("node:fs");
     dddCompensated: ddd([bin(1, 1e16, 1), bin(2, 1, 1), bin(3, 1, 1)], {...ref, niel_mev_cm2_g: 1}),
     badDdd: [ddd([]), ddd(spectrum, {...ref, material: "ga_as"}),
       ddd(spectrum, {...ref, niel_mev_cm2_g: 0}), ddd([bin(1, 1e300, 1e100)])],
+    shielding: shielding(shield),
+    badShielding: [shielding({...shield, curves: []}), shielding({...shield, density_g_cm3: null}),
+      shielding({...shield, curves: [{name: "A", points: [shieldSample(1, 40), shieldSample(1, 10)]}]})],
     csv: call("rad_csv_export", {confidence: 0.95, points}),
     svg: call("rad_drawio_svg", {confidence: 0.95, points}),
     emptySvg: call("rad_drawio_svg", {confidence: 0.95, points: []}),
@@ -149,7 +159,7 @@ def verify_svg(document):
         for node in tree.iter():
             assert node.tag.split("}")[-1] in {
                 "svg", "g", "title", "text", "circle", "rect", "path",
-                "mxfile", "diagram", "mxGraphModel", "root", "mxCell", "mxGeometry",
+                "mxfile", "diagram", "mxGraphModel", "root", "mxCell", "mxGeometry", "mxPoint",
             }
             for key, value in node.attrib.items():
                 assert not key.startswith("on") and "href" not in key
@@ -182,6 +192,7 @@ def main():
         "rad_see_eval", "rad_drawio_svg", "rad_csv_export", "rad_ruby_highlight", "rad_fluence_eval",
         "rad_tid_eval",
         "rad_ddd_eval",
+        "rad_shielding_eval",
     }
 
     for nominal, envelope, numerator in zip(decimals, out["bounds"], out["numerators"], strict=True):
@@ -241,6 +252,19 @@ def main():
     assert out["dddCompensated"]["result"]["result"]["result"]["ddd_mev_g"] == 10**16 + 2
     assert all(not error["ok"] for error in out["badDdd"])
 
+    shielding = out["shielding"]["result"]
+    result = shielding["result"]["result"]
+    endpoint, midpoint, outside = [q["values"] for q in result["queries"]]
+    assert endpoint[0]["dose"] == 40
+    # The midpoint dose between positive endpoints is their geometric mean.
+    assert abs(midpoint[0]["dose"] - (40 * 10) ** 0.5) < 1e-12
+    assert abs(midpoint[1]["ratio"] - (32 * 8 / (40 * 10)) ** 0.5) < 1e-12
+    assert outside[1]["out_of_range"] and outside[1]["dose"] is None
+    assert abs(result["required"][0]["depth"] - 0.54) < 1e-12
+    assert any(row["status"] == "out_of_range" for row in DictReader(shielding["csv"].splitlines()))
+    verify_svg(shielding["svg"])
+    assert all(not error["ok"] for error in out["badShielding"])
+
     lines = out["csv"]["result"].splitlines()
     meta = dict(line[2:].split("=", 1) for line in lines if line.startswith("# "))
     assert set(meta) == {"tool", "version", "model", "reference", "confidence", "units"}
@@ -263,7 +287,7 @@ def main():
 
     print(f"WASM: {wasm.stat().st_size} bytes, 0 imports")
     print("Exports: " + " ".join(out["exports"]))
-    print("Independent WASM checks: Poisson intervals, tilt, TID, DDD, errors, CSV, draw.io XML, Ruby escaping: OK")
+    print("Independent WASM checks: Poisson intervals, tilt, TID, DDD, shielding, errors, CSV, draw.io XML, Ruby escaping: OK")
 
 
 if __name__ == "__main__":

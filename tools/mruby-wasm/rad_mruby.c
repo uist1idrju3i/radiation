@@ -233,6 +233,66 @@ static int write_ddd(mrb_state *mrb, struct run *run, mrb_value value) {
   return APPEND(run, "]}");
 }
 
+static int shielding_depth(mrb_state *mrb, struct run *run, mrb_value depth) {
+  if (!mrb_hash_p(depth) || mrb_hash_size(mrb, depth) != 2) return 0;
+  mrb_value mm = field(mrb, depth, "al_mm"), areal = field(mrb, depth, "areal_g_cm2");
+  if (mrb_nil_p(mm) == mrb_nil_p(areal)) return 0;
+  return (mrb_nil_p(mm) ? APPEND(run, "{\"areal_g_cm2\":") && number(run, areal)
+                       : APPEND(run, "{\"al_mm\":") && number(run, mm)) && APPEND(run, "}");
+}
+
+static int shielding_name(struct run *run, mrb_value name) {
+  if (!mrb_string_p(name) || RSTRING_LEN(name) > 80 || !APPEND(run, "\"")) return 0;
+  const char *s = RSTRING_PTR(name);
+  for (mrb_int i = 0; i < RSTRING_LEN(name); ++i) {
+    if ((unsigned char)s[i] < 32) return 0;
+    if ((s[i] == '"' || s[i] == '\\') && !APPEND(run, "\\")) return 0;
+    if (!append(run, s + i, 1)) return 0;
+  }
+  return APPEND(run, "\"");
+}
+
+static int write_shielding(mrb_state *mrb, struct run *run, mrb_value value) {
+  if (!mrb_hash_p(value) || mrb_hash_size(mrb, value) != 7) return 0;
+  const char *const materials[] = {"si", "si_o2", "al"};
+  const char *const units[] = {"gy", "rad", "krad"};
+  const char *const axes[] = {"al_mm", "areal_g_cm2"};
+  mrb_value density = field(mrb, value, "density_g_cm3");
+  mrb_value curves = field(mrb, value, "curves"), queries = field(mrb, value, "queries");
+  if (!mrb_array_p(curves) || RARRAY_LEN(curves) > 4 ||
+      !mrb_array_p(queries) || RARRAY_LEN(queries) > 16 ||
+      !APPEND(run, "{\"material\":") || !fixed_symbol(mrb, run, field(mrb, value, "material"), materials, 3) ||
+      !APPEND(run, ",\"unit\":") || !fixed_symbol(mrb, run, field(mrb, value, "unit"), units, 3) ||
+      !APPEND(run, ",\"axis\":") || !fixed_symbol(mrb, run, field(mrb, value, "axis"), axes, 2) ||
+      !APPEND(run, ",\"density_g_cm3\":") || !(mrb_nil_p(density) ? APPEND(run, "null") : number(run, density)) ||
+      !APPEND(run, ",\"curves\":[")) return 0;
+  for (mrb_int i = 0; i < RARRAY_LEN(curves); ++i) {
+    mrb_value curve = mrb_ary_ref(mrb, curves, i);
+    if (!mrb_hash_p(curve) || mrb_hash_size(mrb, curve) != 2) return 0;
+    mrb_value points = field(mrb, curve, "points");
+    if (!mrb_array_p(points) || RARRAY_LEN(points) > 32 || (i && !APPEND(run, ",")) ||
+        !APPEND(run, "{\"name\":") || !shielding_name(run, field(mrb, curve, "name")) ||
+        !APPEND(run, ",\"points\":[")) return 0;
+    for (mrb_int j = 0; j < RARRAY_LEN(points); ++j) {
+      mrb_value point = mrb_ary_ref(mrb, points, j);
+      if (!mrb_hash_p(point) || mrb_hash_size(mrb, point) != 2 || (j && !APPEND(run, ",")) ||
+          !APPEND(run, "{\"depth\":") || !shielding_depth(mrb, run, field(mrb, point, "depth")) ||
+          !APPEND(run, ",\"dose\":") || !number(run, field(mrb, point, "dose")) || !APPEND(run, "}")) return 0;
+    }
+    if (!APPEND(run, "]}")) return 0;
+  }
+  if (!APPEND(run, "],\"queries\":[")) return 0;
+  for (mrb_int i = 0; i < RARRAY_LEN(queries); ++i) {
+    if ((i && !APPEND(run, ",")) || !shielding_depth(mrb, run, mrb_ary_ref(mrb, queries, i))) return 0;
+  }
+  mrb_value target = field(mrb, value, "target");
+  if (!APPEND(run, "],\"target\":")) return 0;
+  if (mrb_nil_p(target)) return APPEND(run, "null}");
+  return mrb_hash_p(target) && mrb_hash_size(mrb, target) == 2 &&
+         APPEND(run, "{\"dose\":") && number(run, field(mrb, target, "dose")) &&
+         APPEND(run, ",\"rdm\":") && number(run, field(mrb, target, "rdm")) && APPEND(run, "}}");
+}
+
 static int write_tid(mrb_state *mrb, struct run *run, mrb_value value) {
   if (!mrb_hash_p(value) || mrb_hash_size(mrb, value) != 1) return 0;
   mrb_value conditions = field(mrb, value, "conditions");
@@ -395,6 +455,7 @@ static mrb_value run_source(mrb_state *mrb, void *data) {
   struct RClass *fluence = mrb_class_get_under(mrb, radiation, "Fluence");
   struct RClass *tid = mrb_class_get_under(mrb, radiation, "TID");
   struct RClass *ddd = mrb_class_get_under(mrb, radiation, "DDD");
+  struct RClass *shielding = mrb_class_get_under(mrb, radiation, "Shielding");
   mrb_ccontext_free(mrb, run->context);
   run->context = NULL;
 
@@ -409,12 +470,14 @@ static mrb_value run_source(mrb_state *mrb, void *data) {
   int fluence_result = !mrb->exc && mrb_obj_is_kind_of(mrb, value, fluence);
   int tid_result = !mrb->exc && mrb_obj_is_kind_of(mrb, value, tid);
   int ddd_result = !mrb->exc && mrb_obj_is_kind_of(mrb, value, ddd);
-  if (!mrb->exc && (ddd_result || tid_result || fluence_result || mrb_obj_is_kind_of(mrb, value, see))) {
+  int shielding_result = !mrb->exc && mrb_obj_is_kind_of(mrb, value, shielding);
+  if (!mrb->exc && (shielding_result || ddd_result || tid_result || fluence_result || mrb_obj_is_kind_of(mrb, value, see))) {
     value = mrb_funcall(mrb, value, "to_h", 0);
   }
   mrb->code_fetch_hook = NULL;
   if (run->status != BUDGET_EXCEEDED && !mrb->exc) {
-    int valid = ddd_result ? write_ddd(mrb, run, value) : tid_result ? write_tid(mrb, run, value)
+    int valid = shielding_result ? write_shielding(mrb, run, value)
+      : ddd_result ? write_ddd(mrb, run, value) : tid_result ? write_tid(mrb, run, value)
       : fluence_result ? write_fluence(mrb, run, value) : write_spec(mrb, run, value);
     run->status = valid ? OK : INVALID_RESULT;
   }

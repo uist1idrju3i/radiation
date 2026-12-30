@@ -73,6 +73,7 @@ const sitePages = [
   { route: '/tools/see-cross-section/', heading: '陽子 SEE 試験' },
   { route: '/tools/tid-rdm/', heading: 'TID・面密度・設計マージン' },
   { route: '/tools/ddd-niel/', heading: 'DDD・NIEL 等価フルエンス' },
+  { route: '/tools/shielding-dose-curve/', heading: '遮蔽厚・面密度・線量曲線比較' },
   { route: '/guide/introduction/', heading: '宇宙放射線の影響を知る', title: '宇宙放射線の影響を知る | 技術解説' },
   { route: '/guide/terms-units/', heading: '用語と単位', title: '用語と単位 | 技術解説' },
   { route: '/guide/radiation-detectors/', heading: '放射線の検出とビーム計測', title: '放射線の検出とビーム計測 | 技術解説' },
@@ -192,6 +193,91 @@ let browser;
 let context;
 let failure = null;
 
+
+async function checkShieldingTool(browser) {
+  const route = '/tools/shielding-dose-curve/';
+  for (const [width, colorScheme] of [[320, 'dark'], [1440, 'light']]) {
+    const context = await browser.newContext({ viewport: { width, height: 960 }, colorScheme, acceptDownloads: true });
+    try {
+      const page = await context.newPage();
+      const errors = [];
+      page.on('pageerror', (error) => errors.push(error.message));
+      await page.exposeFunction('shieldViolation', (directive) => errors.push(directive));
+      await page.addInitScript(() => document.addEventListener('securitypolicyviolation',
+        (event) => window.shieldViolation(event.effectiveDirective)));
+      await page.goto(base + '/tools/', { waitUntil: 'networkidle' });
+      const link = page.locator('main a[href="' + route + '"]');
+      await link.click();
+      assert(await page.locator('details.tool-panel[open]').count() === 0, 'shielding panels start collapsed');
+      const form = page.locator('#curves-panel');
+      const ruby = page.locator('#ruby-panel');
+      const queryTable = form.locator('[data-query-table]');
+      const run = (panel) => panel.locator('[data-run]').click();
+      const dose = () => queryTable.getByRole('cell', { name: '2.000000e+1', exact: true }).waitFor();
+      await page.locator('a[href="#curves-panel"]').click();
+      await run(form);
+      await dose();
+      await queryTable.getByRole('cell', { name: '8.000000e-1', exact: true }).waitFor();
+      await queryTable.getByRole('cell', { name: '範囲外', exact: true }).waitFor();
+      if (width === 320) await checkNarrowTable(page, '#curves-panel [data-query-table]', 'td:nth-child(3)');
+      for (const [key, ext] of [['svg', '.drawio.svg'], ['csv', '.csv'], ['json', '.json'], ['rb', '.rb']]) {
+        const pending = page.waitForEvent('download');
+        await form.locator('[data-save="' + key + '"]').click();
+        assert((await pending).suggestedFilename().endsWith(ext), 'shielding download: ' + ext);
+      }
+      await page.locator('#output-axis').selectOption('areal_g_cm2');
+      await page.locator('#target-dose').fill('40');
+      await page.locator('#rdm').fill('2');
+      await run(form);
+      await form.locator('[data-target-table]').getByRole('cell', { name: '5.400000e-1', exact: true }).waitFor();
+      const density = page.locator('#density');
+      await density.fill('');
+      await density.pressSequentially('6e');
+      assert(await density.evaluate((field) => field.validity.badInput), 'shielding incomplete number fixture');
+      await run(form);
+      await form.locator('[data-status]').filter({ hasText: 'Al の密度に数値を入力してください' }).waitFor();
+      assert(await form.locator('[data-output]').isHidden(), 'shielding stale result after invalid input');
+      await page.locator('#rdm').fill('3');
+      assert(await density.evaluate((field) => field.validity.badInput), 'incomplete density remains while editing RDM');
+      await page.reload({ waitUntil: 'domcontentloaded' });
+      await page.locator('a[href="#curves-panel"]').click();
+      assert(await page.locator('#rdm').inputValue() === '3', 'draft preserves RDM while density is incomplete');
+      await density.fill('2.7');
+      const history = page.locator('#storage-status + details');
+      await history.locator('summary').click();
+      await history.locator('pre').filter({ hasText: '結果の深さの単位：mm Al → g/cm²' }).first().waitFor();
+      await history.getByRole('button', { name: 'この状態へ戻す' }).last().click();
+      assert(await page.locator('#output-axis').inputValue() === 'al_mm', 'shielding history restores axis');
+      await page.locator('a[href="#ruby-panel"]').click();
+      assert(await ruby.locator('details[open]').count() === 1, 'shielding Ruby reference starts expanded');
+      const source = await page.locator('#ruby').inputValue();
+      await page.locator('#ruby').fill('puts "shield console"\np :recorded\n' + source);
+      await run(ruby);
+      await page.locator('#ruby-console').filter({ hasText: 'shield console' }).filter({ hasText: ':recorded' }).waitFor();
+      await ruby.locator('[data-output]').waitFor();
+      await page.locator('#ruby').fill('value = 1\nvalue = )');
+      await run(ruby);
+      await page.locator('#ruby-console').filter({ hasText: 'SyntaxError: input.rb:2:' }).waitFor();
+      await page.locator('#ruby').fill(source);
+      await page.goto(base + '/tools/', { waitUntil: 'networkidle' });
+      await page.locator('#auto-run').check();
+      await link.click();
+      await page.locator('#auto-run:checked').waitFor();
+      await page.evaluate(() => navigator.serviceWorker.ready);
+      await page.waitForFunction(() => navigator.serviceWorker.controller !== null);
+      await context.setOffline(true);
+      await page.reload({ waitUntil: 'domcontentloaded' });
+      await page.locator('a[href="#curves-panel"]').click();
+      await dose();
+      await form.locator('img').evaluate((img) => img.decode());
+      await page.screenshot({ path: path.join(toolsOutDir, `shielding-${width}-${colorScheme}-offline.png`), fullPage: true });
+      assert(errors.length === 0, 'shielding page/CSP errors: ' + errors.join(', '));
+      console.log(`Shielding tool: ${width}px ${colorScheme}, online and offline: ok`);
+    } finally {
+      await context.close();
+    }
+  }
+}
 
 async function checkDddTool(browser) {
   const route = '/tools/ddd-niel/';
@@ -891,6 +977,7 @@ try {
   await checkFluenceTool(browser);
   await checkTidTool(browser);
   await checkDddTool(browser);
+  await checkShieldingTool(browser);
   for (const width of [320, 1440]) {
     const tocPage = await browser.newPage({ javaScriptEnabled: false, viewport: { width, height: 900 } });
     try {
@@ -1166,6 +1253,7 @@ try {
       assert(await page.locator('main a[href="/tools/see-cross-section/"]').isVisible(), 'SEE tool is not listed');
       assert(await page.locator('main a[href="/tools/tid-rdm/"]').isVisible(), 'TID tool is not listed');
       assert(await page.locator('main a[href="/tools/ddd-niel/"]').isVisible(), 'DDD tool is not listed');
+      assert(await page.locator('main a[href="/tools/shielding-dose-curve/"]').isVisible(), 'shielding tool is not listed');
       assert(await page.locator('main a[href="/tools/fluence-calculator/"]').count() === 0, 'standalone fluence tool is still listed');
       assert(await page.locator('main a[href="/guide/"]').count() === 0, 'tools page repeats the guide navigation link');
     }

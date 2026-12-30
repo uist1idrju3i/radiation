@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>遮蔽厚・面密度・線量曲線比較 | radiation.moe</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/tools/lib/tools.css">
+  <script src="/app.js" defer></script>
+  <script type="module" src="/tools/shielding-dose-curve/app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">本文へ移動</a>
+  <header class="site-header"><div class="shell header-inner">
+    <a class="brand" href="/">radiation.moe</a>
+    <nav aria-label="メインメニュー">
+      <a href="/guide/">技術解説</a>
+      <a href="/tools/" aria-current="location">ツール</a>
+      <a href="https://deepwiki.com/uist1idrju3i/radiation">DeepWiki</a>
+    </nav>
+  </div></header>
+  <main id="main" class="shell prose" tabindex="-1">
+    <h1>遮蔽厚・面密度・線量曲線比較</h1>
+    <p class="intro">手元の線量–深さ曲線を重ねて、同じ深さでの線量差と比、目標線量に最初に達する深さを求めます。</p>
+    <p>初期値は操作を示すための (例) で、推奨値ではありません。計算はブラウザー内で行い、入力を送信しません。</p>
+    <noscript><p>計算には JavaScript、Web Worker、WebAssembly が必要です。</p></noscript>
+    <div class="tool-storage"><p id="storage-status" role="status"></p></div>
+    <p><label><input id="auto-run" type="checkbox"> 自動的に再計算</label></p>
+    <p id="auto-status" role="status"></p>
+    <p><label><input id="webmcp" type="checkbox" aria-describedby="mcp-status" disabled> WebMCP を有効化する</label></p>
+    <p id="mcp-status" role="status"></p>
+    <nav class="tool-workflow" aria-label="計算の選択">
+      <a href="#curves-panel">曲線を比較</a><a href="#ruby-panel">Ruby</a>
+    </nav>
+    <div class="tool-layout">
+      <details class="tool-panel tool-wide" id="curves-panel">
+        <summary><h2>曲線を入力して比較</h2></summary>
+        <form novalidate>
+          <fieldset id="conditions">
+            <legend>曲線に共通の条件</legend>
+            <div class="tool-fields">
+              <label>線量を評価する材料 <select id="material"><option value="si">Si</option><option value="si_o2">SiO₂</option><option value="al">Al</option></select></label>
+              <label>吸収線量の単位 <select id="unit"><option value="gy">Gy</option><option value="rad">rad</option><option value="krad" selected>krad</option></select></label>
+              <label>曲線の深さの単位 <select id="axis"><option value="al_mm">mm Al</option><option value="areal_g_cm2">g/cm²</option></select></label>
+              <label>結果の深さの単位 <select id="output-axis"><option value="al_mm">mm Al</option><option value="areal_g_cm2">g/cm²</option></select></label>
+              <label>Al の密度 (g/cm³、換算する場合のみ必須) <input id="density" type="number" min="0" step="any" value="2.7"></label>
+            </div>
+            <p>面密度 <span class="tool-hint"><span class="tool-help" tabindex="0" role="img" aria-label="面密度の説明" aria-describedby="areal-tip">?</span><span class="tool-tip" id="areal-tip" role="tooltip">単位面積当たりの質量です。均質な Al では、厚さ (cm) に密度 (g/cm³) を掛けます。面密度が同じでも異なる材料の遮蔽効果が等しいとは限りません。</span></span></p>
+            <p>曲線の入射条件、遮蔽の形状、評価位置をそろえてください。単位を変えても、入力済みの数値は換算しません。</p>
+          </fieldset>
+          <p>深さが小さい点から入力してください。比較の基準には1本目を使います。</p>
+          <div id="curves"></div>
+          <button type="button" id="add-curve">曲線を追加</button>
+          <fieldset id="query-fields">
+            <legend>比較する深さ（任意）</legend>
+            <p>曲線の範囲内だけで、深さに対して線量の対数を直線補間します。入力した端点も比較できます。</p>
+            <div id="queries"></div>
+            <button type="button" id="add-query">比較する深さを追加</button>
+          </fieldset>
+          <fieldset>
+            <legend>目標線量（任意）</legend>
+            <div class="tool-fields">
+              <label>目標線量 <input id="target-dose" type="number" min="0" step="any" value="40"></label>
+              <label>設計マージン (RDM) <input id="rdm" type="number" min="1" step="any" placeholder="1"></label>
+            </div>
+            <p>RDM <span class="tool-hint"><span class="tool-help" tabindex="0" role="img" aria-label="RDM の説明" aria-describedby="rdm-tip">?</span><span class="tool-tip" id="rdm-tip" role="tooltip">設計で見込む余裕の係数（Radiation Design Margin）です。目標線量を RDM で割った値を比較の上限にします。空欄の場合は1です。</span></span></p>
+          </fieldset>
+          <div class="tool-actions"><button type="submit" data-run>計算する</button></div>
+        </form>
+        <p data-status role="status"></p>
+      </details>
+      <details class="tool-panel tool-wide" id="ruby-panel">
+        <summary><h2>計算条件を直接入力（Ruby）</h2></summary>
+        <label for="ruby">Ruby コード (例)</label>
+        <div class="tool-code-editor">
+          <pre class="tool-code" aria-hidden="true"><code id="highlighted"></code></pre>
+          <textarea class="tool-editor" id="ruby" spellcheck="false" autocapitalize="off"></textarea>
+        </div>
+        <h3 id="ruby-console-title">mruby コンソール</h3>
+        <pre class="tool-console" id="ruby-console" role="status" aria-labelledby="ruby-console-title" tabindex="0">未実行です。</pre>
+        <button id="clear-console" type="button">コンソールを消去</button>
+        <details open>
+          <summary>Ruby のクラスとメソッド</summary>
+          <dl>
+            <dt><code>Radiation::Shielding.new(material:, unit:, axis: :al_mm, density_g_cm3: nil)</code></dt>
+            <dd>材料は <code>:si</code>、<code>:si_o2</code>、<code>:al</code>、線量の単位は <code>:gy</code>、<code>:rad</code>、<code>:krad</code> です。出力する深さは <code>:al_mm</code> または <code>:areal_g_cm2</code>。入力と出力の深さの単位が異なる場合は Al の密度を指定します。</dd>
+            <dt><code>sh.curve(name:) { |c| … }</code> と <code>c.point(al_mm:, dose:)</code></dt>
+            <dd>曲線を1〜4本、1本につき2〜32点追加します。面密度で入力する場合は <code>al_mm:</code> の代わりに <code>areal_g_cm2:</code> を指定します。</dd>
+            <dt><code>sh.query(al_mm:)</code> と <code>sh.target(dose:, rdm: 1.0)</code></dt>
+            <dd>比較する深さ（<code>areal_g_cm2:</code> でも指定可）は最大16件です。目標線量は省略できます。最後の式で Shielding オブジェクトを返してください。</dd>
+          </dl>
+        </details>
+        <div class="tool-actions"><button type="button" data-run>計算する</button></div>
+        <p data-status role="status"></p>
+      </details>
+    </div>
+    <template id="curve-template">
+      <fieldset data-curve>
+        <legend></legend>
+        <label>曲線名 <input type="text" data-name maxlength="80"></label>
+        <div data-points></div>
+        <div class="tool-actions"><button type="button" data-add-point>点を追加</button><button type="button" data-remove-curve>曲線を削除</button></div>
+      </fieldset>
+    </template>
+    <template id="point-template">
+      <div class="tool-fields">
+        <label>深さ <input type="number" data-depth min="0" step="any"></label>
+        <label>吸収線量 <input type="number" data-dose min="0" step="any"></label>
+        <button type="button" data-remove-point>点を削除</button>
+      </div>
+    </template>
+    <template id="query-template">
+      <div class="tool-fields">
+        <label>深さ <input type="number" data-depth min="0" step="any"></label>
+        <label>単位 <select data-axis><option value="al_mm">mm Al</option><option value="areal_g_cm2">g/cm²</option></select></label>
+        <button type="button" data-remove-query>比較する深さを削除</button>
+      </div>
+    </template>
+    <template id="output-template">
+      <div data-output hidden>
+        <p data-summary></p>
+        <p data-query-empty hidden>比較する深さは指定されていません。</p>
+        <div class="tool-table-wrap" role="region" aria-label="深さごとの比較結果" tabindex="0" data-query-table>
+          <table class="tool-table">
+            <thead><tr><th scope="col" data-depth-heading></th><th scope="col">曲線</th><th scope="col" data-dose-heading></th><th scope="col">1本目との比</th><th scope="col">1本目との差</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <p data-target-summary></p>
+        <div class="tool-table-wrap" role="region" aria-label="目標線量に達する深さ" tabindex="0" data-target-table>
+          <table class="tool-table">
+            <thead><tr><th scope="col">曲線</th><th scope="col" data-depth-heading></th><th scope="col">判定</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <img class="tool-plot" alt="入力した曲線を重ねた線量–深さ図。横軸は深さ、縦軸は対数目盛の吸収線量です。">
+        <div class="tool-actions"><button type="button" data-save="svg">.drawio.svg を保存</button><button type="button" data-save="csv">.csv を保存</button><button type="button" data-save="json">.json を保存</button><button type="button" data-save="rb">.rb を保存</button></div>
+      </div>
+    </template>
+    <p>計算モデル：log-linear-depth-v1。目標を満たした最初の深さより先でも線量が上がることがあります。範囲外の外挿、粒子輸送、測定の不確かさの評価は行いません。設計に使う前に、<a href="/guide/shielding-dose/">線量–深さ曲線の解説</a>と曲線の出典を参照し、適用条件を確かめてください。</p>
+  </main>
+  <footer class="site-footer"><div class="shell footer-inner">
+    <p class="footer-disclaimer">当サイトは現状有姿で提供し、いかなる保証も行いません。</p>
+    <nav aria-label="プロジェクト情報"><a href="https://github.com/uist1idrju3i/radiation">GitHub</a></nav>
+  </div></footer>
+</body>
+</html>

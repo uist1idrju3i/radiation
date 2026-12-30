@@ -57,6 +57,10 @@ self.onmessage = async ({ data: { action, source, tool } }) => {
     if (ruby.status !== 0) throw new Error([rubyErrors[ruby.status] ?? rubyErrors[5], ruby.detail].filter(Boolean).join('\n'));
     const { spec } = ruby;
     const call = (fn, value) => invoke(core, fn, JSON.stringify(value));
+    if (tool === 'shielding' && Array.isArray(spec.curves)) {
+      self.postMessage({ ok: true, result: { ...call('rad_shielding_eval', spec), highlighted, log } });
+      return;
+    }
     if (tool === 'ddd' && Array.isArray(spec.bins)) {
       self.postMessage({ ok: true, result: { ...call('rad_ddd_eval', spec), highlighted, log } });
       return;
@@ -69,7 +73,7 @@ self.onmessage = async ({ data: { action, source, tool } }) => {
       self.postMessage({ ok: true, result: { spec, ...call('rad_fluence_eval', spec), highlighted, log } });
       return;
     }
-    if (tool !== 'see' || Array.isArray(spec.segments) || Array.isArray(spec.conditions) || Array.isArray(spec.bins)) {
+    if (tool !== 'see' || Array.isArray(spec.segments) || Array.isArray(spec.conditions) || Array.isArray(spec.bins) || Array.isArray(spec.curves)) {
       throw new Error('このツールに対応する Ruby のクラスを指定してください。');
     }
     const sweep = spec.sweep ?? (spec.points ? spec : null);
