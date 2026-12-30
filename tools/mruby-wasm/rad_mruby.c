@@ -239,6 +239,26 @@ static int write_see_rate(mrb_state *mrb, struct run *run, mrb_value value) {
   return APPEND(run, "]}");
 }
 
+static int write_igrf(mrb_state *mrb, struct run *run, mrb_value value) {
+  if (!mrb_hash_p(value)) return 0;
+  mrb_value points = field(mrb, value, "points");
+  const char *const coordinates[] = {"geodetic", "geocentric"};
+  if (!mrb_array_p(points) || RARRAY_LEN(points) > 64 ||
+      !APPEND(run, "{\"year\":") || !number(run, field(mrb, value, "year")) ||
+      !APPEND(run, ",\"points\":[")) return 0;
+  for (mrb_int i = 0; i < RARRAY_LEN(points); ++i) {
+    mrb_value p = mrb_ary_ref(mrb, points, i);
+    if (!mrb_hash_p(p) || (i && !APPEND(run, ",")) ||
+        !APPEND(run, "{\"coordinates\":") ||
+        !fixed_symbol(mrb, run, field(mrb, p, "coordinates"), coordinates, 2) ||
+        !APPEND(run, ",\"lat_deg\":") || !number(run, field(mrb, p, "lat_deg")) ||
+        !APPEND(run, ",\"lon_deg\":") || !number(run, field(mrb, p, "lon_deg")) ||
+        !APPEND(run, ",\"alt_km\":") || !number(run, field(mrb, p, "alt_km")) ||
+        !APPEND(run, "}")) return 0;
+  }
+  return APPEND(run, "]}");
+}
+
 static int write_star(mrb_state *mrb, struct run *run, mrb_value value) {
   if (!mrb_hash_p(value)) return 0;
   const char *const particles[] = {"electron", "proton", "alpha"};
@@ -560,6 +580,7 @@ static mrb_value run_source(mrb_state *mrb, void *data) {
   struct RClass *shielding = mrb_class_get_under(mrb, radiation, "Shielding");
   struct RClass *see_rate = mrb_class_get_under(mrb, radiation, "SEERate");
   struct RClass *star = mrb_class_get_under(mrb, radiation, "STAR");
+  struct RClass *igrf = mrb_class_get_under(mrb, radiation, "IGRF");
   mrb_ccontext_free(mrb, run->context);
   run->context = NULL;
 
@@ -577,12 +598,13 @@ static mrb_value run_source(mrb_state *mrb, void *data) {
   int shielding_result = !mrb->exc && mrb_obj_is_kind_of(mrb, value, shielding);
   int rate_result = !mrb->exc && mrb_obj_is_kind_of(mrb, value, see_rate);
   int star_result = !mrb->exc && mrb_obj_is_kind_of(mrb, value, star);
-  if (!mrb->exc && (star_result || rate_result || shielding_result || ddd_result || tid_result || fluence_result || mrb_obj_is_kind_of(mrb, value, see))) {
+  int igrf_result = !mrb->exc && mrb_obj_is_kind_of(mrb, value, igrf);
+  if (!mrb->exc && (igrf_result || star_result || rate_result || shielding_result || ddd_result || tid_result || fluence_result || mrb_obj_is_kind_of(mrb, value, see))) {
     value = mrb_funcall(mrb, value, "to_h", 0);
   }
   mrb->code_fetch_hook = NULL;
   if (run->status != BUDGET_EXCEEDED && !mrb->exc) {
-    int valid = star_result ? write_star(mrb, run, value)
+    int valid = igrf_result ? write_igrf(mrb, run, value) : star_result ? write_star(mrb, run, value)
       : rate_result ? write_see_rate(mrb, run, value) : shielding_result ? write_shielding(mrb, run, value)
       : ddd_result ? write_ddd(mrb, run, value) : tid_result ? write_tid(mrb, run, value)
       : fluence_result ? write_fluence(mrb, run, value) : write_spec(mrb, run, value);

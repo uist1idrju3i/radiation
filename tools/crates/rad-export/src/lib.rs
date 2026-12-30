@@ -3,6 +3,8 @@ use rad_units::{ConfidenceLevel, Observation};
 use serde_json::{Value, json};
 use std::fmt::Write;
 
+mod igrf;
+pub use igrf::{igrf_csv, igrf_ruby, igrf_snapshot};
 mod see_rate;
 pub use see_rate::{see_rate_csv, see_rate_ruby, see_rate_snapshot};
 mod star;

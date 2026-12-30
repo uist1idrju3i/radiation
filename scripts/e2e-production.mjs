@@ -195,6 +195,92 @@ let context;
 let failure = null;
 
 
+async function checkIgrfTool(browser) {
+  const route = '/tools/igrf-14/';
+  for (const [width, colorScheme] of [[320, 'dark'], [1440, 'light']]) {
+    const context = await browser.newContext({ viewport: { width, height: 960 }, colorScheme, acceptDownloads: true });
+    try {
+      const page = await context.newPage();
+      const errors = [];
+      page.on('pageerror', (error) => errors.push(error.message));
+      await page.exposeFunction('igrfViolation', (directive) => errors.push(directive));
+      await page.addInitScript(() => document.addEventListener('securitypolicyviolation',
+        (event) => window.igrfViolation(event.effectiveDirective)));
+      const settings = base + '/tools/';
+      await page.goto(settings, { waitUntil: 'networkidle' });
+      const link = page.locator(`main a[href="${route}"]`);
+      await link.click();
+      assert(await page.locator('details.tool-panel[open]').count() === 0, 'IGRF panels start collapsed');
+      const form = page.locator('#field-panel');
+      const ruby = page.locator('#ruby-panel');
+      const open = () => page.locator('a[href="#field-panel"]').click();
+      const run = (panel) => panel.locator('[data-run]').click();
+      const result = async () => {
+        const total = form.locator('tbody tr').nth(1).locator('td').nth(3);
+        await total.waitFor();
+        assert(Math.abs(Number(await total.textContent()) - 36736) < 1, 'IGRF official reference |B|');
+      };
+      await open();
+      await run(form);
+      await result();
+      if (width === 320) await checkNarrowTable(page, '#field-panel .tool-table-wrap', 'td:nth-child(5)');
+      for (const [key, ext] of [['svg', '.drawio.svg'], ['csv', '.csv'], ['json', '.json'], ['rb', '.rb']]) {
+        const pending = page.waitForEvent('download');
+        await form.locator(`[data-save="${key}"]`).click();
+        assert((await pending).suggestedFilename() === 'igrf-14' + ext, 'IGRF download: ' + ext);
+      }
+      const year = page.locator('#year');
+      await year.fill('2031');
+      await run(form);
+      await form.locator('[data-status]').filter({ hasText: '1900.0～2030.0' }).waitFor();
+      assert(await form.locator('[data-output]').isHidden(), 'IGRF stale output after invalid epoch');
+      await year.fill('');
+      await year.pressSequentially('2e');
+      assert(await year.evaluate((field) => field.validity.badInput), 'IGRF numeric edit is incomplete');
+      await run(form);
+      await form.locator('[data-status]').filter({ hasText: '有効な数字を入力してください' }).waitFor();
+      const coordinate = form.locator('[data-key="coordinates"]').first();
+      await coordinate.selectOption('geocentric');
+      await page.reload({ waitUntil: 'domcontentloaded' });
+      await open();
+      assert(await coordinate.inputValue() === 'geocentric', 'IGRF saves valid edits while another input is incomplete');
+      const history = page.locator('#storage-status + details');
+      await history.locator('summary').click();
+      await history.getByRole('button', { name: 'この状態へ戻す' }).last().click();
+      assert(await coordinate.inputValue() === 'geodetic' && await year.inputValue() === '2025', 'IGRF restores example');
+      await page.locator('a[href="#ruby-panel"]').click();
+      assert(await ruby.locator('details[open]').count() === 1, 'IGRF Ruby reference starts expanded');
+      const code = page.locator('#ruby');
+      const source = await code.inputValue();
+      await code.fill('puts "IGRF console"\np :recorded\n' + source);
+      await run(ruby);
+      await page.locator('#ruby-console').filter({ hasText: 'IGRF console' }).filter({ hasText: ':recorded' }).waitFor();
+      await ruby.locator('[data-output]').waitFor();
+      await code.fill('value = 1\nvalue = )');
+      await run(ruby);
+      await page.locator('#ruby-console').filter({ hasText: 'SyntaxError: input.rb:2:' }).waitFor();
+      await code.fill(source);
+      await page.goto(settings, { waitUntil: 'networkidle' });
+      await page.locator('#auto-run').check();
+      await link.click();
+      await page.locator('#auto-run:checked').waitFor();
+      await page.evaluate(() => navigator.serviceWorker.ready);
+      await page.waitForFunction(() => navigator.serviceWorker.controller !== null);
+      await context.setOffline(true);
+      await page.reload({ waitUntil: 'domcontentloaded' });
+      await open();
+      await result();
+      await form.locator('img').evaluate((img) => img.decode());
+      if (width === 320) await checkNarrowTable(page, '#field-panel .tool-table-wrap', 'td:nth-child(5)');
+      await page.screenshot({ path: path.join(toolsOutDir, `igrf-14-${width}-${colorScheme}-offline.png`), fullPage: true });
+      assert(errors.length === 0, 'IGRF page/CSP errors: ' + errors.join(', '));
+      console.log(`IGRF-14 tool: ${width}px ${colorScheme}, online and offline: ok`);
+    } finally {
+      await context.close();
+    }
+  }
+}
+
 async function checkStarTool(browser) {
   const route = '/tools/nist-star/';
   for (const [width, colorScheme] of [[320, 'dark'], [1440, 'light']]) {
@@ -1175,6 +1261,7 @@ try {
   await checkShieldingTool(browser);
   await checkSeeRateTool(browser);
   await checkStarTool(browser);
+  await checkIgrfTool(browser);
   for (const width of [320, 1440]) {
     const tocPage = await browser.newPage({ javaScriptEnabled: false, viewport: { width, height: 900 } });
     try {
@@ -1453,6 +1540,7 @@ try {
       assert(await page.locator('main a[href="/tools/shielding-dose-curve/"]').isVisible(), 'shielding tool is not listed');
       assert(await page.locator('main a[href="/tools/see-rate-convolution/"]').isVisible(), 'SEE rate tool is not listed');
       assert(await page.locator('main a[href="/tools/nist-star/"]').isVisible(), 'NIST STAR is not listed');
+      assert(await page.locator('main a[href="/tools/igrf-14/"]').isVisible(), 'IGRF-14 is not listed');
       assert(await page.locator('main a[href="/tools/fluence-calculator/"]').count() === 0, 'standalone fluence tool is still listed');
       assert(await page.locator('main a[href="/guide/"]').count() === 0, 'tools page repeats the guide navigation link');
     }

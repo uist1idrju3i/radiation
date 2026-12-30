@@ -1,5 +1,19 @@
 # Third-party notices for the development mruby/WASM bundle
 
+## IAGA IGRF-14 coefficients
+
+International Association of Geomagnetism and Aeronomy (IAGA),
+[IGRF-14](https://doi.org/10.5281/zenodo.14218973), 2024.
+The coefficient dataset is licensed under [Creative Commons Attribution
+4.0 International](https://creativecommons.org/licenses/by/4.0/).
+
+`tools/crates/rad-igrf/src/igrf14coeffs.txt` is the unmodified
+[NOAA/NCEI text distribution](https://www.ngdc.noaa.gov/IAGA/vmod/coeffs/igrf14coeffs.txt)
+(SHA-256 `8f8d88403028fc4ee92c4f38d97b46e0a87e2cfc496045b43c9e26c1d6b0903c`).
+It is embedded in `docs/tools/lib/wasm/rad-wasm.mjs` and evaluated by this
+project's independent Rust implementation. NOAA's IGRF-14 Fortran source
+is used as a verification reference and is not included in the bundle.
+
 ## NIST STAR 1.2 derived data
 
 `tools/crates/rad-star/src/tables.bin` and the corresponding WASM data are

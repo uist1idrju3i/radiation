@@ -1,4 +1,21 @@
 module Radiation
+  class IGRF
+    def initialize(year:)
+      @year = year
+      @points = []
+      yield self if block_given?
+    end
+
+    def point(lat_deg:, lon_deg:, alt_km:, coordinates: :geodetic)
+      @points << { lat_deg: lat_deg, lon_deg: lon_deg, alt_km: alt_km, coordinates: coordinates }
+      self
+    end
+
+    def to_h
+      { year: @year, points: @points }
+    end
+  end
+
   class STAR
     def initialize(particle:, material:)
       @particle = particle

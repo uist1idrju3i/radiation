@@ -513,6 +513,59 @@ pub fn see_rate_svg(input: &rad_see_rate::Input, result: &rad_see_rate::ResultSe
     )
 }
 
+pub fn igrf_svg(year: f64, rows: &[rad_igrf::Field]) -> String {
+    let mut diagram = Diagram {
+        svg: String::new(),
+        cells: String::new(),
+        id: 1,
+    };
+    let height = 620;
+    diagram.rect(0.0, 0.0, f64::from(WIDTH), f64::from(height), "#ffffff");
+    diagram.label(24.0, 28.0, &format!("IGRF-14 / {year}"), INK);
+    type Axis = (&'static str, fn(&rad_igrf::Field) -> f64, &'static str);
+    let axes: [Axis; 2] = [
+        ("全磁力 |B| (nT)", |f| f.total_nt, MEASURED),
+        (
+            "双極子近似の鉛直遮断剛性 (GV)",
+            |f| f.vertical_cutoff_dipole_gv,
+            UPPER,
+        ),
+    ];
+    let x = |i: usize| {
+        if rows.len() <= 1 {
+            (X0 + X1) / 2.0
+        } else {
+            X0 + (X1 - X0) * i as f64 / (rows.len() - 1) as f64
+        }
+    };
+    for (panel, (label, value, color)) in axes.into_iter().enumerate() {
+        let top = 75.0 + panel as f64 * 275.0;
+        let bottom = top + 201.0;
+        let scale = rows.iter().map(value).fold(0.0, f64::max).max(1.0);
+        let y = |v: f64| bottom - (bottom - top) * v / scale;
+        diagram.label(24.0, top - 12.0, label, color);
+        for i in 0..=4 {
+            let v = f64::from(i) / 4.0 * scale;
+            diagram.line((X0, y(v)), (X1, y(v)), "#d8e0e8", false);
+            diagram.label(32.0, y(v) + 4.0, &format!("{v:.2}"), INK);
+        }
+        let mut previous = None;
+        for (i, row) in rows.iter().enumerate() {
+            let point = (x(i), y(value(row)));
+            if let Some(p) = previous {
+                diagram.line(p, point, color, false);
+            }
+            diagram.marker(point.0, point.1, panel == 1);
+            if i % rows.len().div_ceil(9) == 0 || i + 1 == rows.len() {
+                diagram.label(point.0 - 6.0, bottom + 19.0, &(i + 1).to_string(), INK);
+            }
+            previous = Some(point);
+        }
+        diagram.label(X0, bottom + 40.0, "地点番号（入力順）", INK);
+    }
+    finish_sized(diagram, "igrf-14", "IGRF-14 地磁気と双極子近似", height)
+}
+
 pub fn star_svg(input: &rad_star::Input, result: &rad_star::ResultSet) -> String {
     let mut diagram = Diagram {
         svg: String::new(),
