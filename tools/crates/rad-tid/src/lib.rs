@@ -21,9 +21,10 @@ impl Material {
     }
 }
 
-#[derive(Clone, Copy, Debug, Deserialize, Serialize)]
+#[derive(Clone, Copy, Debug, Default, Deserialize, Serialize)]
 #[serde(rename_all = "snake_case")]
 pub enum Unit {
+    #[default]
     Gy,
     Rad,
     Krad,
@@ -69,12 +70,20 @@ pub enum Condition {
     Margin {
         material: Material,
         shielding_mm: Option<f64>,
-        design_gy: f64,
+        #[serde(alias = "design_gy")]
+        design_dose: f64,
+        #[serde(default)]
+        design_unit: Unit,
         rdm: f64,
         eldrs_factor: f64,
         lot_factor: f64,
-        tested_gy: Option<f64>,
+        #[serde(alias = "tested_gy")]
+        tested_dose: Option<f64>,
+        #[serde(default)]
+        tested_unit: Unit,
         tested_material: Option<Material>,
+        #[serde(default)]
+        output_unit: Unit,
     },
 }
 
@@ -102,6 +111,10 @@ pub enum ResultRow {
         tested_gy: Option<f64>,
         achieved_rdm: Option<f64>,
         margin_gy: Option<f64>,
+        unit: Unit,
+        required_dose: f64,
+        tested_dose: Option<f64>,
+        margin_dose: Option<f64>,
         meets_level: Option<bool>,
     },
 }
@@ -198,28 +211,34 @@ pub fn evaluate(condition: Condition) -> Result<ResultRow, &'static str> {
         Condition::Margin {
             material,
             shielding_mm,
-            design_gy,
+            design_dose,
+            design_unit,
             rdm,
             eldrs_factor,
             lot_factor,
-            tested_gy,
+            tested_dose,
+            tested_unit,
             tested_material,
+            output_unit,
         } => {
             let shielding_mm = shielding_mm
                 .map(|v| nonnegative(v, "遮蔽厚は有限の非負値を入力してください。"))
                 .transpose()?;
-            let design = positive(design_gy, "予測線量は有限の正値を入力してください。")?;
+            let design = product(
+                positive(design_dose, "予測線量は有限の正値を入力してください。")?,
+                design_unit.gy(),
+            )?;
             if [rdm, eldrs_factor, lot_factor]
                 .into_iter()
                 .any(|v| !v.is_finite() || v < 1.0)
             {
                 return Err("RDM・ELDRS・ロット係数は1以上の有限値を入力してください。");
             }
-            let tested_gy = match (tested_gy, tested_material) {
+            let tested_gy = match (tested_dose, tested_material) {
                 (None, None) => None,
-                (Some(v), Some(test_material)) if test_material == material => Some(nonnegative(
-                    v,
-                    "試験線量は有限の非負値を入力してください。",
+                (Some(v), Some(test_material)) if test_material == material => Some(product(
+                    nonnegative(v, "試験線量は有限の非負値を入力してください。")?,
+                    tested_unit.gy(),
                 )?),
                 _ => return Err("試験線量と材料をそろえ、予測と同じ材料で指定してください。"),
             };
@@ -230,6 +249,7 @@ pub fn evaluate(condition: Condition) -> Result<ResultRow, &'static str> {
             if margin_gy.is_some_and(|v| v != 0.0 && !v.is_normal()) {
                 return Err("線量差が計算範囲外です。");
             }
+            let in_output_unit = |v: f64| ratio(v.abs(), output_unit.gy()).map(|n| n.copysign(v));
             Ok(ResultRow::Margin {
                 material,
                 shielding_mm,
@@ -237,6 +257,10 @@ pub fn evaluate(condition: Condition) -> Result<ResultRow, &'static str> {
                 tested_gy,
                 achieved_rdm,
                 margin_gy,
+                unit: output_unit,
+                required_dose: in_output_unit(required_gy)?,
+                tested_dose: tested_gy.map(in_output_unit).transpose()?,
+                margin_dose: margin_gy.map(in_output_unit).transpose()?,
                 meets_level: tested_gy.map(|test| {
                     test >= required_gy || test.to_bits().abs_diff(required_gy.to_bits()) <= 8
                 }),
@@ -253,12 +277,15 @@ mod tests {
         Condition::Margin {
             material: Material::Si,
             shielding_mm: Some(2.0),
-            design_gy: 40.0,
+            design_dose: 40.0,
+            design_unit: Unit::Gy,
             rdm: 1.5,
             eldrs_factor: 2.0,
             lot_factor: 1.25,
-            tested_gy,
+            tested_dose: tested_gy,
+            tested_unit: Unit::Gy,
             tested_material,
+            output_unit: Unit::Gy,
         }
     }
 
@@ -342,12 +369,15 @@ mod tests {
             let result = evaluate(Condition::Margin {
                 material: Material::Si,
                 shielding_mm: None,
-                design_gy: 100.0,
+                design_dose: 100.0,
+                design_unit: Unit::Gy,
                 rdm: 1.5,
                 eldrs_factor: 1.1,
                 lot_factor: 1.0,
-                tested_gy: Some(tested),
+                tested_dose: Some(tested),
+                tested_unit: Unit::Gy,
                 tested_material: Some(Material::Si),
+                output_unit: Unit::Gy,
             })
             .unwrap();
             let ResultRow::Margin {
@@ -361,6 +391,36 @@ mod tests {
             assert!(required_gy > 165.0);
             assert_eq!(meets_level, Some(expected));
         }
+    }
+
+    #[test]
+    fn margin_converts_mixed_units_without_changing_material() {
+        let result = evaluate(Condition::Margin {
+            material: Material::Al,
+            shielding_mm: None,
+            design_dose: 4.0,
+            design_unit: Unit::Krad,
+            rdm: 1.5,
+            eldrs_factor: 1.0,
+            lot_factor: 1.0,
+            tested_dose: Some(5000.0),
+            tested_unit: Unit::Rad,
+            tested_material: Some(Material::Al),
+            output_unit: Unit::Krad,
+        });
+        assert!(matches!(
+            result,
+            Ok(ResultRow::Margin {
+                material: Material::Al,
+                required_gy: 60.0,
+                required_dose: 6.0,
+                tested_dose: Some(5.0),
+                margin_dose: Some(-1.0),
+                meets_level: Some(false),
+                unit: Unit::Krad,
+                ..
+            })
+        ));
     }
 
     #[test]
@@ -404,12 +464,15 @@ mod proofs {
             evaluate(Condition::Margin {
                 material: Material::Si,
                 shielding_mm: None,
-                design_gy: 40.0,
+                design_dose: 40.0,
+                design_unit: Unit::Gy,
                 rdm: 2.0,
                 eldrs_factor: 1.0,
                 lot_factor: 1.0,
-                tested_gy: Some(tested_gy),
+                tested_dose: Some(tested_gy),
+                tested_unit: Unit::Gy,
                 tested_material: Some(Material::SiO2),
+                output_unit: Unit::Gy,
             })
             .is_err()
         );
@@ -431,12 +494,15 @@ mod proofs {
         let required = |rdm| match evaluate(Condition::Margin {
             material: Material::Si,
             shielding_mm: None,
-            design_gy: 2.0,
+            design_dose: 2.0,
+            design_unit: Unit::Gy,
             rdm,
             eldrs_factor: 1.0,
             lot_factor: 1.0,
-            tested_gy: None,
+            tested_dose: None,
+            tested_unit: Unit::Gy,
             tested_material: None,
+            output_unit: Unit::Gy,
         }) {
             Ok(ResultRow::Margin { required_gy, .. }) => required_gy,
             _ => panic!(),

@@ -39,7 +39,7 @@
       <details class="tool-panel tool-wide" id="units">
         <summary><h2>単位・面密度</h2></summary>
         <form novalidate>
-          <p>同じ材料で 1 rad = 0.01 Gy です。Si の線量を SiO₂ の線量に換算する機能ではありません。</p>
+          <p>同じ材料では 1 krad = 10 Gy = 1000 rad です。Si の線量を SiO₂ の線量に換算する機能ではありません。</p>
           <div class="tool-fields">
             <div class="tool-hint"><label>吸収材料 <select data-key="dose-material"><option value="si" selected>Si</option><option value="si_o2">SiO₂</option><option value="al">Al</option></select></label><span class="tool-help" tabindex="0" role="img" aria-label="吸収材料の説明" aria-describedby="dose-material-tip">?</span><span id="dose-material-tip" class="tool-tip" role="tooltip">線量を評価した材料です。</span></div>
             <div class="tool-hint"><label>吸収線量 <input data-key="dose-value" type="number" step="any" value="1"></label></div>
@@ -92,11 +92,14 @@
           <template id="margin-template"><fieldset class="tool-row"><legend></legend><div class="tool-fields">
             <div class="tool-hint"><label>予測線量の材料 <select data-key="material"><option value="si" selected>Si</option><option value="si_o2">SiO₂</option><option value="al">Al</option></select></label><span class="tool-help" tabindex="0" role="img" aria-label="予測線量の材料の説明" aria-describedby="material-tip">?</span><span id="material-tip" class="tool-tip" role="tooltip">予測線量を評価した吸収材料です。</span></div>
             <div class="tool-hint"><label>遮蔽厚 (mm) <input data-key="shielding_mm" type="number" step="any" value="1"></label><span class="tool-help" tabindex="0" role="img" aria-label="遮蔽厚 (mm)の説明" aria-describedby="shielding_mm-tip">?</span><span id="shielding_mm-tip" class="tool-tip" role="tooltip">外部解析で予測線量を求めたときの厚さ。ここでは遮蔽による線量の変化を計算しません。</span></div>
-            <div class="tool-hint"><label>予測線量 (Gy) <input data-key="design_gy" type="number" step="any" value="40"></label><span class="tool-help" tabindex="0" role="img" aria-label="予測線量 (Gy)の説明" aria-describedby="design_gy-tip">?</span><span id="design_gy-tip" class="tool-tip" role="tooltip">指定した材料で、遮蔽を含む設計条件から予測した線量です。</span></div>
+            <div class="tool-hint"><label>予測線量 <input data-key="design_gy" type="number" step="any" value="40"></label><span class="tool-help" tabindex="0" role="img" aria-label="予測線量の説明" aria-describedby="design_gy-tip">?</span><span id="design_gy-tip" class="tool-tip" role="tooltip">指定した材料で、遮蔽を含む設計条件から予測した線量です。</span></div>
+            <div class="tool-hint"><label>予測線量の単位 <select data-key="design_unit"><option value="gy">Gy</option><option value="rad">rad</option><option value="krad">krad</option></select></label></div>
             <div class="tool-hint"><label>要求 RDM <input data-key="rdm" type="number" step="any" value="1.5"></label><span class="tool-help" tabindex="0" role="img" aria-label="要求 RDMの説明" aria-describedby="rdm-tip">?</span><span id="rdm-tip" class="tool-tip" role="tooltip">プロジェクトが指定する放射線設計マージンの倍率です。</span></div>
             <div class="tool-hint"><label>ELDRS 係数 <input data-key="eldrs_factor" type="number" step="any" value="1"></label><span class="tool-help" tabindex="0" role="img" aria-label="ELDRS 係数の説明" aria-describedby="eldrs_factor-tip">?</span><span id="eldrs_factor-tip" class="tool-tip" role="tooltip">低線量率での劣化増強を別に見込むときの倍率です。予測・要求に含めた補正はここで繰り返さないでください。</span></div>
             <div class="tool-hint"><label>ロット係数 <input data-key="lot_factor" type="number" step="any" value="1"></label><span class="tool-help" tabindex="0" role="img" aria-label="ロット係数の説明" aria-describedby="lot_factor-tip">?</span><span id="lot_factor-tip" class="tool-tip" role="tooltip">ロット間の違いを別に見込むときの倍率です。他の倍率に含めたばらつきを重ねて見込まないでください。</span></div>
-            <div class="tool-hint"><label>比較する試験線量 (Gy) <input data-key="tested_gy" type="number" step="any" value="60"></label><span class="tool-help" tabindex="0" role="img" aria-label="比較する試験線量 (Gy)の説明" aria-describedby="tested_gy-tip">?</span><span id="tested_gy-tip" class="tool-tip" role="tooltip">判定条件が対応する試験線量です。未入力なら必要線量のみを求めます。</span></div>
+            <div class="tool-hint"><label>比較する試験線量 <input data-key="tested_gy" type="number" step="any" value="60"></label><span class="tool-help" tabindex="0" role="img" aria-label="比較する試験線量の説明" aria-describedby="tested_gy-tip">?</span><span id="tested_gy-tip" class="tool-tip" role="tooltip">判定条件が対応する試験線量です。未入力なら必要線量のみを求めます。</span></div>
+            <div class="tool-hint"><label>試験線量の単位 <select data-key="tested_unit"><option value="gy">Gy</option><option value="rad">rad</option><option value="krad">krad</option></select></label></div>
+            <div class="tool-hint"><label>結果の線量単位 <select data-key="output_unit"><option value="gy">Gy</option><option value="rad">rad</option><option value="krad">krad</option></select></label></div>
             <div class="tool-hint"><label>試験線量の材料 <select data-key="tested_material"><option value="">未指定</option><option value="si" selected>Si</option><option value="si_o2">SiO₂</option><option value="al">Al</option></select></label><span class="tool-help" tabindex="0" role="img" aria-label="試験線量の材料の説明" aria-describedby="tested_material-tip">?</span><span id="tested_material-tip" class="tool-tip" role="tooltip">試験線量を入力する場合は予測線量と同じ材料を選びます。</span></div>
           </div><button type="button" data-remove>条件を削除</button></fieldset></template>
           <button type="button" id="add-case">条件を追加</button>
@@ -133,8 +136,8 @@
             <dd>厚さまたは面密度を指定し、もう一方を換算します。両方の指定はできません。</dd>
             <dt><code>tid.ionizing_estimate(material:, let_mev_cm2_mg:, fluence_cm2:)</code></dt>
             <dd>指定した材料に対して、電離成分の質量 LET とフルエンスから線量を概算します。</dd>
-            <dt><code>tid.margin(material:, design_gy:, rdm:, shielding_mm: nil, eldrs_factor: 1.0, lot_factor: 1.0, tested_gy: nil, tested_material: nil)</code></dt>
-            <dd>比較条件を1つ追加します。試験線量を入れるときは同じ材料を指定します。複数回呼ぶと遮蔽厚や係数を変えて比較できます。</dd>
+            <dt><code>tid.margin(material:, design_dose:, rdm:, design_unit: :gy, tested_dose: nil, tested_unit: :gy, output_unit: :gy, shielding_mm: nil, eldrs_factor: 1.0, lot_factor: 1.0, tested_material: nil)</code></dt>
+            <dd>比較条件を1つ追加します。予測線量・試験線量・結果の単位はそれぞれ <code>:gy</code>、<code>:rad</code>、<code>:krad</code> から選べます。試験線量を入れるときは予測線量と同じ材料を指定します。複数回呼ぶと遮蔽厚や係数を変えて比較できます。</dd>
           </dl>
         </details>
           <div class="tool-actions"><button type="button" data-run>計算する</button></div>

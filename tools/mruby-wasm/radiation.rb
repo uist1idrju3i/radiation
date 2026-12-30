@@ -26,10 +26,24 @@ module Radiation
       self
     end
 
-    def margin(material:, shielding_mm: nil, design_gy:, rdm:, eldrs_factor: 1.0, lot_factor: 1.0, tested_gy: nil, tested_material: nil)
+    def margin(material:, rdm:, design_dose: nil, design_unit: :gy, tested_dose: nil, tested_unit: :gy,
+               output_unit: :gy, shielding_mm: nil, eldrs_factor: 1.0, lot_factor: 1.0, tested_material: nil,
+               design_gy: nil, tested_gy: nil)
+      if !design_gy.nil? && (!design_dose.nil? || design_unit != :gy)
+        raise ArgumentError, "design_gy cannot be combined with design_dose or a non-Gy unit"
+      end
+      if !tested_gy.nil? && (!tested_dose.nil? || tested_unit != :gy)
+        raise ArgumentError, "tested_gy cannot be combined with tested_dose or a non-Gy unit"
+      end
+      design_dose = design_gy if design_dose.nil?
+      tested_dose = tested_gy if tested_dose.nil?
+      raise ArgumentError, "design_dose is required" if design_dose.nil?
+
       @conditions << { op: :margin,
-                       material: material, shielding_mm: shielding_mm, design_gy: design_gy, rdm: rdm,
-                       eldrs_factor: eldrs_factor, lot_factor: lot_factor, tested_gy: tested_gy, tested_material: tested_material }
+                       material: material, shielding_mm: shielding_mm, design_dose: design_dose, design_unit: design_unit,
+                       rdm: rdm, eldrs_factor: eldrs_factor, lot_factor: lot_factor,
+                       tested_dose: tested_dose, tested_unit: tested_unit, tested_material: tested_material,
+                       output_unit: output_unit }
       self
     end
 

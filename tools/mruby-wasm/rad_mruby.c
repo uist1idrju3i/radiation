@@ -244,22 +244,28 @@ static int write_tid(mrb_state *mrb, struct run *run, mrb_value value) {
           !APPEND(run, ",\"fluence_cm2\":") ||
           !number(run, field(mrb, row, "fluence_cm2"))) return 0;
     } else if (mrb_symbol(op) == mrb_intern_lit(mrb, "margin")) {
-      if (mrb_hash_size(mrb, row) != 9 ||
+      if (mrb_hash_size(mrb, row) != 12 ||
           !APPEND(run, "{\"op\":\"margin\"") ||
           !APPEND(run, ",\"material\":") ||
           !fixed_symbol(mrb, run, field(mrb, row, "material"), materials, 3) ||
           !APPEND(run, ",\"shielding_mm\":") ||
           !(mrb_nil_p(field(mrb, row, "shielding_mm")) ? APPEND(run, "null") : number(run, field(mrb, row, "shielding_mm"))) ||
-          !APPEND(run, ",\"design_gy\":") ||
-          !number(run, field(mrb, row, "design_gy")) ||
+          !APPEND(run, ",\"design_dose\":") ||
+          !number(run, field(mrb, row, "design_dose")) ||
+          !APPEND(run, ",\"design_unit\":") ||
+          !fixed_symbol(mrb, run, field(mrb, row, "design_unit"), units, 3) ||
+          !APPEND(run, ",\"output_unit\":") ||
+          !fixed_symbol(mrb, run, field(mrb, row, "output_unit"), units, 3) ||
           !APPEND(run, ",\"rdm\":") ||
           !number(run, field(mrb, row, "rdm")) ||
           !APPEND(run, ",\"eldrs_factor\":") ||
           !number(run, field(mrb, row, "eldrs_factor")) ||
           !APPEND(run, ",\"lot_factor\":") ||
           !number(run, field(mrb, row, "lot_factor")) ||
-          !APPEND(run, ",\"tested_gy\":") ||
-          !(mrb_nil_p(field(mrb, row, "tested_gy")) ? APPEND(run, "null") : number(run, field(mrb, row, "tested_gy"))) ||
+          !APPEND(run, ",\"tested_dose\":") ||
+          !(mrb_nil_p(field(mrb, row, "tested_dose")) ? APPEND(run, "null") : number(run, field(mrb, row, "tested_dose"))) ||
+          !APPEND(run, ",\"tested_unit\":") ||
+          !fixed_symbol(mrb, run, field(mrb, row, "tested_unit"), units, 3) ||
           !APPEND(run, ",\"tested_material\":") ||
           !(mrb_nil_p(field(mrb, row, "tested_material")) ? APPEND(run, "null") : fixed_symbol(mrb, run, field(mrb, row, "tested_material"), materials, 3))) return 0;
     } else return 0;

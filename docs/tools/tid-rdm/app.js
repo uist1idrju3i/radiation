@@ -26,7 +26,7 @@ const sample = [
   '  tid.dose(material: :si, value: 1, from: :krad, to: :gy)',
   '  tid.areal_density(density_g_cm3: 2.7, thickness_mm: 1)',
   '  tid.ionizing_estimate(material: :si, let_mev_cm2_mg: 10, fluence_cm2: 1e7)',
-  '  tid.margin(material: :si, design_gy: 40, rdm: 1.5, tested_gy: 60, tested_material: :si)',
+  '  tid.margin(material: :si, design_dose: 40, design_unit: :gy, rdm: 1.5, tested_dose: 6, tested_unit: :krad, tested_material: :si)',
   'end',
 ].join('\n') + '\n';
 
@@ -158,9 +158,10 @@ function rubySource(id) {
       + ', let_mev_cm2_mg: ' + n(v.let_mev_cm2_mg, 'LET') + ', fluence_cm2: ' + n(v.fluence_cm2, 'フルエンス') + ')'];
   } else if (id === 'margin') {
     lines = v.map((row) => 'tid.margin(material: ' + m(row.material) + ', shielding_mm: ' + n(row.shielding_mm, '遮蔽厚', true)
-      + ', design_gy: ' + n(row.design_gy, '予測線量') + ', rdm: ' + n(row.rdm, '要求 RDM')
+      + ', design_dose: ' + n(row.design_gy, '予測線量') + ', design_unit: ' + u(row.design_unit)
+      + ', output_unit: ' + u(row.output_unit) + ', rdm: ' + n(row.rdm, '要求 RDM')
       + ', eldrs_factor: ' + n(row.eldrs_factor, 'ELDRS 係数') + ', lot_factor: ' + n(row.lot_factor, 'ロット係数')
-      + ', tested_gy: ' + n(row.tested_gy, '試験線量', true) + ', tested_material: '
+      + ', tested_dose: ' + n(row.tested_gy, '試験線量', true) + ', tested_unit: ' + u(row.tested_unit) + ', tested_material: '
       + (row.tested_gy === '' || row.tested_material === '' ? 'nil' : m(row.tested_material)) + ')');
   } else {
     return v;
@@ -176,11 +177,12 @@ function resultFields(row) {
     case 'areal_density': return [['厚さ', format(row.thickness_mm) + ' mm'], ['面密度', format(row.areal_g_cm2) + ' g/cm²']];
     case 'ionizing_estimate': return [['概算線量', format(row.gy) + ' ' + unit('Gy')], ['概算線量', format(row.rad) + ' ' + unit('rad')]];
     case 'margin': {
-      const fields = [['必要試験線量', format(row.required_gy) + ' ' + unit('Gy')]];
+      const doseUnit = unit(units[row.unit]);
+      const fields = [['必要試験線量', format(row.required_dose) + ' ' + doseUnit]];
       if (row.shielding_mm != null) fields.unshift(['遮蔽厚', format(row.shielding_mm) + ' mm']);
-      if (row.tested_gy == null) fields.push(['線量の比較', '試験線量なし']);
-      else fields.push(['試験線量', format(row.tested_gy) + ' ' + unit('Gy')],
-        ['達成 RDM（試験線量 ÷ 予測線量）', format(row.achieved_rdm)], ['試験線量 − 必要線量', format(row.margin_gy) + ' ' + unit('Gy')],
+      if (row.tested_dose == null) fields.push(['線量の比較', '試験線量なし']);
+      else fields.push(['試験線量', format(row.tested_dose) + ' ' + doseUnit],
+        ['達成 RDM（試験線量 ÷ 予測線量）', format(row.achieved_rdm)], ['試験線量 − 必要線量', format(row.margin_dose) + ' ' + doseUnit],
         ['線量の比較', row.meets_level ? '必要線量以上' : '必要線量未満']);
       return fields;
     }

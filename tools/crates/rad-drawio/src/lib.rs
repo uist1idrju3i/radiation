@@ -290,18 +290,20 @@ pub fn tid_svg(rows: &[rad_tid::ResultRow]) -> String {
             ResultRow::Margin {
                 material,
                 shielding_mm,
-                required_gy,
-                tested_gy,
+                unit,
+                required_dose,
+                tested_dose,
                 ..
             } => {
                 let depth = shielding_mm.map_or(String::new(), |mm| format!("{mm:.4e} mm / "));
-                let test = tested_gy.map_or("未入力".into(), |test| format!("{test:.4e}"));
+                let test = tested_dose.map_or("未入力".into(), |test| format!("{test:.4e}"));
                 (
                     format!(
-                        "{depth}必要 {required_gy:.4e} / 試験 {test} Gy({})",
+                        "{depth}必要 {required_dose:.4e} / 試験 {test} {}({})",
+                        unit.label(),
                         material.label()
                     ),
-                    tested_gy.map(|test| (required_gy, test)),
+                    tested_dose.map(|test| (required_dose, test)),
                 )
             }
         };

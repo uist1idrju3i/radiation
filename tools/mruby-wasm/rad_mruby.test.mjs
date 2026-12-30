@@ -22,9 +22,29 @@ end`);
     assert.equal(conditions[1].areal_g_cm2, null);
     assert.equal(conditions[2].fluence_cm2, 1e7);
     assert.equal(conditions[3].eldrs_factor, 1);
-    assert.equal(conditions[3].tested_gy, null);
+    assert.equal(conditions[3].tested_dose, null);
+    assert.equal(conditions[3].design_unit, "gy");
     assert.deepEqual(JSON.parse(rubyRun(mruby, "Radiation::TID.new").text), { conditions: [] });
     assert.equal(rubyRun(mruby, "Radiation::TID.new { |t| t.dose(material: :steel, value: 1, from: :gy, to: :rad) }").status, 4);
+});
+
+test("TID krad margin reaches Rust through mruby and preserves the output unit", async () => {
+    const mruby = await loadMruby();
+    const result = rubyRun(mruby, `Radiation::TID.new do |tid|
+  tid.margin(material: :si_o2, design_dose: 4, design_unit: :krad, rdm: 1.5,
+             tested_dose: 6000, tested_unit: :rad, tested_material: :si_o2, output_unit: :krad)
+end`);
+    assert.equal(result.status, 0);
+    const { result: output } = (await loadCore())("rad_tid_eval", result.text);
+    const { result: { rows: [row] }, csv, svg } = output;
+    assert.equal(row.material, "si_o2");
+    assert.equal(row.unit, "krad");
+    assert.equal(row.required_dose, 6);
+    assert.equal(row.tested_dose, 6);
+    assert.equal(row.meets_level, true);
+    assert.match(csv, /result_required_dose/);
+    assert.match(svg, /krad\(SiO₂\)/);
+    assert.equal(rubyRun(mruby, "Radiation::TID.new { |t| t.margin(material: :si, design_dose: 4, design_unit: :gray, rdm: 1.5) }").status, 4);
 });
 
 function rubyRun(mruby, source) {

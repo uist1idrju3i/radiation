@@ -46,12 +46,14 @@ Radiation::TID.new do |tid|
   tid.dose(material: :si_o2, value: 1, from: :krad, to: :gy)
   tid.areal_density(density_g_cm3: 2.7, thickness_mm: 1)
   tid.ionizing_estimate(material: :si, let_mev_cm2_mg: 10, fluence_cm2: 1e7)
-  tid.margin(material: :si, shielding_mm: 1, design_gy: 40, rdm: 1.5,
-             tested_gy: 60, tested_material: :si)
+  tid.margin(material: :si, shielding_mm: 1, design_dose: 40, design_unit: :gy, rdm: 1.5,
+             tested_dose: 6, tested_unit: :krad, tested_material: :si, output_unit: :krad)
 end
 ```
 
 ブロック内のメソッドは条件を順に追加し、同じオブジェクトを返します。指定のない試験線量は `nil` で、必要線量だけを計算します。試験線量を入れる場合は吸収材料も必要です。遮蔽厚は予測条件の記録で、輸送は計算しません。試験・ロットの根拠と設計条件は[設計マージンの解説](../docs/guide/tid-assessment-and-design-margin/index.html)を参照してください。
+
+マージンの予測線量・試験線量・表示単位は個別に指定できます。指定がなければ Gy です。CSV と JSON には表示単位の値と Gy 換算値を残します。保存済み Ruby の `design_gy:` と `tested_gy:` も Gy として使えます。必要線量との比較では、丸め誤差を吸収するため、Gy 換算値の差が8 ULP以内なら同じ線量水準と見なします。これは線量測定の許容差ではありません。
 
 換算の参照値：1 krad(SiO₂) = 10 Gy(SiO₂)、2.7 g/cm³ × 1 mm = 0.27 g/cm²。質量 LET 10 MeV·cm²/mg、フルエンス 10⁷ cm⁻² なら 16.02176634 Gy（絶対許容差 10⁻¹³ Gy）。`1.602176634 × 10⁻⁷` は [BIPM の電気素量の定義](https://www.bipm.org/en/measurement-units/si-defining-constants)と MeV・mg の接頭語に基づく係数です。電離阻止能が層内でほぼ一定で、入力が同じ材料と照射面を基準とする場合の概算です。
 

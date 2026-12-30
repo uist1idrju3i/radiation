@@ -269,7 +269,7 @@ async function checkTidTool(browser) {
       await tested.pressSequentially('6e');
       assert(await tested.evaluate((input) => input.validity.badInput), 'TID test did not create incomplete numeric input');
       await run('margin');
-      await margin.locator('[data-status]').filter({ hasText: '比較する試験線量 (Gy)を有効な数値で入力' }).waitFor();
+      await margin.locator('[data-status]').filter({ hasText: '比較する試験線量を有効な数値で入力' }).waitFor();
       assert(await margin.locator('[data-output]').isHidden(), 'TID accepted incomplete optional numeric input');
       await tested.fill('60');
       await cases.last().locator('[data-key="tested_material"]').selectOption('si_o2');
@@ -279,6 +279,16 @@ async function checkTidTool(browser) {
       await page.getByRole('button', { name: 'この状態へ戻す' }).last().click();
       await run('margin');
       await waitText('margin', '必要線量以上');
+
+      const unitCase = cases.first();
+      await unitCase.locator('[data-key="design_gy"]').fill('4');
+      await unitCase.locator('[data-key="design_unit"]').selectOption('krad');
+      await unitCase.locator('[data-key="tested_gy"]').fill('6000');
+      await unitCase.locator('[data-key="tested_unit"]').selectOption('rad');
+      await unitCase.locator('[data-key="output_unit"]').selectOption('krad');
+      await run('margin');
+      await waitText('margin', '必要線量以上');
+      assert(await body('margin').getByText('6 krad(Si)', { exact: true }).count() === 2, 'TID margin did not show both doses in krad');
 
       await open('ruby-panel');
       const ruby = page.locator('#ruby');
