@@ -215,6 +215,8 @@ async function checkSeeTool(browser) {
           const cached = await testPage.reload();
           assert(cached?.status() === 200 && cached.fromServiceWorker(), 'SEE tool was not available offline');
         }
+        assert(!await testPage.locator('#run').isVisible(), 'SEE input started open');
+        await testPage.locator('#see-points > summary').click();
         await testPage.locator('#preset').selectOption('sweep');
         await testPage.locator('#use-tilt').check();
         await testPage.locator('#weibull-mode').selectOption('fit');
@@ -396,9 +398,11 @@ async function checkFluenceTool(browser) {
         && await seePreset.locator('option[value="sweep"]').textContent() === '4点スイープ (例)',
         'SEE examples are not labeled consistently');
       assert(!await conversion.locator('#fluence-beam-run').isVisible(), 'beam conversion started open');
-      assert(await see.locator('#run').isVisible(), 'SEE input started closed');
+      assert(!await see.locator('#run').isVisible(), 'SEE input started open');
       assert(await see.locator('#results #rows, #results #plot, #results #exports').count() === 3,
         'SEE output is outside the input section');
+      await page.locator('a[href="#see-points"]').click();
+      assert(await see.locator('#run').isVisible(), 'SEE input shortcut did not open the section');
       await see.locator(':scope > summary').click();
       assert(!await see.locator('#run').isVisible(), 'SEE input did not collapse');
       await page.locator('a[href="#results"]').click();
