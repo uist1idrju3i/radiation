@@ -31,6 +31,7 @@
         <li><a href="/guide/radiation-environment-specification/">環境仕様を作る</a>：軌道・期間・モデルを決め、必要なスペクトルと線量を記録します。</li>
         <li><a href="#assessment">部品や遮蔽案を評価する</a>：部品位置の環境と試験データをそろえ、計算条件と適用範囲を残します。</li>
         <li><a href="/guide/radiation-test-report-reading/">手元の試験報告を読む</a>：試料と観測条件を照合し、採用できる範囲と不足する証拠を分けます。</li>
+        <li><a href="/guide/device-radiation-effects/">素子の種類から影響を調べる</a>：動作の異常や電気特性の変化が、素子のどこで起こるかを図で確認します。</li>
         <li><a href="/guide/see-mitigation/#recovery-verification">許容停止時間を満たすか確かめる</a>：異常の検知から復帰までの時間を記録し、停止時間の要求と比べます。</li>
         <li><a href="#mitigation">部品の採否と対策を決める</a>：使用条件に合う証拠と、採用時に残る制約を記録します。</li>
       </ul>
@@ -179,7 +180,7 @@
         <div>
           <dt><a href="/guide/device-radiation-effects/">代表的な半導体デバイスの放射線影響</a></dt>
           <dd>
-            <p>ロジック、メモリ、パワー半導体、光半導体などで、放射線が影響する箇所と測る特性を図で説明します。</p>
+            <p>ロジックやメモリ、パワー半導体、光半導体などの断面と回路図から、影響が生じる場所と測る特性をたどります。</p>
             <p class="source"><a id="cite-33" href="#source-33" aria-label="出典 33">[33]</a></p>
           </dd>
         </div>
@@ -201,7 +202,7 @@
     </section>
     <section id="assessment">
       <h2>4. 評価・予測</h2>
-      <p>何を入力し、計算でどこまで判断できるか？</p>
+      <p>環境と部品の応答を入力し、線量、発生率、損傷を見積もります。モデルと試験の材料や条件が異なるときは、換算できる範囲を確かめます。</p>
       <dl class="reference-list">
         <div>
           <dt><a href="/guide/radiation-environment-specification/">放射線環境仕様のつくり方</a></dt>
@@ -242,7 +243,7 @@
     </section>
     <section id="testing">
       <h2>5. 放射線試験</h2>
-      <p>何を測り、報告をどう読むか？</p>
+      <p>影響ごとに測る量と照射条件を選びます。試験報告を比べるときは、同じ名前の量でも測定条件や事象の数え方がそろっているかを確認します。</p>
       <dl class="reference-list">
         <div>
           <dt><a href="/guide/radiation-test-report-reading/">試験報告の読み方</a></dt>

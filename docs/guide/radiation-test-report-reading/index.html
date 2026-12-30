@@ -42,6 +42,7 @@
     </section>
     <section>
       <h2 id="results">表とグラフの結論を再現できるか</h2>
+      <p>電源電流の記録では、監視帯域または時間分解能、判別できる最小の電流差、停止条件を確認します。<a href="/guide/see/#sel-current-signatures">電流波形</a>と照らし、監視できた範囲で0件なのか、その種類の事象が未評価なのかを区別します。</p>
       <p>個体、動作モード、各試験点のばらつきと、試験を止めた理由を確かめます。最後に合格した点は破壊しきい値ではありません。監視した範囲で0件だった場合、監視していなかった場合、記録がない場合を区別します。フルエンスが報告されていない0件から断面積の上限は求められません。元データがなく数値が丸められている場合は、再計算できる精度も記録します。断面積の求め方は<a href="/guide/see-testing/#cross-section">SEE 試験</a>、軌道での「0件」は<a href="/guide/parts-selection/#flight-heritage">飛行実績</a>を参照してください。</p>
       <table class="effects-table">
         <caption>0件と観測できなかった条件の記録</caption>
@@ -55,6 +56,7 @@
     </section>
     <section>
       <h2 id="reuse">どの条件で使え、何を取り直すか</h2>
+      <p>再利用するときは、<a href="/guide/parts-selection/#evidence">型番・ロットと試験証拠の対応</a>を確認します。異なる条件の結果を<a href="/guide/see-rate-prediction/#unmeasured">未評価領域の発生率</a>にそのまま当てはめません。</p>
       <p>架空の報告に「通電・読出しモードで異常なし」とだけあるとします。動作モードは確認できますが、フルエンスと誤りの監視範囲が記載されていなければ、断面積の上限を設計に使う判断は保留します。書込みモードは別条件です。報告元に照射・監視記録を照会し、不足したままなら必要なモードで試験し直します。公開された SEE 試験報告では施設やイオンを明示している例がありますが、報告を読む手がかりであり、別ロットの保証ではありません<a id="cite-4" href="#source-4" aria-label="出典 4">[4]</a>。どの証拠を採用するかは<a href="/guide/parts-selection/#evidence">部品選定と耐放射線保証</a>で扱います。</p>
     </section>
     <table class="effects-table">

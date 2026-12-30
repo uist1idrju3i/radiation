@@ -26,7 +26,7 @@
     <section>
       <h2 id="origins">どこで二次放射線が生じるか</h2>
       <p>銀河宇宙線（Galactic Cosmic Rays、GCR）などが上層大気の原子核と反応すると、中性子が生じます。このうち大気から宇宙側へ出る中性子をアルベド中性子（Albedo Neutron）と呼びます。別に、機体へ入った高エネルギー粒子が筐体や遮蔽材などの原子核と反応し、機体側で中性子や核の破片を生じる経路もあります。JERG-2-141 §9.3.6 は、有人ミッションではこうした中性子を考慮するよう求め、検出器の背景にもなりうると説明しています<a id="cite-1" href="#source-1" aria-label="出典 1">[1]</a>。</p>
-      <p>二次放射線は中性子だけではありません。たとえば電子が材料中で原子核の電場により曲げられたり減速したりすると、制動放射（Bremsstrahlung）の光子が生じます。核反応で中性子が出る過程とは別です<a id="cite-2a" href="#source-2" aria-label="出典 2">[2]</a>。照射後に残った放射性核種が崩壊する話は<a href="/guide/terms-units/#activation">放射化</a>で扱います。</p>
+      <p>二次放射線は中性子だけではありません。たとえば電子が材料中で原子核の電場により曲げられたり減速したりすると、制動放射（Bremsstrahlung）の光子が生じます。核反応で中性子が出る過程とは別です<a id="cite-2a" href="#source-2" aria-label="出典 2、引用箇所 a">[2a]</a>。照射後に残った放射性核種が崩壊する話は<a href="/guide/terms-units/#activation">放射化</a>で扱います。</p>
       <figure class="guide-diagram">
         <img src="/secondary-pathways.drawio.svg" width="392" height="312" alt="大気から出るアルベド中性子と機体内で生じる中性子が部品に届き、散乱で反跳核を生じる。">
         <figcaption>発生場所と部品への影響を示す模式図。矢印の長さや太さは飛程やフラックスを表しません。</figcaption>
@@ -34,17 +34,19 @@
     </section>
     <section>
       <h2 id="neutron-response">電荷がない中性子はなぜ部品に影響するか</h2>
-      <p>中性子は電荷を持ちませんが、材料の原子核と反応します。たとえばシリコン（Si）の原子核と弾性散乱すると、運動エネルギーの一部が Si の反跳核に移ります。反跳核は材料を電離し、格子原子をはじき出すこともあります。散乱、捕獲などの起こりやすさは入射エネルギーと材料によって変わります<a id="cite-2b" href="#source-2" aria-label="出典 2">[2]</a>。</p>
+      <p>弾き出された原子が格子に欠陥を残すと、電離とは別の影響が現れます。試験で両者の寄与を調べるときは、<a href="/guide/displacement-damage-testing/#mixed-effects">変位損傷と電離の影響が重なる場合</a>を参照してください。</p>
+      <p>中性子は電荷を持ちませんが、材料の原子核と反応します。たとえばシリコン（Si）の原子核と弾性散乱すると、運動エネルギーの一部が Si の反跳核に移ります。反跳核は材料を電離し、格子原子をはじき出すこともあります。散乱、捕獲などの起こりやすさは入射エネルギーと材料によって変わります<a id="cite-2b" href="#source-2" aria-label="出典 2、引用箇所 b">[2b]</a>。</p>
       <p>感応領域で集まる電荷が十分大きければ、シングルイベント効果（Single Event Effects、SEE）につながることがあります。格子欠陥が蓄積して特性が変わる変位損傷（Displacement Damage、DD）とは評価が別です。陽子が部品内の Si や配線材と反応する例と二次イオンの LET は、<a href="/guide/see-testing/#proton-secondary-let">SEE 試験の二次粒子の節</a>を参照してください。</p>
     </section>
     <section>
       <h2 id="non-neutron">中性子以外の二次放射線：制動放射光子・二次電子・核反応片</h2>
+      <p>制動放射光子とその二次電子は<a href="/guide/shielding/#graded-z">積層遮蔽の材料順</a>、陽子の核反応片は<a href="/guide/see-testing/#proton-secondary-let">陽子照射で感応領域に達する二次粒子</a>の節で、評価への使い方を説明します。</p>
       <h3>制動放射光子と二次電子</h3>
-      <p>高エネルギー電子が遮蔽材の原子核の電場で減速したり向きが変わったりすると、制動放射（Bremsstrahlung）によって連続したエネルギースペクトルの X 線・ガンマ線が生じます。同じエネルギーの電子を比べると、原子番号の大きい材料ほど制動放射が起こりやすくなります<a id="cite-2c" href="#source-2" aria-label="出典 2">[2]</a>。</p>
-      <p>光子が部品の材料に入ると、光電効果やコンプトン散乱で二次電子を生じます。光子のエネルギーが十分高ければ、電子対生成で電子と陽電子も生じます。こうした荷電粒子が酸化膜を電離し、酸化膜の全電離線量（Total Ionizing Dose、TID）に寄与します<a id="cite-2d" href="#source-2" aria-label="出典 2">[2]</a><a id="cite-4" href="#source-4" aria-label="出典 4">[4]</a>。</p>
+      <p>高エネルギー電子が遮蔽材の原子核の電場で減速したり向きが変わったりすると、制動放射（Bremsstrahlung）によって連続したエネルギースペクトルの X 線・ガンマ線が生じます。同じエネルギーの電子を比べると、原子番号の大きい材料ほど制動放射が起こりやすくなります<a id="cite-2c" href="#source-2" aria-label="出典 2、引用箇所 c">[2c]</a>。</p>
+      <p>光子が部品の材料に入ると、光電効果やコンプトン散乱で二次電子を生じます。光子のエネルギーが十分高ければ、電子対生成で電子と陽電子も生じます。こうした荷電粒子が酸化膜を電離し、酸化膜の全電離線量（Total Ionizing Dose、TID）に寄与します<a id="cite-2d" href="#source-2" aria-label="出典 2、引用箇所 d">[2d]</a><a id="cite-4" href="#source-4" aria-label="出典 4">[4]</a>。</p>
       <h3>核反応で生じる二次荷電粒子</h3>
       <p>高エネルギーの陽子や重イオンが構造材、配線層、シリコンに含まれる原子核と非弾性核反応を起こすと、二次陽子、α 粒子、重い反跳核、核の破片などが生じます。どの粒子が出るかは、入射エネルギーや反応する原子核によって変わります。反跳核は弾性散乱でも生じます<a id="cite-5" href="#source-5" aria-label="出典 5">[5]</a><a id="cite-6" href="#source-6" aria-label="出典 6">[6]</a>。</p>
-      <p>核の破片はシリコン中で一次陽子より高い<a href="/guide/energy-loss/#let">線エネルギー付与（Linear Energy Transfer、LET）</a>を持つ場合があります。破片が感応領域の近くで生じ、その領域に届いて十分な電荷が集まると、SEE が起こり得ます。近くで生じても飛程が短く、届かない場合があります<a id="cite-5b" href="#source-5" aria-label="出典 5">[5]</a><a id="cite-7" href="#source-7" aria-label="出典 7">[7]</a>。</p>
+      <p>核の破片はシリコン中で一次陽子より高い<a href="/guide/energy-loss/#let">線エネルギー付与（Linear Energy Transfer、LET）</a>を持つ場合があります。破片が感応領域の近くで生じ、その領域に届いて十分な電荷が集まると、SEE が起こり得ます。近くで生じても飛程が短く、届かない場合があります<a id="cite-5b" href="#source-5" aria-label="出典 5、引用箇所 b">[5b]</a><a id="cite-7" href="#source-7" aria-label="出典 7">[7]</a>。</p>
       <figure class="guide-diagram">
         <img src="/secondary-non-neutron-pathways.drawio.svg" width="420" height="768" alt="遮蔽材で電子から生じた制動放射光子は、部品内で二次電子を生じ、その二次電子が酸化膜を電離します。一方、陽子や重イオンとの核反応で生じた核の破片などは、格子の変位に寄与し、感応領域に届くと SEE を起こすことがあります。" loading="lazy">
         <figcaption>中性子以外の二次放射線が部品に影響する二つの経路の模式図。矢印は生成率や到達量を示していません。</figcaption>

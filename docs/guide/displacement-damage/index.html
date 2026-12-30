@@ -33,6 +33,7 @@
     </section>
     <section>
       <h2 id="carrier-effects">欠陥はなぜ電荷の輸送に効くか</h2>
+      <p>欠陥で電荷が失われる場合と、捕まった電荷が後で放出される場合では、測定に現れる変化が違います。照射で生じた欠陥の影響を比べるには、<a href="#measurement-conditions">照射後の温度や読出し条件</a>もそろえます。</p>
       <p>欠陥は、電子や正孔を捕まえたり放したりできる準位を作ります。再結合が増えると少数キャリアの寿命が短くなり、光で生じた電荷を電極まで集めにくくなります。光がないときに欠陥を介してキャリアが生成されると暗電流が増えます。撮像素子では、信号電荷の一部が捕獲されて後で放出されると、予定した画素への転送が不完全になることもあります<a id="cite-1b" href="#source-1" aria-label="出典 1b">[1b]</a>。</p>
       <figure class="guide-diagram">
         <img src="/ccd-charge-transfer-traps.drawio.svg" alt="CCD の電荷転送中に欠陥が電子を捕獲し、後続の画素へ遅れて放出する。" width="420" height="529" loading="lazy">
@@ -41,6 +42,7 @@
     </section>
     <section>
       <h2 id="device-indicators">どのデバイスで何を見るか</h2>
+      <p>前節の電荷結合素子で転送中に電荷が捕まる現象と、<a href="/guide/device-radiation-effects/#image-pixel-cross-section">CMOS 撮像画素に暗電荷がたまる現象</a>は分けて考えます。<a href="/guide/solar-cell-radiation-degradation/#solar-cell-junction">太陽電池の断面</a>では、電極に届く前に電荷が再結合する場所を確認できます。</p>
       <p>電荷結合素子（Charge-Coupled Device、CCD）では電荷輸送効率（Charge Transfer Efficiency、CTE）と暗電流、光結合器なら伝達特性、<a href="/guide/solar-cell-radiation-degradation/">太陽電池</a>なら電流や最大出力を追います。電離損傷でも特性が変わるため、症状だけで原因を決めません。JERG-2-143A §2.6.3 は影響が大きいと考えられる素子の事前評価と軌道上の劣化予測を求め、TID・SEE は必要に応じて評価するとしています<a id="cite-1c" href="#source-1" aria-label="出典 1c">[1c]</a>。</p>
       <p>フォトトランジスタ出力の光結合器では陽子による変位損傷で発光ダイオード（Light-Emitting Diode、LED）の発光量が減ると、同じ入力電流でも出力電流が下がることがあります。受光側の感度や電流増幅率の低下も出力に影響します。電流伝達率（Current Transfer Ratio、CTR）は出力電流と入力電流の比です。入力電流、出力側の電圧、温度をそろえて比較し、CTR だけで劣化した部位を断定しません<a id="cite-3" href="#source-3" aria-label="出典 3">[3]</a>。照射中に出る単発の過渡は、累積劣化とは別に記録します。</p>
       <figure class="guide-diagram">

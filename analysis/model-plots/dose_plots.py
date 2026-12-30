@@ -149,7 +149,7 @@ def drawing(panels, relative, *, irene=False):
             return floor - (floor - ceil) * (log - low) / (high - low)
         for z in ((.1, 1, 10) if irene else (.1, 1, 10, 100)):
             plot.line([(x(z), ceil), (x(z), floor)], "#dce3eb")
-            plot.text(x(z) - 18, floor + 1, 36, f"{z:g}", 14, "center")
+            plot.text(x(z) - 18, floor + 7, 36, f"{z:g}", 14, "center")
         for log in range(low, high + 1, stride):
             y = ylog(log)
             plot.line([(left, y), (right, y)], "#dce3eb")
@@ -213,7 +213,7 @@ def series_drawing(title, subtitle, xlabel, ylabel, panels, *, percent_max=None)
             plot.text(10, y(tick) - 11, 49, label, 13, "right")
         for tick in ticks:
             plot.line([(x(tick), ceiling), (x(tick), floor)], "#dce3eb")
-            plot.text(x(tick) - 24, floor + 1, 48, f"{tick:g}", 13, "center")
+            plot.text(x(tick) - 24, floor + 7, 48, f"{tick:g}", 13, "center")
         plot.line([(left, ceiling), (left, floor), (right, floor)], INK, 1.5)
         for k, (label, points) in enumerate(series):
             start = left + k * 109
@@ -227,7 +227,7 @@ def series_drawing(title, subtitle, xlabel, ylabel, panels, *, percent_max=None)
                     for px, py in coords:
                         plot.box(px - 3, py - 3, 6, 6, "",
                                  f"{('ellipse', 'rectangle', 'rhombus')[k]};fillColor={COLORS[k]};strokeColor=none;")
-        plot.text(left, floor + 21, right - left, xlabel, 14, "center")
+        plot.text(left, floor + 27, right - left, xlabel, 14, "center")
     return plot
 
 
