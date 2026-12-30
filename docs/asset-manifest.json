@@ -1,5 +1,5 @@
 {
-  "version": 70,
+  "version": 71,
   "precache": [
     "/asset-manifest.json",
     "/",
@@ -109,6 +109,7 @@
     "/hardening-layout.drawio.svg",
     "/hardening-dice-tmr.drawio.svg",
     "/proton-cross-section.drawio.svg",
+    "/see-testing-proton-destructive-vs-nondestructive.drawio.svg",
     "/see-test-geometry.drawio.svg",
     "/see-testing-tilt-angle-cos.drawio.svg",
     "/see-testing-decapsulation-range.drawio.svg",

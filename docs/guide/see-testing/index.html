@@ -37,7 +37,8 @@
         <li><a href="#test-operations">照射中・照射後の操作</a></li>
         <li><a href="#cumulative-dose">SEE 試験で累積する線量と損傷</a></li>
         <li><a href="#cross-section">断面積・作図・0件</a></li>
-        <li><a href="#proton-see-plot">陽子照射と取扱い</a></li>
+        <li><a href="#proton-see">陽子照射：破壊の有無とエネルギー</a></li>
+        <li><a href="#proton-see-plot">陽子照射の断面積と照射後の取扱い</a></li>
         <li><a href="#alternative-methods">代替法と予測</a></li>
       </ul>
     </nav>
@@ -104,7 +105,13 @@
         <figcaption>重イオンの照射配置の模式図。傾斜の換算を使う前に、上層通過後の飛程が足りるかを確認します。</figcaption>
       </figure>
       <h3 id="tilt-angle">垂直照射を基準にして斜め照射を比べる</h3>
-      <p>傾斜角 θ はダイ面の法線とビーム軸の間の角度です。垂直照射（θ = 0°）は経路と投影の補正が不要で、斜め照射の比較基準になります。斜め照射は、薄い層で粒子の経路を伸ばす試験にも、素子の角度依存性そのものを測る試験にも使います。目的を分け、次の二つの換算を混同しません。 <a id="cite-10c" href="#source-10" aria-label="出典 10c">[10c]</a></p>
+      <p>傾斜角 θ はダイ面の法線とビーム軸の間の角度です。垂直照射（θ = 0°）は経路と投影の補正が不要で、斜め照射の比較基準になります。重イオンの斜め照射では、目的に応じて次のように角度を選びます。 <a id="cite-10c" href="#source-10" aria-label="出典 10c">[10c]</a></p>
+      <ul>
+        <li><strong>少ないビーム設定で測定点を増やす：</strong>同じイオン種・ビーム設定のまま角度を変え、<a href="#let-threshold">断面積が立ち上がる LET しきい値付近</a>などで、垂直照射の測定点の間を埋められます。必要なイオン種や切り替え回数を減らせれば、加速器の再調整に使うビーム時間を節約できます。ただし、傾斜でダイ面のフルエンスが減るため、同じフルエンスを確保するための照射時間まで短くなるとは限りません。</li>
+        <li><strong>垂直照射だけでは届かない実効 LET を調べる：</strong>施設で使えるイオン種やエネルギーが限られていても、薄い感応層を貫く残存飛程が十分なビームなら、斜めにして経路を伸ばし、利用可能な垂直照射の範囲より高い実効 LET を調べられます。飛程不足を斜め照射で補うことはできません。</li>
+        <li><strong>入射方向に敏感な故障を見つける：</strong>宇宙では複数の方向から粒子が入射します。傾斜角 θ とダイ面内の方位角 φ を変えると、垂直照射だけでは見落とし得る複数セル・複数ビット反転や、試験した範囲で反転が起こりやすい方向を調べられます。限られた角度での試験は、全方向の応答や軌道上の発生率を直接測るものではありません。 <a id="cite-42b" href="#source-42" aria-label="出典 42b">[42b]</a></li>
+      </ul>
+      <p>斜め照射の結果を比べるときは、経路と面積の二つの換算を分けます。</p>
       <dl class="reference-list">
         <div><dt>感応層での経路と実効 LET</dt><dd>厚さ <var>t</var> の平行な層を一方の面から反対側まで貫けば、経路は垂直時の <var>t</var> から <var>t</var>/cos θ に伸びます。層内の LET がほぼ一定なら、同じ経路に沿ったエネルギー付与を垂直照射に換算した実効 LET は <var>LET</var><sub>eff</sub> ≈ <var>LET</var>/cos θ です。局所の LET や実測の感応度がこの比で増えるという意味ではありません。</dd></div>
         <div><dt>投影面積とフルエンス</dt><dd>ダイ面積 <var>A</var> をビームに垂直な面へ投影すると <var>A</var> cos θ です。ビームが一様で遮られなければ、ダイへ入る粒子数は <var>Φ</var><sub>beam</sub> <var>A</var> cos θ、ダイ面積当たりのフルエンスは <var>Φ</var><sub>die</sub> = <var>Φ</var><sub>beam</sub> cos θ です。ダイ面基準の断面積は <var>σ</var><sub>die</sub> = <var>N</var>/<var>Φ</var><sub>die</sub>（1素子の場合、事象を監視できた区間で計算）。ビーム直交面基準なら <var>N</var>/<var>Φ</var><sub>beam</sub> です。採用した基準を明記し、ダイ面へ換算済みの値に cos θ を再適用しません。</dd></div>
@@ -120,6 +127,7 @@
         <li><strong>影や側面抜け：</strong>高い傾斜角でパッケージの壁や蓋、治具などがビームを遮る場合、一様な照射を前提にした <var>A</var> cos θ だけでは実際の照射範囲を求められません。厚い、または立体的な感応領域では、軌跡が側面から出て反対側の面まで届かないこともあり、<var>t</var>/cos θ は使えません。</li>
       </ul>
       <p>垂直と斜めの結果を比べるときは、粒子種・エネルギー、θ と φ、開口と照射範囲、残存飛程、電気条件を残します。必要に応じて方位を変えて再測定します。補正前の計数とフルエンスを保存し、換算条件を満たさないデータは入射条件別に報告します。</p>
+      <p>実効 LET で断面積を比較するなら、可能な範囲で別のイオン種の垂直照射または小さい傾斜角の測定を、実効 LET が重なる条件に加えます。重なる範囲で断面積が測定の不確かさの範囲内で一致するか確かめます。一致しても確認した範囲に限られます。厚い・立体的な感応領域や大きな傾斜角では換算の前提が崩れやすいため、大きな傾斜角の測定点だけを使って曲線を外挿しません。</p>
       <h3 id="sample-preparation">感応領域まで重イオンを届かせる試料加工</h3>
       <p>樹脂封止（モールド）は、必ずしも除去する必要はありません。高エネルギーの重イオンや陽子など、試験目的に合うビームが未加工の封止を通って感応領域全体に届き、必要な残存飛程と LET または粒子エネルギーを確保できるなら、未加工のまま照射できます。粒子が樹脂や Si 基板で止まる場合などは、ダイの向きとビームの通り道に合わせて、樹脂の除去・部分切削や Si 基板の薄化を選びます。陽子を同じ LET の重イオンの代わりに使えるとは限りません。<a href="#proton-see-plot">陽子による SEE</a>も参照してください。 <a id="cite-41" href="#source-41" aria-label="出典 41">[41]</a></p>
       <figure class="guide-diagram">
@@ -191,6 +199,31 @@
       <p>まず、最大試験 LET とフルエンスを添えて「確認範囲で未発生」と記録します。立ち上がりが観測されなかった範囲の上端は示せますが、有限の照射で0件だっただけでは、真の LET<sub>th</sub> がその値より大きいと確定できません。</p>
       <p>一定の断面積を持つ独立な事象で、検出可能なフルエンス Φ を既知とみなすと、0件となる確率は exp(−σΦ) です。これが0.05となる片側95%信頼上限は −ln(0.05)/Φ ≈ 3/Φ。たとえば重イオンを 10⁷ cm⁻² 照射し、1部品で0件なら約 3×10⁻⁷ cm²/device です。「未試験」や、死時間などで「測定不能」だった条件にはこの上限を付けません。</p>
       <p>JERG-2-143A §2.5.3 は、素子の LET<sub>th</sub> が同書の示すウランの最大 LET（119 MeV·cm²/mg）を超える場合、SEE が発生しない素子として取り扱うことができるとしています。破壊モードで断面積–LET 曲線を取得できず、所定の LET での非発生の確認までにとどまる場合、同節は、破壊が観測されなかった最大 LET で1件の破壊を仮定し、最大発生断面積から発生率を見積もる方法を示しています。これは試験で破壊を観測したという意味でも、統計的な信頼上限でもありません。 <a id="cite-7" href="#source-7" aria-label="出典 7">[7]</a></p>
+      <h2 id="proton-see">陽子ビームで調べる SEE とエネルギーの選び方</h2>
+      <p>数十〜数百 MeV の陽子が Si を通るとき、陽子自身の電離による質量 LET は 1 MeV·cm²/mg を大きく下回ります。一方、Si や配線層で核反応や核散乱が起きると、反跳核・核片が感応領域に大きな電荷を生じさせることがあります。高エネルギー陽子による SEE では、主にこの間接電離が問題になります。低エネルギー陽子や電荷に敏感な素子では、直接電離も別に確認します。<a href="#proton-secondary-let">二次粒子の LET の計算例</a>では、200 MeV 陽子に対し Si 標的で約15 MeV·cm²/mg に達しました。これは全材料の上限ではなく、W などの高原子番号材料ではさらに高い値の計算例があります。 <a id="cite-43" href="#source-43" aria-label="出典 43">[43]</a></p>
+      <ul>
+        <li><strong>非破壊 SEE：</strong>SEU（反転）、SET（一過性のパルス）、復帰可能な SEFI（機能中断）を区別して監視します。捕捉陽子の寄与が重要な低地球軌道などでは、陽子エネルギーごとの事象別断面積 σ<sub>p</sub>(<var>E</var>) を測り、部品位置での<a href="#orbital-see-rate">陽子スペクトルと組み合わせて発生率を見積もります</a>。重イオンの LET しきい値だけから陽子断面積は決まりません。</li>
+        <li><strong>破壊的 SEE：</strong>過電流による損傷を伴う SEL、パワー素子の SEB（焼損）・SEGR（ゲート破壊）を非破壊事象と分けて扱います。SEL は保護遮断で復帰する場合もあるため、発生と恒久損傷を別に記録します。陽子でも素子やバイアスによって破壊が起こり、<a href="#cite-8">SiC MOSFET の陽子による SEB</a>は実測されています。陽子で0件なら、そのエネルギー・バイアス・フルエンスでの断面積の上限を示します。高 LET の重イオンに対する耐性までは確認できないため、両方の粒子が評価対象なら陽子試験は重イオン試験を補うものです。</li>
+      </ul>
+      <p>次のエネルギーは、陽子による事象の断面積 σ<sub>p</sub>(<var>E</var>) がどこで変わるかを調べるための測定点の例です。部品位置の陽子スペクトル、施設の一次ビームと減速して得られるエネルギー、素子のバイアスから必要な点を選びます。一律に測る値でも、物理的なしきい値や合否の境界でもありません。</p>
+      <ul>
+        <li><strong>1〜10 MeV：直接電離を調べる低エネルギー側。</strong>微細化などで反転に必要な電荷が小さい素子では、感応領域の近くで陽子が止まりかける条件を調べます。1 MeV 未満が対象になる場合もあります。飛程が短いため、封止材などを通ると届かない場合は<a href="#sample-preparation">樹脂の除去・薄化</a>も検討し、ダイに届いた陽子のエネルギーとその広がりを確認します。</li>
+        <li><strong>20・30・50 MeV：核反応による断面積の立ち上がりを調べる。</strong>低い側で事象が減るか、どの範囲で断面積が変わるかを複数点で見ます。立ち上がる位置は素子や事象によって異なります。</li>
+        <li><strong>70 MeV・約100 MeV：高エネルギー側への変化を調べる。</strong>施設の一次ビームや減速ビームを使い、断面積の増え方が小さくなるかを、低い側やさらに高い側の点と比べます。Liu らの 65 nm CMOS の SET 試験では 70 MeV と 100 MeV が使われています。 <a id="cite-44" href="#source-44" aria-label="出典 44">[44]</a></li>
+        <li><strong>200 MeV：高エネルギー側の比較点。</strong>飛程が長く、十分に届くなら封止材を残したまま照射できます。施設の上限が低ければ、たとえば 150 MeV を比較点にします。高エネルギー側で断面積が頭打ちになるか、変化し続けるかは、別のエネルギー点との比較で確かめます。</li>
+      </ul>
+      <p>NIST PSTAR の均質な Si での連続減速近似（CSDA）の飛程は、70・150・200 MeV の順に約 5.19・19.8・32.4 g/cm² です。飛程が十分なら樹脂を残したまま照射できますが、Si の飛程をそのまま樹脂や金属に当てはめません。<a href="#cite-10f">規格の適用範囲</a>と個々の試験点を区別し、施設の設定値と、減速材・窓・空気・封止材を通過した後のダイ位置でのエネルギーとその広がりを記録します。 <a id="cite-43b" href="#source-43" aria-label="出典 43b">[43b]</a> <a id="cite-31b" href="#source-31" aria-label="出典 31b">[31b]</a></p>
+      <figure class="guide-diagram">
+        <img src="/see-testing-proton-destructive-vs-nondestructive.drawio.svg" width="420" height="676" loading="lazy" alt="陽子自身の直接電離、核反応などで生じた二次粒子の電離、高 LET の重イオンを比較する。陽子試験では非破壊の反転・パルス・復帰可能な機能中断と、焼損などの恒久損傷を区別する。陽子で破壊が0件でも重イオン耐性は示せない。1〜10 MeV では直接電離を調べ、20・30・50 MeV では核反応による断面積の立ち上がり、70 MeV・約100 MeV から 200 MeV では高エネルギー側の断面積の変化を調べる。ダイでの実エネルギーを確認する。">
+        <figcaption>模式図。陽子の入射エネルギーと、陽子・二次イオン・重イオンが Si 中で与える LET は別の量です。図のエネルギーは施設と試験目的に応じて選ぶ試験点の例で、物理的なしきい値や合否の境界ではありません。</figcaption>
+      </figure>
+      <p><strong>ビームタイムが限られ、高エネルギー側だけを測る場合：</strong>たとえば 150 MeV または 200 MeV の1点で、指定したバイアスとフルエンスで事象が起きるかを一次スクリーニングできます。対象の事象が核反応によるもので、高エネルギー側の断面積が飽和し、評価するエネルギー範囲でそれを超えないと別のデータなどから見込めるなら、その値を使って軌道上の発生率の上限を概算できます。1点の試験から得た保証上限ではありません。高エネルギー側だけでは次のことが分かりません。</p>
+      <ul>
+        <li><strong>低エネルギーでの直接電離：過小評価のおそれ。</strong>反転に必要な電荷が小さい素子では、数 MeV 以下の陽子が感応領域の近くで止まりかけると、直接電離による SEU の断面積が高エネルギー側の値を上回ることがあります。<a href="#proton-see-plot">32 nm SOI SRAM の測定例</a>のような低エネルギー側のピークは、高エネルギーの試験では捉えられません。</li>
+        <li><strong>核反応による断面積の立ち上がり：過大評価のおそれ。</strong>20〜50 MeV などの中低エネルギー側で実際の断面積が高エネルギー側より小さく、その帯域の陽子が部品位置で多い場合、高エネルギー側の断面積をその帯域にも当てはめると、軌道上の発生率を過大に見積もります。影響の大きさは捕捉陽子や太陽高エネルギー粒子のスペクトルと遮蔽に依存します。</li>
+        <li><strong>高エネルギー側での飽和の有無。</strong>高エネルギーの1点だけでは、断面積が頭打ちになったのか、まだ変化しているのかを区別できません。<a href="#cite-8">SiC MOSFET の SEB の実測例</a>では、高いエネルギーの条件ほど断面積が大きくなりました。</li>
+      </ul>
+      <p>追加の試験点は、部品位置でのスペクトルと素子の感度から選びます。直接電離が懸念されるなら数 MeV 以下、核反応による断面積の立ち上がりが発生率を左右するなら中低エネルギー側、飽和を仮定するなら比較できる高エネルギー側の別の点を優先します。測らなかった範囲と、発生率の計算に使った仮定は試験報告に残します。</p>
       <h2 id="proton-see-plot">陽子照射試験の断面積</h2>
       <p>陽子でも測定点や誤差棒を同じ方法で描けます。横軸は LET ではなく、素子の活性面での陽子エネルギー（MeV）です。事象と発生の仕組みで曲線の読み方が変わります。</p>
       <ol>
@@ -330,7 +363,7 @@
         <li id="source-28"><a href="https://www-nds.iaea.org/medical/o6p13n7.html">IAEA, ¹⁶O(p,α)¹³N</a>、実験断面積の一覧。 <a href="#cite-28a" aria-label="出典 28a の引用箇所へ戻る">引用箇所aへ戻る</a> <a href="#cite-28b" aria-label="出典 28b の引用箇所へ戻る">引用箇所bへ戻る</a></li>
         <li id="source-29"><a href="https://doi.org/10.1007/s10967-020-07334-y">Frosio ほか, On the holistic validation of electronic materials compound for irradiation study</a>（2020年）、図1・2。 <a href="#cite-29" aria-label="出典 29 の引用箇所へ戻る">引用箇所へ戻る</a></li>
         <li id="source-30"><a href="https://doi.org/10.1088/1674-1137/abddaf">Wang ほか, The AME 2020 atomic mass evaluation (II)</a>（2021年、表 I：基底状態の原子質量）。 <a href="#cite-30" aria-label="出典 30 の引用箇所へ戻る">引用箇所へ戻る</a></li>
-        <li id="source-31"><a href="https://ntrs.nasa.gov/citations/20200000259">NASA, Domestic Proton Facilities for Radiation Testing of Electronics: Snapshot Report</a>（2020年）、Sample Considerations for Electronics Proton Testing at Cyclotrons。 <a href="#cite-31" aria-label="出典 31 の引用箇所へ戻る">引用箇所へ戻る</a></li>
+        <li id="source-31"><a href="https://ntrs.nasa.gov/citations/20200000259">NASA, Domestic Proton Facilities for Radiation Testing of Electronics: Snapshot Report</a>（2020年）、Sample Considerations for Electronics Proton Testing at Cyclotrons。 <a href="#cite-31" aria-label="出典 31 の引用箇所へ戻る">引用箇所へ戻る</a> <a href="#cite-31b" aria-label="出典 31b の引用箇所へ戻る">引用箇所bへ戻る</a></li>
         <li id="source-32"><a href="https://escies.org/specification/listpubspecs?family=1&amp;pubcode=1">ESA ESCC 25100</a>（Issue 2、2014年）、§1.3–1.3.3。（2026年12月21日確認） <a href="#cite-32a" aria-label="出典 32a の引用箇所へ戻る">引用箇所aへ戻る</a> <a href="#cite-32b" aria-label="出典 32b の引用箇所へ戻る">引用箇所bへ戻る</a> <a href="#cite-32c" aria-label="出典 32c の引用箇所へ戻る">引用箇所cへ戻る</a> <a href="#cite-32d" aria-label="出典 32d の引用箇所へ戻る">引用箇所dへ戻る</a> <a href="#cite-32e" aria-label="出典 32e の引用箇所へ戻る">引用箇所eへ戻る</a> <a href="#cite-32f" aria-label="出典 32f の引用箇所へ戻る">引用箇所fへ戻る</a></li>
         <li id="source-33">NASA GSFC / NRL、<a href="https://ntrs.nasa.gov/citations/20210026447">計装増幅器のレーザー SEE 試験報告</a>（TM-17-048）、§3 Test Facility。（2026年12月21日確認） <a href="#cite-33" aria-label="出典 33 の引用箇所へ戻る">引用箇所へ戻る</a></li>
         <li id="source-34">Ryder ほか、<a href="https://www.osti.gov/biblio/1831046">重イオン・集束 X 線・パルスレーザーによる Si ダイオードの SET 比較</a>（2021年）、Experimental Conditions、<a href="https://ntrs.nasa.gov/citations/20210010229">原著要旨</a>。（2026年12月21日確認） <a href="#cite-34a" aria-label="出典 34a の引用箇所へ戻る">引用箇所aへ戻る</a> <a href="#cite-34b" aria-label="出典 34b の引用箇所へ戻る">引用箇所bへ戻る</a></li>
@@ -341,7 +374,9 @@
         <li id="source-39"><a href="https://sma.jaxa.jp/techdoc.html">JAXA JERG-2-143A（耐放射線設計標準、2023年 A 改定）</a>§2.5.2–2.5.5、図2.5-1。 <a href="#cite-39a" aria-label="出典 39a の引用箇所へ戻る">引用箇所aへ戻る</a> <a href="#cite-39b" aria-label="出典 39b の引用箇所へ戻る">引用箇所bへ戻る</a></li>
         <li id="source-40"><a href="https://www.bipm.org/en/publications/si-brochure">BIPM 国際単位系（SI）文書 第9版</a>（吸収線量の SI 単位、接頭語）、<a href="https://physics.nist.gov/cgi-bin/cuu/Value?evj">NIST、2022 CODATA 推奨値</a>（eV–J 換算）。この単位換算と、薄い層での電離の質量阻止能から式を導出しました。（2026年12月30日確認） <a href="#cite-40" aria-label="出典 40 の引用箇所へ戻る">引用箇所へ戻る</a></li>
         <li id="source-41">K. A. LaBel、L. M. Cohn、<a href="https://ntrs.nasa.gov/citations/20050243591">Radiation Testing and Evaluation Issues for Modern Integrated Circuits</a>（2005年、NASA NTRS 20050243591）、§3.3・§5.1（開封・パッケージによる到達制約）。 <a href="#cite-41" aria-label="出典 41 の引用箇所へ戻る">引用箇所へ戻る</a></li>
-        <li id="source-42">Yinhong Luo ほか、<a href="https://doi.org/10.1088/1674-4926/36/11/114009">Impacts of test factors on heavy ion single event multiple-cell upsets in nanometer-scale SRAM</a>（2015年、Journal of Semiconductors 36(11), 114009、公開要旨）。65 nm SRAM での傾斜角・素子の向きによる複数セル反転の変化（2026年12月30日確認）。 <a href="#cite-42" aria-label="出典 42 の引用箇所へ戻る">引用箇所へ戻る</a></li>
+        <li id="source-42">Yinhong Luo ほか、<a href="https://doi.org/10.1088/1674-4926/36/11/114009">Impacts of test factors on heavy ion single event multiple-cell upsets in nanometer-scale SRAM</a>（2015年、Journal of Semiconductors 36(11), 114009、公開要旨）。65 nm SRAM での傾斜角・素子の向きによる複数セル反転の変化（2026年12月30日確認）。 <a href="#cite-42" aria-label="出典 42 の引用箇所へ戻る">引用箇所へ戻る</a> <a href="#cite-42b" aria-label="出典 42b の引用箇所へ戻る">引用箇所bへ戻る</a></li>
+        <li id="source-43"><a href="https://physics.nist.gov/PhysRefData/Star/Text/PSTAR.html">NIST PSTAR, Stopping-Power &amp; Range Tables for Protons</a>、Si の電子質量阻止能（MeV·cm²/g を1000で割って MeV·cm²/mg に換算）と 70・150・200 MeV の CSDA 飛程（2026年12月30日確認）。 <a href="#cite-43" aria-label="出典 43 の引用箇所へ戻る">引用箇所へ戻る</a> <a href="#cite-43b" aria-label="出典 43b の引用箇所へ戻る">引用箇所bへ戻る</a></li>
+        <li id="source-44"><a href="https://doi.org/10.1007/s11432-017-9254-2">Liu ほか, High energy proton and heavy ion induced single event transient in 65-nm CMOS technology</a>、Science China Information Sciences 60, 120405（2017年）、Experiment details。 <a href="#cite-44" aria-label="出典 44 の引用箇所へ戻る">引用箇所へ戻る</a></li>
       </ol>
       <p class="source">出典10–31・38–39の公開資料・データの確認日：<time datetime="2026-12-20">2026年12月20日</time>。</p>
     </section>
