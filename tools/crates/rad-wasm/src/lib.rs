@@ -6,6 +6,7 @@ use rad_units::{AngleDeg, ConfidenceLevel, EnergyMeV, FluenceCm2, LetMevCm2Mg, O
 use serde::Deserialize;
 use serde_json::{Value, json};
 
+mod ddd;
 mod fluence;
 mod tid;
 
@@ -294,6 +295,11 @@ mod abi {
     #[unsafe(no_mangle)]
     pub extern "C" fn rad_tid_eval(ptr: u32, len: u32) -> u32 {
         dispatch(ptr, len, tid::evaluate_request)
+    }
+
+    #[unsafe(no_mangle)]
+    pub extern "C" fn rad_ddd_eval(ptr: u32, len: u32) -> u32 {
+        dispatch(ptr, len, ddd::evaluate_request)
     }
 }
 

@@ -323,6 +323,63 @@ pub fn tid_svg(rows: &[rad_tid::ResultRow]) -> String {
     finish_sized(diagram, "tid-rdm", "TID・面密度の計算結果", height)
 }
 
+pub fn ddd_svg(input: &rad_ddd::Input, result: &rad_ddd::ResultSet) -> String {
+    let mut diagram = Diagram {
+        svg: String::new(),
+        cells: String::new(),
+        id: 1,
+    };
+    let height = 100 + 23 * result.rows.len() as u32;
+    diagram.rect(0.0, 0.0, f64::from(WIDTH), f64::from(height), "#ffffff");
+    diagram.label(
+        24.0,
+        28.0,
+        &format!("{}：ビンごとの DDD 寄与 (MeV/g)", input.material.label()),
+        INK,
+    );
+    diagram.label(
+        24.0,
+        50.0,
+        &format!(
+            "参照: {} {} MeV / NIEL {:.6e} MeV·cm²/g",
+            input.reference.particle.label(),
+            input.reference.energy_mev,
+            input.reference.niel_mev_cm2_g
+        ),
+        INK,
+    );
+    let max = result
+        .rows
+        .iter()
+        .map(|row| row.ddd_mev_g)
+        .fold(0.0_f64, f64::max);
+    for (i, row) in result.rows.iter().enumerate() {
+        let y = 76.0 + 23.0 * i as f64;
+        diagram.label(
+            24.0,
+            y,
+            &format!(
+                "{}: {} {:.5e} MeV / {:.6e}",
+                i + 1,
+                row.bin.particle.label(),
+                row.bin.energy_mev,
+                row.ddd_mev_g
+            ),
+            INK,
+        );
+        if row.ddd_mev_g > 0.0 {
+            diagram.rect(
+                420.0,
+                y - 12.0,
+                300.0 * (row.ddd_mev_g / max),
+                12.0,
+                MEASURED,
+            );
+        }
+    }
+    finish_sized(diagram, "ddd-niel", "ビンごとの変位損傷線量", height)
+}
+
 fn finish(diagram: Diagram, id: &str, title: &str) -> String {
     finish_sized(diagram, id, title, HEIGHT)
 }

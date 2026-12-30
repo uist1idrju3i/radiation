@@ -22,6 +22,7 @@
 - `rad_fluence_eval` は `Radiation::Fluence.new` が組み立てた区間と任意の線量・電流換算の条件を受け、結果、CSV、編集可能な SVG をまとめて返します。不感時間中のフルエンスは全入射にのみ加算します。電流の検算例：電荷数1、面積2 cm²、1.602176634 pA なら 5 × 10⁶ cm⁻² s⁻¹（テストの絶対許容差 10⁻⁸）。電気素量は [BIPM の SI 定義](https://www.bipm.org/en/measurement-units/si-defining-constants)に従います。
 - `rad_ruby_highlight` は Ruby ソース文字列そのものを受け、エスケープ済み文字列と固定クラスの span だけを返します。ハイライトはツール用の字句表示で、Ruby 全文法の構文解析とは異なります。
 - `rad_tid_eval` は `Radiation::TID.new` のブロックに追加した1〜32件の条件から、結果、CSV、編集可能な SVG をまとめて返します。入力材料を保ったまま線量の単位を換算し、異なる吸収材料の線量を比較しません。
+- `rad_ddd_eval` は `material`、`reference`（対象材料・粒子・エネルギー・NIEL）、`bins`（粒子・代表エネルギー・積算フルエンス・NIEL、1〜64件）を受け、結果、CSV、再実行できる Ruby、編集可能な SVG を返します。全ビンと参照で同一材料と NIEL の定義を使います。
 
 ## mruby WASM（試作）
 
@@ -60,6 +61,8 @@ end
 入力は 64 KiB、出力は 192 KiB、スイープは 1024 点、命令数は 100 万、WASM メモリは 32 MiB が上限です。戻り値は成功（0）、入力長不正または NUL あり（1）、構文エラー（2）、Ruby 実行エラー（3）、仕様の形または値の型が不正（4）、VM 初期化エラー（5）、命令数超過（6）です。失敗時は部分出力を返しません。命令数の上限は構文解析やネイティブ処理の所要時間を制限しません。公開時は Worker の強制停止で実時間の上限も設けます。
 
 ## 検証
+
+DDD の算術検算 (例)：10 MeV の陽子に `1e8 cm⁻²`、NIEL に `0.005 MeV·cm²/g` を入力すると `5e5 MeV/g`。同じ Si に対し、1 MeV の電子と参照 NIEL `0.002 MeV·cm²/g` を指定すると `2.5e8 cm⁻²`（絶対許容差 0.000001 cm⁻²）です。NIEL は算術検算用で、物性値ではありません。物理モデルの前提は[変位損傷の解説](../docs/guide/displacement-damage/index.html)を参照してください。 `gappa tools/proofs/ddd-niel.g` は記載範囲内の単一ビンの積、参照での除算、NIEL 比の丸め誤差を検証します。補償和全体や NIEL の物理的な妥当性は対象外です。
 
 `cargo fmt --all -- --check`、`cargo clippy --workspace --all-targets -- -D warnings`、`cargo test --workspace` を実行します。上記の WASM ビルド後に `python3 checks/verify_wasm.py` で実際の WASM、包絡、CSV、SVG の構造を検査します。Node.js は検査での WASM 実行にだけ使います。
 

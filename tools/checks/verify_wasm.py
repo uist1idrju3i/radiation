@@ -35,6 +35,10 @@ const fs = require("node:fs");
   const { points, presets, ruby } = JSON.parse(fs.readFileSync(0, "utf8"));
   const sweep = (confidence, points) => call("rad_see_eval", {op: "sweep", confidence, points});
   const tid = (conditions) => call("rad_tid_eval", {conditions});
+  const ref = {material: "si", particle: "electron", energy_mev: 1, niel_mev_cm2_g: 0.002};
+  const ddd = (bins, reference = ref) => call("rad_ddd_eval", {material: "si", reference, bins});
+  const bin = (energy_mev, fluence_cm2, niel_mev_cm2_g) => ({particle: "proton", energy_mev, fluence_cm2, niel_mev_cm2_g});
+  const spectrum = [bin(10, 1e8, 0.005), bin(20, 2e7, 0.004), bin(30, 0, 0.01)];
   const dose = {op: "dose", material: "si_o2", value: 1, from: "krad", to: "gy"};
   const areal = {op: "areal_density", density_g_cm3: 2.7, thickness_mm: 1};
   const letDose = {op: "ionizing_estimate", material: "si", let_mev_cm2_mg: 10, fluence_cm2: 1e7};
@@ -64,6 +68,10 @@ const fs = require("node:fs");
     tilt: [tilt(0, 10, 1e7), tilt(30, 10, 1e7), tilt(60, 10, 1e7)],
     tid: tid([dose, areal, letDose, margin]),
     badTid: [tid([]), tid([{...margin, tested_material: "al"}]), tid([{...dose, value: -1}])],
+    ddd: ddd(spectrum),
+    dddCompensated: ddd([bin(1, 1e16, 1), bin(2, 1, 1), bin(3, 1, 1)], {...ref, niel_mev_cm2_g: 1}),
+    badDdd: [ddd([]), ddd(spectrum, {...ref, material: "ga_as"}),
+      ddd(spectrum, {...ref, niel_mev_cm2_g: 0}), ddd([bin(1, 1e300, 1e100)])],
     csv: call("rad_csv_export", {confidence: 0.95, points}),
     svg: call("rad_drawio_svg", {confidence: 0.95, points}),
     emptySvg: call("rad_drawio_svg", {confidence: 0.95, points: []}),
@@ -173,6 +181,7 @@ def main():
         "memory", "alloc", "dealloc", "result_len",
         "rad_see_eval", "rad_drawio_svg", "rad_csv_export", "rad_ruby_highlight", "rad_fluence_eval",
         "rad_tid_eval",
+        "rad_ddd_eval",
     }
 
     for nominal, envelope, numerator in zip(decimals, out["bounds"], out["numerators"], strict=True):
@@ -215,6 +224,23 @@ def main():
     assert float(tid_csv[3]["result_required_gy"]) == margin["required_gy"]
     verify_svg(out["tid"]["result"]["svg"])
 
+    ddd_output = out["ddd"]["result"]
+    ddd_snapshot = ddd_output["result"]
+    actual = ddd_snapshot["result"]
+    ddd_reference = Fraction("0.002")
+    expected = [Fraction("0.005") * 10**8, Fraction("0.004") * (2 * 10**7), Fraction(0)]
+    assert [row["ddd_mev_g"] for row in actual["rows"]] == expected
+    assert actual["ddd_mev_g"] == sum(expected)
+    assert abs(Fraction(actual["equivalent_fluence_cm2"]) - sum(expected) / ddd_reference) < Fraction("1e-6")
+    for i, row in enumerate(actual["rows"]):
+        assert abs(Fraction(row["cumulative_equivalent_fluence_cm2"]) - sum(expected[:i+1]) / ddd_reference) < Fraction("1e-6")
+    ddd_csv = list(DictReader(ddd_output["csv"].splitlines()))
+    assert all(row["material"] == "si" and row["reference_particle"] == "electron" for row in ddd_csv)
+    assert float(ddd_csv[-1]["total_ddd_mev_g"]) == actual["ddd_mev_g"]
+    verify_svg(ddd_output["svg"])
+    assert out["dddCompensated"]["result"]["result"]["result"]["ddd_mev_g"] == 10**16 + 2
+    assert all(not error["ok"] for error in out["badDdd"])
+
     lines = out["csv"]["result"].splitlines()
     meta = dict(line[2:].split("=", 1) for line in lines if line.startswith("# "))
     assert set(meta) == {"tool", "version", "model", "reference", "confidence", "units"}
@@ -237,7 +263,7 @@ def main():
 
     print(f"WASM: {wasm.stat().st_size} bytes, 0 imports")
     print("Exports: " + " ".join(out["exports"]))
-    print("Independent WASM checks: Poisson intervals, tilt, TID, errors, CSV, draw.io XML, Ruby escaping: OK")
+    print("Independent WASM checks: Poisson intervals, tilt, TID, DDD, errors, CSV, draw.io XML, Ruby escaping: OK")
 
 
 if __name__ == "__main__":

@@ -47,6 +47,29 @@ end`);
     assert.equal(rubyRun(mruby, "Radiation::TID.new { |t| t.margin(material: :si, design_dose: 4, design_unit: :gray, rdm: 1.5) }").status, 4);
 });
 
+test("DDD block, normalized reference, and replayable exports", async () => {
+    const mruby = await loadMruby();
+    const call = await loadCore();
+    const start = "Radiation::DDD.new(material: :si, reference_particle: :electron_1mev, reference_niel_mev_cm2_g: 0.002)";
+    const run = (source) => {
+        const { status, text } = rubyRun(mruby, source);
+        assert.equal(status, 0);
+        return call("rad_ddd_eval", text);
+    };
+    const { result } = run(start + " { |ddd| ddd.bin(energy_mev: 10, fluence_cm2: 1e8, niel_mev_cm2_g: 0.005) }");
+    assert.equal(result.result.input.reference.energy_mev, 1);
+    assert.equal(result.result.result.ddd_mev_g, 5e5);
+    assert.equal(result.result.result.equivalent_fluence_cm2, 2.5e8);
+    assert.match(result.csv, /si,electron,1,0.002/);
+    assert.match(result.svg, /&lt;mxfile&gt;/);
+    assert.deepEqual(run(result.rb).result, result);
+    assert.equal(run(start).ok, false);
+    assert.equal(run(start.replace("0.002", "0") + " { |ddd| ddd.bin(energy_mev: 10, fluence_cm2: 1e8, niel_mev_cm2_g: 0.005) }").ok, false);
+    assert.equal(rubyRun(mruby, start.replace(":si", ":unknown")).status, 4);
+    assert.equal(rubyRun(mruby, start.replace(":electron_1mev", ":neutron")).status, 3);
+    assert.equal(rubyRun(mruby, start.replace("0.002", "0.002, reference_energy_mev: false")).status, 3);
+});
+
 function rubyRun(mruby, source) {
     const bytes = encoder.encode(source);
     assert.ok(bytes.length <= 65536);
