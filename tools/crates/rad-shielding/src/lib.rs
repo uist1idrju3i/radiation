@@ -172,12 +172,29 @@ fn interpolate(lo: Point, hi: Point, x: f64) -> f64 {
     dose.clamp(lo_min, hi_max)
 }
 
+fn comparison_tolerance(bound: f64) -> f64 {
+    1e-12 * bound.abs().max(1.0)
+}
+
 fn bracket(points: &[Point], x: f64) -> Option<(Point, Point)> {
     let i = points.partition_point(|p| p.depth < x);
-    let right = *points.get(i)?;
-    if right.depth == x {
-        return Some((right, right));
+    if let Some(&point) = points.get(i)
+        && point.depth == x
+    {
+        return Some((point, point));
     }
+    let first = *points.first()?;
+    let last = *points.last()?;
+    let near_first = i <= 1 && (x - first.depth).abs() <= comparison_tolerance(first.depth);
+    let near_last =
+        i >= points.len() - 1 && (x - last.depth).abs() <= comparison_tolerance(last.depth);
+    if near_first && (!near_last || (x - first.depth).abs() <= (x - last.depth).abs()) {
+        return Some((first, first));
+    }
+    if near_last {
+        return Some((last, last));
+    }
+    let right = *points.get(i)?;
     Some((*points.get(i.checked_sub(1)?)?, right))
 }
 
@@ -329,6 +346,20 @@ mod tests {
             matches!(required(&pts, 10.0), Required::Crossing { depth } if (depth - 2.0).abs() < 1e-12)
         );
         assert!(matches!(required(&pts, 0.5), Required::NotReached));
+    }
+
+    #[test]
+    fn unit_converted_queries_snap_to_endpoints_without_extrapolating() {
+        let mm = Depth {
+            al_mm: Some(7.0),
+            areal_g_cm2: None,
+        };
+        let bound = normalize(mm, Axis::ArealGCm2, Some(2.7)).unwrap();
+        assert_ne!(bound, 1.89);
+        assert_eq!(query(&[p(bound, 40.0), p(3.0, 10.0)], 1.89), Some(40.0));
+        assert_eq!(query(&[p(1.0, 40.0), p(bound, 10.0)], 1.89), Some(10.0));
+        assert_eq!(query(&[p(bound, 40.0), p(3.0, 10.0)], 1.88), None);
+        assert_eq!(query(&[p(1.0, 40.0), p(bound, 10.0)], 1.90), None);
     }
 
     #[test]
