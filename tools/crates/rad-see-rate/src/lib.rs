@@ -386,8 +386,11 @@ fn coverage(
     }
     let start = lower.max(-half);
     let end = upper.min(half);
+    let edge_roundoff = (x < min && half - lower <= f64::EPSILON * min)
+        || (x > max && half + upper <= f64::EPSILON * x);
     if let (Some(flux), Some(width)) = (bin.flux_cm2_s, bin.bin_width)
         && start < end
+        && !edge_roundoff
     {
         let inside = (end - start).min(width);
         let outside = ((start + half) + (half - end)).min(width);
@@ -557,6 +560,35 @@ mod tests {
         assert_eq!(a.contribution_per_device, Some(100.0));
         assert_eq!(b.coverage, Coverage::Unevaluated);
         assert_eq!(result.unevaluated_fraction, Some(0.75));
+    }
+
+    #[test]
+    fn endpoint_contact_does_not_contribute_a_flux_rate() {
+        for (center, min, max, overlapping_center) in [
+            (0.2, 0.3, 0.6, 0.200_000_000_000_01),
+            (0.3, 0.0, 0.2, 0.299_999_999_999_99),
+        ] {
+            let mut input = example();
+            input.response = Response::Table {
+                interpolation: Interpolation::Linear,
+                points: vec![point(min, 1.0), point(max, 1.0)],
+            };
+            input.bins = vec![Bin {
+                bin_width: Some(0.2),
+                ..flux(center)
+            }];
+            let result = evaluate(&input).unwrap();
+            assert_eq!(result.rows[0].coverage, Coverage::Unevaluated);
+            assert_eq!(result.rows[0].contribution_per_device, None);
+            assert_eq!(result.unevaluated_fraction, Some(1.0));
+            assert_eq!(result.events_per_second_per_device, Some(0.0));
+            assert_eq!(result.expected_events, 0.0);
+
+            input.bins[0].energy_mev = Some(overlapping_center);
+            let result = evaluate(&input).unwrap();
+            assert_eq!(result.rows[0].coverage, Coverage::Partial);
+            assert!(result.events_per_second_per_device.unwrap() > 0.0);
+        }
     }
 
     #[test]
