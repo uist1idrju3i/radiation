@@ -487,6 +487,21 @@ async function checkFluenceTool(browser) {
       await page.getByText(/計測中の累積：1\.000000e\+7.*全入射の累積：1\.000000e\+7/).waitFor();
       assert((await page.locator('#fluence-dose').textContent()).includes('1.602177e+1 Gy(Si)'), 'estimated dose is wrong');
       assert((await page.locator('#fluence-beam').textContent()).includes('1.000000e+7 cm⁻²'), 'beam current conversion is wrong');
+      const rubySettings = plan.locator('.tool-advanced > summary');
+      const fluenceEditor = page.locator('#fluence-ruby');
+      await rubySettings.click();
+      const generated = await fluenceEditor.inputValue();
+      await fluenceEditor.fill(generated.replace('\nend', '\n  beam.beam(value: 1.602176634, area_cm2: 2)\nend'));
+      await page.locator('#fluence-run').click();
+      await page.locator('#fluence-beam').getByText(/5\.000000e\+6 cm⁻²/).waitFor();
+      await page.locator('#fluence-regenerate').click();
+      assert(!await page.locator('#fluence-beam').getByText(/5\.000000e\+6 cm⁻²/).count(),
+        'old Ruby conversion remained visible after regeneration');
+      await rubySettings.click();
+      await page.locator('#fluence-beam-run').click();
+      await page.locator('#fluence-beam').getByText(/1\.000000e\+7 cm⁻²/).waitFor();
+      await page.locator('#fluence-run').click();
+      await page.locator('#fluence-plot').waitFor();
       if (width === 320) await runHelp.hover();
       assert(width !== 320 || await runTip.isVisible(), 'mobile help tooltip is unavailable');
       if (width === 320) await page.screenshot({ path: path.join(toolsOutDir, 'help-320-dark.png') });

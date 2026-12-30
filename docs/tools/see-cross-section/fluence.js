@@ -151,15 +151,25 @@ export function createFluence({ saveDraft, autoEnabled, exportJson, initial }) {
   }
 
   const fmt = (value) => value.toExponential(6);
+  const formatBeam = (beam) => '換算結果：' + fmt(beam.current)
+    + ' ' + beam.current_unit + ' ↔ ' + fmt(beam.flux_cm2_s) + ' cm⁻² s⁻¹';
   function line(id, text) {
     const element = get(id);
     element.textContent = text;
     element.hidden = !text;
   }
 
-  function show(data) {
+  function show(data, showBeam = false) {
+    if (showingRubyBeam) {
+      beamOutput.textContent = beamPrompt();
+      showingRubyBeam = false;
+    }
     snapshot = data;
     const value = data?.result;
+    if (showBeam && value?.beam) {
+      beamOutput.textContent = formatBeam(value.beam);
+      showingRubyBeam = true;
+    }
     const body = get('rows');
     body.replaceChildren();
     for (const row of value?.rows ?? []) {
@@ -188,6 +198,7 @@ export function createFluence({ saveDraft, autoEnabled, exportJson, initial }) {
     updateRun();
     const source = editor.value;
     const submittedRevision = revision;
+    const submittedBeamRevision = beamRevision;
     show(null);
     status.textContent = '計算中です。';
     try {
@@ -195,7 +206,7 @@ export function createFluence({ saveDraft, autoEnabled, exportJson, initial }) {
       signal?.throwIfAborted();
       ruby.showResult(source, data.highlighted);
       if (revision === submittedRevision) {
-        show(data);
+        show(data, beamRevision === submittedBeamRevision && !beamButton.disabled);
         status.textContent = '計算が完了しました。';
       }
       return data;
@@ -213,24 +224,28 @@ export function createFluence({ saveDraft, autoEnabled, exportJson, initial }) {
   const beamOutput = get('beam');
   let beamRevision = 0;
   let beamTimer;
+  let showingRubyBeam = false;
+  const beamPrompt = () => get('beam-value').value
+    ? '換算を実行すると結果を表示します。' : '換算する値を入力してください。';
   function updateBeam() {
+    showingRubyBeam = false;
     beamRevision++;
     clearTimeout(beamTimer);
     get('beam-value-label').textContent = get('direction').value === 'to_flux' ? '電流（選択した単位）' : 'フラックス（cm⁻² s⁻¹）';
     beamButton.disabled = !ready;
-    beamOutput.textContent = get('beam-value').value ? '換算を実行すると結果を表示します。' : '換算する値を入力してください。';
+    beamOutput.textContent = beamPrompt();
   }
 
   async function convertBeam() {
     if (!ready) return;
+    showingRubyBeam = false;
     clearTimeout(beamTimer);
     const submitted = ++beamRevision;
     beamButton.disabled = true;
     beamOutput.textContent = '換算中です。';
     try {
       const { result: { beam } } = await requestWorker('run', beamSource(), undefined, undefined, 'fluence');
-      if (submitted === beamRevision) beamOutput.textContent = '換算結果：' + fmt(beam.current)
-        + ' ' + beam.current_unit + ' ↔ ' + fmt(beam.flux_cm2_s) + ' cm⁻² s⁻¹';
+      if (submitted === beamRevision) beamOutput.textContent = formatBeam(beam);
     } catch (error) {
       if (submitted === beamRevision) beamOutput.textContent = error.message;
     } finally {
