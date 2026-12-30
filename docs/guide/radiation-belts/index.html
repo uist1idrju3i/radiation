@@ -41,6 +41,15 @@
       <p>JAXA JERG-2-141 §9.3.1.2、表9-3<a id="cite-1b" href="#source-1" aria-label="出典 1b">[1b]</a>の組み合わせに従い、Jensen–Cain 1960 の磁場を使いました。2023年の400 km LEO（傾斜角51.6°）と東経140°の GEO は年平均、800 km SSO（傾斜角98.6°）は通算日15・106・197・288の代表4日平均です。SSO の同じ4日で60秒刻みと30秒刻みを比べると、両方が正となる点で差の絶対値は電子で中央値0.55%・最大1.42%、陽子で中央値0.39%・最大1.39%でした。年平均に対する差ではありません<a id="cite-3" href="#source-3" aria-label="出典 3">[3]</a>。平均の分母と相対差の定義は<a href="/guide/irene-dose-results/#time-step">800 km SSO の時間刻み比較</a>を参照してください。
       <p>陽子パネルの縦の破線は、Geant4 の Si 中の電子的阻止能表で求めた直接電離の LET ピーク（約0.55 MeV·cm²/mg、運動エネルギー約0.057 MeV）に対応します。AP8 の計算範囲の下端0.1 MeVより低く、フラックスや二次粒子の LET 上限を示す線ではありません<a id="cite-4" href="#source-4" aria-label="出典 4">[4]</a>。曲線に空白があるエネルギーをゼロとみなさないでください。磁気圏外では地球の捕捉粒子モデルは適用外です。図は全方向微分フラックス、<a href="/guide/orbit-environments/">Al 平板を加えた比較</a>は片面フラックスです。</p>
     </section>
+    <section>
+      <h2 id="particle-gyration">陽子と電子は磁力線の周りをどう回るか</h2>
+      <p>磁場が一様で電場がないとき、磁場に平行な速度成分は変わりません。垂直な成分の向きはローレンツ力 <var>F</var> = <var>q</var>(<var>v</var> × <var>B</var>) で変わり、力は旋回の中心を向きます。二つの成分があると粒子はらせんを描きます。磁場が紙面の奥から手前を向く（⊙）断面では、正電荷の陽子は時計回り、負電荷の電子は反時計回りです。速度と磁場がなす角をピッチ角 <var>α</var> と呼びます。旋回半径は <var>r</var><sub>L</sub> = <var>p</var><sub>⊥</sub> / (|<var>q</var>|<var>B</var>) で、<var>p</var><sub>⊥</sub> は磁場に垂直な運動量の大きさ、<var>B</var> は磁束密度の大きさです<a id="cite-5" href="#source-5" aria-label="出典 5">[5]</a>。</p>
+      <figure class="guide-diagram">
+        <img src="/trapped-particle-gyration-helix.drawio.svg" width="420" height="811" loading="lazy" alt="磁場の方向へ進む陽子と電子のらせん。磁場が手前を向く断面では、陽子は時計回り、電子は反時計回り。接線方向の速度と中心向きの力を矢印で示す。磁場の強い高緯度側では旋回半径が小さくなり、鏡点で進行方向が反転する。">
+        <figcaption>模式図。磁力線は磁場の向きを示す線であり、粒子をつなぎ留めるものではありません。折り返し後の矢印は旋回ではなく、磁場に沿う進行方向を示します。半径やピッチ角の値は読み取れません。</figcaption>
+      </figure>
+      <p>高緯度側へ進むと磁力線の間隔が狭まり、磁場が強くなります。1回の旋回で磁場がほとんど変わらない場合、<var>p</var><sub>⊥</sub><sup>2</sup> / <var>B</var> はほぼ一定です。磁場が強まると垂直な運動量は増えますが、旋回半径は小さくなります。磁場は粒子に仕事をしないので、平行な速さは小さくなります。地球の大気に達する前に平行な速さが 0 になると、旋回を続けながら折り返します。これが磁気ミラーです。折り返す前に大気に達する粒子もあり、その違いは出発時のピッチ角と経路上の磁場で決まります。</p>
+    </section>
     <p>捕捉粒子と、外から入射する粒子の選別は別の過程です。後者は<a href="/guide/geomagnetic-shielding/">地磁気による遮蔽</a>、観測製品の比較は<a href="/guide/observation-data/">観測データの読み方</a>を参照してください。</p>
     <nav class="article-neighbors" aria-label="章内の記事移動">
       <ul>
@@ -56,6 +65,7 @@
         <li id="source-2"><a href="https://github.com/PRBEM/IRBEM/tree/IRBEM-5.1.1">IRBEM 5.1.1</a> AE8 MAX、AP8 MIN（2026年12月20日確認）。 <a href="#cite-2" aria-label="出典 2 の引用箇所へ戻る">引用箇所へ戻る</a></li>
         <li id="source-3"><a href="https://github.com/uist1idrju3i/radiation/blob/main/analysis/model-plots/README-belt-spectra.md">放射線帯スペクトルの計算・検証記録</a> 軌道条件と800 km SSOの代表日比較。 <a href="#cite-3" aria-label="出典 3 の引用箇所へ戻る">引用箇所へ戻る</a></li>
         <li id="source-4"><a href="https://github.com/uist1idrju3i/radiation/blob/main/analysis/model-plots/README-belt-spectra.md#陽子の-let-参照線">放射線帯スペクトルの検証記録</a> 陽子の Si 阻止能表と参照線。 <a href="#cite-4" aria-label="出典 4 の引用箇所へ戻る">引用箇所へ戻る</a></li>
+        <li id="source-5"><a href="https://openstax.org/books/university-physics-volume-2/pages/11-3-motion-of-a-charged-particle-in-a-magnetic-field">OpenStax, University Physics Volume 2</a>, §11.3「Motion of a Charged Particle in a Magnetic Field」。一様な磁場での旋回と磁気ミラー（2026年12月30日確認）。 <a href="#cite-5" aria-label="出典 5 の引用箇所へ戻る">引用箇所へ戻る</a></li>
       </ol>
     </section>
   </main>

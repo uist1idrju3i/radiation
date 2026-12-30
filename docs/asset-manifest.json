@@ -1,5 +1,5 @@
 {
-  "version": 65,
+  "version": 66,
   "precache": [
     "/asset-manifest.json",
     "/",
@@ -123,6 +123,7 @@
     "/flash-failure-paths.drawio.svg",
     "/flight-heritage.drawio.svg",
     "/trapped-radiation-belts.drawio.svg",
+    "/trapped-particle-gyration-helix.drawio.svg",
     "/sep-origin-propagation.drawio.svg",
     "/gcr-modulation-entry.drawio.svg",
     "/secondary-radiation-overview.drawio.svg",
