@@ -11,6 +11,7 @@ crate-type = ["cdylib"]
 [dependencies]
 rad-units.workspace = true
 rad-see.workspace = true
+rad-tid.workspace = true
 rad-drawio.workspace = true
 rad-export.workspace = true
 rad-ruby-hl.workspace = true

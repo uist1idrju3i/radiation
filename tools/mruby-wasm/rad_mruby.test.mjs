@@ -8,6 +8,25 @@ const rustPath = new URL("../target/wasm32-unknown-unknown/release/rad_wasm.wasm
 const encoder = new TextEncoder();
 const decoder = new TextDecoder("utf-8", { fatal: true });
 
+test("TID block preserves material, explicit units and optional values", async () => {
+    const mruby = await loadMruby();
+    const result = rubyRun(mruby, `Radiation::TID.new do |tid|
+  tid.dose(material: :si_o2, value: 1, from: :krad, to: :gy)
+  tid.areal_density(density_g_cm3: 2.7, thickness_mm: 1)
+  tid.ionizing_estimate(material: :si, let_mev_cm2_mg: 10, fluence_cm2: 1e7)
+  tid.margin(material: :si, design_gy: 40, rdm: 1.5)
+end`);
+    assert.equal(result.status, 0);
+    const { conditions } = JSON.parse(result.text);
+    assert.deepEqual(conditions[0], { op: "dose", material: "si_o2", value: 1, from: "krad", to: "gy" });
+    assert.equal(conditions[1].areal_g_cm2, null);
+    assert.equal(conditions[2].fluence_cm2, 1e7);
+    assert.equal(conditions[3].eldrs_factor, 1);
+    assert.equal(conditions[3].tested_gy, null);
+    assert.deepEqual(JSON.parse(rubyRun(mruby, "Radiation::TID.new").text), { conditions: [] });
+    assert.equal(rubyRun(mruby, "Radiation::TID.new { |t| t.dose(material: :steel, value: 1, from: :gy, to: :rad) }").status, 4);
+});
+
 function rubyRun(mruby, source) {
     const bytes = encoder.encode(source);
     assert.ok(bytes.length <= 65536);

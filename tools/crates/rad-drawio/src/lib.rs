@@ -256,13 +256,82 @@ pub fn see_svg(rows: &[Row], curve: Option<Weibull>) -> String {
     finish(diagram, "see", "陽子 SEE 断面積・0件上限")
 }
 
+pub fn tid_svg(rows: &[rad_tid::ResultRow]) -> String {
+    use rad_tid::ResultRow;
+    let mut diagram = Diagram {
+        svg: String::new(),
+        cells: String::new(),
+        id: 1,
+    };
+    let height = 80 + 22 * rows.len() as u32;
+    diagram.rect(0.0, 0.0, f64::from(WIDTH), f64::from(height), "#ffffff");
+    diagram.label(25.0, 32.0, "TID・面密度：入力ケース別の結果", INK);
+    for (i, row) in rows.iter().enumerate() {
+        let y = 58.0 + 22.0 * i as f64;
+        let (label, comparison) = match *row {
+            ResultRow::Dose {
+                material,
+                value,
+                unit,
+            } => (
+                format!("{value:.7e} {}({})", unit.label(), material.label()),
+                None,
+            ),
+            ResultRow::ArealDensity {
+                thickness_mm,
+                areal_g_cm2,
+            } => (
+                format!("{thickness_mm:.7e} mm / {areal_g_cm2:.7e} g/cm²"),
+                None,
+            ),
+            ResultRow::IonizingEstimate { material, gy, .. } => {
+                (format!("{gy:.7e} Gy({})", material.label()), None)
+            }
+            ResultRow::Margin {
+                material,
+                shielding_mm,
+                required_gy,
+                tested_gy,
+                ..
+            } => {
+                let depth = shielding_mm.map_or(String::new(), |mm| format!("{mm:.4e} mm / "));
+                let test = tested_gy.map_or("未入力".into(), |test| format!("{test:.4e}"));
+                (
+                    format!(
+                        "{depth}必要 {required_gy:.4e} / 試験 {test} Gy({})",
+                        material.label()
+                    ),
+                    tested_gy.map(|test| (required_gy, test)),
+                )
+            }
+        };
+        diagram.label(25.0, y, &format!("{}: {label}", i + 1), INK);
+        if let Some((required, tested)) = comparison {
+            let max = required.max(tested);
+            diagram.rect(530.0, y - 9.0, 200.0 * (required / max), 3.0, MEASURED);
+            diagram.rect(530.0, y - 4.0, 200.0 * (tested / max), 3.0, UPPER);
+        }
+    }
+    diagram.label(
+        25.0,
+        f64::from(height) - 14.0,
+        "青: 必要線量 / 茶: 試験線量（ケース内の相対幅）",
+        INK,
+    );
+    finish_sized(diagram, "tid-rdm", "TID・面密度の計算結果", height)
+}
+
 fn finish(diagram: Diagram, id: &str, title: &str) -> String {
+    finish_sized(diagram, id, title, HEIGHT)
+}
+
+fn finish_sized(diagram: Diagram, id: &str, title: &str, height: u32) -> String {
     let edit_data = format!(
-        r#"<mxfile><diagram id="{id}" name="{id}"><mxGraphModel page="1" pageScale="1" pageWidth="{WIDTH}" pageHeight="{HEIGHT}"><root><mxCell id="0"/><mxCell id="1" parent="0"/>{}</root></mxGraphModel></diagram></mxfile>"#,
+        r#"<mxfile><diagram id="{id}" name="{id}"><mxGraphModel page="1" pageScale="1" pageWidth="{WIDTH}" pageHeight="{height}"><root><mxCell id="0"/><mxCell id="1" parent="0"/>{}</root></mxGraphModel></diagram></mxfile>"#,
         diagram.cells
     );
     format!(
-        r#"<svg xmlns="http://www.w3.org/2000/svg" width="{WIDTH}" height="{HEIGHT}" viewBox="0 0 {WIDTH} {HEIGHT}" content="{}"><title>{title}</title><g font-family="sans-serif" font-size="14">{}</g></svg>"#,
+        r#"<svg xmlns="http://www.w3.org/2000/svg" width="{WIDTH}" height="{height}" viewBox="0 0 {WIDTH} {height}" content="{}"><title>{title}</title><g font-family="sans-serif" font-size="14">{}</g></svg>"#,
         xml(&edit_data),
         diagram.svg
     )

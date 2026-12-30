@@ -1,0 +1,419 @@
+use serde::{Deserialize, Serialize};
+
+pub const MAX_CASES: usize = 32;
+pub const LET_TO_GY: f64 = 1.602176634e-7;
+
+#[derive(Clone, Copy, Debug, Deserialize, PartialEq, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Material {
+    Si,
+    SiO2,
+    Al,
+}
+
+impl Material {
+    pub fn label(self) -> &'static str {
+        match self {
+            Self::Si => "Si",
+            Self::SiO2 => "SiO₂",
+            Self::Al => "Al",
+        }
+    }
+}
+
+#[derive(Clone, Copy, Debug, Deserialize, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Unit {
+    Gy,
+    Rad,
+    Krad,
+}
+
+impl Unit {
+    pub fn label(self) -> &'static str {
+        match self {
+            Self::Gy => "Gy",
+            Self::Rad => "rad",
+            Self::Krad => "krad",
+        }
+    }
+
+    fn gy(self) -> f64 {
+        match self {
+            Self::Gy => 1.0,
+            Self::Rad => 0.01,
+            Self::Krad => 10.0,
+        }
+    }
+}
+
+#[derive(Clone, Copy, Debug, Deserialize, Serialize)]
+#[serde(tag = "op", rename_all = "snake_case", deny_unknown_fields)]
+pub enum Condition {
+    Dose {
+        material: Material,
+        value: f64,
+        from: Unit,
+        to: Unit,
+    },
+    ArealDensity {
+        density_g_cm3: f64,
+        thickness_mm: Option<f64>,
+        areal_g_cm2: Option<f64>,
+    },
+    IonizingEstimate {
+        material: Material,
+        let_mev_cm2_mg: f64,
+        fluence_cm2: f64,
+    },
+    Margin {
+        material: Material,
+        shielding_mm: Option<f64>,
+        design_gy: f64,
+        rdm: f64,
+        eldrs_factor: f64,
+        lot_factor: f64,
+        tested_gy: Option<f64>,
+        tested_material: Option<Material>,
+    },
+}
+
+#[derive(Clone, Copy, Debug, Serialize)]
+#[serde(tag = "op", rename_all = "snake_case")]
+pub enum ResultRow {
+    Dose {
+        material: Material,
+        value: f64,
+        unit: Unit,
+    },
+    ArealDensity {
+        thickness_mm: f64,
+        areal_g_cm2: f64,
+    },
+    IonizingEstimate {
+        material: Material,
+        gy: f64,
+        rad: f64,
+    },
+    Margin {
+        material: Material,
+        shielding_mm: Option<f64>,
+        required_gy: f64,
+        tested_gy: Option<f64>,
+        achieved_rdm: Option<f64>,
+        margin_gy: Option<f64>,
+        meets_level: Option<bool>,
+    },
+}
+
+fn quantity(value: f64) -> bool {
+    value == 0.0 || (value > 0.0 && value.is_normal())
+}
+
+fn nonnegative(value: f64, name: &'static str) -> Result<f64, &'static str> {
+    if !quantity(value) {
+        return Err(name);
+    }
+    Ok(if value == 0.0 { 0.0 } else { value })
+}
+
+fn positive(value: f64, name: &'static str) -> Result<f64, &'static str> {
+    if !quantity(value) || value == 0.0 {
+        return Err(name);
+    }
+    Ok(value)
+}
+
+fn product(a: f64, b: f64) -> Result<f64, &'static str> {
+    if a == 0.0 || b == 0.0 {
+        return Ok(0.0);
+    }
+    positive(a * b, "積が計算範囲外です。")
+}
+
+fn ratio(a: f64, b: f64) -> Result<f64, &'static str> {
+    if a == 0.0 {
+        return Ok(0.0);
+    }
+    positive(a / b, "商が計算範囲外です。")
+}
+
+pub fn evaluate(condition: Condition) -> Result<ResultRow, &'static str> {
+    match condition {
+        Condition::Dose {
+            material,
+            value,
+            from,
+            to,
+        } => Ok(ResultRow::Dose {
+            material,
+            value: product(
+                nonnegative(value, "線量は有限の非負値を入力してください。")?,
+                from.gy() / to.gy(),
+            )?,
+            unit: to,
+        }),
+        Condition::ArealDensity {
+            density_g_cm3,
+            thickness_mm,
+            areal_g_cm2,
+        } => {
+            let per_mm = ratio(
+                positive(density_g_cm3, "密度は有限の正値を入力してください。")?,
+                10.0,
+            )?;
+            let (thickness_mm, areal_g_cm2) = match (thickness_mm, areal_g_cm2) {
+                (Some(mm), None) => {
+                    let mm = nonnegative(mm, "厚さは有限の非負値を入力してください。")?;
+                    (mm, product(mm, per_mm)?)
+                }
+                (None, Some(areal)) => {
+                    let areal = nonnegative(areal, "面密度は有限の非負値を入力してください。")?;
+                    (ratio(areal, per_mm)?, areal)
+                }
+                _ => return Err("厚さと面密度は片方だけを入力してください。"),
+            };
+            Ok(ResultRow::ArealDensity {
+                thickness_mm,
+                areal_g_cm2,
+            })
+        }
+        Condition::IonizingEstimate {
+            material,
+            let_mev_cm2_mg,
+            fluence_cm2,
+        } => {
+            let let_value = nonnegative(let_mev_cm2_mg, "LET は有限の非負値を入力してください。")?;
+            let fluence = nonnegative(fluence_cm2, "フルエンスは有限の非負値を入力してください。")?;
+            let gy = product(
+                product(let_value.max(fluence), LET_TO_GY)?,
+                let_value.min(fluence),
+            )?;
+            Ok(ResultRow::IonizingEstimate {
+                material,
+                gy,
+                rad: product(gy, 100.0)?,
+            })
+        }
+        Condition::Margin {
+            material,
+            shielding_mm,
+            design_gy,
+            rdm,
+            eldrs_factor,
+            lot_factor,
+            tested_gy,
+            tested_material,
+        } => {
+            let shielding_mm = shielding_mm
+                .map(|v| nonnegative(v, "遮蔽厚は有限の非負値を入力してください。"))
+                .transpose()?;
+            let design = positive(design_gy, "予測線量は有限の正値を入力してください。")?;
+            if [rdm, eldrs_factor, lot_factor]
+                .into_iter()
+                .any(|v| !v.is_finite() || v < 1.0)
+            {
+                return Err("RDM・ELDRS・ロット係数は1以上の有限値を入力してください。");
+            }
+            let tested_gy = match (tested_gy, tested_material) {
+                (None, None) => None,
+                (Some(v), Some(test_material)) if test_material == material => Some(nonnegative(
+                    v,
+                    "試験線量は有限の非負値を入力してください。",
+                )?),
+                _ => return Err("試験線量と材料をそろえ、予測と同じ材料で指定してください。"),
+            };
+            let adjusted = product(product(design, eldrs_factor)?, lot_factor)?;
+            let required_gy = product(adjusted, rdm)?;
+            let achieved_rdm = tested_gy.map(|test| ratio(test, design)).transpose()?;
+            let margin_gy = tested_gy.map(|test| test - required_gy);
+            if margin_gy.is_some_and(|v| v != 0.0 && !v.is_normal()) {
+                return Err("線量差が計算範囲外です。");
+            }
+            Ok(ResultRow::Margin {
+                material,
+                shielding_mm,
+                required_gy,
+                tested_gy,
+                achieved_rdm,
+                margin_gy,
+                meets_level: tested_gy.map(|test| test >= required_gy),
+            })
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn margin(tested_gy: Option<f64>, tested_material: Option<Material>) -> Condition {
+        Condition::Margin {
+            material: Material::Si,
+            shielding_mm: Some(2.0),
+            design_gy: 40.0,
+            rdm: 1.5,
+            eldrs_factor: 2.0,
+            lot_factor: 1.25,
+            tested_gy,
+            tested_material,
+        }
+    }
+
+    #[test]
+    fn unit_and_density_examples() {
+        let row = evaluate(Condition::Dose {
+            material: Material::SiO2,
+            value: 1.0,
+            from: Unit::Krad,
+            to: Unit::Gy,
+        });
+        assert!(matches!(
+            row,
+            Ok(ResultRow::Dose {
+                material: Material::SiO2,
+                value: 10.0,
+                ..
+            })
+        ));
+        for (thickness_mm, areal_g_cm2) in [(Some(1.0), None), (None, Some(0.27))] {
+            assert!(matches!(
+                evaluate(Condition::ArealDensity {
+                    density_g_cm3: 2.7,
+                    thickness_mm,
+                    areal_g_cm2
+                }),
+                Ok(ResultRow::ArealDensity {
+                    thickness_mm: 1.0,
+                    areal_g_cm2: 0.27
+                })
+            ));
+        }
+        assert!(
+            evaluate(Condition::ArealDensity {
+                density_g_cm3: 0.0,
+                thickness_mm: None,
+                areal_g_cm2: Some(1.0)
+            })
+            .is_err()
+        );
+    }
+
+    #[test]
+    fn let_scaling_and_invalid_inputs() {
+        for (fluence_cm2, expected) in [(1e7, 16.02176634), (0.0, 0.0)] {
+            let row = evaluate(Condition::IonizingEstimate {
+                material: Material::Si,
+                let_mev_cm2_mg: 10.0,
+                fluence_cm2,
+            })
+            .unwrap();
+            let ResultRow::IonizingEstimate { gy, rad, .. } = row else {
+                panic!()
+            };
+            assert!((gy - expected).abs() < 1e-13);
+            assert!((rad - expected * 100.0).abs() < 1e-11);
+        }
+        for fluence_cm2 in [f64::NAN, f64::INFINITY, -1.0, f64::MIN_POSITIVE] {
+            assert!(
+                evaluate(Condition::IonizingEstimate {
+                    material: Material::Si,
+                    let_mev_cm2_mg: 0.1,
+                    fluence_cm2
+                })
+                .is_err()
+            );
+        }
+        assert!(
+            evaluate(Condition::IonizingEstimate {
+                material: Material::Si,
+                let_mev_cm2_mg: f64::MAX,
+                fluence_cm2: f64::MAX
+            })
+            .is_err()
+        );
+    }
+
+    #[test]
+    fn margin_comparison_requires_same_material() {
+        assert!(matches!(
+            evaluate(margin(Some(150.0), Some(Material::Si))),
+            Ok(ResultRow::Margin {
+                required_gy: 150.0,
+                achieved_rdm: Some(3.75),
+                margin_gy: Some(0.0),
+                meets_level: Some(true),
+                ..
+            })
+        ));
+        assert!(matches!(
+            evaluate(margin(Some(0.0), Some(Material::Si))),
+            Ok(ResultRow::Margin {
+                meets_level: Some(false),
+                ..
+            })
+        ));
+        assert!(matches!(
+            evaluate(margin(None, None)),
+            Ok(ResultRow::Margin {
+                meets_level: None,
+                ..
+            })
+        ));
+        assert!(evaluate(margin(Some(200.0), Some(Material::SiO2))).is_err());
+    }
+}
+
+#[cfg(kani)]
+mod proofs {
+    use super::*;
+
+    #[kani::proof]
+    fn material_mismatch_and_zero_density_fail() {
+        let tested_gy: f64 = kani::any();
+        assert!(
+            evaluate(Condition::Margin {
+                material: Material::Si,
+                shielding_mm: None,
+                design_gy: 40.0,
+                rdm: 2.0,
+                eldrs_factor: 1.0,
+                lot_factor: 1.0,
+                tested_gy: Some(tested_gy),
+                tested_material: Some(Material::SiO2),
+            })
+            .is_err()
+        );
+        assert!(
+            evaluate(Condition::ArealDensity {
+                density_g_cm3: 0.0,
+                thickness_mm: None,
+                areal_g_cm2: Some(tested_gy),
+            })
+            .is_err()
+        );
+    }
+
+    #[kani::proof]
+    fn margin_monotone_in_rdm_on_integer_grid() {
+        let a: u8 = kani::any();
+        let b: u8 = kani::any();
+        kani::assume(1 <= a && a <= b);
+        let required = |rdm| match evaluate(Condition::Margin {
+            material: Material::Si,
+            shielding_mm: None,
+            design_gy: 2.0,
+            rdm,
+            eldrs_factor: 1.0,
+            lot_factor: 1.0,
+            tested_gy: None,
+            tested_material: None,
+        }) {
+            Ok(ResultRow::Margin { required_gy, .. }) => required_gy,
+            _ => panic!(),
+        };
+        let low = required(f64::from(a));
+        let high = required(f64::from(b));
+        assert!(low.is_finite() && low >= 0.0 && low <= high && high.is_finite());
+    }
+}

@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TID・面密度・設計マージン | radiation.moe</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/tools/lib/tools.css">
+  <script src="/app.js" defer></script>
+  <script type="module" src="/tools/tid-rdm/app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">本文へ移動</a>
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a class="brand" href="/">radiation.moe</a>
+      <nav aria-label="メインメニュー">
+        <a href="/guide/">技術解説</a>
+        <a href="/tools/" aria-current="location">ツール</a>
+        <a href="https://deepwiki.com/uist1idrju3i/radiation">DeepWiki</a>
+      </nav>
+    </div>
+  </header>
+  <main id="main" class="shell prose" tabindex="-1">
+    <h1>TID・面密度・設計マージン</h1>
+    <p class="intro">線量と面密度を換算し、照射条件からの線量概算や、設計で必要な試験線量の検算ができます。</p>
+    <p>各欄の初期値は (例) です。計算はブラウザー内で行い、入力を送信しません。</p>
+    <noscript><p>計算には JavaScript、Web Worker、WebAssembly が必要です。</p></noscript>
+    <div class="tool-storage"><p id="storage-status" role="status"></p></div>
+    <p><label><input id="auto-run" type="checkbox"> 自動的に再計算</label></p>
+    <p id="auto-status" role="status"></p>
+    <p><label><input id="webmcp" type="checkbox" disabled> WebMCP を有効化する</label></p>
+    <p id="mcp-status" role="status"></p>
+    <nav class="tool-workflow" aria-label="計算の選択">
+      <a href="#units">単位・面密度</a><a href="#let">LET×フルエンス</a><a href="#margin">TID マージン</a><a href="#ruby-panel">Ruby</a>
+    </nav>
+    <div class="tool-layout">
+      <details class="tool-panel tool-wide" id="units">
+        <summary><h2>単位・面密度</h2></summary>
+        <form novalidate>
+          <p>同じ材料で 1 rad = 0.01 Gy です。Si の線量を SiO₂ の線量に換算する機能ではありません。</p>
+          <div class="tool-fields">
+            <div class="tool-hint"><label>吸収材料 <select data-key="dose-material"><option value="si" selected>Si</option><option value="si_o2">SiO₂</option><option value="al">Al</option></select></label><span class="tool-help" tabindex="0" role="img" aria-label="吸収材料の説明" aria-describedby="dose-material-tip">?</span><span id="dose-material-tip" class="tool-tip" role="tooltip">線量を評価した材料です。</span></div>
+            <div class="tool-hint"><label>吸収線量 <input data-key="dose-value" type="number" step="any" value="1"></label></div>
+            <div class="tool-hint"><label>元の単位 <select data-key="from"><option value="gy">Gy</option><option value="rad">rad</option><option value="krad" selected>krad</option></select></label></div>
+            <div class="tool-hint"><label>換算先の単位 <select data-key="to"><option value="gy" selected>Gy</option><option value="rad">rad</option><option value="krad">krad</option></select></label></div>
+          </div>
+          <p>面密度は密度×厚さです。下の密度 2.7 g/cm³ はアルミニウムの入力例です。別の材料や合金には対応する密度を入力してください。</p>
+          <div class="tool-fields">
+            <div class="tool-hint"><label>密度 (g/cm³) <input data-key="density_g_cm3" type="number" step="any" value="2.7"></label></div>
+            <div class="tool-hint"><label>厚さ (mm) <input data-key="thickness_mm" type="number" step="any" value="1"></label></div>
+            <div class="tool-hint"><label>面密度 (g/cm²) <input data-key="areal_g_cm2" type="number" step="any"></label><span class="tool-help" tabindex="0" role="img" aria-label="面密度 (g/cm²)の説明" aria-describedby="areal_g_cm2-tip">?</span><span id="areal_g_cm2-tip" class="tool-tip" role="tooltip">厚さと面密度のうち、分かっている方だけを入力します。</span></div>
+          </div>
+          <div class="tool-actions"><button type="submit" data-run>計算する</button></div>
+        </form>
+        <p data-status role="status"></p>
+        <div data-output hidden>
+          <div class="tool-table-wrap" role="region" aria-label="単位・面密度の結果表" tabindex="0">
+            <table class="tool-table"><thead><tr><th scope="col">条件</th><th scope="col">項目</th><th scope="col">結果</th></tr></thead><tbody></tbody></table>
+          </div>
+          <img class="tool-plot" alt="単位・面密度のケース別結果。同じ値を直前の表から読めます。">
+          <div class="tool-actions"><button type="button" data-save="svg">.drawio.svg を保存</button><button type="button" data-save="csv">.csv を保存</button><button type="button" data-save="json">.json を保存</button><button type="button" data-save="rb">.rb を保存</button></div>
+        </div>
+      </details>
+      <details class="tool-panel tool-wide" id="let">
+        <summary><h2>LET×フルエンスからの線量概算</h2></summary>
+        <form novalidate>
+          <p>粒子が層を通過し、電離による質量阻止能がほぼ一定で、LET とフルエンスが対応する場合の概算です。飛程、遮蔽内の輸送、二次粒子は計算しません。</p>
+          <div class="tool-fields">
+            <div class="tool-hint"><label>吸収材料 <select data-key="material"><option value="si" selected>Si</option><option value="si_o2">SiO₂</option><option value="al">Al</option></select></label><span class="tool-help" tabindex="0" role="img" aria-label="吸収材料の説明" aria-describedby="material-tip">?</span><span id="material-tip" class="tool-tip" role="tooltip">LET と線量が対応する材料です。</span></div>
+            <div class="tool-hint"><label>質量 LET (MeV·cm²/mg) <input data-key="let_mev_cm2_mg" type="number" step="any" value="10"></label><span class="tool-help" tabindex="0" role="img" aria-label="質量 LET (MeV·cm²/mg)の説明" aria-describedby="let_mev_cm2_mg-tip">?</span><span id="let_mev_cm2_mg-tip" class="tool-tip" role="tooltip">対象材料について、層内の電離成分を表す値を入力します。</span></div>
+            <div class="tool-hint"><label>フルエンス (cm⁻²) <input data-key="fluence_cm2" type="number" step="any" value="10000000"></label><span class="tool-help" tabindex="0" role="img" aria-label="フルエンス (cm⁻²)の説明" aria-describedby="fluence_cm2-tip">?</span><span id="fluence_cm2-tip" class="tool-tip" role="tooltip">指定した粒子が対象面を通過した積算量です。単位時間当たりのフラックスではありません。</span></div>
+          </div>
+          <div class="tool-actions"><button type="submit" data-run>計算する</button></div>
+        </form>
+        <p data-status role="status"></p>
+        <div data-output hidden>
+          <div class="tool-table-wrap" role="region" aria-label="LET×フルエンスからの線量概算の結果表" tabindex="0">
+            <table class="tool-table"><thead><tr><th scope="col">条件</th><th scope="col">項目</th><th scope="col">結果</th></tr></thead><tbody></tbody></table>
+          </div>
+          <img class="tool-plot" alt="LET×フルエンスからの線量概算のケース別結果。同じ値を直前の表から読めます。">
+          <div class="tool-actions"><button type="button" data-save="svg">.drawio.svg を保存</button><button type="button" data-save="csv">.csv を保存</button><button type="button" data-save="json">.json を保存</button><button type="button" data-save="rb">.rb を保存</button></div>
+        </div>
+      </details>
+      <details class="tool-panel tool-wide" id="margin">
+        <summary><h2>TID マージン（RDM）</h2></summary>
+        <form novalidate>
+          <p>必要試験線量 = 予測線量 × ELDRS 係数 × ロット係数 × 要求 RDM。比較の判定は入力した線量だけに基づきます。JERG-2-141/143A への適合や部品の採否を判定しません。</p>
+          <p>遮蔽厚や要求 RDM を変える場合は条件を追加します。同じ線量で RDM だけを変える場合を除き、各遮蔽条件に対応する予測線量を入力してください。</p>
+          <div id="margin-cases"></div>
+          <template id="margin-template"><fieldset class="tool-row"><legend></legend><div class="tool-fields">
+            <div class="tool-hint"><label>予測線量の材料 <select data-key="material"><option value="si" selected>Si</option><option value="si_o2">SiO₂</option><option value="al">Al</option></select></label><span class="tool-help" tabindex="0" role="img" aria-label="予測線量の材料の説明" aria-describedby="material-tip">?</span><span id="material-tip" class="tool-tip" role="tooltip">予測線量を評価した吸収材料です。</span></div>
+            <div class="tool-hint"><label>遮蔽厚 (mm) <input data-key="shielding_mm" type="number" step="any" value="1"></label><span class="tool-help" tabindex="0" role="img" aria-label="遮蔽厚 (mm)の説明" aria-describedby="shielding_mm-tip">?</span><span id="shielding_mm-tip" class="tool-tip" role="tooltip">外部解析で予測線量を求めたときの厚さ。ここでは遮蔽による線量の変化を計算しません。</span></div>
+            <div class="tool-hint"><label>予測線量 (Gy) <input data-key="design_gy" type="number" step="any" value="40"></label><span class="tool-help" tabindex="0" role="img" aria-label="予測線量 (Gy)の説明" aria-describedby="design_gy-tip">?</span><span id="design_gy-tip" class="tool-tip" role="tooltip">指定した材料で、遮蔽を含む設計条件から予測した線量です。</span></div>
+            <div class="tool-hint"><label>要求 RDM <input data-key="rdm" type="number" step="any" value="1.5"></label><span class="tool-help" tabindex="0" role="img" aria-label="要求 RDMの説明" aria-describedby="rdm-tip">?</span><span id="rdm-tip" class="tool-tip" role="tooltip">プロジェクトが指定する放射線設計マージンの倍率です。</span></div>
+            <div class="tool-hint"><label>ELDRS 係数 <input data-key="eldrs_factor" type="number" step="any" value="1"></label><span class="tool-help" tabindex="0" role="img" aria-label="ELDRS 係数の説明" aria-describedby="eldrs_factor-tip">?</span><span id="eldrs_factor-tip" class="tool-tip" role="tooltip">低線量率での劣化増強を別に見込むときの倍率です。予測・要求に含めた補正はここで繰り返さないでください。</span></div>
+            <div class="tool-hint"><label>ロット係数 <input data-key="lot_factor" type="number" step="any" value="1"></label><span class="tool-help" tabindex="0" role="img" aria-label="ロット係数の説明" aria-describedby="lot_factor-tip">?</span><span id="lot_factor-tip" class="tool-tip" role="tooltip">ロット間の違いを別に見込むときの倍率です。他の倍率に含めたばらつきを重ねて見込まないでください。</span></div>
+            <div class="tool-hint"><label>比較する試験線量 (Gy) <input data-key="tested_gy" type="number" step="any" value="60"></label><span class="tool-help" tabindex="0" role="img" aria-label="比較する試験線量 (Gy)の説明" aria-describedby="tested_gy-tip">?</span><span id="tested_gy-tip" class="tool-tip" role="tooltip">判定条件が対応する試験線量です。未入力なら必要線量のみを求めます。</span></div>
+            <div class="tool-hint"><label>試験線量の材料 <select data-key="tested_material"><option value="">未指定</option><option value="si" selected>Si</option><option value="si_o2">SiO₂</option><option value="al">Al</option></select></label><span class="tool-help" tabindex="0" role="img" aria-label="試験線量の材料の説明" aria-describedby="tested_material-tip">?</span><span id="tested_material-tip" class="tool-tip" role="tooltip">試験線量を入力する場合は予測線量と同じ材料を選びます。</span></div>
+          </div><button type="button" data-remove>条件を削除</button></fieldset></template>
+          <button type="button" id="add-case">条件を追加</button>
+          <div class="tool-actions"><button type="submit" data-run>計算する</button></div>
+        </form>
+        <p data-status role="status"></p>
+        <div data-output hidden>
+          <div class="tool-table-wrap" role="region" aria-label="TID マージン（RDM）の結果表" tabindex="0">
+            <table class="tool-table"><thead><tr><th scope="col">条件</th><th scope="col">項目</th><th scope="col">結果</th></tr></thead><tbody></tbody></table>
+          </div>
+          <img class="tool-plot" alt="TID マージン（RDM）のケース別結果。同じ値を直前の表から読めます。">
+          <div class="tool-actions"><button type="button" data-save="svg">.drawio.svg を保存</button><button type="button" data-save="csv">.csv を保存</button><button type="button" data-save="json">.json を保存</button><button type="button" data-save="rb">.rb を保存</button></div>
+        </div>
+      </details>
+      <details class="tool-panel tool-wide" id="ruby-panel">
+        <summary><h2>計算条件を直接入力（Ruby）</h2></summary>
+        <p>各メソッドで計算条件を追加します。ブロック全体を1回の実行として評価します。</p>
+        <label for="ruby">Ruby コード (例)</label>
+        <div class="tool-code-editor">
+          <pre class="tool-code" aria-hidden="true"><code id="highlighted"></code></pre>
+          <textarea class="tool-editor" id="ruby" spellcheck="false" autocapitalize="off"></textarea>
+        </div>
+        <h3 id="ruby-console-title">mruby コンソール</h3>
+        <pre class="tool-console" id="ruby-console" role="status" aria-labelledby="ruby-console-title" tabindex="0">未実行です。</pre>
+        <button id="clear-console" type="button">コンソールを消去</button>
+        <details open>
+          <summary>Ruby のクラスとメソッド</summary>
+          <dl>
+            <dt><code>Radiation::TID.new do |tid| … end</code></dt>
+            <dd>ブロック内で条件を追加します。最後に返る TID オブジェクトを計算に使います。最大32条件です。</dd>
+            <dt><code>tid.dose(material:, value:, from:, to:)</code></dt>
+            <dd>同じ材料で単位を換算します。材料は <code>:si</code>、<code>:si_o2</code>、<code>:al</code>、単位は <code>:gy</code>、<code>:rad</code>、<code>:krad</code> です。</dd>
+            <dt><code>tid.areal_density(density_g_cm3:, thickness_mm: nil, areal_g_cm2: nil)</code></dt>
+            <dd>厚さまたは面密度を指定し、もう一方を換算します。両方の指定はできません。</dd>
+            <dt><code>tid.ionizing_estimate(material:, let_mev_cm2_mg:, fluence_cm2:)</code></dt>
+            <dd>指定した材料に対して、電離成分の質量 LET とフルエンスから線量を概算します。</dd>
+            <dt><code>tid.margin(material:, design_gy:, rdm:, shielding_mm: nil, eldrs_factor: 1.0, lot_factor: 1.0, tested_gy: nil, tested_material: nil)</code></dt>
+            <dd>比較条件を1つ追加します。試験線量を入れるときは同じ材料を指定します。複数回呼ぶと遮蔽厚や係数を変えて比較できます。</dd>
+          </dl>
+        </details>
+          <div class="tool-actions"><button type="button" data-run>計算する</button></div>
+        <p data-status role="status"></p>
+        <div data-output hidden>
+          <div class="tool-table-wrap" role="region" aria-label="計算条件を直接入力（Ruby）の結果表" tabindex="0">
+            <table class="tool-table"><thead><tr><th scope="col">条件</th><th scope="col">項目</th><th scope="col">結果</th></tr></thead><tbody></tbody></table>
+          </div>
+          <img class="tool-plot" alt="Ruby で指定した条件別の結果。同じ値を直前の表から読めます。">
+          <div class="tool-actions"><button type="button" data-save="svg">.drawio.svg を保存</button><button type="button" data-save="csv">.csv を保存</button><button type="button" data-save="json">.json を保存</button><button type="button" data-save="rb">.rb を保存</button></div>
+        </div>
+      </details>
+    </div>
+    <p>計算モデル：dose-and-rdm-v1。入力値の不確かさは伝播しません。実際の評価には<a href="/guide/tid-assessment-and-design-margin/">設計マージンの前提</a>と<a href="/guide/tid-testing/">試験条件</a>を照合してください。</p>
+  </main>
+  <footer class="site-footer"><div class="shell footer-inner">
+    <p class="footer-disclaimer">当サイトは現状有姿で提供し、いかなる保証も行いません。</p>
+    <nav aria-label="プロジェクト情報"><a href="https://github.com/uist1idrju3i/radiation">GitHub</a></nav>
+  </div></footer>
+</body>
+</html>

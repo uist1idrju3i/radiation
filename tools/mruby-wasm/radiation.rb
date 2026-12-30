@@ -1,4 +1,43 @@
 module Radiation
+  class TID
+    def initialize
+      @conditions = []
+      yield self if block_given?
+    end
+
+    def dose(material:, value:, from:, to:)
+      @conditions << { op: :dose,
+                       material: material, value: value,
+                       from: from, to: to }
+      self
+    end
+
+    def areal_density(density_g_cm3:, thickness_mm: nil, areal_g_cm2: nil)
+      @conditions << { op: :areal_density,
+                       density_g_cm3: density_g_cm3, thickness_mm: thickness_mm,
+                       areal_g_cm2: areal_g_cm2 }
+      self
+    end
+
+    def ionizing_estimate(material:, let_mev_cm2_mg:, fluence_cm2:)
+      @conditions << { op: :ionizing_estimate,
+                       material: material, let_mev_cm2_mg: let_mev_cm2_mg,
+                       fluence_cm2: fluence_cm2 }
+      self
+    end
+
+    def margin(material:, shielding_mm: nil, design_gy:, rdm:, eldrs_factor: 1.0, lot_factor: 1.0, tested_gy: nil, tested_material: nil)
+      @conditions << { op: :margin,
+                       material: material, shielding_mm: shielding_mm, design_gy: design_gy, rdm: rdm,
+                       eldrs_factor: eldrs_factor, lot_factor: lot_factor, tested_gy: tested_gy, tested_material: tested_material }
+      self
+    end
+
+    def to_h
+      { conditions: @conditions }
+    end
+  end
+
   class Fluence
     def initialize
       @segments = []

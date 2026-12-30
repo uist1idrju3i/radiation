@@ -1,6 +1,7 @@
 [workspace]
 members = [
     "crates/rad-units",
+    "crates/rad-tid",
     "crates/rad-see",
     "crates/rad-drawio",
     "crates/rad-export",
@@ -17,6 +18,7 @@ license = "BSD-3-Clause"
 
 [workspace.dependencies]
 rad-units = { path = "crates/rad-units" }
+rad-tid = { path = "crates/rad-tid" }
 rad-see = { path = "crates/rad-see" }
 rad-drawio = { path = "crates/rad-drawio" }
 rad-export = { path = "crates/rad-export" }

@@ -8,6 +8,70 @@ pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 pub const MODEL: &str = "poisson-zero-one-sided";
 pub const REFERENCE: &str = "/guide/see-testing/#cross-section";
 
+pub fn tid_snapshot(conditions: &[rad_tid::Condition], rows: &[rad_tid::ResultRow]) -> Value {
+    json!({"tool": "tid-rdm", "version": VERSION, "model": "dose-and-rdm-v1",
+        "reference": "/guide/tid-testing/", "conditions": conditions, "rows": rows})
+}
+
+pub fn tid_csv(conditions: &[rad_tid::Condition], rows: &[rad_tid::ResultRow]) -> String {
+    const INPUT: &[&str] = &[
+        "op",
+        "material",
+        "value",
+        "from",
+        "to",
+        "density_g_cm3",
+        "thickness_mm",
+        "areal_g_cm2",
+        "let_mev_cm2_mg",
+        "fluence_cm2",
+        "shielding_mm",
+        "design_gy",
+        "rdm",
+        "eldrs_factor",
+        "lot_factor",
+        "tested_gy",
+        "tested_material",
+    ];
+    const RESULT: &[&str] = &[
+        "unit",
+        "value",
+        "thickness_mm",
+        "areal_g_cm2",
+        "gy",
+        "rad",
+        "required_gy",
+        "achieved_rdm",
+        "margin_gy",
+        "meets_level",
+    ];
+    let mut out = String::from("case,tool,version,");
+    out.push_str(&INPUT.join(","));
+    for key in RESULT {
+        write!(out, ",result_{key}").unwrap();
+    }
+    out.push_str("\r\n");
+    for (i, (condition, row)) in conditions.iter().zip(rows).enumerate() {
+        let input = json!(condition);
+        let result = json!(row);
+        write!(out, "{},tid-rdm,{VERSION}", i + 1).unwrap();
+        for value in INPUT
+            .iter()
+            .map(|key| &input[key])
+            .chain(RESULT.iter().map(|key| &result[key]))
+        {
+            out.push(',');
+            match value {
+                Value::String(value) => out.push_str(value),
+                Value::Bool(_) | Value::Number(_) => write!(out, "{value}").unwrap(),
+                _ => {}
+            }
+        }
+        out.push_str("\r\n");
+    }
+    out
+}
+
 fn fields(
     row: &Row,
 ) -> (

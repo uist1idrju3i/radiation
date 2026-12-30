@@ -57,11 +57,15 @@ self.onmessage = async ({ data: { action, source, tool } }) => {
     if (ruby.status !== 0) throw new Error([rubyErrors[ruby.status] ?? rubyErrors[5], ruby.detail].filter(Boolean).join('\n'));
     const { spec } = ruby;
     const call = (fn, value) => invoke(core, fn, JSON.stringify(value));
+    if (tool === 'tid' && Array.isArray(spec.conditions)) {
+      self.postMessage({ ok: true, result: { ...call('rad_tid_eval', spec), highlighted, log } });
+      return;
+    }
     if (tool === 'fluence' && Array.isArray(spec.segments)) {
       self.postMessage({ ok: true, result: { spec, ...call('rad_fluence_eval', spec), highlighted, log } });
       return;
     }
-    if (tool !== 'see' || Array.isArray(spec.segments)) {
+    if (tool !== 'see' || Array.isArray(spec.segments) || Array.isArray(spec.conditions)) {
       throw new Error('このツールに対応する Ruby のクラスを指定してください。');
     }
     const sweep = spec.sweep ?? (spec.points ? spec : null);
