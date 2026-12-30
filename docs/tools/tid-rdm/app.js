@@ -132,6 +132,11 @@ function symbol(value, allowed) {
 }
 
 function rubySource(id) {
+  for (const field of fields($(id))) {
+    if (field.validity?.badInput) {
+      throw new Error(field.labels[0].textContent.trim() + 'を有効な数値で入力してください。');
+    }
+  }
   const v = readState(id);
   const m = (material) => symbol(material, materials);
   const u = (unit) => symbol(unit, units);

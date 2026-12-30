@@ -249,6 +249,15 @@ async function checkTidTool(browser) {
       await factor.fill('');
       await run('margin');
       await margin.locator('[data-status]').filter({ hasText: /要求 RDMを入力/ }).waitFor();
+      await factor.fill('2');
+      const tested = cases.last().locator('[data-key="tested_gy"]');
+      await tested.fill('');
+      await tested.pressSequentially('6e');
+      assert(await tested.evaluate((input) => input.validity.badInput), 'TID test did not create incomplete numeric input');
+      await run('margin');
+      await margin.locator('[data-status]').filter({ hasText: '比較する試験線量 (Gy)を有効な数値で入力' }).waitFor();
+      assert(await margin.locator('[data-output]').isHidden(), 'TID accepted incomplete optional numeric input');
+      await tested.fill('60');
       await cases.last().locator('[data-key="tested_material"]').selectOption('si_o2');
       await factor.fill('2');
       await run('margin');
