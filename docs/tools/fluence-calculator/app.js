@@ -1,5 +1,5 @@
 import { detectCapabilities } from '../lib/capabilities.js';
-import { bindDrawio, copySource, downloadFile, readRubyFile } from '../lib/io.js';
+import { copySource, downloadFile, readRubyFile } from '../lib/io.js';
 import { createRubyEditor } from '../lib/ruby-editor.js';
 import { createDraft, createEventLog } from '../lib/storage.js';
 import { bindWebMcpPreference, enableRubyWebMcp } from '../lib/webmcp.js';
@@ -178,7 +178,6 @@ function show(data) {
     : '実行すると結果を表示します。';
   get('table-wrap').hidden = !value?.rows.length;
   get('exports').hidden = !data;
-  get('open-drawio').disabled = !data?.svg || !download;
   const time = value?.required_time;
   line('required', time ? '目標までの照射時間：' + fmt(time.seconds) + ' 秒 / ' + fmt(time.minutes) + ' 分 / ' + fmt(time.hours) + ' 時間' : '');
   const dose = value?.dose;
@@ -265,7 +264,6 @@ get('open-ruby').addEventListener('change', async (event) => {
 for (const id of ['save-ruby', 'save-svg', 'save-csv', 'save-json']) get(id).disabled = !download;
 get('save-ruby').addEventListener('click', () => downloadFile('fluence-calculator.rb', editor.value, 'text/plain;charset=utf-8'));
 get('save-svg').addEventListener('click', () => downloadFile('fluence-calculator.drawio.svg', snapshot.svg, 'image/svg+xml'));
-bindDrawio(get('open-drawio'), get('plot'), get('save-svg'), get('drawio-help').querySelector('a'));
 get('save-csv').addEventListener('click', () => downloadFile('fluence-calculator.csv', snapshot.csv, 'text/csv;charset=utf-8'));
 get('save-json').addEventListener('click', () => downloadFile('fluence-calculator.json',
   JSON.stringify({ spec: snapshot.spec, result: snapshot.result, event_log: log.entries() }, null, 2) + '\n', 'application/json'));
@@ -279,10 +277,8 @@ function restoreDraft(saved) {
   }
   dirty = false;
   regenerate.hidden = true;
-  if (saved.dirty && typeof saved.source === 'string') {
-    ruby.setSource(saved.source);
-    edit();
-  }
+  ruby.setSource(typeof saved.source === 'string' ? saved.source : '');
+  if (saved.dirty && typeof saved.source === 'string') edit();
 }
 
 const saved = draft.load();

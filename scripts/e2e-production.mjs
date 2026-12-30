@@ -393,6 +393,19 @@ async function checkFluenceTool(browser) {
       assert(await saveStatus.getAttribute('data-state') === 'error', 'quota failure did not show error state');
       await page.evaluate(() => window.restoreSetItem());
       await page.locator('#target').fill('');
+      const duration = page.locator('[name="duration"]').first();
+      const savedSource = await page.locator('#ruby').inputValue();
+      await duration.fill('');
+      const invalidState = history.locator('li').filter({ hasText: '入力行を変更' }).first();
+      await invalidState.waitFor();
+      await duration.fill('123');
+      await page.waitForFunction(() => JSON.parse(localStorage.getItem('radiation.moe:tools:fluence-calculator:v1')).rows[0][2] === '123');
+      assert(await page.locator('#ruby').inputValue() !== savedSource, 'expected different Ruby before restore');
+      await history.locator('li').filter({ hasText: '入力行を変更' }).nth(1)
+        .getByRole('button', { name: 'この状態へ戻す' }).click();
+      assert(await duration.inputValue() === '' && await page.locator('#ruby').inputValue() === savedSource
+        && await page.locator('#run').isDisabled(), 'invalid restored conditions left Ruby from the newer state');
+      await duration.fill('100');
       await history.locator('summary').click();
       const log = page.locator('#event-log');
       const saveLog = log.getByRole('button', { name: '事象ログを .csv で保存' });
@@ -436,19 +449,11 @@ async function checkFluenceTool(browser) {
       assert((await page.locator('#dose').textContent()).includes('1.922612e+1 Gy(Si)'), 'estimated dose is wrong');
       assert((await page.locator('#beam').textContent()).includes('1.000000e+7 cm⁻²'), 'beam current conversion is wrong');
       await page.locator('#plot').evaluate((plot) => plot.decode());
-      const handoff = page.locator('#drawio-help a');
-      assert(await handoff.getAttribute('href') === 'https://app.diagrams.net/'
-        && await handoff.getAttribute('rel') === 'noopener noreferrer', 'DrawIO handoff link is unsafe');
-      await handoff.evaluate((element) => element.addEventListener('click', (event) => {
-        event.preventDefault();
-        element.dataset.opened = String(Number(element.dataset.opened || 0) + 1);
-      }));
-      for (const trigger of [() => page.locator('#open-drawio').click(), () => page.locator('#plot').dblclick()]) {
-        const pending = page.waitForEvent('download');
-        await trigger();
-        assert((await pending).suggestedFilename() === 'fluence-calculator.drawio.svg', 'DrawIO handoff omitted the SVG');
-      }
-      assert(await handoff.getAttribute('data-opened') === '2', 'DrawIO handoff did not open on both gestures');
+      const svgDownload = page.waitForEvent('download');
+      await page.locator('#save-svg').click();
+      const svgFile = await svgDownload;
+      assert(svgFile.suggestedFilename() === 'fluence-calculator.drawio.svg' && await svgFile.failure() === null,
+        'fluence SVG download failed');
       for (const [button, expected] of [['#save-csv', 'state,flux_cm2_s,duration_s,end_s,effective_cm2,incident_cm2'], ['#save-json', '"event_log"']]) {
         const pending = page.waitForEvent('download');
         await page.locator(button).click();

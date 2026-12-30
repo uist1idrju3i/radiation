@@ -1,5 +1,5 @@
 import { detectCapabilities } from '../lib/capabilities.js';
-import { bindDrawio, copySource, downloadFile, readRubyFile } from '../lib/io.js';
+import { copySource, downloadFile, readRubyFile } from '../lib/io.js';
 import { createRubyEditor } from '../lib/ruby-editor.js';
 import { makeSweepSource } from '../lib/see-source.js';
 import { createDraft, createEventLog } from '../lib/storage.js';
@@ -67,10 +67,8 @@ function restoreDraft(saved) {
   renumber();
   rubyDirty = false;
   get('regenerate').hidden = true;
-  if (saved.rubyDirty && typeof saved.source === 'string') {
-    ruby.setSource(saved.source);
-    edited();
-  }
+  ruby.setSource(typeof saved.source === 'string' ? saved.source : '');
+  if (saved.rubyDirty && typeof saved.source === 'string') edited();
   generate();
 }
 
@@ -239,7 +237,6 @@ function showResult(data) {
   get('exports').hidden = !data || !caps.download;
   get('save-csv').disabled = !data?.csv;
   get('save-svg').disabled = !data?.svg;
-  get('open-drawio').disabled = !data?.svg || !caps.download;
 }
 
 async function calculate(signal) {
@@ -299,7 +296,6 @@ get('save-ruby').disabled = !caps.download;
 get('save-ruby').addEventListener('click', () => downloadFile('see-cross-section.rb', editor.value, 'text/plain;charset=utf-8'));
 get('save-csv').addEventListener('click', () => downloadFile('see-cross-section.csv', result.csv, 'text/csv;charset=utf-8'));
 get('save-svg').addEventListener('click', () => downloadFile('see-cross-section.drawio.svg', result.svg, 'image/svg+xml'));
-bindDrawio(get('open-drawio'), get('plot'), get('save-svg'), get('drawio-help').querySelector('a'));
 get('save-json').addEventListener('click', () => {
   const snapshot = { spec: result.spec, result: result.result, tilt: result.tilt, event_log: eventLog.entries() };
   downloadFile('see-cross-section.json', JSON.stringify(snapshot, null, 2) + '\n', 'application/json');

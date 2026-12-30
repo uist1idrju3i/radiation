@@ -25,16 +25,6 @@ export async function copySource(editor) {
   if (!document.execCommand('copy')) throw new Error('Ruby を選択しました。ブラウザーのコピー操作を使ってください。');
 }
 
-export function bindDrawio(button, plot, save, link) {
-  function open() {
-    if (button.disabled || plot.hidden) return;
-    save.click();
-    link.click();
-  }
-  button.addEventListener('click', open);
-  plot.addEventListener('dblclick', open);
-}
-
 export async function readRubyFile(file) {
   if (file.size > 65536) throw new Error('Ruby ファイルは 64 KiB 以下にしてください。');
   try {
