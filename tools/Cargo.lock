@@ -33,6 +33,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "rad-ae8-ap8"
+version = "0.1.0"
+dependencies = [
+ "serde",
+]
+
+[[package]]
 name = "rad-ddd"
 version = "0.1.0"
 dependencies = [
@@ -43,6 +50,7 @@ dependencies = [
 name = "rad-drawio"
 version = "0.1.0"
 dependencies = [
+ "rad-ae8-ap8",
  "rad-ddd",
  "rad-igrf",
  "rad-see",
@@ -57,6 +65,7 @@ dependencies = [
 name = "rad-export"
 version = "0.1.0"
 dependencies = [
+ "rad-ae8-ap8",
  "rad-ddd",
  "rad-igrf",
  "rad-see",
@@ -124,6 +133,7 @@ version = "0.1.0"
 name = "rad-wasm"
 version = "0.1.0"
 dependencies = [
+ "rad-ae8-ap8",
  "rad-ddd",
  "rad-drawio",
  "rad-export",

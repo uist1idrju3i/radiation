@@ -1,5 +1,41 @@
 # Third-party notices for the development mruby/WASM bundle
 
+## NASA AE-8 / AP-8 (RADBELT)
+
+Copyright © 2020 United States Government as represented by the Administrator
+of the National Aeronautics and Space Administration. No copyright is claimed
+in the United States under Title 17, U.S. Code. All Other Rights Reserved.
+Licensed under the [NASA Open Source Agreement 1.3](tools/crates/rad-ae8-ap8/LICENSE-NASA.txt).
+The browser distribution includes [the agreement](docs/tools/ae8-ap8/nasa-license.html).
+NASA does not endorse or warrant this modified distribution.
+
+Source: [NASA RADBELT at da9235ed8624824b756074378038b80a626a96bc](https://github.com/nasa/radbelt/tree/da9235ed8624824b756074378038b80a626a96bc).
+The following unmodified files in `tools/crates/rad-ae8-ap8/src/maps/` are
+embedded in the shipped `docs/tools/lib/wasm/rad-wasm.mjs`:
+
+| Upstream map | Bytes | SHA-256 |
+| --- | ---: | --- |
+| [ae8min.asc](https://raw.githubusercontent.com/nasa/radbelt/da9235ed8624824b756074378038b80a626a96bc/radbelt/extern/aep8/ae8min.asc) | 81,254 | `4cea68a560a98e3efab4ec3b02a78a026c077453f179606a9a598698cfa34734` |
+| [ae8max.asc](https://raw.githubusercontent.com/nasa/radbelt/da9235ed8624824b756074378038b80a626a96bc/radbelt/extern/aep8/ae8max.asc) | 83,596 | `73cf3ad873c8adea48c27eb7628621a03937d9f6c17b55805d32692e636815e8` |
+| [ap8min.asc](https://raw.githubusercontent.com/nasa/radbelt/da9235ed8624824b756074378038b80a626a96bc/radbelt/extern/aep8/ap8min.asc) | 102,318 | `e381b3aaa88a120e6ee9e8cc0645d0205ca947924d2bf32e86a105044749ebf8` |
+| [ap8max.asc](https://raw.githubusercontent.com/nasa/radbelt/da9235ed8624824b756074378038b80a626a96bc/radbelt/extern/aep8/ap8max.asc) | 100,542 | `e21fced8e9c2e97d6bf4824173bed1af803b9f52ca261c49106b0c58e609a7de` |
+
+The 367,710 bytes are ASCII fixed-width records (Fortran `1X,12I6`).
+An eight-integer header gives the map identifiers, scale factors and payload
+length. The payload has length-prefixed energy records containing scaled L
+records and magnetic-field increments along log-flux contours.
+The verification reference is [trmfun.f](https://raw.githubusercontent.com/nasa/radbelt/da9235ed8624824b756074378038b80a626a96bc/radbelt/extern/aep8/trmfun.f)
+(SHA-256 `e07fe6c237dc79dccbc487ccd96f692838145739e75940ce8455829c4307ee3d`);
+the Fortran file is not redistributed here.
+
+Modification by the radiation.moe project, 2026-12-30:
+`tools/crates/rad-ae8-ap8/src/{lib,trara}.rs` port TRARA1/TRARA2 to Rust
+`f64`, validate the requested domain, represent the reference's zero
+sentinel as unevaluated, and derive interval-average differential flux
+from neighboring integral results. The corresponding source and this
+notice are available in the [radiation.moe repository](https://github.com/uist1idrju3i/radiation).
+No IRENE AE9/AP9/SPM software or data are included.
+
 ## IAGA IGRF-14 coefficients
 
 International Association of Geomagnetism and Aeronomy (IAGA),

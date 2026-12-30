@@ -135,6 +135,22 @@ Kani は元期と座標の入力、一部の磁場成分から求める強度の
 Gappa は定義した入力区間で、元期からの経過年を与えた場合の係数補間の丸め誤差を検証します。
 いずれも磁場の物理的な不確かさや双極子近似の精度を検証するものではありません。
 
+## NASA AE-8 / AP-8
+
+`rad_ae8_ap8_eval` は `model`（`ae8_min`、`ae8_max`、`ap8_min`、`ap8_max`）、`l_shell`、`b_b0`、`energies_mev` を受け取ります。L は 0 超～15.6、B/B₀ は有限の 1 以上です。エネルギーはマップの範囲内で重複なく1～64件指定します。積分フラックスはエネルギーの昇順で返し、NASA の参照実装が 0 を返す点では、物理的に粒子がいないとはみなさず `null` を返します。
+
+微分フラックスは、隣り合う2点の積分値の差をエネルギー幅で割った区間平均です。最後の点、積分値がそろわない区間、積分値が増える区間では `null` です。マップに微分フラックスの表はありません。
+
+固定コミットの [NASA 参照 Fortran](../THIRD_PARTY_NOTICES.md#nasa-ae-8--ap-8-radbelt) を取得し、WASM のビルド後にリポジトリの最上位で比較します。
+
+```sh
+python3 tools/checks/ae8_ap8_reference.py /path/to/trmfun.f \
+  tools/target/wasm32-unknown-unknown/release/rad_wasm.wasm
+gappa tools/proofs/ae8-ap8.g
+```
+
+AE-8 と AP-8 の4マップを、L 13点、B/B₀ 7点、エネルギー15点または17点の計5,824条件で比較します。参照値が正の条件では相対差の許容値を 0.1% とし、参照値が 0 の条件では WASM の積分値が `null` になることを確かめます。Kani と Gappa の対象は入力範囲や区間平均の演算です。マップ全体の単調性や物理的な精度は証明しません。
+
 ## 遮蔽厚・面密度・線量曲線比較
 
 `rad_shielding_eval` は `material`、`unit`、出力の深さの単位 `axis`、`curves`、`queries` と、任意の `density_g_cm3`、`target` を受け取ります。曲線点の `depth` と比較深さは `al_mm` または `areal_g_cm2` の片方を持ちます。曲線は共通の吸収材料と線量単位で入力し、厚さと面密度を換算するときは Al の密度が必要です。

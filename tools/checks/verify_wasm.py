@@ -2,7 +2,7 @@ from csv import DictReader
 from fractions import Fraction
 from html.parser import HTMLParser
 import json
-from math import expm1, inf, nextafter
+from math import expm1, inf, isclose, nextafter
 from pathlib import Path
 import subprocess
 from xml.etree import ElementTree as ET
@@ -55,6 +55,8 @@ const fs = require("node:fs");
   const star = input => call("rad_star_eval", input);
   const fieldInput = {year: 2025, points: [{coordinates: "geodetic", lat_deg: 35, lon_deg: 139, alt_km: 500}]};
   const igrf = input => call("rad_igrf_eval", input);
+  const beltInput = {model: "ap8_min", l_shell: 2, b_b0: 1.2, energies_mev: [10, 20]};
+  const belt = input => call("rad_ae8_ap8_eval", input);
   const dose = {op: "dose", material: "si_o2", value: 1, from: "krad", to: "gy"};
   const areal = {op: "areal_density", density_g_cm3: 2.7, thickness_mm: 1};
   const letDose = {op: "ionizing_estimate", material: "si", let_mev_cm2_mg: 10, fluence_cm2: 1e7};
@@ -92,6 +94,8 @@ const fs = require("node:fs");
     star: star(starInput),
     badStar: [star({...starInput, energies_mev: []}), star({...starInput, energies_mev: [10001]})],
     igrf: igrf(fieldInput),
+    belt: belt(beltInput),
+    badBelt: [belt({...beltInput, energies_mev: []}), belt({...beltInput, b_b0: 0.999})],
     badIgrf: [igrf({...fieldInput, points: []}), igrf({...fieldInput, year: 2030.001})],
     seeRate: rate(rateInput),
     invalidSeeRate: rate({...rateInput, bins: []}),
@@ -211,6 +215,7 @@ def main():
         "rad_see_rate_eval",
         "rad_star_eval",
         "rad_igrf_eval",
+        "rad_ae8_ap8_eval",
     }
 
     for nominal, envelope, numerator in zip(decimals, out["bounds"], out["numerators"], strict=True):
@@ -298,6 +303,16 @@ def main():
     (csv_field,) = list(DictReader(igrf["csv"].splitlines()))
     assert abs(float(csv_field["total_nt"]) - field["total_nt"]) < 1e-8
     verify_svg(igrf["svg"])
+    belt = out["belt"]["result"]
+    first, last = belt["result"]["spectrum"]["rows"]
+    assert first["integral_cm2_s"] > last["integral_cm2_s"] > 0
+    assert isclose(first["differential_cm2_s_mev"], (first["integral_cm2_s"] - last["integral_cm2_s"]) / 10)
+    assert last["differential_cm2_s_mev"] is None
+    csv_first, csv_last = DictReader(belt["csv"].splitlines())
+    assert float(csv_first["integral_cm2_s"]) == first["integral_cm2_s"]
+    assert csv_last["differential_cm2_s_mev"] == ""
+    assert all(not result["ok"] for result in out["badBelt"])
+    verify_svg(belt["svg"])
     assert all(not error["ok"] for error in out["badShielding"])
 
     rate = out["seeRate"]["result"]
@@ -335,7 +350,7 @@ def main():
 
     print(f"WASM: {wasm.stat().st_size} bytes, 0 imports")
     print("Exports: " + " ".join(out["exports"]))
-    print("Independent WASM checks: Poisson intervals, tilt, TID, DDD, shielding, SEE rate, STAR, IGRF, errors, CSV, draw.io XML, Ruby escaping: OK")
+    print("Independent WASM checks: Poisson intervals, tilt, TID, DDD, shielding, SEE rate, STAR, IGRF, AE-8/AP-8, errors, CSV, draw.io XML, Ruby escaping: OK")
 
 
 if __name__ == "__main__":

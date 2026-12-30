@@ -170,6 +170,14 @@ export function createDraft(name, status, restore, previousFluence, {
     initialize(state) {
       baseline = { timestamp: Date.now(), state };
     },
+    sync(apply) {
+      addEventListener('storage', (event) => {
+        if (event.key !== key || event.storageArea !== localStorage) return;
+        flush();
+        const state = this.load();
+        if (valid(state)) apply(state);
+      });
+    },
     save(state) {
       pending = { ...pending, ...state };
       clearTimeout(timer);

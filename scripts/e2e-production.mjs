@@ -195,6 +195,81 @@ let context;
 let failure = null;
 
 
+async function checkBeltTool(browser) {
+  const route = '/tools/ae8-ap8/';
+  for (const [width, colorScheme] of [[320, 'dark'], [1440, 'light']]) {
+    const context = await browser.newContext({ viewport: { width, height: 960 }, colorScheme, acceptDownloads: true });
+    try {
+      const page = await context.newPage();
+      const errors = [];
+      page.on('pageerror', (error) => errors.push(error.message));
+      await page.exposeFunction('beltViolation', (directive) => errors.push(directive));
+      await page.addInitScript(() => document.addEventListener('securitypolicyviolation',
+        (event) => window.beltViolation(event.effectiveDirective)));
+      await page.goto(base + '/tools/');
+      await page.locator('#auto-run').uncheck();
+      await page.locator(`main a[href="${route}"]`).click();
+      assert(await page.locator('details.tool-panel[open]').count() === 0, 'AE-8/AP-8 panels start collapsed');
+      const form = page.locator('#lookup');
+      const ruby = page.locator('#ruby-panel');
+      const open = () => page.locator('a[href="#lookup"]').click();
+      const run = () => form.locator('[data-run]').click();
+      const output = form.locator('[data-output]');
+      const first = form.locator('tbody td').nth(1);
+      await open();
+      await run();
+      await first.waitFor();
+      assert(Number(await first.textContent()) > 0, 'AE-8/AP-8 integral flux');
+      for (const [kind, extension] of [['svg', '.drawio.svg'], ['csv', '.csv'], ['json', '.json'], ['rb', '.rb']]) {
+        const pending = page.waitForEvent('download');
+        await form.locator(`[data-save="${kind}"]`).click();
+        assert((await pending).suggestedFilename() === 'ae8-ap8' + extension, 'AE-8/AP-8 download: ' + kind);
+      }
+      const e = form.locator('#energies input').first();
+      await e.fill('401');
+      await run();
+      await form.getByText('エネルギーは 0.1～400 MeV の範囲で入力してください。').waitFor();
+      assert(await output.isHidden(), 'AE-8/AP-8 invalid result hidden');
+      await e.fill('');
+      await run();
+      await form.getByText('エネルギー 1に有効な数字を入力してください。').waitFor();
+      await e.press('e');
+      assert(await e.evaluate((input) => input.validity.badInput), 'AE-8/AP-8 badInput precondition');
+      await page.locator('#l-shell').fill('2.2');
+      await page.waitForFunction(() => JSON.parse(localStorage.getItem('radiation.moe:tools:ae8-ap8:v1'))?.form.l === '2.2');
+      const other = await context.newPage();
+      await other.goto(base + route);
+      await other.locator('a[href="#lookup"]').click();
+      assert(await other.locator('#l-shell').inputValue() === '2.2', 'AE-8/AP-8 valid edit persisted beside badInput');
+      await other.locator('#b-b0').fill('1.25');
+      await page.waitForFunction(() => document.getElementById('b-b0').value === '1.25');
+      await page.getByText('保存履歴（元に戻す）').click();
+      await page.getByText('B/B₀：1.2 → 1.25').waitFor();
+      await page.getByRole('button', { name: 'この状態へ戻す' }).last().click();
+      assert(await e.inputValue() === '2', 'AE-8/AP-8 restored initial energy');
+      await other.close();
+      await page.locator('a[href="#ruby-panel"]').click();
+      assert(await ruby.locator('details[open]').count() === 1, 'AE-8/AP-8 Ruby reference starts expanded');
+      await ruby.locator('[data-run]').click();
+      await ruby.locator('tbody tr').first().waitFor();
+      await page.evaluate(() => navigator.serviceWorker.ready);
+      await page.waitForFunction(() => navigator.serviceWorker.controller !== null);
+      await context.setOffline(true);
+      await page.reload({ waitUntil: 'domcontentloaded' });
+      await open();
+      await run();
+      await first.waitFor();
+      await form.locator('img').evaluate((img) => img.decode());
+      if (width === 320) await checkNarrowTable(page, '#lookup .tool-table-wrap', 'td:nth-child(2)');
+      await page.screenshot({ path: path.join(toolsOutDir, `ae8-ap8-${width}-${colorScheme}-offline.png`), fullPage: true });
+      assert(errors.length === 0, 'AE-8/AP-8 page/CSP errors: ' + errors.join(', '));
+      console.log(`AE-8/AP-8 tool: ${width}px ${colorScheme}, online and offline: ok`);
+    } finally {
+      await context.close();
+    }
+  }
+}
+
 async function checkIgrfTool(browser) {
   const route = '/tools/igrf-14/';
   for (const [width, colorScheme] of [[320, 'dark'], [1440, 'light']]) {
@@ -1262,6 +1337,7 @@ try {
   await checkSeeRateTool(browser);
   await checkStarTool(browser);
   await checkIgrfTool(browser);
+  await checkBeltTool(browser);
   for (const width of [320, 1440]) {
     const tocPage = await browser.newPage({ javaScriptEnabled: false, viewport: { width, height: 900 } });
     try {

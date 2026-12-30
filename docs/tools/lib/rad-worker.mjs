@@ -61,7 +61,11 @@ self.onmessage = async ({ data: { action, source, tool } }) => {
       self.postMessage({ ok: true, result: { ...call('rad_igrf_eval', spec), highlighted, log } });
       return;
     }
-    if (tool === 'star' && Array.isArray(spec.energies_mev)) {
+    if (tool === 'ae8-ap8' && 'l_shell' in spec && Array.isArray(spec.energies_mev)) {
+      self.postMessage({ ok: true, result: { ...call('rad_ae8_ap8_eval', spec), highlighted, log } });
+      return;
+    }
+    if (tool === 'star' && 'particle' in spec && Array.isArray(spec.energies_mev)) {
       self.postMessage({ ok: true, result: { ...call('rad_star_eval', spec), highlighted, log } });
       return;
     }
