@@ -231,6 +231,15 @@ test("console output and exceptions are bounded, isolated, and separate from the
     assert.equal(log(), "");
 });
 
+test("syntax errors identify the failing source line", async () => {
+    const mruby = await loadMruby();
+    const result = rubyRun(mruby, "value = 1\nvalue = )");
+    assert.deepEqual(result, { status: 2, text: "" });
+    const ptr = mruby._rad_error();
+    const detail = decoder.decode(mruby.HEAPU8.subarray(ptr, ptr + mruby._rad_error_len()));
+    assert.match(detail, /^SyntaxError: input\.rb:2: .+/);
+});
+
 test("manual and fitted Weibull requests reach the Rust evaluator", async () => {
     const mruby = await loadMruby();
     const call = await loadCore();

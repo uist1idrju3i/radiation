@@ -204,6 +204,7 @@ details.tool-panel > summary > h2 { display: inline; }
 #storage-status[data-state="error"] { color: light-dark(#9d241e, #ff9a94); }
 .tool-table { width: 100%; border-collapse: collapse; }
 .tool-table :is(th, td) { padding: .35rem .5rem; border: 1px solid var(--line); }
+#rows td:not(:nth-child(4)), #fluence-rows td:not(:first-child) { white-space: nowrap; }
 .tool-plot { display: block; max-width: 100%; height: auto; margin-block: 1rem; }
 .tok-comment { color: var(--muted); }
 .tok-keyword, .tok-symbol { color: var(--link); }

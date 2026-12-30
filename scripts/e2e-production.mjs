@@ -153,6 +153,20 @@ function assert(condition, message) {
     throw new Error(message);
   }
 }
+
+async function checkNarrowTable(page, wrapper, numericCells) {
+  assert(await page.locator(wrapper).evaluate((region, cells) => {
+    if (getComputedStyle(region).overflowX !== 'auto' || region.scrollWidth <= region.clientWidth) return false;
+    const values = [...region.querySelectorAll(cells)];
+    const range = document.createRange();
+    return values.length > 0 && values.every((cell) => {
+      range.selectNodeContents(cell);
+      return range.getClientRects().length === 1 && getComputedStyle(cell).whiteSpace === 'nowrap';
+    });
+  }, numericCells), wrapper + ' did not scroll with numeric cells kept on one line');
+  assert(await page.evaluate(() => document.documentElement.scrollWidth === innerWidth),
+    wrapper + ' widened the page');
+}
 assert(
   cacheName && cachePrefix && Number.isInteger(cacheLimit) && cacheLimit > 0,
   `unexpected service worker cache constants: ${cacheName}, ${cachePrefix}, ${cacheLimit}`,
@@ -233,6 +247,7 @@ async function checkSeeTool(browser) {
         assert((await testPage.locator('#tilt-result').textContent()).includes('2.000000e+1'), 'tilt calculation is incorrect');
         await testPage.locator('#weibull-result').getByText(/ワイブル参考フィット：.*σ_sat.*E_th/).waitFor();
         await testPage.locator('#plot').evaluate((plot) => plot.decode());
+        if (width === 320) await checkNarrowTable(testPage, '#table-wrap', '#rows td:not(:nth-child(4))');
         assert(await testPage.evaluate(() => document.documentElement.scrollWidth === innerWidth), 'SEE tool overflows');
         assert((await testPage.evaluate(() => window.cspViolations)).length === 0, 'SEE tool CSP violation');
         assert(errors.length === 0, `SEE tool browser errors: ${JSON.stringify(errors)}`);
@@ -486,6 +501,18 @@ async function checkFluenceTool(browser) {
       assert(await duration.inputValue() === '' && await page.locator('#fluence-ruby').inputValue() === savedSource
         && await page.locator('#fluence-run').isDisabled(), 'invalid restored conditions left Ruby from the newer state');
       await duration.fill('100');
+      for (const [mode, diff] of [
+        ['fit', '表示しない → 観測点から参考フィット'],
+        ['manual', '観測点から参考フィット → 手入力'],
+        ['off', '手入力 → 表示しない'],
+      ]) {
+        await see.locator('#weibull-mode').selectOption(mode);
+        await history.getByText('ワイブル曲線：' + diff).waitFor();
+      }
+      const phase = plan.locator('[name="state"]').first();
+      await phase.selectOption('off');
+      await history.getByText('照射区間 1・状態：計測中 → ビーム停止').waitFor();
+      await phase.selectOption('active');
       await history.locator('summary').click();
       const other = await ctx.newPage();
       await other.goto(base + route);
@@ -528,6 +555,7 @@ async function checkFluenceTool(browser) {
       assert(!await page.locator('#fluence-plot').isVisible(), 'conversion launched planning calculation');
       await page.locator('#fluence-run').click();
       await page.getByText(/計測中の累積：1\.000000e\+7.*全入射の累積：1\.000000e\+7/).waitFor();
+      if (width === 320) await checkNarrowTable(page, '#fluence-table-wrap', '#fluence-rows td:not(:first-child)');
       assert((await page.locator('#fluence-dose').textContent()).includes('1.602177e+1 Gy(Si)'), 'estimated dose is wrong');
       assert((await page.locator('#fluence-beam').textContent()).includes('1.000000e+7 cm⁻²'), 'beam current conversion is wrong');
       const rubySettings = plan.locator('.tool-advanced > summary');
@@ -541,6 +569,9 @@ async function checkFluenceTool(browser) {
       await fluenceEditor.fill('print "before "\nraise ArgumentError, "bad input"');
       await page.locator('#fluence-run').click();
       await page.locator('#fluence-ruby-console').getByText(/before .*ArgumentError: bad input.*input\.rb:2/s).waitFor();
+      await fluenceEditor.fill('value = 1\nvalue = )');
+      await page.locator('#fluence-run').click();
+      await page.locator('#fluence-ruby-console').getByText(/SyntaxError: input\.rb:2:/).waitFor();
       await page.locator('#fluence-clear-console').click();
       await page.locator('#fluence-ruby-console').getByText('消去しました。', { exact: true }).waitFor();
       await page.locator('#fluence-regenerate').click();

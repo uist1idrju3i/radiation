@@ -38,6 +38,8 @@ const display = (value) => value === '' || value == null ? '未入力'
   : typeof value === 'boolean' ? (value ? 'はい' : 'いいえ')
   : ({ to_flux: '電流からフラックス', to_current: 'フラックスから電流',
     active: '計測中', dead_time: '不感時間', off: 'ビーム停止' })[value] ?? String(value);
+const weibullModes = { off: '表示しない', fit: '観測点から参考フィット', manual: '手入力' };
+const displayWeibullMode = (value) => Object.hasOwn(weibullModes, value) ? weibullModes[value] : display(value);
 
 function rubyDiff(before, after) {
   const oldLines = before.split('\n');
@@ -58,11 +60,13 @@ function rubyDiff(before, after) {
 function draftDiff(previous, current) {
   if (!previous) return ['この履歴で最も古い状態'];
   const changes = [];
-  const change = (label, before, after) => {
-    if (!same(before, after)) changes.push(label + '：' + display(before) + ' → ' + display(after));
+  const change = (label, before, after, format = display) => {
+    if (!same(before, after)) changes.push(label + '：' + format(before) + ' → ' + format(after));
   };
   for (const id of Object.keys(current.fields)) {
-    if (Object.hasOwn(labels, id)) change(labels[id], previous.fields[id], current.fields[id]);
+    if (Object.hasOwn(labels, id)) {
+      change(labels[id], previous.fields[id], current.fields[id], id === 'weibull-mode' ? displayWeibullMode : display);
+    }
   }
   const before = previous.points ?? previous.rows;
   const after = current.points ?? current.rows;

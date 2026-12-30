@@ -39,6 +39,7 @@ struct run {
   size_t length;
   size_t written;
   unsigned remaining;
+  uint16_t syntax_line;
   mrb_ccontext *context;
   enum status status;
 };
@@ -260,10 +261,14 @@ static void capture_error_string(mrb_value str) {
 }
 
 static mrb_value capture_exception(mrb_state *mrb, void *data) {
+  const struct run *run = mrb->ud;
   mrb_value value = *(mrb_value *)data;
   const char *name = mrb_obj_classname(mrb, value);
   capture(error_output, &error_len, MAX_ERROR, name, strlen(name));
   capture(error_output, &error_len, MAX_ERROR, ": ", 2);
+  if (run->syntax_line != 0) {
+    capture_error_string(mrb_format(mrb, "%s:%d: ", run->context->filename, (int)run->syntax_line));
+  }
   capture_error_string(mrb_exc_mesg_get(mrb, mrb_exc_ptr(value)));
   mrb_value frames = mrb_exc_backtrace(mrb, value);
   for (mrb_int i = 0; mrb_array_p(frames) && i < RARRAY_LEN(frames) && i < 12; ++i) {
@@ -293,7 +298,9 @@ static mrb_value run_source(mrb_state *mrb, void *data) {
   run->context->capture_errors = TRUE;
   mrb_ccontext_filename(mrb, run->context, "input.rb");
   mrb->code_fetch_hook = tick;
-  mrb_value value = mrb_load_nstring_cxt(mrb, source, run->length, run->context);
+  struct mrb_parser_state *parser = mrb_parse_nstring(mrb, source, run->length, run->context);
+  if (parser && parser->nerr) run->syntax_line = parser->error_buffer[0].lineno;
+  mrb_value value = mrb_load_exec(mrb, parser, run->context);
   int fluence_result = !mrb->exc && mrb_obj_is_kind_of(mrb, value, fluence);
   if (!mrb->exc && (fluence_result || mrb_obj_is_kind_of(mrb, value, see))) {
     value = mrb_funcall(mrb, value, "to_h", 0);
