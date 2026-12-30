@@ -6,7 +6,9 @@
   <title>ツール | radiation.moe</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/tools/lib/tools.css">
   <script src="/app.js" defer></script>
+  <script type="module" src="/tools/preferences.js"></script>
 </head>
 <body>
   <a class="skip" href="#main">本文へ移動</a>
@@ -22,8 +24,17 @@
   </header>
   <main id="main" class="shell prose" tabindex="-1">
     <h1>ツール</h1>
-    <p class="intro">技術ツールは準備中です（<span lang="en">Coming soon</span>）。</p>
+    <p class="intro"><a href="/tools/see-cross-section/">陽子 SEE 試験</a></p>
+    <p>照射区間の計画と積算、ビーム電流の換算、SEE 断面積と0件上限の計算を1ページで行えます。結果は CSV や編集可能な図で保存できます。</p>
     <p>線量や事象の発生率を見積もる手順は、メインメニューの「技術解説」から「評価・予測」へ進むと読めます。</p>
+    <section aria-labelledby="settings-title">
+      <h2 id="settings-title">グローバル設定</h2>
+      <p><label><input id="auto-run" type="checkbox"> 自動的に再計算</label></p>
+      <p id="auto-status" role="status"></p>
+      <p>このブラウザーで開く試験ツールに適用します。有効にすると、呼び出し元がフルエンス計算や SEE 計算の Ruby を置き換え、その計算結果を受け取れます。</p>
+      <span class="tool-hint"><label><input id="webmcp" type="checkbox" aria-describedby="mcp-status" disabled> WebMCP を有効化する</label><span class="tool-help" tabindex="0" role="img" aria-label="WebMCP の説明" aria-describedby="webmcp-tip">?</span><span id="webmcp-tip" class="tool-tip" role="tooltip">設定は同じブラウザーで開いている計算ツールにも反映されます。</span></span>
+      <p id="mcp-status" role="status"></p>
+    </section>
   </main>
   <footer class="site-footer">
     <div class="shell footer-inner">

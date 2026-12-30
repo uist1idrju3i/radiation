@@ -1,0 +1,45 @@
+name: Formal verification
+
+on:
+  pull_request:
+    paths:
+      - 'tools/**'
+      - '.github/workflows/formal-verification.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'tools/**'
+      - '.github/workflows/formal-verification.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  proofs:
+    name: proofs
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: tools
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Test Rust workspace
+        run: cargo test --locked --workspace
+      - name: Install Kani
+        run: |
+          cargo install --locked kani-verifier --version 0.69.0
+          cargo kani setup
+      - name: Verify Rust properties
+        run: cargo kani --workspace -Z stubbing
+      - name: Verify binary64 rounding bounds
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends gappa
+          gappa proofs/see-division.g

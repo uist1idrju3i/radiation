@@ -42,6 +42,28 @@ class StaticSecurityTest(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(result.stdout.strip(), 'security invariants: ok')
 
+    def test_tool_csp_is_the_only_wasm_exception(self):
+        path = self.root / 'docs/_headers'
+        original = path.read_text(encoding='utf-8')
+        cases = (
+            original.replace("script-src 'self';", "script-src 'self' 'wasm-unsafe-eval';", 1),
+            original.replace('/tools/*', '/guide/*'),
+            original.replace('/tools/*\n  ! Content-Security-Policy', '/tools/*'),
+            original.replace("connect-src 'none';", "connect-src 'none' 'self';", 1),
+            original.replace("'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'none'",
+                             "'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src *"),
+            original + '\n/guide/*\n  Content-Security-Policy: script-src \'self\' \'wasm-unsafe-eval\'\n',
+        )
+        try:
+            for headers in cases:
+                with self.subTest(headers=headers):
+                    path.write_text(headers, encoding='utf-8')
+                    result = self.check('')
+                    self.assertEqual(result.returncode, 1, result.stdout)
+                    self.assertIn('CSP', result.stderr)
+        finally:
+            path.write_text(original, encoding='utf-8')
+
     def test_external_references_outside_navigation(self):
         cases = {
             'html': [

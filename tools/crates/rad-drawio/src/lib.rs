@@ -1,0 +1,308 @@
+use rad_see::weibull::Weibull;
+use rad_see::{Estimate, Row};
+use std::fmt::Write;
+
+const WIDTH: u32 = 760;
+const HEIGHT: u32 = 415;
+const X0: f64 = 118.0;
+const X1: f64 = 690.0;
+const Y0: f64 = 55.0;
+const Y1: f64 = 325.0;
+const INK: &str = "#18283d";
+const MEASURED: &str = "#205b9f";
+const UPPER: &str = "#a34e00";
+
+fn xml(text: &str) -> String {
+    text.replace('&', "&amp;")
+        .replace('<', "&lt;")
+        .replace('>', "&gt;")
+        .replace('"', "&quot;")
+        .replace('\'', "&apos;")
+}
+
+struct Diagram {
+    svg: String,
+    cells: String,
+    id: usize,
+}
+
+impl Diagram {
+    fn cell(&mut self, value: &str, style: &str, x: f64, y: f64, w: f64, h: f64) {
+        self.id += 1;
+        writeln!(self.cells,
+            r#"<mxCell id="{}" value="{}" style="{style}" parent="1" vertex="1"><mxGeometry x="{x:.3}" y="{y:.3}" width="{w:.3}" height="{h:.3}" as="geometry"/></mxCell>"#,
+            self.id, xml(value)).unwrap();
+    }
+
+    fn label(&mut self, x: f64, y: f64, value: &str, color: &str) {
+        writeln!(
+            self.svg,
+            r#"<text x="{x:.3}" y="{y:.3}" fill="{color}">{}</text>"#,
+            xml(value)
+        )
+        .unwrap();
+        self.cell(value, &format!("text;html=0;align=left;verticalAlign=middle;whiteSpace=nowrap;spacing=0;strokeColor=none;fillColor=none;fontSize=14;fontColor={color};"),
+            x, y-16.0, 200.0_f64.min(f64::from(WIDTH)-x), 20.0);
+    }
+
+    fn rect(&mut self, x: f64, y: f64, w: f64, h: f64, color: &str) {
+        writeln!(
+            self.svg,
+            r#"<rect x="{x:.3}" y="{y:.3}" width="{w:.3}" height="{h:.3}" fill="{color}"/>"#
+        )
+        .unwrap();
+        self.cell(
+            "",
+            &format!("shape=rectangle;html=0;strokeColor=none;fillColor={color};"),
+            x,
+            y,
+            w,
+            h,
+        );
+    }
+
+    fn marker(&mut self, x: f64, y: f64, upper: bool) {
+        if upper {
+            writeln!(
+                self.svg,
+                r#"<path d="M {:.3},{:.3} h 10 l -5,8 Z" fill="{UPPER}"/>"#,
+                x - 5.0,
+                y - 4.0
+            )
+            .unwrap();
+            self.cell(
+                "",
+                &format!(
+                    "shape=triangle;direction=south;html=0;strokeColor=none;fillColor={UPPER};"
+                ),
+                x - 5.0,
+                y - 4.0,
+                10.0,
+                8.0,
+            );
+        } else {
+            writeln!(
+                self.svg,
+                r#"<circle cx="{x:.3}" cy="{y:.3}" r="4" fill="{MEASURED}"/>"#
+            )
+            .unwrap();
+            self.cell(
+                "",
+                &format!("shape=ellipse;html=0;strokeColor=none;fillColor={MEASURED};"),
+                x - 4.0,
+                y - 4.0,
+                8.0,
+                8.0,
+            );
+        }
+    }
+
+    fn line(&mut self, from: (f64, f64), to: (f64, f64), color: &str, dashed: bool) {
+        let (x, y) = from;
+        let (a, b) = to;
+        let dash = if dashed {
+            r#" stroke-dasharray="5 4""#
+        } else {
+            ""
+        };
+        writeln!(self.svg, r#"<path d="M {x:.3},{y:.3} L {a:.3},{b:.3}" stroke="{color}" stroke-width="2" fill="none"{dash}/>"#).unwrap();
+        self.id += 1;
+        let dashed = u8::from(dashed);
+        writeln!(self.cells, r#"<mxCell id="{}" style="endArrow=none;strokeColor={color};strokeWidth=2;dashed={dashed};" parent="1" edge="1"><mxGeometry relative="1" as="geometry"><mxPoint x="{x:.3}" y="{y:.3}" as="sourcePoint"/><mxPoint x="{a:.3}" y="{b:.3}" as="targetPoint"/></mxGeometry></mxCell>"#,self.id).unwrap();
+    }
+}
+
+pub fn fluence_svg(rows: &[rad_see::fluence::Row]) -> String {
+    use rad_see::fluence::State;
+    let mut diagram = Diagram {
+        svg: String::new(),
+        cells: String::new(),
+        id: 1,
+    };
+    let duration = rows.last().map_or(1.0, |row| row.end);
+    let flux_max = rows.iter().map(|row| row.segment.flux).fold(0.0, f64::max);
+    let fluence_max = rows.last().map_or(0.0, |row| row.incident);
+    let x = |value| X0 + (X1 - X0) * (value / duration);
+    let flux_y = |value| 143.0 - 84.0 * (value / if flux_max > 0.0 { flux_max } else { 1.0 });
+    let fluence_y =
+        |value| 296.0 - 93.0 * (value / if fluence_max > 0.0 { fluence_max } else { 1.0 });
+    let (mut start, mut incident, mut effective, mut previous_flux) = (0.0, 0.0, 0.0, None);
+    diagram.rect(0.0, 0.0, f64::from(WIDTH), f64::from(HEIGHT), "#ffffff");
+    for row in rows {
+        let band = match row.segment.state {
+            State::Active => "#e4f3ea",
+            State::DeadTime => "#ffe8c9",
+            State::Off => "#eef0f3",
+        };
+        diagram.rect(x(start), 59.0, x(row.end) - x(start), 237.0, band);
+        start = row.end;
+    }
+    start = 0.0;
+    for row in rows {
+        let level = flux_y(row.segment.flux);
+        if let Some(previous) = previous_flux {
+            diagram.line((x(start), previous), (x(start), level), INK, false);
+        }
+        diagram.line((x(start), level), (x(row.end), level), INK, false);
+        diagram.line(
+            (x(start), fluence_y(incident)),
+            (x(row.end), fluence_y(row.incident)),
+            UPPER,
+            true,
+        );
+        diagram.line(
+            (x(start), fluence_y(effective)),
+            (x(row.end), fluence_y(row.effective)),
+            MEASURED,
+            false,
+        );
+        (start, incident, effective, previous_flux) =
+            (row.end, row.incident, row.effective, Some(level));
+    }
+    diagram.label(X0, 43.0, "フラックス（cm⁻² s⁻¹）", INK);
+    diagram.label(X0, 189.0, "累積フルエンス（cm⁻²）", INK);
+    diagram.label(8.0, 71.0, &format!("{flux_max:.3e}"), INK);
+    diagram.label(8.0, 213.0, &format!("{fluence_max:.3e}"), INK);
+    if rows.is_empty() {
+        diagram.label(X0, 270.0, "入力された区間はありません", INK);
+    } else {
+        diagram.label(X0, 319.0, "0 秒", INK);
+        diagram.label(X1 - 125.0, 319.0, &format!("{duration:.3e} 秒"), INK);
+    }
+    diagram.label(
+        X0,
+        342.0,
+        "背景：緑＝計測中、橙＝不感時間、灰＝ビーム停止",
+        INK,
+    );
+    diagram.label(X0, 359.0, "青の実線：計測中のみ　茶の破線：全入射", INK);
+    finish(diagram, "fluence", "フルエンスと照射時間")
+}
+
+pub fn see_svg(rows: &[Row], curve: Option<Weibull>) -> String {
+    let mut diagram = Diagram {
+        svg: String::new(),
+        cells: String::new(),
+        id: 1,
+    };
+    let points: Vec<_> = rows
+        .iter()
+        .filter_map(|row| {
+            let (cross_section, upper) = match row.estimate {
+                Estimate::Unobserved => return None,
+                Estimate::Measured(value) => (value.get(), false),
+                Estimate::ZeroEvents { upper_limit, .. } => (upper_limit.get(), true),
+            };
+            Some((row.condition.energy.get(), cross_section, upper))
+        })
+        .collect();
+
+    diagram.rect(0.0, 0.0, f64::from(WIDTH), f64::from(HEIGHT), "#ffffff");
+    diagram.label(25.0, 31.0, "陽子 SEE 断面積・0件上限（cm²/device）", INK);
+    diagram.rect(X0, Y0, 1.0, Y1 - Y0, INK);
+    diagram.rect(X0, Y1, X1 - X0, 1.0, INK);
+    if points.is_empty() && curve.is_none() {
+        diagram.label(X0 + 12.0, 170.0, "表示できる観測点がありません", INK);
+    } else {
+        let mut xmax = points.iter().map(|p| p.0).fold(0.0_f64, f64::max);
+        let mut ymax = points.iter().map(|p| p.1).fold(0.0_f64, f64::max);
+        if let Some(curve) = curve {
+            const COLOR: &str = "#704898";
+            let [sat, threshold, width, _] = curve.parameters();
+            if xmax <= threshold {
+                xmax = (threshold + width * 5.0).min(f64::MAX);
+            }
+            ymax = ymax.max(sat);
+            let point = |energy: f64| {
+                (
+                    X0 + (X1 - X0) * (energy / xmax),
+                    Y1 - (Y1 - Y0) * (curve.evaluate(energy) / ymax),
+                )
+            };
+            if xmax > threshold {
+                let mut previous = point(threshold);
+                for i in 1..=96 {
+                    let energy = threshold + (xmax - threshold) * (f64::from(i) / 96.0);
+                    let next = point(energy);
+                    diagram.line(previous, next, COLOR, false);
+                    previous = next;
+                }
+            }
+            diagram.line((435.0, 370.0), (453.0, 370.0), COLOR, false);
+            diagram.label(459.0, 375.0, "ワイブル曲線", COLOR);
+        }
+        for n in 0..=4 {
+            let t = f64::from(n) / 4.0;
+            let x = X0 + (X1 - X0) * t;
+            let y = Y1 - (Y1 - Y0) * t;
+            diagram.rect(x, Y1, 1.0, 5.0, INK);
+            diagram.label(x - 12.0, Y1 + 22.0, &format!("{:.2e}", xmax * t), INK);
+            diagram.rect(X0 - 5.0, y, 5.0, 1.0, INK);
+            diagram.label(27.0, y + 5.0, &format!("{:.2e}", ymax * t), INK);
+        }
+        for (energy, cross_section, upper) in points {
+            diagram.marker(
+                X0 + (X1 - X0) * (energy / xmax),
+                Y1 - (Y1 - Y0) * (cross_section / ymax),
+                upper,
+            );
+        }
+    }
+    diagram.label(550.0, 375.0, "エネルギー（MeV）", INK);
+    diagram.marker(124.0, 370.0, false);
+    diagram.label(135.0, 375.0, "測定断面積", MEASURED);
+    diagram.marker(271.0, 370.0, true);
+    diagram.label(282.0, 375.0, "0件時の片側上限", UPPER);
+    finish(diagram, "see", "陽子 SEE 断面積・0件上限")
+}
+
+fn finish(diagram: Diagram, id: &str, title: &str) -> String {
+    let edit_data = format!(
+        r#"<mxfile><diagram id="{id}" name="{id}"><mxGraphModel page="1" pageScale="1" pageWidth="{WIDTH}" pageHeight="{HEIGHT}"><root><mxCell id="0"/><mxCell id="1" parent="0"/>{}</root></mxGraphModel></diagram></mxfile>"#,
+        diagram.cells
+    );
+    format!(
+        r#"<svg xmlns="http://www.w3.org/2000/svg" width="{WIDTH}" height="{HEIGHT}" viewBox="0 0 {WIDTH} {HEIGHT}" content="{}"><title>{title}</title><g font-family="sans-serif" font-size="14">{}</g></svg>"#,
+        xml(&edit_data),
+        diagram.svg
+    )
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use rad_see::Condition;
+    use rad_units::{CrossSectionCm2, EnergyMeV, FluenceCm2, Observation};
+
+    #[test]
+    fn weibull_rise_starts_at_threshold_between_grid_points() {
+        let rows = [Row {
+            condition: Condition {
+                energy: EnergyMeV::new(200.0).unwrap(),
+                fluence: FluenceCm2::new(1e7).unwrap(),
+                observation: Observation::Observed(1),
+            },
+            estimate: Estimate::Measured(CrossSectionCm2::new(1e-7).unwrap()),
+        }];
+        let curve = Weibull::new(1e-7, 199.0, 1.0, 1.0).unwrap();
+        let svg = see_svg(&rows, Some(curve));
+        let x = X0 + (X1 - X0) * (199.0 / 200.0);
+        let first = svg
+            .lines()
+            .find(|line| line.contains("stroke=\"#704898\""))
+            .unwrap();
+        assert!(first.starts_with(&format!("<path d=\"M {x:.3},{Y1:.3} L ")));
+        assert!(svg.contains(&format!(
+            "&lt;mxPoint x=&quot;{x:.3}&quot; y=&quot;{Y1:.3}&quot; as=&quot;sourcePoint&quot;/&gt;"
+        )));
+    }
+
+    #[test]
+    fn empty_plot_has_native_text_and_edit_data() {
+        let svg = see_svg(&[], None);
+        assert!(svg.contains("表示できる観測点がありません"));
+        assert!(svg.contains("<text"));
+        assert!(svg.contains("content=\"&lt;mxfile&gt;"));
+        assert!(!svg.contains("foreignObject"));
+    }
+}

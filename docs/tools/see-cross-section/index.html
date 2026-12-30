@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>陽子 SEE 試験 | radiation.moe</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/tools/lib/tools.css">
+  <script src="/app.js" defer></script>
+  <script type="module" src="/tools/see-cross-section/app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">本文へ移動</a>
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a class="brand" href="/">radiation.moe</a>
+      <nav aria-label="メインメニュー">
+        <a href="/guide/">技術解説</a>
+        <a href="/tools/" aria-current="location">ツール</a>
+        <a href="https://deepwiki.com/uist1idrju3i/radiation">DeepWiki</a>
+      </nav>
+    </div>
+  </header>
+  <main id="main" class="shell prose" tabindex="-1">
+    <h1>陽子 SEE 試験</h1>
+    <p class="intro">照射区間の計画と積算、ビーム電流の換算、試験結果からの SEE 断面積と0件上限の計算ができます。</p>
+    <noscript><p>計算には JavaScript、Web Worker、WebAssembly が必要です。</p></noscript>
+    <div class="tool-storage">
+      <p id="storage-status" role="status"></p>
+      <button type="button" id="clear-draft">保存した入力と履歴を消去</button>
+    </div>
+    <nav class="tool-workflow" aria-label="試験の作業">
+      <a href="#fluence-planning">① 試験計画の作成</a>
+      <a href="#see-points">② 試験結果の入力</a>
+      <a href="#results">③ 計算結果</a>
+    </nav>
+    <div class="tool-layout">
+      <details class="tool-panel tool-wide" id="fluence-planning">
+        <summary><h2>① 試験計画の作成</h2></summary>
+        <p>区間ごとにフラックスと時間を入力します。最初は計測中の区間が1つ入っており、そのまま計算を試せます。</p>
+        <details class="tool-row" id="fluence-beam-conversion">
+          <summary>ビーム電流とフラックスの換算</summary>
+          <form id="fluence-beam-form" novalidate>
+            <div class="tool-fields">
+              <label>換算方向<select id="fluence-direction"><option value="to_flux">電流からフラックス</option><option value="to_current">フラックスから電流</option></select></label>
+              <label><span id="fluence-beam-value-label">電流（選択した単位）</span><input id="fluence-beam-value" type="number" min="0" step="any"></label>
+              <label>電流単位<select id="fluence-beam-unit"><option value="pa">pA</option><option value="na">nA</option><option value="ua">µA</option><option value="a">A</option></select></label>
+              <div class="tool-field-help"><label>照射面積（cm²）<input id="fluence-beam-area" type="number" min="0" step="any" value="1"></label><span class="tool-hint"><span class="tool-help" tabindex="0" role="img" aria-label="電流を測ったビームが試料位置で照らす面積です。ビームが一様とみなせる範囲で使います。">?</span><span class="tool-tip" aria-hidden="true">電流を測ったビームが試料位置で照らす面積です。ビームが一様とみなせる範囲で使います。</span></span></div>
+              <div class="tool-field-help"><label>電荷数（陽子は1）<input id="fluence-beam-charge" type="number" min="1" max="4294967295" step="1" value="1"></label><span class="tool-hint"><span class="tool-help" tabindex="0" role="img" aria-label="粒子1個の電荷を電気素量で割った値です。陽子なら 1 を入力します。">?</span><span class="tool-tip" aria-hidden="true">粒子1個の電荷を電気素量で割った値です。陽子なら 1 を入力します。</span></span></div>
+            </div>
+            <p>面積内でビームが一様と仮定し、電流はビーム粒子によるものとします。換算結果は区間入力に自動では反映しません。</p>
+            <button id="fluence-beam-run" type="submit" disabled>換算する</button>
+            <p id="fluence-beam" role="status">換算する値を入力してください。</p>
+          </form>
+        </details>
+        <form id="fluence-conditions">
+          <label for="fluence-preset">区間の入力例</label>
+          <select id="fluence-preset" aria-describedby="fluence-preset-description">
+            <option value="single">計測中の1区間 (例)</option>
+            <option value="" disabled>手入力</option>
+          </select>
+          <p id="fluence-preset-description">入力例を選ぶと、入力済みの照射区間を置き換えます。</p>
+          <div id="fluence-segments"></div>
+          <button id="fluence-add" type="button">区間を追加</button>
+          <template id="fluence-segment-template">
+            <fieldset class="tool-row"><legend></legend>
+              <div class="tool-fields">
+                <label>状態<select name="state"><option value="active">計測中</option><option value="dead_time">不感時間</option><option value="off">ビーム停止</option></select></label>
+                <div class="tool-field-help"><label>フラックス（cm⁻² s⁻¹）<input name="flux" type="number" min="0" step="any"></label><span class="tool-hint"><span class="tool-help" tabindex="0" role="img" aria-label="1 cm² を1秒に通過する陽子数です。該当区間で平均した値を入力します。">?</span><span class="tool-tip" aria-hidden="true">1 cm² を1秒に通過する陽子数です。該当区間で平均した値を入力します。</span></span></div>
+                <label>区間の長さ（秒）<input name="duration" type="number" min="0" step="any"></label>
+                <button type="button">区間を削除</button>
+              </div>
+            </fieldset>
+          </template>
+          <div class="tool-fields">
+            <div class="tool-field-help"><label>シリコンの LET（MeV·cm²/mg）<input id="fluence-let" type="number" min="0" step="any" placeholder="任意：線量の概算"></label><span class="tool-hint"><span class="tool-help" tabindex="0" role="img" aria-label="シリコン中で陽子が失うエネルギーを、通過したシリコンの面密度で割った値です。シリコンでの質量阻止能を使い、MeV·cm²/g の資料値は1000で割ります。">?</span><span class="tool-tip" aria-hidden="true">シリコン中で陽子が失うエネルギーを、通過したシリコンの面密度で割った値です。シリコンでの質量阻止能を使い、MeV·cm²/g の資料値は1000で割ります。</span></span></div>
+          </div>
+        </form>
+        <div class="tool-advanced-group">
+        <details class="tool-advanced">
+          <summary><svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 6-6 6 6 6m8-12 6 6-6 6m-3-14-2 16"/></svg> 計算条件を直接入力（Ruby）</summary>
+          <label for="fluence-ruby">Ruby コード</label>
+          <div class="tool-code-editor">
+            <pre class="tool-code" aria-hidden="true"><code id="fluence-highlighted"></code></pre>
+            <textarea class="tool-editor" id="fluence-ruby" spellcheck="false" autocapitalize="off"></textarea>
+          </div>
+          <div class="tool-actions">
+            <span class="tool-hint"><button id="fluence-copy" type="button"><svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 8h12v13H8zM16 4H4v13"/></svg> Ruby をコピー</button><span class="tool-help" tabindex="0" role="img" aria-label="Ruby のコピーの説明" aria-describedby="fluence-copy-tip">?</span><span id="fluence-copy-tip" class="tool-tip" role="tooltip">エディターの Ruby をクリップボードにコピーします。</span></span>
+            <span class="tool-hint"><button id="fluence-save-ruby" type="button"><svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg> .rb を保存</button><span class="tool-help" tabindex="0" role="img" aria-label="Ruby の保存の説明" aria-describedby="fluence-save-ruby-tip">?</span><span id="fluence-save-ruby-tip" class="tool-tip" role="tooltip">エディターの Ruby をファイルに保存します。</span></span>
+            <span class="tool-hint"><label><svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20h15l3-10H7L3 20V5h7l2 3h7"/></svg> Ruby ファイルを開く<input id="fluence-open-ruby" type="file" accept=".rb,text/plain"></label><span class="tool-help" tabindex="0" role="img" aria-label="Ruby ファイルの読み込みの説明" aria-describedby="fluence-open-ruby-tip">?</span><span id="fluence-open-ruby-tip" class="tool-tip" role="tooltip">選んだファイルで Ruby の内容を置き換えます。</span></span>
+          </div>
+          <h3 id="fluence-ruby-console-title">mruby コンソール</h3>
+          <pre class="tool-console" id="fluence-ruby-console" role="status" aria-labelledby="fluence-ruby-console-title" tabindex="0">未実行です。</pre>
+          <button id="fluence-clear-console" type="button">コンソールを消去</button>
+          <details open><summary>Ruby のクラスとメソッド</summary>
+            <ul>
+              <li><code>Radiation::Fluence.new</code>：区間をまとめるオブジェクトを作ります。ブロックで受け取り、作ったオブジェクトをスクリプトの最後の式にします。</li>
+              <li><code>segment(flux_cm2_s:, duration_s:, state: :active)</code>：区間を追加します。状態は <code>:active</code>（計測中）、<code>:dead_time</code>（不感時間）、<code>:off</code>（停止）です。</li>
+              <li><code>silicon(let_mev_cm2_mg_si:)</code>：全入射フルエンスから線量を概算します。</li>
+              <li><code>beam(value:, area_cm2:, direction: :to_flux, unit: :pa, charge: 1)</code>：電流を換算します。逆方向は <code>:to_current</code>、電流単位は <code>:pa</code>、<code>:na</code>、<code>:ua</code>、<code>:a</code> です。</li>
+            </ul>
+          </details>
+        </details>
+          <span class="tool-hint tool-advanced-help"><span class="tool-help" tabindex="0" role="img" aria-label="フルエンス計算の Ruby 設定の説明" aria-describedby="fluence-ruby-tip">?</span><span id="fluence-ruby-tip" class="tool-tip" role="tooltip">フルエンス計算の Ruby コードを編集できます。</span></span>
+        </div>
+        <p id="fluence-gui-status" role="status"></p>
+        <div class="tool-actions">
+          <span class="tool-hint"><button class="tool-primary" id="fluence-run" type="button" disabled><svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg> フルエンスを計算</button><span class="tool-help" tabindex="0" role="img" aria-label="計算の実行の説明" aria-describedby="fluence-run-tip">?</span><span id="fluence-run-tip" class="tool-tip" role="tooltip">現在の Ruby コードで計算します。</span></span>
+          <button type="button" id="fluence-regenerate" hidden>照射条件から Ruby を再生成</button>
+        </div>
+        <p id="fluence-capability-status" role="status"></p>
+        <p id="fluence-run-status" role="status"></p>
+        <section aria-labelledby="fluence-result-title">
+          <h3 id="fluence-result-title">フルエンスと概算線量</h3>
+          <p id="fluence-summary" role="status">実行すると結果を表示します。</p>
+          <p id="fluence-dose" hidden></p>
+          <div id="fluence-table-wrap" class="tool-table-wrap" role="region" aria-label="照射区間ごとの結果表" tabindex="0" hidden>
+            <table class="tool-table"><thead><tr><th scope="col">状態</th><th scope="col">終了時刻（秒）</th><th scope="col">計測中の累積（cm⁻²）</th><th scope="col">全入射の累積（cm⁻²）</th></tr></thead><tbody id="fluence-rows"></tbody></table>
+          </div>
+          <img class="tool-plot" id="fluence-plot" alt="各区間のフラックスと計測中・全入射の累積フルエンス。数値は結果表を参照。" width="760" height="415" hidden>
+          <div class="tool-actions" id="fluence-exports" hidden>
+            <span class="tool-hint"><button id="fluence-save-svg" type="button"><svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg> .drawio.svg を保存</button><span class="tool-help" tabindex="0" role="img" aria-label="図の保存の説明" aria-describedby="fluence-save-svg-tip">?</span><span id="fluence-save-svg-tip" class="tool-tip" role="tooltip">図を diagrams.net で再編集できる形式で保存します。</span></span>
+            <span class="tool-hint"><button id="fluence-save-csv" type="button"><svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg> .csv を保存</button><span class="tool-help" tabindex="0" role="img" aria-label="CSV の保存の説明" aria-describedby="fluence-save-csv-tip">?</span><span id="fluence-save-csv-tip" class="tool-tip" role="tooltip">計算結果を表計算用に保存します。</span></span>
+            <span class="tool-hint"><button id="fluence-save-json" type="button"><svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg> .json を保存</button><span class="tool-help" tabindex="0" role="img" aria-label="JSON の保存の説明" aria-describedby="fluence-save-json-tip">?</span><span id="fluence-save-json-tip" class="tool-tip" role="tooltip">照射条件と計算済みの結果を保存します。</span></span>
+          </div>
+        </section>
+      </details>
+      <details class="tool-panel tool-wide" id="see-points">
+        <summary><h2>② 試験結果の入力</h2></summary>
+        <p>照射点ごとに陽子エネルギー、フルエンス、観測した事象数を入力します。SEE 断面積を計算し、観測が0件の場合は片側上限を求めます。</p>
+        <form id="conditions">
+          <div class="tool-fields">
+            <label>入力例
+              <select id="preset">
+                <option value="single">観測して0件 (例)</option>
+                <option value="sweep">4点スイープ (例)</option>
+                <option value="" disabled>手入力</option>
+              </select>
+            </label>
+            <div class="tool-field-help"><label>片側信頼水準
+              <select id="confidence">
+                <option value="0.5">50%</option><option value="0.9">90%</option>
+                <option value="0.95" selected>95%</option><option value="0.99">99%</option>
+                <option value="custom">任意の値</option>
+              </select>
+            </label><span class="tool-hint"><span class="tool-help" tabindex="0" role="img" aria-label="0件を観測したときの断面積の片側上限に使います。他の条件が同じなら、水準を上げると上限も大きくなります。">?</span><span class="tool-tip" aria-hidden="true">0件を観測したときの断面積の片側上限に使います。他の条件が同じなら、水準を上げると上限も大きくなります。</span></span></div>
+            <label id="custom-field" hidden>任意の信頼水準（0より大きく1未満）
+              <input id="custom" type="number" step="any" value="0.92">
+            </label>
+          </div>
+          <div id="points"></div>
+          <fieldset class="tool-row">
+            <legend>陽子 SEE のワイブル曲線</legend>
+            <label>曲線の表示<select id="weibull-mode"><option value="off">表示しない</option><option value="manual">パラメーターを手入力</option><option value="fit">観測点から参考フィット</option></select></label>
+            <p>陽子エネルギーに対する曲線です。しきい値には MeV を使い、重イオン試験の LET<sub>th</sub> とは区別します。</p>
+            <p>参考フィットには1件以上観測した点が異なるエネルギーで2点以上必要です。ゼロ件の上限はフィットに含めません。少数の点から4つの係数を一意に決めることはできません。</p>
+            <div class="tool-fields" id="weibull-fields" hidden>
+              <div class="tool-field-help"><label>飽和断面積 σ<sub>sat</sub>（cm²）<input type="number" step="any" min="0" id="weibull-sat"></label><span class="tool-hint"><span class="tool-help" tabindex="0" aria-label="飽和断面積の説明" aria-describedby="weibull-sat-tip">?</span><span id="weibull-sat-tip" class="tool-tip" role="tooltip">高エネルギー側で曲線が近づく断面積です。正の値を入力します。</span></span></div>
+              <div class="tool-field-help"><label>しきいエネルギー E<sub>th</sub>（MeV）<input type="number" step="any" min="0" id="weibull-threshold"></label><span class="tool-hint"><span class="tool-help" tabindex="0" aria-label="しきいエネルギーの説明" aria-describedby="weibull-threshold-tip">?</span><span id="weibull-threshold-tip" class="tool-tip" role="tooltip">曲線が立ち上がる陽子エネルギーです。この値以下では断面積を0とします。</span></span></div>
+              <div class="tool-field-help"><label>幅 W（MeV）<input type="number" step="any" min="0" id="weibull-width"></label><span class="tool-hint"><span class="tool-help" tabindex="0" aria-label="幅の説明" aria-describedby="weibull-width-tip">?</span><span id="weibull-width-tip" class="tool-tip" role="tooltip">しきい値から飽和断面積の約63%に達するまでのエネルギー差です。</span></span></div>
+              <div class="tool-field-help"><label>形状係数 s（無次元）<input type="number" step="any" min="0" id="weibull-shape"></label><span class="tool-hint"><span class="tool-help" tabindex="0" aria-label="形状係数の説明" aria-describedby="weibull-shape-tip">?</span><span id="weibull-shape-tip" class="tool-tip" role="tooltip">立ち上がり方を決める正の係数です。単位はありません。</span></span></div>
+            </div>
+          </fieldset>
+          <button type="button" id="add-point">照射点を追加</button>
+          <p><label><input id="use-tilt" type="checkbox"> 斜入射の換算を別に計算する</label></p>
+          <fieldset class="tool-row" id="tilt-fields" hidden>
+            <legend>斜入射の条件</legend>
+            <div class="tool-fields">
+              <div class="tool-field-help"><label>シリコンの LET（MeV·cm²/mg）<input id="let" type="number" step="any" value="10"></label><span class="tool-hint"><span class="tool-help" tabindex="0" role="img" aria-label="シリコン中で陽子が失うエネルギーを、通過したシリコンの面密度で割った値です。シリコンでの質量阻止能を使い、MeV·cm²/g の資料値は1000で割ります。">?</span><span class="tool-tip" aria-hidden="true">シリコン中で陽子が失うエネルギーを、通過したシリコンの面密度で割った値です。シリコンでの質量阻止能を使い、MeV·cm²/g の資料値は1000で割ります。</span></span></div>
+              <div class="tool-field-help"><label>法線からの角度（度）<input id="angle" type="number" step="any" value="60"></label><span class="tool-hint"><span class="tool-help" tabindex="0" role="img" aria-label="ダイ表面に垂直な向きから測る入射角です。垂直入射は0度で、90度未満を入力します。">?</span><span class="tool-tip" aria-hidden="true">ダイ表面に垂直な向きから測る入射角です。垂直入射は0度で、90度未満を入力します。</span></span></div>
+              <div class="tool-field-help"><label>ビームフルエンス（cm⁻²）<input id="beam" type="number" step="any" value="1e7"></label><span class="tool-hint"><span class="tool-help" tabindex="0" role="img" aria-label="ビームに垂直な面の1 cm² を照射中に通過した陽子数です。斜入射の換算をする前の値を入力します。">?</span><span class="tool-tip" aria-hidden="true">ビームに垂直な面の1 cm² を照射中に通過した陽子数です。斜入射の換算をする前の値を入力します。</span></span></div>
+            </div>
+          </fieldset>
+        </form>
+        <div class="tool-advanced-group">
+        <details class="tool-advanced">
+          <summary><svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 6-6 6 6 6m8-12 6 6-6 6m-3-14-2 16"/></svg> 計算条件を直接入力（Ruby）</summary>
+          <p id="editor-description">コードを書き換えて、独自のスイープを作れます。</p>
+          <label for="ruby">Ruby コード</label>
+          <div class="tool-code-editor">
+            <pre class="tool-code" aria-hidden="true"><code id="highlighted"></code></pre>
+            <textarea class="tool-editor" id="ruby" spellcheck="false" autocapitalize="off" aria-describedby="editor-description gui-status"></textarea>
+          </div>
+          <div class="tool-actions">
+            <span class="tool-hint"><button id="copy" type="button"><svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 8h12v13H8zM16 4H4v13"/></svg> Ruby をコピー</button><span class="tool-help" tabindex="0" role="img" aria-label="Ruby のコピーの説明" aria-describedby="copy-tip">?</span><span id="copy-tip" class="tool-tip" role="tooltip">エディターの Ruby コードをクリップボードにコピーします。</span></span>
+            <span class="tool-hint"><button id="save-ruby" type="button"><svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg> .rb を保存</button><span class="tool-help" tabindex="0" role="img" aria-label="Ruby の保存の説明" aria-describedby="save-ruby-tip">?</span><span id="save-ruby-tip" class="tool-tip" role="tooltip">エディターの Ruby コードをファイルに保存します。</span></span>
+            <span class="tool-hint"><label><svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20h15l3-10H7L3 20V5h7l2 3h7"/></svg> Ruby ファイルを開く<input id="open-ruby" type="file" accept=".rb,text/plain"></label><span class="tool-help" tabindex="0" role="img" aria-label="Ruby ファイルの読み込みの説明" aria-describedby="open-ruby-tip">?</span><span id="open-ruby-tip" class="tool-tip" role="tooltip">エディターの内容を選んだファイルで置き換えます。</span></span>
+          </div>
+          <h3 id="ruby-console-title">mruby コンソール</h3>
+          <pre class="tool-console" id="ruby-console" role="status" aria-labelledby="ruby-console-title" tabindex="0">未実行です。</pre>
+          <button id="clear-console" type="button">コンソールを消去</button>
+          <details open>
+            <summary>Ruby のクラスとメソッド</summary>
+            <dl>
+              <dt><code>Radiation::SEE.new(confidence: 0.95)</code></dt>
+              <dd>照射条件をまとめるオブジェクトを作ります。信頼水準は0より大きく1未満です。ブロック内では <code>|see|</code> でこのオブジェクトを受け取ります。</dd>
+              <dt><code>see.point(energy_mev:, fluence_cm2:, events:)</code></dt>
+              <dd>照射点を1つ追加します。ダイに到達した陽子のエネルギーを MeV、フルエンスを cm⁻² で指定します。<code>events: 0</code> は観測して0件、<code>events: nil</code> は未評価です。2<sup>53</sup> を超える事象数は十進文字列で指定してください。</dd>
+              <dt><code>see.tilt(let_mev_cm2_mg_si:, beam_fluence_cm2:, angle_deg: 0.0)</code></dt>
+              <dd>照射点とは別に斜入射を換算します。シリコンの LET を MeV·cm²/mg、ビームフルエンスを cm⁻²、法線からの角度を度で指定します。複数回呼ぶと最後の条件を使います。</dd>
+              <dt><code>see.weibull(sigma_sat_cm2:, e_th_mev:, w_mev:, s:)</code></dt>
+              <dd>手入力した係数でワイブル曲線を表示します。</dd>
+              <dt><code>see.fit_weibull</code></dt>
+              <dd>観測点からワイブル参考曲線を求めます。</dd>
+            </dl>
+            <p>スクリプトの最後の式は <code>Radiation::SEE</code> のオブジェクトにします。入力が不正な場合は結果を返さず、画面にエラーを表示します。</p>
+          </details>
+          <span class="tool-hint"><label><input id="webmcp" type="checkbox" aria-describedby="mcp-description mcp-status" disabled> <svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a4 4 0 0 0 6 1l4-4a4 4 0 0 0-6-6l-2 2m2 5a4 4 0 0 0-6-1l-4 4a4 4 0 0 0 6 6l2-2"/></svg> WebMCP を有効化する</label><span class="tool-help" tabindex="0" role="img" aria-label="WebMCP の説明" aria-describedby="webmcp-tip">?</span><span id="webmcp-tip" class="tool-tip" role="tooltip">呼び出し元による Ruby の編集と計算を許可します。</span></span>
+          <p id="mcp-description">有効にすると、呼び出し元が指定した計算の Ruby を置き換えて実行します。呼び出し元にはその計算結果だけを返します。置き換え前の Ruby、過去の結果は渡しません。</p>
+          <p id="mcp-status" role="status"></p>
+        </details>
+          <span class="tool-hint tool-advanced-help"><span class="tool-help" tabindex="0" role="img" aria-label="計算条件を直接入力（Ruby）の説明" aria-describedby="ruby-tip">?</span><span id="ruby-tip" class="tool-tip" role="tooltip">Ruby コードの編集と読み込み、WebMCP の設定を開きます。</span></span>
+        </div>
+        <p id="gui-status" role="status"></p>
+        <div class="tool-actions">
+          <span class="tool-hint"><button id="run" class="tool-primary" type="button" disabled><svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg> 計算を実行</button><span class="tool-help" tabindex="0" role="img" aria-label="計算の実行の説明" aria-describedby="run-tip">?</span><span id="run-tip" class="tool-tip" role="tooltip">現在の Ruby コードで断面積などを計算します。</span></span>
+          <span class="tool-hint"><label><input id="auto-run" type="checkbox" disabled> <svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5M4.5 9a8 8 0 0 1 13-3l2.5 3M4 15l2.5 3a8 8 0 0 0 13-3"/></svg> 自動的に再計算</label><span class="tool-help" tabindex="0" role="img" aria-label="自動再計算の説明" aria-describedby="auto-run-tip">?</span><span id="auto-run-tip" class="tool-tip" role="tooltip">照射条件の変更や Ruby の編集確定後に計算します。</span></span>
+          <button id="regenerate" type="button" hidden>照射条件から Ruby を再生成</button>
+        </div>
+        <p id="auto-status" role="status"></p>
+        <p id="run-status" role="status" aria-live="polite"></p>
+        <section id="results" aria-labelledby="see-result-title" tabindex="-1">
+          <h3 id="see-result-title">③ 計算結果・グラフ出力：SEE 断面積・0件上限</h3>
+        <p id="result-summary">実行すると結果を表示します。</p>
+        <div id="table-wrap" class="tool-table-wrap" role="region" aria-label="SEE 断面積の結果表" tabindex="0" hidden>
+          <table class="tool-table">
+            <thead><tr><th scope="col">エネルギー<br>MeV</th><th scope="col">フルエンス<br>cm⁻²</th><th scope="col">事象数</th><th scope="col">観測状態</th><th scope="col">断面積<br>cm²/device</th><th scope="col">片側上限<br>cm²/device</th></tr></thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </div>
+        <p id="tilt-result" hidden></p>
+        <p id="weibull-result" hidden></p>
+        <img class="tool-plot" id="plot" alt="照射エネルギーごとの SEE 断面積と0件上限。数値は結果表を参照。" width="720" height="420" hidden>
+        <div class="tool-actions" id="exports" hidden>
+          <span class="tool-hint"><button id="save-svg" type="button"><svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg> .drawio.svg を保存</button><span class="tool-help" tabindex="0" role="img" aria-label="図の保存の説明" aria-describedby="save-svg-tip">?</span><span id="save-svg-tip" class="tool-tip" role="tooltip">結果の図を diagrams.net で再編集できる形式で保存します。</span></span>
+          <span class="tool-hint"><button id="save-csv" type="button"><svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg> .csv を保存</button><span class="tool-help" tabindex="0" role="img" aria-label="CSV の保存の説明" aria-describedby="save-csv-tip">?</span><span id="save-csv-tip" class="tool-tip" role="tooltip">結果表を表計算ソフトに読み込める形式で保存します。</span></span>
+          <span class="tool-hint"><button id="save-json" type="button"><svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg> .json を保存</button><span class="tool-help" tabindex="0" role="img" aria-label="JSON の保存の説明" aria-describedby="save-json-tip">?</span><span id="save-json-tip" class="tool-tip" role="tooltip">照射条件と計算済みの結果を保存します。</span></span>
+        </div>
+        </section>
+      </details>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="shell footer-inner">
+      <p class="footer-disclaimer">当サイトは現状有姿で提供し、いかなる保証も行いません。</p>
+      <nav aria-label="プロジェクト情報"><a href="https://github.com/uist1idrju3i/radiation">GitHub</a></nav>
+    </div>
+  </footer>
+  <template id="point-template">
+    <fieldset class="tool-row">
+      <legend></legend>
+      <div class="tool-fields">
+        <div class="tool-field-help"><label>ダイでの陽子エネルギー（MeV）<input name="energy" type="number" min="0" step="any"></label><span class="tool-hint"><span class="tool-help" tabindex="0" role="img" aria-label="照射装置の設定値ではなく、窓や試料の上層を通過してダイに届く陽子のエネルギーを入力します。">?</span><span class="tool-tip" aria-hidden="true">照射装置の設定値ではなく、窓や試料の上層を通過してダイに届く陽子のエネルギーを入力します。</span></span></div>
+        <div class="tool-field-help"><label>ダイのフルエンス（cm⁻²）<input name="fluence" type="number" min="0" step="any"></label><span class="tool-hint"><span class="tool-help" tabindex="0" role="img" aria-label="ダイ面の1 cm² 当たりに入射した陽子数です。事象を数えた有効な計測時間に対応する値を使います。">?</span><span class="tool-tip" aria-hidden="true">ダイ面の1 cm² 当たりに入射した陽子数です。事象を数えた有効な計測時間に対応する値を使います。</span></span></div>
+        <label class="check"><input name="observed" type="checkbox"> 観測済み</label>
+        <label>事象数<input name="events" inputmode="numeric" maxlength="20"></label>
+        <button type="button">この点を削除</button>
+      </div>
+    </fieldset>
+  </template>
+</body>
+</html>

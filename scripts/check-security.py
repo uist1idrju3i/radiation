@@ -30,14 +30,56 @@ for directive in required:
     if directive not in headers:
         fail(f'_headers に必須 directive がありません: {directive}')
 
-page_csp = re.search(r'^  Content-Security-Policy: (.+)$', headers, re.M)
-if not page_csp or "connect-src 'none'" not in page_csp.group(1):
-    fail('ページ本体の CSP に connect-src \'none\' がありません')
-sw_match = re.search(r'^/sw\.js\n(?:  .+\n)+', headers, re.M)
-if not sw_match or "connect-src 'self'" not in sw_match.group(0):
-    fail('/sw.js だけの CSP 例外 connect-src \'self\' がありません')
-if "connect-src 'self'" in (page_csp.group(1) if page_csp else ''):
-    fail('ページ本体の CSP が connect-src \'self\' を許可しています')
+def check_csp_rules(source):
+    csp_name = 'content-security-policy'
+    rules = []
+    route = None
+    for raw in source.splitlines():
+        line = raw.strip()
+        if not line or line.startswith('#'):
+            continue
+        if not raw[0].isspace():
+            route = line
+            continue
+        if line.lower() == f'! {csp_name}':
+            rules.append((route, None))
+        elif line.split(':', 1)[0].lower() == csp_name:
+            rules.append((route, line.partition(':')[2].strip()))
+
+    expected_routes = [('/*', False), ('/tools/*', True), ('/tools/*', False),
+                       ('/sw.js', True), ('/sw.js', False)]
+    if [(path, value is None) for path, value in rules] != expected_routes:
+        fail('_headers の CSP は /*、/tools/*、/sw.js にのみ、この順で設定してください')
+        return
+
+    def directives(policy):
+        values = {}
+        for part in policy.split(';'):
+            words = part.lower().split()
+            if not words:
+                continue
+            key, *args = words
+            if key in values:
+                fail(f'CSP に重複した directive があります: {key}')
+            values[key] = args
+        return values
+
+    page, tools, sw = (directives(rules[i][1]) for i in (0, 2, 4))
+    if page.get('connect-src') != ["'none'"] or page.get('script-src') != ["'self'"]:
+        fail('ページ本体の CSP は connect-src none、script-src self に固定してください')
+    if any("'wasm-unsafe-eval'" in args for policy in (page, sw) for args in policy.values()):
+        fail('wasm-unsafe-eval は /tools/* にのみ指定できます')
+    if tools != {**page, 'script-src': ["'self'", "'wasm-unsafe-eval'"]}:
+        fail('/tools/* の CSP は script-src の wasm-unsafe-eval 以外をページ本体と同じにしてください')
+    if sw.get('connect-src') != ["'self'"] or sw.get('script-src') != ["'self'"]:
+        fail('/sw.js の CSP は cache 更新のための connect-src self、script-src self に固定してください')
+    for name, args in {'default-src': ["'none'"], 'worker-src': ["'self'"],
+                       'object-src': ["'none'"]}.items():
+        if page.get(name) != args:
+            fail(f'ページ本体の CSP に必須 directive がありません: {name}')
+
+
+check_csp_rules(headers)
 
 pdf_link_exceptions = {
     'https://nepp.nasa.gov/files/19493/T031206_MT29F2G08B.pdf',

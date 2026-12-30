@@ -5,6 +5,7 @@ import { chromium } from 'playwright-core';
 
 const base = process.env.E2E_BASE_URL || 'https://radiation.moe';
 const outDir = process.env.E2E_OUT_DIR || 'e2e-artifacts';
+const toolsOutDir = process.env.E2E_TOOLS_OUT_DIR || outDir;
 const runId = `${Date.now()}`;
 const rootDir = path.resolve(new URL('..', import.meta.url).pathname);
 const assetManifest = JSON.parse(fs.readFileSync(path.join(rootDir, 'docs/asset-manifest.json'), 'utf8'));
@@ -69,6 +70,7 @@ const guideDiagrams = {
 const sitePages = [
   { route: '/guide/', heading: '技術解説の目次' },
   { route: '/tools/', heading: 'ツール' },
+  { route: '/tools/see-cross-section/', heading: '陽子 SEE 試験' },
   { route: '/guide/introduction/', heading: '宇宙放射線の影響を知る', title: '宇宙放射線の影響を知る | 技術解説' },
   { route: '/guide/terms-units/', heading: '用語と単位', title: '用語と単位 | 技術解説' },
   { route: '/guide/radiation-detectors/', heading: '放射線の検出とビーム計測', title: '放射線の検出とビーム計測 | 技術解説' },
@@ -116,7 +118,15 @@ async function assertGuideDiagram(page, route) {
     const diagram = figure.locator(`img[src="${src}"]`);
     assert(await diagram.count() === 1, `${route} is missing ${src}`);
     await diagram.scrollIntoViewIfNeeded();
-    await diagram.evaluate((img) => img.decode());
+    try {
+      await page.waitForFunction((selector) => {
+        const img = document.querySelector(selector);
+        return img?.currentSrc && img.complete && img.naturalWidth > 0;
+      }, `figure img[src="${src}"]`);
+      await diagram.evaluate((img) => img.decode());
+    } catch (error) {
+      throw new Error(`${route}: unable to decode ${src}`, { cause: error });
+    }
     assert(await diagram.evaluate((img) => img.complete && img.naturalWidth > 0 && img.alt.trim().length > 0),
       `${src} did not load on ${route} or lacks alternative text`);
     assert(await figure.locator('figcaption').textContent(), `${src} lacks a caption on ${route}`);
@@ -143,6 +153,20 @@ function assert(condition, message) {
     throw new Error(message);
   }
 }
+
+async function checkNarrowTable(page, wrapper, numericCells) {
+  assert(await page.locator(wrapper).evaluate((region, cells) => {
+    if (getComputedStyle(region).overflowX !== 'auto' || region.scrollWidth <= region.clientWidth) return false;
+    const values = [...region.querySelectorAll(cells)];
+    const range = document.createRange();
+    return values.length > 0 && values.every((cell) => {
+      range.selectNodeContents(cell);
+      return range.getClientRects().length === 1 && getComputedStyle(cell).whiteSpace === 'nowrap';
+    });
+  }, numericCells), wrapper + ' did not scroll with numeric cells kept on one line');
+  assert(await page.evaluate(() => document.documentElement.scrollWidth === innerWidth),
+    wrapper + ' widened the page');
+}
 assert(
   cacheName && cachePrefix && Number.isInteger(cacheLimit) && cacheLimit > 0,
   `unexpected service worker cache constants: ${cacheName}, ${cachePrefix}, ${cacheLimit}`,
@@ -166,6 +190,466 @@ let browser;
 let context;
 let failure = null;
 
+async function checkSeeTool(browser) {
+  fs.mkdirSync(toolsOutDir, { recursive: true });
+  const route = '/tools/see-cross-section/';
+  for (const [width, colorScheme] of [[320, 'dark'], [1440, 'light']]) {
+    const ctx = await browser.newContext({ viewport: { width, height: 960 }, colorScheme });
+    try {
+      await ctx.addInitScript(() => {
+        window.cspViolations = [];
+        addEventListener('securitypolicyviolation', (event) => window.cspViolations.push(event.violatedDirective));
+        Object.defineProperty(document, 'modelContext', { value: undefined });
+        Object.defineProperty(navigator, 'modelContext', { value: {
+          registerTool(tool, { signal }) {
+            const key = tool.name === 'radiation_see_run_ruby' ? 'seeTool' : 'fluenceTool';
+            if (window[key]) throw new Error('duplicate tool');
+            window[key] = tool;
+            signal.addEventListener('abort', () => { window[key] = null; }, { once: true });
+          },
+        } });
+      });
+      const testPage = await ctx.newPage();
+      const errors = [];
+      ctx.on('request', (request) => {
+        if (new URL(request.url()).origin !== new URL(base).origin) errors.push(request.url());
+      });
+      testPage.on('console', (message) => { if (message.type() === 'error') errors.push(message.text()); });
+      testPage.on('pageerror', (error) => errors.push(error.message));
+      const response = await testPage.goto(base + route);
+      assert(response?.status() === 200, 'SEE tool did not return HTTP 200');
+      await testPage.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
+      const onlineCsp = (await response.headerValue('content-security-policy')) ?? '';
+      assert(onlineCsp.includes("script-src 'self' 'wasm-unsafe-eval'") && !onlineCsp.includes(',')
+        && onlineCsp.includes("connect-src 'none'"), 'SEE tool CSP is not scoped and detached correctly');
+
+      for (const offline of [false, true]) {
+        if (offline) {
+          await ctx.setOffline(true);
+          const cached = await testPage.reload();
+          assert(cached?.status() === 200 && cached.fromServiceWorker(), 'SEE tool was not available offline');
+        }
+        assert(!await testPage.locator('#run').isVisible(), 'SEE input started open');
+        await testPage.locator('#see-points > summary').click();
+        await testPage.locator('#preset').selectOption('sweep');
+        await testPage.locator('#use-tilt').check();
+        await testPage.locator('#weibull-mode').selectOption('fit');
+        const advanced = testPage.locator('#see-points .tool-advanced');
+        assert(!await advanced.evaluate((details) => details.open), 'Ruby settings are open by default');
+        assert((await testPage.locator('#ruby').inputValue()).includes('see.tilt'), 'GUI did not generate Ruby');
+        assert(!await testPage.locator('#auto-run').isChecked(), 'automatic calculation is enabled by default');
+        assert(await testPage.getByRole('button', { name: '計算を実行', exact: true }).isVisible(), 'run button is inside Ruby settings');
+        await testPage.locator('#run').focus();
+        assert(!await testPage.locator('#run-tip').isVisible(), 'focusing the SEE run button showed its tooltip');
+        await testPage.locator('#run').press('Enter');
+        await testPage.getByText('未評価', { exact: true }).waitFor();
+        assert(await testPage.getByText('観測して0件', { exact: true }).count() === 1, '0 events were not distinguished');
+        assert((await testPage.locator('#tilt-result').textContent()).includes('2.000000e+1'), 'tilt calculation is incorrect');
+        await testPage.locator('#weibull-result').getByText(/ワイブル参考フィット：.*σ_sat.*E_th/).waitFor();
+        await testPage.locator('#plot').evaluate((plot) => plot.decode());
+        if (width === 320) await checkNarrowTable(testPage, '#table-wrap', '#rows td:not(:nth-child(4))');
+        assert(await testPage.evaluate(() => document.documentElement.scrollWidth === innerWidth), 'SEE tool overflows');
+        assert((await testPage.evaluate(() => window.cspViolations)).length === 0, 'SEE tool CSP violation');
+        assert(errors.length === 0, `SEE tool browser errors: ${JSON.stringify(errors)}`);
+        const file = path.join(toolsOutDir, `see-${width}-${colorScheme}-${offline ? 'offline' : 'online'}.png`);
+        await testPage.screenshot({ path: file, fullPage: true });
+        await advanced.locator(':scope > summary').click();
+        assert(await advanced.locator('details[open] > summary').getByText('Ruby のクラスとメソッド').isVisible(),
+          'Ruby reference started closed');
+        await advanced.locator('#highlighted .tok-number').first().waitFor();
+        assert(await testPage.evaluate(() => document.documentElement.scrollWidth === innerWidth), 'expanded Ruby editor overflows');
+        if (!offline) await testPage.screenshot({ path: path.join(toolsOutDir, `see-${width}-${colorScheme}-ruby.png`), fullPage: true });
+        await testPage.locator('#weibull-mode').selectOption('off');
+        console.log(`SEE tool: ${width}px ${colorScheme}, ${offline ? 'offline' : 'online'}: ok (${file})`);
+      }
+      const downloads = [
+        ['#save-svg', 'see-cross-section.drawio.svg'],
+        ['#save-csv', 'see-cross-section.csv'],
+        ['#save-json', 'see-cross-section.json'],
+        ['#save-ruby', 'see-cross-section.rb'],
+      ];
+      for (const [button, filename] of downloads) {
+        const pending = testPage.waitForEvent('download');
+        await testPage.locator(button).click();
+        const download = await pending;
+        assert(download.suggestedFilename() === filename && await download.failure() === null, `download failed: ${filename}`);
+      }
+      await testPage.locator('#open-ruby').setInputFiles({
+        name: 'empty.rb', mimeType: 'text/plain', buffer: Buffer.from('Radiation::SEE.sweep([])'),
+      });
+      await testPage.getByText('Ruby ファイルを読み込みました。コードはまだ実行していません。').waitFor();
+      await testPage.locator('#run').click();
+      await testPage.getByText(/^0 点。/).waitFor();
+      await testPage.locator('#preset').selectOption('single');
+      assert(await testPage.locator('#ruby').inputValue() === 'Radiation::SEE.sweep([])', 'GUI discarded imported Ruby');
+      await testPage.locator('#regenerate').click();
+      assert((await testPage.locator('#ruby').inputValue()).includes('see.point'), 'explicit regeneration failed');
+      await testPage.locator('#ruby').fill('while true; end');
+      await testPage.locator('#preset').selectOption('sweep');
+      assert(await testPage.locator('#ruby').inputValue() === 'while true; end', 'GUI discarded edited Ruby');
+      await testPage.locator('#run').click();
+      await testPage.locator('#run-status').getByText(/上限を超え|制限時間を超え/).waitFor();
+      await testPage.locator('#auto-run').check();
+      await testPage.locator('#ruby').fill('Radiation::SEE.new');
+      assert(await testPage.getByText(/^0 点。/).count() === 0, 'Ruby recalculated before the edit was committed');
+      await testPage.locator('#ruby').blur();
+      await testPage.getByText(/^0 点。/).waitFor();
+      await testPage.locator('#regenerate').click();
+      await testPage.getByText('観測して0件', { exact: true }).waitFor();
+      await testPage.locator('#preset').selectOption('single');
+      await testPage.waitForFunction(() => document.querySelectorAll('#rows tr').length === 1);
+      await testPage.locator('#ruby').fill('nil');
+      await testPage.locator('#ruby').blur();
+      await testPage.locator('#run-status').getByText(/Ruby が返した計算条件/).waitFor();
+      await testPage.locator('#auto-run').uncheck();
+      assert(await testPage.evaluate(async () => {
+        const { requestWorker } = await import('/tools/lib/worker-host.js');
+        try {
+          await requestWorker('run', 'while true; end', 1);
+          return false;
+        } catch (error) {
+          return error.message.includes('制限時間を超え');
+        }
+      }), 'Worker wall-clock deadline was not enforced');
+      const mcp = testPage.locator('#webmcp');
+      assert(!await testPage.evaluate(() => Boolean(window.seeTool)), 'WebMCP registered without consent');
+      const settings = await testPage.context().newPage();
+      await settings.goto(base + '/tools/');
+      const globalMcp = settings.locator('#webmcp');
+      await globalMcp.check();
+      await testPage.waitForFunction(() => Boolean(window.seeTool && window.fluenceTool));
+      await globalMcp.uncheck();
+      await testPage.waitForFunction(() => !window.seeTool && !window.fluenceTool);
+      await settings.close();
+      await mcp.check();
+      assert(await testPage.evaluate(() => Boolean(window.seeTool)), 'WebMCP registration failed');
+      await mcp.uncheck();
+      assert(!await testPage.evaluate(() => Boolean(window.seeTool)), 'WebMCP tool survived opting out');
+      await mcp.check();
+      assert(await testPage.evaluate(() => Boolean(window.seeTool)), 'WebMCP did not register again');
+      const mcpSource = [
+        'Radiation::SEE.new do |see|',
+        '  see.point(energy_mev: 30, fluence_cm2: 1e7, events: 0)',
+        '  see.point(energy_mev: 60, fluence_cm2: 2e7, events: nil)',
+        'end',
+      ].join('\n');
+      const mcpResult = await testPage.evaluate(async (code) => {
+        const tool = window.seeTool;
+        if (tool.name !== 'radiation_see_run_ruby') throw new Error('incorrect WebMCP tool');
+        const unchanged = document.querySelector('#ruby').value;
+        for (const input of [{ code: '' }, { code: 'あ'.repeat(6000) }, { energy_mev: 30 }]) {
+          if (!(await tool.execute(input)).isError || document.querySelector('#ruby').value !== unchanged) {
+            throw new Error('invalid WebMCP call modified editor');
+          }
+        }
+        return tool.execute({ code });
+      }, mcpSource);
+      assert(mcpResult.structuredContent?.spec.points.length === 2, 'WebMCP did not return a sweep');
+      assert(await testPage.locator('#ruby').inputValue() === mcpSource, 'WebMCP did not update editor');
+      await testPage.locator('#highlighted .tok-keyword').first().waitFor();
+      await testPage.getByText('未評価', { exact: true }).waitFor();
+      await testPage.locator('#plot').evaluate((plot) => plot.decode());
+      assert(await testPage.evaluate(async (code) => {
+        const tool = window.seeTool;
+        const pending = tool.execute({ code });
+        document.querySelector('#webmcp').click();
+        return (await pending).isError && (await tool.execute({ code })).isError && !window.seeTool;
+      }, mcpSource), 'WebMCP did not abort safely on opt-out');
+      const longSource = ('# ' + 'Ruby'.repeat(120) + '\n').repeat(12);
+      await testPage.locator('#ruby').fill(longSource);
+      await testPage.locator('#highlighted .tok-comment').first().waitFor();
+      assert(await testPage.evaluate(async () => {
+        const input = document.querySelector('#ruby');
+        const backdrop = document.querySelector('#highlighted').parentElement;
+        input.scrollTop = input.scrollHeight;
+        await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+        return input.scrollTop > 0 && Math.abs(input.scrollTop - backdrop.scrollTop) <= 1
+          && input.scrollWidth === input.clientWidth && backdrop.scrollWidth === backdrop.clientWidth;
+      }), 'wrapped Ruby and its highlighting drift at the bottom of the editor');
+      assert((await testPage.evaluate(() => window.cspViolations)).length === 0 && errors.length === 0,
+        `SEE tool browser errors after editing: ${JSON.stringify(errors)}`);
+      await testPage.reload();
+      await testPage.waitForFunction((source) => document.querySelector('#ruby').value === source, longSource);
+      assert(await testPage.locator('#ruby').inputValue() === longSource, 'SEE draft did not preserve Ruby offline');
+    } finally {
+      await ctx.close();
+    }
+  }
+}
+
+async function checkFluenceTool(browser) {
+  for (const [width, colorScheme] of [[320, 'dark'], [1440, 'light']]) {
+    const ctx = await browser.newContext({ viewport: { width, height: 960 }, colorScheme });
+    try {
+      const page = await ctx.newPage();
+      const errors = [];
+      page.on('console', (msg) => { if (msg.type() === 'error') errors.push(msg.text()); });
+      page.on('pageerror', (error) => errors.push(error.message));
+      const route = '/tools/see-cross-section/';
+      assert((await page.goto(base + route))?.status() === 200, 'fluence page failed to load');
+      await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
+      const plan = page.locator('#fluence-planning');
+      assert(await plan.locator('[name="duration"]').count() === 1, 'new plan did not start with one interval');
+      assert(!await plan.locator('#fluence-run').isVisible(), 'trial plan started open');
+      await page.locator('a[href="#fluence-planning"]').click();
+      assert(await plan.locator('#fluence-run').isVisible(), 'workflow link did not reopen trial plan');
+      await plan.locator(':scope > summary').click();
+      assert(!await plan.locator('#fluence-run').isVisible(), 'trial plan did not collapse');
+      await plan.locator(':scope > summary').click();
+      assert(await plan.locator('#fluence-plot').count() === 1, 'planning result is outside the plan');
+      const planningPreset = plan.getByLabel('区間の入力例');
+      const planningDuration = plan.locator('[name="duration"]');
+      assert(await planningPreset.locator('option:checked').textContent() === '計測中の1区間 (例)',
+        'new plan did not identify the example');
+      assert(await planningDuration.inputValue() === '100', 'example duration is incorrect');
+      assert(await plan.locator('[name="state"]').inputValue() === 'active', 'example phase is incorrect');
+      assert(Number(await plan.locator('[name="flux"]').inputValue()) === 1e5, 'example flux is incorrect');
+      await plan.locator('#fluence-run').click();
+      await plan.locator('#fluence-summary').getByText(/計測中の累積：1\.000000e\+7.*全入射の累積：1\.000000e\+7/).waitFor();
+      const conversion = plan.locator('#fluence-beam-conversion');
+      const see = page.locator('#see-points');
+      const seePreset = see.getByLabel('入力例');
+      assert(await seePreset.locator('option:checked').textContent() === '観測して0件 (例)'
+        && await seePreset.locator('option[value="sweep"]').textContent() === '4点スイープ (例)',
+        'SEE examples are not labeled consistently');
+      assert(!await conversion.locator('#fluence-beam-run').isVisible(), 'beam conversion started open');
+      assert(!await see.locator('#run').isVisible(), 'SEE input started open');
+      assert(await see.locator('#results #rows, #results #plot, #results #exports').count() === 3,
+        'SEE output is outside the input section');
+      await page.locator('a[href="#see-points"]').click();
+      assert(await see.locator('#run').isVisible(), 'SEE input shortcut did not open the section');
+      await see.locator(':scope > summary').click();
+      assert(!await see.locator('#run').isVisible(), 'SEE input did not collapse');
+      await page.locator('a[href="#results"]').click();
+      assert(await see.locator('#result-summary').isVisible(), 'results link did not reopen SEE input');
+      await conversion.locator(':scope > summary').click();
+      const letHelp = plan.locator('.tool-help[aria-label^="シリコン中で陽子"]');
+      const letTip = plan.locator('.tool-tip').filter({ hasText: 'シリコンでの質量阻止能' });
+      assert(!await letTip.isVisible(), 'LET explanation started visible');
+      await letHelp.focus();
+      assert(await letTip.isVisible(), 'LET help badge did not explain the units');
+      await page.locator('#fluence-let').focus();
+      assert(!await letTip.isVisible(), 'focusing the LET field showed the explanation');
+      assert(await page.locator('#event-log, #transfer-fluence, #fluence-target').count() === 0, 'retired controls remain');
+      const settings = await ctx.newPage();
+      await settings.goto(base + '/tools/');
+      await settings.locator('#auto-run').check();
+      await page.waitForFunction(() => document.querySelector('#auto-run').checked);
+      await page.locator('#auto-run').uncheck();
+      await settings.waitForFunction(() => !document.querySelector('#auto-run').checked);
+      await settings.close();
+      await page.locator('#fluence-beam-run').click();
+      await page.locator('#fluence-beam').getByText('換算する値を入力してください。').waitFor();
+      assert(!await page.locator('#fluence-planning .tool-advanced').evaluate((details) => details.open), 'fluence Ruby UI is open by default');
+      const runTip = page.locator('#fluence-run-tip');
+      const runHelp = page.locator('main [aria-describedby="fluence-run-tip"]');
+      assert(!await runTip.isVisible(), 'run tooltip started visible');
+      await page.locator('#fluence-run').hover();
+      assert(!await runTip.isVisible(), 'hovering over run showed its tooltip');
+      await runHelp.hover();
+      assert(await runTip.isVisible(), 'hovering over the help badge did not show its tooltip');
+      await page.locator('#fluence-run').hover();
+      await runHelp.focus();
+      assert(await runTip.isVisible(), 'focusing the help badge did not show its tooltip');
+      await page.locator('#fluence-run').focus();
+      assert(!await runTip.isVisible(), 'focusing run showed its tooltip');
+      await page.locator('#fluence-planning .tool-advanced > summary').hover();
+      assert(!await page.locator('#fluence-ruby-tip').isVisible(), 'hovering over the Ruby summary showed its tooltip');
+      await page.locator('#fluence-planning .tool-advanced-help .tool-help').hover();
+      assert(await page.locator('#fluence-ruby-tip').isVisible(), 'the help badge is unavailable when Ruby settings are closed');
+      const saveStatus = page.locator('#storage-status');
+      await saveStatus.getByText(/まだ保存していません/).waitFor();
+      const history = page.locator('details').filter({ hasText: '保存履歴（元に戻す）' });
+      await history.locator('summary').click();
+      await history.getByText('保存履歴はありません。').waitFor();
+      await page.locator('#fluence-let').fill('100');
+      await saveStatus.getByText(/最終保存 \d{2}:\d{2}:\d{2}/).waitFor();
+      await history.getByText(/シリコンの LET：未入力 → 100/).waitFor();
+      await history.getByText(/\+ .*beam\.silicon/).waitFor();
+      await history.getByRole('button', { name: 'この状態へ戻す' }).last().click();
+      assert(await page.locator('#fluence-let').inputValue() === '', 'history did not restore LET');
+      await page.evaluate(() => {
+        const original = Storage.prototype.setItem;
+        Storage.prototype.setItem = function (key, value) {
+          if (key === 'radiation.moe:tools:see-cross-section:v1') throw new DOMException('full', 'QuotaExceededError');
+          original.call(this, key, value);
+        };
+        window.restoreSetItem = () => { Storage.prototype.setItem = original; };
+      });
+      await page.locator('#fluence-let').fill('200');
+      await saveStatus.getByText(/保存容量の上限に達しました。 最終保存/).waitFor();
+      assert(await saveStatus.getAttribute('data-state') === 'error', 'quota failure did not show error state');
+      await page.evaluate(() => window.restoreSetItem());
+      await page.locator('#confidence').selectOption('0.9');
+      await page.waitForFunction(() => {
+        const saved = JSON.parse(localStorage.getItem('radiation.moe:tools:see-cross-section:v1'));
+        return saved.fields.confidence === '0.9' && saved.fluence.fields.let === '200'
+          && document.querySelector('#storage-status').dataset.state === 'ok';
+      });
+      await page.locator('#confidence').selectOption('0.95');
+      await page.locator('#fluence-let').fill('');
+      const duration = page.locator('[name="duration"]').first();
+      const savedSource = await page.locator('#fluence-ruby').inputValue();
+      await duration.fill('');
+      const invalidState = history.locator('li').filter({ hasText: '照射区間 1・時間' }).first();
+      await invalidState.waitFor();
+      await duration.fill('123');
+      await page.waitForFunction(() => JSON.parse(localStorage.getItem('radiation.moe:tools:see-cross-section:v1')).fluence.rows[0][2] === '123');
+      assert(await page.locator('#fluence-ruby').inputValue() !== savedSource, 'expected different Ruby before restore');
+      await history.locator('li').filter({ hasText: '照射区間 1・時間' }).nth(1)
+        .getByRole('button', { name: 'この状態へ戻す' }).click();
+      assert(await duration.inputValue() === '' && await page.locator('#fluence-ruby').inputValue() === savedSource
+        && await page.locator('#fluence-run').isDisabled(), 'invalid restored conditions left Ruby from the newer state');
+      await duration.fill('100');
+      for (const [mode, diff] of [
+        ['fit', '表示しない → 観測点から参考フィット'],
+        ['manual', '観測点から参考フィット → 手入力'],
+        ['off', '手入力 → 表示しない'],
+      ]) {
+        await see.locator('#weibull-mode').selectOption(mode);
+        await history.getByText('ワイブル曲線：' + diff).waitFor();
+      }
+      const phase = plan.locator('[name="state"]').first();
+      await phase.selectOption('off');
+      await history.getByText('照射区間 1・状態：計測中 → ビーム停止').waitFor();
+      await phase.selectOption('active');
+      await history.locator('summary').click();
+      const other = await ctx.newPage();
+      await other.goto(base + route);
+      await other.locator('#fluence-planning > summary').click();
+      const draftKey = 'radiation.moe:tools:see-cross-section:v1';
+      await other.locator('[name="duration"]').first().fill('120');
+      await other.waitForFunction((key) => JSON.parse(localStorage.getItem(key))?.fluence?.rows[0][2] === '120', draftKey);
+      await page.locator('#confidence').selectOption('0.9');
+      await page.waitForFunction((key) => JSON.parse(localStorage.getItem(key))?.fields.confidence === '0.9', draftKey);
+      assert(await page.evaluate((key) => JSON.parse(localStorage.getItem(key)).fluence.rows[0][2], draftKey) === '120',
+        'saving SEE overwrote the newer fluence segment in another tab');
+      await other.locator('[name="duration"]').first().fill('100');
+      await other.waitForFunction((key) => JSON.parse(localStorage.getItem(key))?.fluence?.rows[0][2] === '100', draftKey);
+      assert(await other.evaluate((key) => JSON.parse(localStorage.getItem(key)).fields.confidence, draftKey) === '0.9',
+        'saving fluence overwrote the newer SEE confidence in another tab');
+      await other.close();
+      await planningDuration.fill('');
+      assert(await planningPreset.inputValue() === '', 'edited row was still marked as an example');
+      assert(await plan.locator('#fluence-run').isDisabled(), 'incomplete example edit was runnable');
+      await plan.locator('#fluence-add').click();
+      assert(await planningDuration.count() === 2, 'adding an interval did not preserve the existing interval');
+      await planningPreset.selectOption({ label: '計測中の1区間 (例)' });
+      assert(await planningDuration.count() === 1 && await planningDuration.inputValue() === '100'
+        && await plan.locator('#fluence-run').isEnabled(), 'selecting the example did not reset the interval inputs');
+      await planningDuration.fill('99');
+      await planningDuration.fill('100');
+      for (const [id, label] of [['let', 'LET']]) {
+        const input = page.locator('#fluence-' + id);
+        await input.press('-');
+        assert(await input.evaluate((element) => element.validity.badInput), 'expected a partial number');
+        await page.locator('#fluence-gui-status').getByText(label + 'を数値で入力してください。', { exact: true }).waitFor();
+        assert(await page.locator('#fluence-run').isDisabled(), 'invalid optional number was accepted');
+        await input.press('Backspace');
+        assert(await page.locator('#fluence-run').isEnabled(), 'empty optional number was rejected');
+      }
+      await page.locator('#fluence-let').fill('10');
+      await page.locator('#fluence-beam-value').fill('1.602176634');
+      await page.locator('#fluence-beam-run').click();
+      await page.locator('#fluence-beam').getByText(/換算結果/).waitFor();
+      assert(!await page.locator('#fluence-plot').isVisible(), 'conversion launched planning calculation');
+      await page.locator('#fluence-run').click();
+      await page.getByText(/計測中の累積：1\.000000e\+7.*全入射の累積：1\.000000e\+7/).waitFor();
+      if (width === 320) await checkNarrowTable(page, '#fluence-table-wrap', '#fluence-rows td:not(:first-child)');
+      assert((await page.locator('#fluence-dose').textContent()).includes('1.602177e+1 Gy(Si)'), 'estimated dose is wrong');
+      assert((await page.locator('#fluence-beam').textContent()).includes('1.000000e+7 cm⁻²'), 'beam current conversion is wrong');
+      const rubySettings = plan.locator('.tool-advanced > summary');
+      const fluenceEditor = page.locator('#fluence-ruby');
+      await rubySettings.click();
+      const generated = await fluenceEditor.inputValue();
+      await fluenceEditor.fill('puts "<console>"\n' + generated.replace('\nend', '\n  beam.beam(value: 1.602176634, area_cm2: 2)\nend'));
+      await page.locator('#fluence-run').click();
+      await page.locator('#fluence-beam').getByText(/5\.000000e\+6 cm⁻²/).waitFor();
+      await page.locator('#fluence-ruby-console').getByText(/<console>.*計算が完了しました。/s).waitFor();
+      await fluenceEditor.fill('print "before "\nraise ArgumentError, "bad input"');
+      await page.locator('#fluence-run').click();
+      await page.locator('#fluence-ruby-console').getByText(/before .*ArgumentError: bad input.*input\.rb:2/s).waitFor();
+      await fluenceEditor.fill('value = 1\nvalue = )');
+      await page.locator('#fluence-run').click();
+      await page.locator('#fluence-ruby-console').getByText(/SyntaxError: input\.rb:2:/).waitFor();
+      await page.locator('#fluence-clear-console').click();
+      await page.locator('#fluence-ruby-console').getByText('消去しました。', { exact: true }).waitFor();
+      await page.locator('#fluence-regenerate').click();
+      assert(!await page.locator('#fluence-beam').getByText(/5\.000000e\+6 cm⁻²/).count(),
+        'old Ruby conversion remained visible after regeneration');
+      await rubySettings.click();
+      await page.locator('#fluence-beam-run').click();
+      await page.locator('#fluence-beam').getByText(/1\.000000e\+7 cm⁻²/).waitFor();
+      await page.locator('#fluence-run').click();
+      await page.locator('#fluence-plot').waitFor();
+      if (width === 320) await runHelp.hover();
+      assert(width !== 320 || await runTip.isVisible(), 'mobile help tooltip is unavailable');
+      if (width === 320) await page.screenshot({ path: path.join(toolsOutDir, 'help-320-dark.png') });
+      await page.locator('#run').click();
+      await page.locator('#rows').getByText('観測して0件', { exact: true }).waitFor();
+      await page.locator('#fluence-plot').evaluate((plot) => plot.decode());
+      const svgDownload = page.waitForEvent('download');
+      await page.locator('#fluence-save-svg').click();
+      const svgFile = await svgDownload;
+      assert(svgFile.suggestedFilename() === 'fluence-calculator.drawio.svg' && await svgFile.failure() === null,
+        'fluence SVG download failed');
+      await page.locator('#fluence-beam-value').fill('3.204353268');
+      await page.locator('#fluence-beam-run').click();
+      await page.locator('#fluence-beam').getByText(/2\.000000e\+7 cm⁻²/).waitFor();
+      for (const [button, expected] of [['#fluence-save-csv', 'state,flux_cm2_s,duration_s,end_s,effective_cm2,incident_cm2'], ['#fluence-save-json', '"fluence"']]) {
+        const pending = page.waitForEvent('download');
+        await page.locator(button).click();
+        const text = fs.readFileSync(await (await pending).path(), 'utf8');
+        assert(text.includes(expected), 'fluence export is missing its schema');
+        if (button === '#fluence-save-json') {
+          const combined = JSON.parse(text);
+          assert(combined.see.spec.points.length === 1 && combined.fluence.result.effective_cm2 === 1e7,
+            'unified JSON did not include both calculations');
+          assert(combined.fluence.spec.beam.area_cm2 === 1 && Math.abs(combined.fluence.result.beam.flux_cm2_s - 2e7) < 2e-8
+            && combined.result.beam.current === 3.204353268, 'JSON did not include latest standalone conversion');
+        } else {
+          const beamLines = text.split('\n').filter((line) => line.startsWith('# beam_flux_cm2_s='));
+          const flux = Number(beamLines[0]?.match(/^# beam_flux_cm2_s=([^,]+),/)?.[1]);
+          assert(beamLines.length === 1 && Math.abs(flux - 2e7) < 2e-8 && beamLines[0].includes(',current=3.204353268,'),
+            'CSV did not include latest standalone conversion exactly once');
+        }
+      }
+      assert(await page.evaluate(() => document.documentElement.scrollWidth === innerWidth), 'fluence page overflows');
+      const file = path.join(toolsOutDir, `fluence-${width}-${colorScheme}.png`);
+      await page.screenshot({ path: file, fullPage: true });
+      const area = page.locator('#fluence-beam-area');
+      await area.fill('0');
+      await page.locator('#fluence-beam-run').click();
+      await page.locator('#fluence-beam').getByText(/ビーム電流、フラックス、面積、電荷数/).waitFor();
+      const staleExport = page.waitForEvent('download');
+      await page.locator('#fluence-save-json').click();
+      const afterFailure = JSON.parse(fs.readFileSync(await (await staleExport).path(), 'utf8'));
+      assert(afterFailure.fluence.result.beam === null, 'failed conversion left stale beam values in the export');
+      await area.fill('1');
+      await ctx.setOffline(true);
+      const response = await page.reload();
+      assert(response?.status() === 200 && response.fromServiceWorker(), 'fluence page is not available offline');
+      if (!await plan.locator('#fluence-run').isVisible()) await plan.locator(':scope > summary').click();
+      if (!await conversion.locator('#fluence-beam-run').isVisible()) await conversion.locator(':scope > summary').click();
+      assert(await planningPreset.inputValue() === '', 'reload marked a manually edited draft as an example');
+      assert(await page.locator('#fluence-beam-value').inputValue() === '3.204353268', 'fluence input did not persist');
+      await page.locator('#auto-run').check();
+      await page.locator('#fluence-direction').selectOption('to_current');
+      await page.locator('#fluence-beam-value').fill('10000000');
+      await page.getByText(/換算結果：1\.602177e\+0 pA/).waitFor();
+      await page.locator('#fluence-beam-area').fill('0');
+      await page.getByText(/ビーム電流、フラックス、面積、電荷数/).waitFor();
+      page.once('dialog', (dialog) => dialog.accept());
+      await page.locator('#clear-draft').click();
+      await page.waitForFunction((key) => !localStorage.getItem(key), draftKey);
+      assert(!errors.length, `fluence browser errors: ${JSON.stringify(errors)}`);
+      console.log(`Unified SEE + fluence workflow: ${width}px ${colorScheme}, online and offline drafts, calculation and exports: ok (${file})`);
+    } finally {
+      await ctx.close();
+    }
+  }
+}
+
 async function saveEvidence() {
   results.finishedAt = new Date().toISOString();
   fs.writeFileSync(path.join(outDir, 'evidence.json'), JSON.stringify(results, null, 2));
@@ -183,11 +667,16 @@ try {
   assert(rootHeaderResponse.status === 200, 'production root did not return HTTP 200');
   assert(swHeaderResponse.status === 200, 'service worker did not return HTTP 200');
   assert(rootCsp.includes("connect-src 'none'"), 'root CSP does not contain connect-src none');
+  assert(!rootCsp.includes('wasm-unsafe-eval'), 'root CSP enables WASM');
+  const guideCsp = (await fetch(`${base}/guide/`, { cache: 'no-store' })).headers.get('content-security-policy') || '';
+  assert(guideCsp.includes("connect-src 'none'") && !guideCsp.includes('wasm-unsafe-eval'), 'guide CSP enables WASM or network');
   assert(swCsp.includes("connect-src 'self'"), 'service worker CSP does not contain connect-src self');
 
   const executablePath = chromeExecutable();
   assert(executablePath, 'Google Chrome executable was not found');
   browser = await chromium.launch({ executablePath, headless: true });
+  await checkSeeTool(browser);
+  await checkFluenceTool(browser);
   for (const width of [320, 1440]) {
     const tocPage = await browser.newPage({ javaScriptEnabled: false, viewport: { width, height: 900 } });
     try {
@@ -255,7 +744,8 @@ try {
     const current = await globalNav.locator('[aria-current]').evaluateAll((links) =>
       links.map((link) => [link.getAttribute('href'), link.getAttribute('aria-current')]));
     const expectedCurrent = route === '/guide/' || route === '/tools/' ? [[route, 'page']]
-      : route?.startsWith('/guide/') ? [['/guide/', 'location']] : [];
+      : route?.startsWith('/guide/') ? [['/guide/', 'location']]
+        : route?.startsWith('/tools/') ? [['/tools/', 'location']] : [];
     assert(JSON.stringify(current) === JSON.stringify(expectedCurrent), `${title} has incorrect current menu state`);
     if (route === '/') await assertMainLinks(page.locator('main .actions'), 'home actions');
     const footer = page.getByRole('contentinfo');
@@ -459,7 +949,8 @@ try {
     }
     await assertSiteIdentity(title, route);
     if (route === '/tools/') {
-      assert((await bodyText()).includes('Coming soon'), 'tools page did not show its release status');
+      assert(await page.locator('main a[href="/tools/see-cross-section/"]').isVisible(), 'SEE tool is not listed');
+      assert(await page.locator('main a[href="/tools/fluence-calculator/"]').count() === 0, 'standalone fluence tool is still listed');
       assert(await page.locator('main a[href="/guide/"]').count() === 0, 'tools page repeats the guide navigation link');
     }
   }

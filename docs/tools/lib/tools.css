@@ -1,0 +1,232 @@
+.tool-layout {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.tool-panel {
+  min-width: 0;
+  padding: clamp(.75rem, 3vw, 1.25rem);
+  border: 1px solid var(--line);
+  border-radius: .65rem;
+  background: var(--surface);
+}
+
+.tool-panel [hidden] { display: none !important; }
+
+.tool-wide { grid-column: 1 / -1; }
+
+.tool-panel h2 { margin-block-start: 0; }
+
+.tool-storage {
+  margin-block: .75rem;
+  padding: .5rem .75rem;
+  border: 1px solid var(--line);
+  border-radius: .65rem;
+}
+
+.tool-storage > p { margin-block: 0 .4rem; }
+.tool-workflow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+  margin-block: .75rem 1rem;
+}
+
+.tool-workflow a {
+  padding: .45rem .65rem;
+  border: 1px solid var(--line);
+  border-radius: .35rem;
+  background: var(--surface);
+}
+
+details.tool-panel > summary, details.tool-row > summary { cursor: pointer; }
+details.tool-panel > summary > h2 { display: inline; }
+
+.tool-field-help {
+  display: flex;
+  align-items: start;
+  gap: .3rem;
+  flex: 1 1 9rem;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.tool-field-help > .tool-hint { flex: none; }
+.tool-field-help .tool-tip { inset-inline: auto 0; }
+
+.tool-history-diff {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-height: 16rem;
+  overflow: auto;
+}
+
+.tool-fields, .tool-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: .65rem;
+}
+
+.tool-fields label:not(.check) { display: grid; flex: 1 1 9rem; min-width: 0; }
+.tool-actions label, .tool-actions input[type="file"] { min-width: 0; max-width: 100%; }
+.tool-actions input[type="file"] { display: block; box-sizing: border-box; }
+.tool-fields input:not([type="checkbox"]), .tool-fields select, .tool-editor {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.tool-panel input, .tool-panel button, .tool-panel select, .tool-editor {
+  font: inherit;
+  color: inherit;
+}
+
+.tool-panel input:not([type="checkbox"]), .tool-panel button,
+.tool-panel select, .tool-editor {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: .35rem;
+  padding: .35rem .5rem;
+}
+
+.tool-panel button { min-height: 2.75rem; }
+.tool-panel button:not(:disabled) { cursor: pointer; }
+.tool-panel button:disabled { opacity: .65; }
+.tool-panel .tool-primary { background: var(--accent); color: var(--on-accent); font-weight: 700; }
+
+.tool-icon {
+  width: 1em;
+  height: 1em;
+  vertical-align: -.12em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.tool-hint {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: .3rem;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.tool-help {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 1.25rem;
+  height: 1.25rem;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  color: var(--text);
+  font-size: .8rem;
+  cursor: help;
+}
+
+.tool-help:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.tool-tip {
+  position: absolute;
+  z-index: 1;
+  inset-block-start: calc(100% + .25rem);
+  inset-inline-start: 0;
+  width: max-content;
+  max-width: min(16rem, calc(100vw - 2.5rem));
+  box-sizing: border-box;
+  padding: .35rem .55rem;
+  border: 1px solid var(--line);
+  border-radius: .35rem;
+  background: var(--bg);
+  color: var(--text);
+  font-size: .875rem;
+  font-weight: normal;
+  visibility: hidden;
+  pointer-events: none;
+}
+.tool-help:is(:hover, :focus) + .tool-tip { visibility: visible; }
+
+.tool-row {
+  min-width: 0;
+  padding: .5rem;
+  margin: .5rem 0;
+  border: 1px solid var(--line);
+}
+
+.tool-advanced-group { position: relative; margin-block: 1rem; }
+.tool-advanced summary { cursor: pointer; padding-inline-end: 1.8rem; }
+.tool-console {
+  max-height: 12rem;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  padding: .5rem;
+  border: 1px solid var(--line);
+}
+.tool-advanced-help { position: absolute; inset-block-start: 0; inset-inline-end: 0; }
+.tool-advanced-help .tool-tip { inset-inline: auto 0; }
+.tool-code-editor { position: relative; margin-block: .5rem; }
+.tool-panel .tool-editor, .tool-panel .tool-code {
+  box-sizing: border-box;
+  font: 1rem/1.5 ui-monospace, monospace;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  overflow-x: hidden;
+  overflow-y: auto;
+  scrollbar-width: none;
+  tab-size: 2;
+  scrollbar-gutter: stable;
+  padding: .5rem;
+  border: 1px solid var(--line);
+  border-radius: .35rem;
+  margin: 0;
+}
+.tool-panel .tool-editor { display: block; position: relative; min-height: 13rem; resize: vertical; }
+.tool-panel .tool-code { position: absolute; inset: 0; pointer-events: none; background: var(--bg); }
+.tool-code code { font: inherit; }
+.tool-panel .tool-editor-overlay { color: transparent; caret-color: var(--text); background: transparent; }
+.tool-editor-overlay::selection { color: transparent; background: color-mix(in srgb, var(--accent) 30%, transparent); }
+
+.tool-table-wrap { max-width: 100%; overflow-x: auto; }
+
+#storage-status[data-state] {
+  border: 1px solid currentColor;
+  border-radius: .35rem;
+  padding: .35rem .6rem;
+}
+
+#storage-status[data-state="ok"] { color: light-dark(#17622c, #86dda0); }
+#storage-status[data-state="error"] { color: light-dark(#9d241e, #ff9a94); }
+.tool-table { width: 100%; border-collapse: collapse; }
+.tool-table :is(th, td) { padding: .35rem .5rem; border: 1px solid var(--line); white-space: nowrap; }
+.tool-plot { display: block; max-width: 100%; height: auto; margin-block: 1rem; }
+.tok-comment { color: var(--muted); }
+.tok-keyword, .tok-symbol { color: var(--link); }
+.tok-string { color: #14683d; }
+.tok-number { color: #8b3c06; }
+
+@media (prefers-color-scheme: dark) {
+  .tok-string { color: #8bdfab; }
+  .tok-number { color: #ffb987; }
+}
+
+@media (forced-colors: active) {
+  .tool-panel .tool-code { display: none; }
+  .tool-panel .tool-editor-overlay { color: CanvasText; caret-color: CanvasText; background: Canvas; }
+  .tool-editor-overlay::selection { color: HighlightText; background: Highlight; }
+}
+
+@media (max-width: 52rem) {
+  .tool-layout { grid-template-columns: minmax(0, 1fr); }
+  .tool-tip {
+    position: fixed;
+    inset: auto 1rem 1rem;
+    margin-inline: auto;
+  }
+  .tool-advanced-help .tool-tip, .tool-field-help .tool-tip { inset-inline: 1rem; }
+}
