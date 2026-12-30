@@ -41,10 +41,14 @@ function draftDiff(previous, current) {
     const lines = (source) => source.split('\n').length;
     changes.push('Ruby を変更（' + lines(previous.source) + ' → ' + lines(current.source) + ' 行）');
   }
+  if (current.fluence && previous.fluence) {
+    const fluenceChanges = draftDiff(previous.fluence, current.fluence);
+    if (fluenceChanges) changes.push('フルエンス：' + fluenceChanges);
+  } else if (current.fluence) changes.push('フルエンス条件を追加');
   return changes.join('、');
 }
 
-export function createDraft(name, status, restore) {
+export function createDraft(name, status, restore, previousFluence) {
   const key = draftKey(name);
   const details = document.createElement('details');
   const summary = document.createElement('summary');
@@ -110,7 +114,9 @@ export function createDraft(name, status, restore) {
         if (Number.isFinite(saved?.savedAt)) savedStatus(status, saved.savedAt);
         history = readHistory(saved);
         render();
-        return saved;
+        if (!previousFluence || saved?.fluence) return saved;
+        const legacy = JSON.parse(store.getItem(draftKey(previousFluence)));
+        return Array.isArray(legacy?.rows) ? { ...saved, fluence: legacy } : saved;
       }, status);
     },
     initialize(state) {
@@ -129,7 +135,7 @@ export function createDraft(name, status, restore) {
   };
 }
 
-export function createEventLog(root, name, download, storageStatus) {
+export function createEventLog(root, name, download, storageStatus, previousFluence) {
   const form = root.querySelector('form');
   const list = root.querySelector('tbody');
   const kind = form.elements.namedItem('kind');
@@ -150,12 +156,19 @@ export function createEventLog(root, name, download, storageStatus) {
 
   function stored() {
     return access((store) => {
-      const saved = JSON.parse(store.getItem(key) ?? store.getItem(draftKey(name)) ?? 'null');
-      const rows = Array.isArray(saved) ? saved : saved?.events;
-      return Array.isArray(rows) ? rows.slice(0, limit).flatMap((entry, index) =>
-        typeof entry?.timestamp === 'string' && entry.timestamp.length <= 30 && kinds.has(entry.kind)
-        && typeof entry.comment === 'string' && entry.comment.length <= 500
-          ? [{ ...entry, id: typeof entry.id === 'string' ? entry.id : 'legacy-' + index }] : []) : [];
+      const read = (id) => {
+        const draft = draftKey(id);
+        const saved = JSON.parse(store.getItem(draft + ':events') ?? store.getItem(draft) ?? 'null');
+        const rows = Array.isArray(saved) ? saved : saved?.events;
+        return Array.isArray(rows) ? rows.slice(0, limit).flatMap((entry, index) =>
+          typeof entry?.timestamp === 'string' && entry.timestamp.length <= 30 && kinds.has(entry.kind)
+          && typeof entry.comment === 'string' && entry.comment.length <= 500
+            ? [{ ...entry, id: typeof entry.id === 'string' ? entry.id : id + '-legacy-' + index }] : []) : [];
+      };
+      const current = read(name);
+      if (!previousFluence || store.getItem(key) !== null) return current;
+      return merge(current, read(previousFluence))
+        .sort((a, b) => a.timestamp.localeCompare(b.timestamp));
     });
   }
 
@@ -211,7 +224,7 @@ export function createEventLog(root, name, download, storageStatus) {
       const timestamp = Date.parse(saved.at(-1).timestamp);
       if (timestamp > Number(storageStatus.dataset.savedAt || 0)) savedStatus(storageStatus, timestamp);
     }
-    entries = merge(saved ?? entries, unsaved).slice(0, limit);
+    entries = merge(saved ?? entries, unsaved);
     render();
   }
   addEventListener('storage', (event) => {
@@ -226,6 +239,10 @@ export function createEventLog(root, name, download, storageStatus) {
       return locked(() => access((store) => {
         store.removeItem(draftKey(name));
         store.removeItem(key);
+        if (previousFluence) {
+          store.removeItem(draftKey(previousFluence));
+          store.removeItem(draftKey(previousFluence) + ':events');
+        }
         return true;
       }));
     },

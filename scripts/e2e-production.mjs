@@ -70,8 +70,7 @@ const guideDiagrams = {
 const sitePages = [
   { route: '/guide/', heading: '技術解説の目次' },
   { route: '/tools/', heading: 'ツール' },
-  { route: '/tools/see-cross-section/', heading: '陽子 SEE 断面積' },
-  { route: '/tools/fluence-calculator/', heading: '陽子ビームのフルエンスと照射時間' },
+  { route: '/tools/see-cross-section/', heading: '陽子 SEE 試験' },
   { route: '/guide/introduction/', heading: '宇宙放射線の影響を知る', title: '宇宙放射線の影響を知る | 技術解説' },
   { route: '/guide/terms-units/', heading: '用語と単位', title: '用語と単位 | 技術解説' },
   { route: '/guide/radiation-detectors/', heading: '放射線の検出とビーム計測', title: '放射線の検出とビーム計測 | 技術解説' },
@@ -189,9 +188,10 @@ async function checkSeeTool(browser) {
         Object.defineProperty(document, 'modelContext', { value: undefined });
         Object.defineProperty(navigator, 'modelContext', { value: {
           registerTool(tool, { signal }) {
-            if (window.seeTool) throw new Error('duplicate tool');
-            window.seeTool = tool;
-            signal.addEventListener('abort', () => { window.seeTool = null; }, { once: true });
+            const key = tool.name === 'radiation_see_run_ruby' ? 'seeTool' : 'fluenceTool';
+            if (window[key]) throw new Error('duplicate tool');
+            window[key] = tool;
+            signal.addEventListener('abort', () => { window[key] = null; }, { once: true });
           },
         } });
       });
@@ -217,13 +217,13 @@ async function checkSeeTool(browser) {
         }
         await testPage.locator('#preset').selectOption('sweep');
         await testPage.locator('#use-tilt').check();
-        const advanced = testPage.locator('.tool-advanced');
+        const advanced = testPage.locator('#see-points .tool-advanced');
         assert(!await advanced.evaluate((details) => details.open), 'Ruby settings are open by default');
         assert((await testPage.locator('#ruby').inputValue()).includes('see.tilt'), 'GUI did not generate Ruby');
         assert(!await testPage.locator('#auto-run').isChecked(), 'automatic calculation is enabled by default');
         assert(await testPage.getByRole('button', { name: '計算を実行', exact: true }).isVisible(), 'run button is inside Ruby settings');
         await testPage.locator('#run').focus();
-        await testPage.locator('#run-tip').waitFor();
+        assert(!await testPage.locator('#run-tip').isVisible(), 'focusing the SEE run button showed its tooltip');
         await testPage.locator('#run').press('Enter');
         await testPage.getByText('未評価', { exact: true }).waitFor();
         assert(await testPage.getByText('観測して0件', { exact: true }).count() === 1, '0 events were not distinguished');
@@ -295,9 +295,9 @@ async function checkSeeTool(browser) {
       await settings.goto(base + '/tools/');
       const globalMcp = settings.locator('#webmcp');
       await globalMcp.check();
-      await testPage.waitForFunction(() => Boolean(window.seeTool));
+      await testPage.waitForFunction(() => Boolean(window.seeTool && window.fluenceTool));
       await globalMcp.uncheck();
-      await testPage.waitForFunction(() => !window.seeTool);
+      await testPage.waitForFunction(() => !window.seeTool && !window.fluenceTool);
       await settings.close();
       await mcp.check();
       assert(await testPage.evaluate(() => Boolean(window.seeTool)), 'WebMCP registration failed');
@@ -366,45 +366,61 @@ async function checkFluenceTool(browser) {
       const errors = [];
       page.on('console', (msg) => { if (msg.type() === 'error') errors.push(msg.text()); });
       page.on('pageerror', (error) => errors.push(error.message));
-      const route = '/tools/fluence-calculator/';
+      const route = '/tools/see-cross-section/';
       assert((await page.goto(base + route))?.status() === 200, 'fluence page failed to load');
       await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
-      assert(!await page.locator('.tool-advanced').evaluate((details) => details.open), 'fluence Ruby UI is open by default');
+      assert(!await page.locator('#fluence-planning .tool-advanced').evaluate((details) => details.open), 'fluence Ruby UI is open by default');
+      const runTip = page.locator('#fluence-run-tip');
+      const runHelp = page.locator('main [aria-describedby="fluence-run-tip"]');
+      assert(!await runTip.isVisible(), 'run tooltip started visible');
+      await page.locator('#fluence-run').hover();
+      assert(!await runTip.isVisible(), 'hovering over run showed its tooltip');
+      await runHelp.hover();
+      assert(await runTip.isVisible(), 'hovering over the help badge did not show its tooltip');
+      await page.locator('#fluence-run').hover();
+      await runHelp.focus();
+      assert(await runTip.isVisible(), 'focusing the help badge did not show its tooltip');
+      await page.locator('#fluence-run').focus();
+      assert(!await runTip.isVisible(), 'focusing run showed its tooltip');
+      await page.locator('#fluence-planning .tool-advanced > summary').hover();
+      assert(!await page.locator('#fluence-ruby-tip').isVisible(), 'hovering over the Ruby summary showed its tooltip');
+      await page.locator('#fluence-planning .tool-advanced-help .tool-help').hover();
+      assert(await page.locator('#fluence-ruby-tip').isVisible(), 'the help badge is unavailable when Ruby settings are closed');
       const saveStatus = page.locator('#storage-status');
       await saveStatus.getByText(/まだ保存していません/).waitFor();
       const history = page.locator('details').filter({ hasText: '保存履歴（元に戻す）' });
       await history.locator('summary').click();
       await history.getByText('保存履歴はありません。').waitFor();
-      await page.locator('#target').fill('100');
+      await page.locator('#fluence-target').fill('100');
       await saveStatus.getByText(/最終保存 \d{2}:\d{2}:\d{2}/).waitFor();
       await history.getByText(/照射条件 1 項目を変更/).waitFor();
       await history.getByRole('button', { name: 'この状態へ戻す' }).last().click();
-      assert(await page.locator('#target').inputValue() === '', 'history did not restore target');
+      assert(await page.locator('#fluence-target').inputValue() === '', 'history did not restore target');
       await page.evaluate(() => {
         const original = Storage.prototype.setItem;
         Storage.prototype.setItem = function (key, value) {
-          if (key === 'radiation.moe:tools:fluence-calculator:v1') throw new DOMException('full', 'QuotaExceededError');
+          if (key === 'radiation.moe:tools:see-cross-section:v1') throw new DOMException('full', 'QuotaExceededError');
           original.call(this, key, value);
         };
         window.restoreSetItem = () => { Storage.prototype.setItem = original; };
       });
-      await page.locator('#target').fill('200');
+      await page.locator('#fluence-target').fill('200');
       await saveStatus.getByText(/保存容量の上限に達しました。 最終保存/).waitFor();
       assert(await saveStatus.getAttribute('data-state') === 'error', 'quota failure did not show error state');
       await page.evaluate(() => window.restoreSetItem());
-      await page.locator('#target').fill('');
+      await page.locator('#fluence-target').fill('');
       const duration = page.locator('[name="duration"]').first();
-      const savedSource = await page.locator('#ruby').inputValue();
+      const savedSource = await page.locator('#fluence-ruby').inputValue();
       await duration.fill('');
       const invalidState = history.locator('li').filter({ hasText: '入力行を変更' }).first();
       await invalidState.waitFor();
       await duration.fill('123');
-      await page.waitForFunction(() => JSON.parse(localStorage.getItem('radiation.moe:tools:fluence-calculator:v1')).rows[0][2] === '123');
-      assert(await page.locator('#ruby').inputValue() !== savedSource, 'expected different Ruby before restore');
+      await page.waitForFunction(() => JSON.parse(localStorage.getItem('radiation.moe:tools:see-cross-section:v1')).fluence.rows[0][2] === '123');
+      assert(await page.locator('#fluence-ruby').inputValue() !== savedSource, 'expected different Ruby before restore');
       await history.locator('li').filter({ hasText: '入力行を変更' }).nth(1)
         .getByRole('button', { name: 'この状態へ戻す' }).click();
-      assert(await duration.inputValue() === '' && await page.locator('#ruby').inputValue() === savedSource
-        && await page.locator('#run').isDisabled(), 'invalid restored conditions left Ruby from the newer state');
+      assert(await duration.inputValue() === '' && await page.locator('#fluence-ruby').inputValue() === savedSource
+        && await page.locator('#fluence-run').isDisabled(), 'invalid restored conditions left Ruby from the newer state');
       await duration.fill('100');
       await history.locator('summary').click();
       const log = page.locator('#event-log');
@@ -413,13 +429,16 @@ async function checkFluenceTool(browser) {
       const other = await ctx.newPage();
       await other.goto(base + route);
       const otherLog = other.locator('#event-log');
+      await otherLog.getByRole('button', { name: '事象ログを .csv で保存' }).waitFor();
       await log.locator('[name="kind"]').selectOption('SEL');
       await log.locator('[name="comment"]').fill('=1+2, "note"');
       await otherLog.locator('[name="comment"]').fill('別のタブ');
-      await Promise.all([log.locator('[type="submit"]').click(), otherLog.locator('[type="submit"]').click()]);
+      await Promise.all([log.locator('form').evaluate((form) => form.requestSubmit()),
+        otherLog.locator('form').evaluate((form) => form.requestSubmit())]);
+      await log.getByText('=1+2, "note"', { exact: true }).waitFor();
       await otherLog.getByText('=1+2, "note"', { exact: true }).waitFor();
       await log.getByText('別のタブ', { exact: true }).waitFor();
-      await other.locator('#target').fill('100');
+      await other.locator('#fluence-target').fill('100');
       await other.reload();
       await otherLog.getByText('=1+2, "note"', { exact: true }).waitFor();
       await otherLog.getByText('別のタブ', { exact: true }).waitFor();
@@ -428,38 +447,55 @@ async function checkFluenceTool(browser) {
       await saveLog.click();
       const logFile = await logDownload;
       const logText = fs.readFileSync(await logFile.path(), 'utf8');
-      assert(logFile.suggestedFilename() === 'fluence-calculator-events.csv'
+      assert(logFile.suggestedFilename() === 'see-cross-section-events.csv'
         && logText.startsWith('timestamp,event,comment\n') && logText.includes('"\'=1+2, ""note"""')
         && logText.includes('別のタブ'), 'standalone event CSV is incorrect');
       for (const [id, label] of [['target', '目標フルエンス'], ['let', 'LET'], ['beam-value', '換算する値']]) {
-        const input = page.locator('#' + id);
+        const input = page.locator('#fluence-' + id);
         await input.press('-');
         assert(await input.evaluate((element) => element.validity.badInput), 'expected a partial number');
-        await page.locator('#gui-status').getByText(label + 'を数値で入力してください。', { exact: true }).waitFor();
-        assert(await page.locator('#run').isDisabled(), 'invalid optional number was accepted');
+        await page.locator('#fluence-gui-status').getByText(label + 'を数値で入力してください。', { exact: true }).waitFor();
+        assert(await page.locator('#fluence-run').isDisabled(), 'invalid optional number was accepted');
         await input.press('Backspace');
-        assert(await page.locator('#run').isEnabled(), 'empty optional number was rejected');
+        assert(await page.locator('#fluence-run').isEnabled(), 'empty optional number was rejected');
       }
-      await page.locator('#target').fill('20000000');
-      await page.locator('#let').fill('10');
-      await page.locator('#beam-value').fill('1.602176634');
-      await page.locator('#run').click();
+      await page.locator('#fluence-target').fill('20000000');
+      await page.locator('#fluence-let').fill('10');
+      await page.locator('#fluence-beam-value').fill('1.602176634');
+      assert(await page.locator('#transfer-fluence').isDisabled(), 'empty transfer is allowed');
+      await page.locator('#fluence-run').click();
       await page.getByText(/計測中の累積：1\.000000e\+7.*全入射の累積：1\.200000e\+7/).waitFor();
-      assert((await page.locator('#required').textContent()).includes('2.000000e+2 秒'), 'required irradiation time is wrong');
-      assert((await page.locator('#dose').textContent()).includes('1.922612e+1 Gy(Si)'), 'estimated dose is wrong');
-      assert((await page.locator('#beam').textContent()).includes('1.000000e+7 cm⁻²'), 'beam current conversion is wrong');
-      await page.locator('#plot').evaluate((plot) => plot.decode());
+      assert((await page.locator('#fluence-required').textContent()).includes('2.000000e+2 秒'), 'required irradiation time is wrong');
+      assert((await page.locator('#fluence-dose').textContent()).includes('1.922612e+1 Gy(Si)'), 'estimated dose is wrong');
+      assert((await page.locator('#fluence-beam').textContent()).includes('1.000000e+7 cm⁻²'), 'beam current conversion is wrong');
+      if (width === 320) await runHelp.hover();
+      assert(width !== 320 || await runTip.isVisible(), 'mobile help tooltip is unavailable');
+      if (width === 320) await page.screenshot({ path: path.join(toolsOutDir, 'help-320-dark.png') });
+      await page.locator('#transfer-fluence').click();
+      const transferred = page.locator('#points fieldset').last();
+      assert(await transferred.locator('[name="fluence"]').inputValue() === '10000000'
+        && !await transferred.locator('[name="observed"]').isChecked()
+        && await transferred.locator('[name="energy"]').inputValue() === '', 'transfer did not create an unobserved point with exact live fluence');
+      await transferred.locator('[name="energy"]').fill('60');
+      await page.locator('#run').click();
+      await page.locator('#rows').getByText('未評価', { exact: true }).waitFor();
+      await page.locator('#fluence-plot').evaluate((plot) => plot.decode());
       const svgDownload = page.waitForEvent('download');
-      await page.locator('#save-svg').click();
+      await page.locator('#fluence-save-svg').click();
       const svgFile = await svgDownload;
       assert(svgFile.suggestedFilename() === 'fluence-calculator.drawio.svg' && await svgFile.failure() === null,
         'fluence SVG download failed');
-      for (const [button, expected] of [['#save-csv', 'state,flux_cm2_s,duration_s,end_s,effective_cm2,incident_cm2'], ['#save-json', '"event_log"']]) {
+      for (const [button, expected] of [['#fluence-save-csv', 'state,flux_cm2_s,duration_s,end_s,effective_cm2,incident_cm2'], ['#fluence-save-json', '"event_log"']]) {
         const pending = page.waitForEvent('download');
         await page.locator(button).click();
         const text = fs.readFileSync(await (await pending).path(), 'utf8');
         assert(text.includes(expected), 'fluence export is missing its schema');
-        if (button === '#save-csv') assert(!text.includes('timestamp,event,comment') && !text.includes('別のタブ'), 'calculation CSV mixed schemas');
+        if (button === '#fluence-save-json') {
+          const combined = JSON.parse(text);
+          assert(combined.see.spec.points.length === 2 && combined.fluence.result.effective_cm2 === 1e7,
+            'unified JSON did not include both calculations');
+        }
+        if (button === '#fluence-save-csv') assert(!text.includes('timestamp,event,comment') && !text.includes('別のタブ'), 'calculation CSV mixed schemas');
       }
       assert(await page.evaluate(() => document.documentElement.scrollWidth === innerWidth), 'fluence page overflows');
       const file = path.join(toolsOutDir, `fluence-${width}-${colorScheme}.png`);
@@ -467,21 +503,24 @@ async function checkFluenceTool(browser) {
       await ctx.setOffline(true);
       const response = await page.reload();
       assert(response?.status() === 200 && response.fromServiceWorker(), 'fluence page is not available offline');
-      assert(await page.locator('#beam-value').inputValue() === '1.602176634', 'fluence input did not persist');
+      assert(await page.locator('#fluence-beam-value').inputValue() === '1.602176634', 'fluence input did not persist');
       await page.getByText('=1+2, "note"', { exact: true }).waitFor();
-      await page.locator('#auto-run').check();
-      await page.locator('#direction').selectOption('to_current');
-      await page.locator('#beam-value').fill('10000000');
+      assert(await page.locator('#points [name="fluence"]').last().inputValue() === '10000000',
+        'transferred point did not persist offline');
+      await page.locator('#fluence-auto-run').check();
+      await page.locator('#fluence-direction').selectOption('to_current');
+      await page.locator('#fluence-beam-value').fill('10000000');
       await page.getByText(/換算結果：1\.602177e\+0 pA/).waitFor();
-      await page.locator('#beam-area').fill('0');
+      await page.locator('#fluence-beam-area').fill('0');
+      assert(await page.locator('#transfer-fluence').isDisabled(), 'changed inputs allow a stale transfer');
       await page.getByText(/ビーム電流、フラックス、面積、電荷数/).waitFor();
       page.once('dialog', (dialog) => dialog.accept());
       await page.locator('#clear-draft').click();
-      await page.waitForFunction(() => !localStorage.getItem('radiation.moe:tools:fluence-calculator:v1')
-        && !localStorage.getItem('radiation.moe:tools:fluence-calculator:v1:events'));
+      await page.waitForFunction(() => !localStorage.getItem('radiation.moe:tools:see-cross-section:v1')
+        && !localStorage.getItem('radiation.moe:tools:see-cross-section:v1:events'));
       await saveLog.waitFor();
       assert(await page.getByText('=1+2, "note"', { exact: true }).count() === 0, 'clear draft left an event');
-      const key = 'radiation.moe:tools:fluence-calculator:v1:events';
+      const key = 'radiation.moe:tools:see-cross-section:v1:events';
       await page.evaluate((key) => navigator.locks.request(key, () => {
         const form = document.querySelector('#event-log form');
         form.elements.namedItem('comment').value = '上限に達した場合も残す';
@@ -495,7 +534,7 @@ async function checkFluenceTool(browser) {
       assert(await log.locator('[name="comment"]').inputValue() === '上限に達した場合も残す', 'log limit discarded the pending comment');
       assert(await log.locator('tbody tr').count() === 200, 'log limit changed stored entries');
       assert(!errors.length, `fluence browser errors: ${JSON.stringify(errors)}`);
-      console.log(`Fluence tool: ${width}px ${colorScheme}, online and offline drafts, calculation and exports: ok (${file})`);
+      console.log(`Unified SEE + fluence workflow: ${width}px ${colorScheme}, online and offline drafts, calculation and exports: ok (${file})`);
     } finally {
       await ctx.close();
     }
@@ -802,6 +841,7 @@ try {
     await assertSiteIdentity(title, route);
     if (route === '/tools/') {
       assert(await page.locator('main a[href="/tools/see-cross-section/"]').isVisible(), 'SEE tool is not listed');
+      assert(await page.locator('main a[href="/tools/fluence-calculator/"]').count() === 0, 'standalone fluence tool is still listed');
       assert(await page.locator('main a[href="/guide/"]').count() === 0, 'tools page repeats the guide navigation link');
     }
   }

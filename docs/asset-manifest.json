@@ -1,5 +1,5 @@
 {
-  "version": 80,
+  "version": 81,
   "precache": [
     "/asset-manifest.json",
     "/",
@@ -40,10 +40,9 @@
     "/guide/references/",
     "/tools/",
     "/tools/preferences.js",
-    "/tools/fluence-calculator/",
-    "/tools/fluence-calculator/app.js",
     "/tools/see-cross-section/",
     "/tools/see-cross-section/app.js",
+    "/tools/see-cross-section/fluence.js",
     "/tools/lib/capabilities.js",
     "/tools/lib/io.js",
     "/tools/lib/rad-worker.mjs",

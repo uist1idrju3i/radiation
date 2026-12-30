@@ -35,7 +35,7 @@
           "content": "読者の問いから記事と判断へ\n\n初めて読む人には `docs/guide/introduction/index.html#design-flow` と `docs/guide/terms-units/index.html#particles` を案内する。「どの部品に何が起きるか」は `docs/guide/device-radiation-effects/index.html`、「試験値を設計に使えるか」は `docs/guide/radiation-test-report-reading/index.html#reuse` を起点にする。対策を探す人には新しい物理現象から読み直す必要がないよう、`docs/guide/parts-selection/index.html#requirements` と `docs/guide/see-mitigation/index.html#recovery-verification` の違いを示す。各入口は独立しており、一方向に通読しないと使えない手順として説明しない。\n\n公開目次と Wiki の構造は別である。`docs/guide/index.html#chapters` の順番は公開サイトの案内として使い、Wiki の親子関係は関連テーマをまとめるために使う。目次と記事のリンクは通常の HTML でたどれるが、初回のオフライン利用には Service Worker による事前キャッシュが必要。ページ内の移動とオフライン対応を同じ機能として説明しない。"
         },
         {
-          "content": "公開 HTML は39ページ。技術解説は目次1ページと33記事。`docs/index.html` はホーム、`docs/tools/index.html` はツール一覧と WebMCP の共通設定、`docs/tools/see-cross-section/index.html` は「陽子 SEE 断面積」、`docs/tools/fluence-calculator/index.html` は「陽子ビームのフルエンスと照射時間」、`docs/404.html` は存在しないページからの案内。ツールは Ruby で条件を組み立て、ブラウザーの Worker で実行する。入力と事象ログはブラウザー内に保存する。保存履歴から戻せるのは照射条件と Ruby で、事象ログは変わらない。DrawIO で編集するときは保存した図を手動で開く。"
+          "content": "公開 HTML は38ページ。技術解説は目次1ページと33記事。`docs/index.html` はホーム、`docs/tools/index.html` はツールの案内と WebMCP の共通設定、`docs/tools/see-cross-section/index.html` は「陽子 SEE 試験」、`docs/404.html` は存在しないページからの案内。試験ツールでは計測中のフルエンスを新しい照射点へ反映し、同じページで SEE 断面積を計算できる。計算は Ruby とブラウザーの Worker で実行する。照射区間、照射点、Ruby は共通の保存履歴から復元できる。事象ログもブラウザー内に保存するが、入力を復元してもログは変わらない。DrawIO で編集するときは保存した図を手動で開く。"
         },
         {
           "content": "`docs/guide/index.html#chapters` は H1 の直後に8章へのリンクを置く。記事には所属する章、同じ章の前後の記事、目次の掲載位置へ戻るリンクがある。これらの移動に JavaScript は要らない。ページ内目次は一部の長い記事で使う。"

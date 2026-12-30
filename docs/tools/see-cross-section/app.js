@@ -5,6 +5,7 @@ import { makeSweepSource } from '../lib/see-source.js';
 import { createDraft, createEventLog } from '../lib/storage.js';
 import { bindWebMcpPreference, enableRubyWebMcp } from '../lib/webmcp.js';
 import { requestWorker } from '../lib/worker-host.js';
+import { createFluence } from './fluence.js';
 
 const get = (id) => document.getElementById(id);
 const caps = detectCapabilities();
@@ -27,13 +28,14 @@ let recalculate = false;
 let restoring = true;
 const storageStatus = get('storage-status');
 const draft = createDraft('see-cross-section', storageStatus, (state) => {
-  if (running) return;
+  if (running || fluence.running()) return;
   draft.flush();
   showResult(null);
   restoreDraft(state);
+  if (state.fluence) fluence.restoreDraft(state.fluence);
   draft.flush();
-});
-const eventLog = createEventLog(get('event-log'), 'see-cross-section', caps.download, storageStatus);
+}, 'fluence-calculator');
+const eventLog = createEventLog(get('event-log'), 'see-cross-section', caps.download, storageStatus, 'fluence-calculator');
 const draftFields = ['confidence', 'custom', 'use-tilt', 'let', 'angle', 'beam', 'preset'];
 
 function draftState() {
@@ -43,6 +45,7 @@ function draftState() {
       .map((name) => name === 'observed' ? field(row, name).checked : field(row, name).value)),
     source: editor.value,
     rubyDirty,
+    fluence: fluence.draftState(),
   };
 }
 
@@ -297,9 +300,29 @@ get('save-ruby').addEventListener('click', () => downloadFile('see-cross-section
 get('save-csv').addEventListener('click', () => downloadFile('see-cross-section.csv', result.csv, 'text/csv;charset=utf-8'));
 get('save-svg').addEventListener('click', () => downloadFile('see-cross-section.drawio.svg', result.svg, 'image/svg+xml'));
 get('save-json').addEventListener('click', () => {
-  const snapshot = { spec: result.spec, result: result.result, tilt: result.tilt, event_log: eventLog.entries() };
-  downloadFile('see-cross-section.json', JSON.stringify(snapshot, null, 2) + '\n', 'application/json');
+  exportJson('see-cross-section.json', result);
 });
+
+function exportJson(filename, primary) {
+  const summary = ({ spec, result, tilt }) => ({ spec, result, tilt });
+  const snapshot = {
+    ...summary(primary),
+    see: result ? summary(result) : null,
+    fluence: fluence.result() ? summary(fluence.result()) : null,
+    event_log: eventLog.entries(),
+  };
+  downloadFile(filename, JSON.stringify(snapshot, null, 2) + '\n', 'application/json');
+}
+
+function useFluence(value) {
+  if (points.children.length >= 64) return '照射点が64点に達しています。';
+  const row = addPoint(['', String(value), null]);
+  get('preset').value = '';
+  renumber();
+  generate();
+  field(row, 'energy').focus();
+  return '新しい照射点に反映しました。エネルギーと観測状態を入力してください。';
+}
 
 const mcp = get('webmcp');
 async function runMcpRuby(source, signal) {
@@ -313,13 +336,26 @@ async function runMcpRuby(source, signal) {
 
 autoRun.checked = false;
 autoRun.disabled = !caps.wasm || !caps.worker;
+const saved = draft.load();
+const fluence = createFluence({ saveDraft, useFluence, exportJson, initial: saved?.fluence });
 setPreset('single');
-restoreDraft(draft.load());
+restoreDraft(saved);
 restoring = false;
 draft.initialize(draftState());
 bindWebMcpPreference(mcp, get('mcp-status'), Boolean(caps.modelContext && caps.wasm && caps.worker),
-  () => enableRubyWebMcp(caps.modelContext, 'radiation_see_run_ruby',
-    'Ruby エディターの内容を置き換え、陽子 SEE のスイープや斜入射換算を実行します。', runMcpRuby));
+  () => {
+    const stopSee = enableRubyWebMcp(caps.modelContext, 'radiation_see_run_ruby',
+      'SEE の Ruby を置き換え、断面積や斜入射換算を実行します。', runMcpRuby);
+    try {
+      const stopFluence = fluence.register();
+      return () => {
+        try { stopFluence(); } finally { stopSee(); }
+      };
+    } catch (error) {
+      stopSee();
+      throw error;
+    }
+  });
 get('clear-draft').addEventListener('click', async () => {
   if (!confirm('このブラウザーに保存した照射条件、Ruby コード、事象ログを消去しますか？')) return;
   if (await eventLog.clear()) {
