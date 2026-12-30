@@ -30,6 +30,12 @@
         <img src="/see-charge-collection.drawio.svg" width="392" height="312" alt="粒子が作った電荷の一部が接合部に集まって電流になる。動作条件によってパルス、反転、機能中断、過電流や破壊につながる。">
         <figcaption>粒子が作った電荷の一部が接合部に集まって電流になる。動作条件によってパルス、反転、機能中断、過電流や破壊につながる。 矢印や図形の大きさは測定値を表しません。</figcaption>
       </figure>
+      <h3 id="junction-funneling">逆バイアス接合はどこから電荷を集めるか</h3>
+      <p>逆バイアスした pn 接合では、空乏層の電界が電子と正孔を分けます。粒子が高密度の電荷を作ると、飛跡に沿って電界が一時的に変わり、照射前の空乏層の外からも電荷を集める場合があります。これがファネリング（Funneling）です。電界の弱い領域から拡散で届く電荷もあります。電荷が作られた範囲と、端子の過渡電流に寄与する範囲は同じではありません<a id="cite-9" href="#source-9" aria-label="出典 9">[9]</a>。</p>
+      <figure class="guide-diagram">
+        <img src="/see-reverse-junction-funneling.drawio.svg" width="420" height="484" alt="逆バイアス接合で電子は n 側、正孔は p 側に移る。飛跡に沿う一時的な電界の変化と、空乏層の外からの拡散を区別する。" loading="lazy">
+        <figcaption>模式図。点線で囲んだ電界の変化は一時的なもので、素子の固定した厚さではありません。</figcaption>
+      </figure>
     </section>
     <section>
       <h2 id="non-destructive">短いパルスはどう誤りになるか</h2>
@@ -45,6 +51,12 @@
       <figure class="guide-diagram">
         <img src="/see-destructive-modes.drawio.svg" alt="SEL の寄生経路による持続過電流、SEB の素子内部の破壊、SEGR のゲート絶縁膜の破壊を対比。" width="420" height="628" loading="lazy">
         <figcaption>模式図。SEL は電源を遮断して解除できる場合があります。SEB や SEGR による破壊は再起動では元に戻りません。</figcaption>
+      </figure>
+      <h3 id="bulk-cmos-latchup">寄生トランジスタはなぜ導通を続けるか</h3>
+      <p>バルク CMOS のウェルと基板には、意図しない pnp 型と npn 型のトランジスタができます。粒子が作った電荷でウェルや基板に電圧降下が起きると、一方の導通が他方のベース電流となり、互いに導通を続ける場合があります。粒子が去った後も、保持条件を満たす間は電源から電流が流れます。接点やガードリングで電位の変化や結合を抑えられますが、低電流の事象まで一つの断面で説明できるわけではありません<a id="cite-10" href="#source-10" aria-label="出典 10">[10]</a>。</p>
+      <figure class="guide-diagram">
+        <img src="/see-bulk-cmos-parasitic-thyristor.drawio.svg" width="420" height="554" alt="バルク CMOS の n ウェル、p ウェル、基板を通る寄生 PNPN 経路と、ウェルや基板の抵抗を示す。" loading="lazy">
+        <figcaption>模式図。標準的なバルク CMOS の例です。電源から接地へ向かう持続電流は、粒子が去った後も流れる場合があります。</figcaption>
       </figure>
     </section>
     <section>
@@ -73,6 +85,8 @@
         <li id="source-6"><a href="https://doi.org/10.1109/nsrec.2016.7891736">SEL Site Localization Using Masking and PEM Imaging Techniques: A Case Study on Xilinx 28nm 7-Series FPGAs（NSREC 2016）</a>。公開抄録、低電流ラッチアップの発生箇所の特定。 <a href="#cite-6" aria-label="出典 6 の引用箇所へ戻る">引用箇所へ戻る</a></li>
         <li id="source-7"><a href="https://ntrs.nasa.gov/citations/20160009477">NASA GSFC、NEPP Independent Single Event Upset Testing of the Microsemi RTG4: Preliminary Data</a>。NASA NTRS 20160009477（2016年）、動作周波数とデータパターンの試験条件（2026年12月30日確認）。 <a href="#cite-7" aria-label="出典 7 の引用箇所へ戻る">引用箇所へ戻る</a></li>
         <li id="source-8"><a href="https://ntrs.nasa.gov/citations/20080032460">J. M. Hutson、Analysis of Single-Event Latchup Cross Section in 65 nm SRAMs（2008年）</a>。NASA NTRS 20080032460、公開抄録、温度・入射角・方位の依存性（2026年12月30日確認）。 <a href="#cite-8" aria-label="出典 8 の引用箇所へ戻る">引用箇所へ戻る</a></li>
+        <li id="source-9">Hsieh ほか、<a href="https://doi.org/10.1109/EDL.1981.25357">A Field-Funneling Effect on the Collection of Alpha-Particle-Generated Carriers in Silicon Devices</a>（1981年）。Hu、<a href="https://doi.org/10.1109/EDL.1982.25467">Alpha-Particle-Induced Field and Enhanced Collection of Carriers</a>（1982年、公開抄録）。 <a href="#cite-9" aria-label="出典 9 の引用箇所へ戻る">引用箇所へ戻る</a></li>
+        <li id="source-10"><a href="https://sma.jaxa.jp/techdoc.html">JAXA JERG-2-143A</a>（2023年 A 改定、§2.5）。Smith ほか、<a href="https://doi.org/10.1109/TNS.1987.4337558">Temperature and Epi Thickness Dependence of the Heavy Ion Induced Latchup Threshold for a CMOS/EPI 16K Static RAM</a>（1987年、公開抄録、基板構造・温度の影響）。 <a href="#cite-10" aria-label="出典 10 の引用箇所へ戻る">引用箇所へ戻る</a></li>
       </ol>
     </section>
   </main>

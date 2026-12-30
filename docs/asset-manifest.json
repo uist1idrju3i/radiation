@@ -1,5 +1,5 @@
 {
-  "version": 64,
+  "version": 65,
   "precache": [
     "/asset-manifest.json",
     "/",
@@ -165,6 +165,18 @@
     "/device-bipolar-linear-effects.drawio.svg",
     "/device-power-semiconductor-effects.drawio.svg",
     "/device-optoelectronic-effects.drawio.svg",
+    "/tid-fet-structure-cross-sections.drawio.svg",
+    "/see-reverse-junction-funneling.drawio.svg",
+    "/see-bulk-cmos-parasitic-thyristor.drawio.svg",
+    "/device-vertical-mosfet-breakdown-cross-section.drawio.svg",
+    "/device-gan-hemt-heterostructure-cross-section.drawio.svg",
+    "/device-bipolar-recombination-cross-section.drawio.svg",
+    "/device-volatile-memory-cell-internals.drawio.svg",
+    "/device-flash-charge-storage-cross-sections.drawio.svg",
+    "/device-pinned-photodiode-pixel-cross-section.drawio.svg",
+    "/solar-cell-junction-recombination-cross-section.drawio.svg",
+    "/detector-pin-depletion-carrier-drift.drawio.svg",
+    "/hardening-antifuse-link-cross-section.drawio.svg",
     "/social-preview-cwebp.webp",
     "/social-preview-zopflipng.png"
   ]

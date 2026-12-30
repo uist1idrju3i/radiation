@@ -80,6 +80,12 @@
     <section id="semiconductors">
       <h2>半導体検出器</h2>
       <p>放射線が有感部に作った電子と正孔を集めます。<strong>シリコン（Si）検出器</strong>は荷電粒子の計数や付与エネルギーの測定に使います。表面障壁型と PIN ダイオードを使う場合の注意点は<a href="#energy-let">エネルギー・LET の確認</a>を参照してください。</p>
+      <h3 id="pin-detector-drift">Si PIN 検出器の空乏層と読出し信号</h3>
+      <p>Si PIN ダイオードでは、p 型と n 型の層の間に高抵抗の Si 層を設け、逆バイアスで空乏層を広げます。電子と正孔は反対方向へ移動し、電極に着く前から読出し電極に信号を誘起します。読出し回路のパルス高を校正して見積もるのは、有感層に付与したエネルギーです。粒子が通り抜けた場合、入射時の全エネルギーとは一致しません<a id="cite-31" href="#source-31" aria-label="出典 31">[31]</a>。</p>
+      <figure class="guide-diagram">
+        <img src="/detector-pin-depletion-carrier-drift.drawio.svg" width="420" height="434" alt="逆バイアスした Si PIN 検出器の高抵抗空乏層で生じた電子と正孔が、反対側の電極へ移動する。" loading="lazy">
+        <figcaption>模式図。電荷の移動による誘導信号と、校正したパルス高から求めるエネルギーは区別します。</figcaption>
+      </figure>
       <p><strong>高純度ゲルマニウム検出器（High-Purity Germanium Detector、HPGe）：</strong>ガンマ線のエネルギーを精細に分けられるので、照射後の放射化箔などに生じた核種を、ガンマ線のピークから同定できます。動作には冷却が必要です。</p>
       <p class="source"><a id="cite-4" href="#source-4" aria-label="出典 4">[4]</a></p>
     </section>
@@ -239,6 +245,7 @@
         <li id="source-28">出典：<a href="https://www.iaea.org/node/280946">IAEA、Guidelines for the Development, Validation and Routine Control of Industrial Radiation Processes（アラニン／EPR 線量計）</a>。 <a href="#cite-28" aria-label="出典 28 の引用箇所へ戻る">引用箇所へ戻る</a></li>
         <li id="source-29">出典：<a href="https://www.iaea.org/node/280946">IAEA、Guidelines for the Development, Validation and Routine Control of Industrial Radiation Processes</a>（2013年、Radiation Technology Series No. 4、Radiochromic films）、<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7318138/">陽子線での応答の測定（2020年）</a>。 <a href="#cite-29" aria-label="出典 29 の引用箇所へ戻る">引用箇所へ戻る</a></li>
         <li id="source-30">公開資料の確認日：2026年12月20日。 <a href="#cite-30" aria-label="出典 30 の引用箇所へ戻る">引用箇所へ戻る</a></li>
+        <li id="source-31">W. Riegler、<a href="https://doi.org/10.5170/cern-2014-001.241">Particle Physics Instrumentation</a>（2014年、信号誘導と半導体検出器の節）。PIN ダイオードの粒子応答の実測は出典22を参照。 <a href="#cite-31" aria-label="出典 31 の引用箇所へ戻る">引用箇所へ戻る</a></li>
       </ol>
     </section>
   </main>
