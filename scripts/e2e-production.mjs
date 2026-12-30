@@ -380,8 +380,29 @@ async function checkFluenceTool(browser) {
       assert(!await plan.locator('#fluence-run').isVisible(), 'trial plan did not collapse');
       await plan.locator(':scope > summary').click();
       assert(await plan.locator('#fluence-plot').count() === 1, 'planning result is outside the plan');
+      const planningPreset = plan.getByLabel('区間の入力例');
+      const planningDuration = plan.locator('[name="duration"]');
+      assert(await planningPreset.locator('option:checked').textContent() === '計測中の1区間 (例)',
+        'new plan did not identify the example');
+      assert(await planningDuration.inputValue() === '100', 'example duration is incorrect');
+      assert(await plan.locator('[name="state"]').inputValue() === 'active', 'example phase is incorrect');
+      assert(Number(await plan.locator('[name="flux"]').inputValue()) === 1e5, 'example flux is incorrect');
+      await plan.locator('#fluence-run').click();
+      await plan.locator('#fluence-summary').getByText(/計測中の累積：1\.000000e\+7.*全入射の累積：1\.000000e\+7/).waitFor();
+      await planningDuration.fill('');
+      assert(await planningPreset.inputValue() === '', 'edited row was still marked as an example');
+      assert(await plan.locator('#fluence-run').isDisabled(), 'incomplete example edit was runnable');
+      await plan.locator('#fluence-add').click();
+      assert(await planningDuration.count() === 2, 'adding an interval did not preserve the existing interval');
+      await planningPreset.selectOption({ label: '計測中の1区間 (例)' });
+      assert(await planningDuration.count() === 1 && await planningDuration.inputValue() === '100'
+        && await plan.locator('#fluence-run').isEnabled(), 'selecting the example did not reset the interval inputs');
       const conversion = plan.locator('#fluence-beam-conversion');
       const see = page.locator('#see-points');
+      const seePreset = see.getByLabel('入力例');
+      assert(await seePreset.locator('option:checked').textContent() === '観測して0件 (例)'
+        && await seePreset.locator('option[value="sweep"]').textContent() === '4点スイープ (例)',
+        'SEE examples are not labeled consistently');
       assert(!await conversion.locator('#fluence-beam-run').isVisible(), 'beam conversion started open');
       assert(await see.locator('#run').isVisible(), 'SEE input started closed');
       assert(await see.locator('#results #rows, #results #plot, #results #exports').count() === 3,
@@ -573,6 +594,7 @@ async function checkFluenceTool(browser) {
       assert(response?.status() === 200 && response.fromServiceWorker(), 'fluence page is not available offline');
       if (!await plan.locator('#fluence-run').isVisible()) await plan.locator(':scope > summary').click();
       if (!await conversion.locator('#fluence-beam-run').isVisible()) await conversion.locator(':scope > summary').click();
+      assert(await planningPreset.inputValue() === '', 'reload marked a manually edited draft as an example');
       assert(await page.locator('#fluence-beam-value').inputValue() === '3.204353268', 'fluence input did not persist');
       await page.locator('#auto-run').check();
       await page.locator('#fluence-direction').selectOption('to_current');

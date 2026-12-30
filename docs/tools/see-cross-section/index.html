@@ -38,7 +38,7 @@
     <div class="tool-layout">
       <details class="tool-panel tool-wide" id="fluence-planning">
         <summary><h2>① 試験計画の作成</h2></summary>
-        <p>区間ごとにフラックスと時間を入力します。初期値は架空の例です。</p>
+        <p>区間ごとにフラックスと時間を入力します。最初は計測中の区間が1つ入っており、そのまま計算を試せます。</p>
         <details class="tool-row" id="fluence-beam-conversion">
           <summary>ビーム電流とフラックスの換算</summary>
           <form id="fluence-beam-form" novalidate>
@@ -55,6 +55,12 @@
           </form>
         </details>
         <form id="fluence-conditions">
+          <label for="fluence-preset">区間の入力例</label>
+          <select id="fluence-preset" aria-describedby="fluence-preset-description">
+            <option value="single">計測中の1区間 (例)</option>
+            <option value="" disabled>手入力</option>
+          </select>
+          <p id="fluence-preset-description">入力例を選ぶと、入力済みの照射区間を置き換えます。</p>
           <div id="fluence-segments"></div>
           <button id="fluence-add" type="button">区間を追加</button>
           <template id="fluence-segment-template">
@@ -127,8 +133,8 @@
           <div class="tool-fields">
             <label>入力例
               <select id="preset">
-                <option value="single">架空例：観測して0件</option>
-                <option value="sweep">架空例：4点スイープ</option>
+                <option value="single">観測して0件 (例)</option>
+                <option value="sweep">4点スイープ (例)</option>
                 <option value="" disabled>手入力</option>
               </select>
             </label>

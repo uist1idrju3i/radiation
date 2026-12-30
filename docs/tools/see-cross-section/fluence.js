@@ -10,6 +10,8 @@ export function createFluence({ saveDraft, autoEnabled, exportJson, initial }) {
   const ready = wasm && worker;
   const form = get('conditions');
   const segments = get('segments');
+  const preset = get('preset');
+  const example = ['active', '1e5', '100'];
   const editor = get('ruby');
   const ruby = createRubyEditor(editor, get('highlighted'));
   const rubyConsole = bindRubyConsole(get('ruby-console'), get('clear-console'));
@@ -17,7 +19,7 @@ export function createFluence({ saveDraft, autoEnabled, exportJson, initial }) {
   const regenerate = get('regenerate');
   const status = get('run-status');
   const guiStatus = get('gui-status');
-  const fields = ['direction', 'beam-value', 'beam-unit', 'beam-area', 'beam-charge', 'let'];
+  const fields = ['direction', 'beam-value', 'beam-unit', 'beam-area', 'beam-charge', 'let', 'preset'];
   const phases = { active: '計測中', dead_time: '不感時間', off: 'ビーム停止' };
   let dirty = false;
   let initializing = true;
@@ -58,6 +60,7 @@ export function createFluence({ saveDraft, autoEnabled, exportJson, initial }) {
     row.querySelector('[name="duration"]').value = duration;
     row.querySelector('button').addEventListener('click', () => {
       row.remove();
+      preset.value = '';
       generate();
       get('add').focus();
     });
@@ -288,9 +291,18 @@ export function createFluence({ saveDraft, autoEnabled, exportJson, initial }) {
     convertBeam();
   });
   form.addEventListener('submit', (event) => event.preventDefault());
-  form.addEventListener('input', generate);
+  form.addEventListener('input', (event) => {
+    if (event.target === preset && preset.value === 'single') {
+      segments.replaceChildren();
+      addRow(example);
+    } else if (segments.contains(event.target)) {
+      preset.value = '';
+    }
+    generate();
+  });
   get('add').addEventListener('click', () => {
-    const row = addRow(['active', '1e5', '100']);
+    const row = addRow(example);
+    preset.value = '';
     generate();
     row.querySelector('[name="state"]').focus();
   });
@@ -341,7 +353,8 @@ export function createFluence({ saveDraft, autoEnabled, exportJson, initial }) {
   function restoreDraft(saved) {
     for (const id of fields) get(id).value = typeof saved?.fields?.[id] === 'string' ? saved.fields[id] : defaults[id];
     segments.replaceChildren();
-    const savedRows = Array.isArray(saved?.rows) ? saved.rows : [['active', '1e5', '100']];
+    const savedRows = Array.isArray(saved?.rows) ? saved.rows : [example];
+    if (Array.isArray(saved?.rows) && saved.fields?.preset !== 'single') preset.value = '';
     for (const row of savedRows.slice(0, 64)) {
       if (Array.isArray(row) && row.length === 3 && row.every((part) => typeof part === 'string')) addRow(row);
     }
