@@ -389,14 +389,6 @@ async function checkFluenceTool(browser) {
       assert(Number(await plan.locator('[name="flux"]').inputValue()) === 1e5, 'example flux is incorrect');
       await plan.locator('#fluence-run').click();
       await plan.locator('#fluence-summary').getByText(/計測中の累積：1\.000000e\+7.*全入射の累積：1\.000000e\+7/).waitFor();
-      await planningDuration.fill('');
-      assert(await planningPreset.inputValue() === '', 'edited row was still marked as an example');
-      assert(await plan.locator('#fluence-run').isDisabled(), 'incomplete example edit was runnable');
-      await plan.locator('#fluence-add').click();
-      assert(await planningDuration.count() === 2, 'adding an interval did not preserve the existing interval');
-      await planningPreset.selectOption({ label: '計測中の1区間 (例)' });
-      assert(await planningDuration.count() === 1 && await planningDuration.inputValue() === '100'
-        && await plan.locator('#fluence-run').isEnabled(), 'selecting the example did not reset the interval inputs');
       const conversion = plan.locator('#fluence-beam-conversion');
       const see = page.locator('#see-points');
       const seePreset = see.getByLabel('入力例');
@@ -506,6 +498,16 @@ async function checkFluenceTool(browser) {
       assert(await other.evaluate((key) => JSON.parse(localStorage.getItem(key)).fields.confidence, draftKey) === '0.9',
         'saving fluence overwrote the newer SEE confidence in another tab');
       await other.close();
+      await planningDuration.fill('');
+      assert(await planningPreset.inputValue() === '', 'edited row was still marked as an example');
+      assert(await plan.locator('#fluence-run').isDisabled(), 'incomplete example edit was runnable');
+      await plan.locator('#fluence-add').click();
+      assert(await planningDuration.count() === 2, 'adding an interval did not preserve the existing interval');
+      await planningPreset.selectOption({ label: '計測中の1区間 (例)' });
+      assert(await planningDuration.count() === 1 && await planningDuration.inputValue() === '100'
+        && await plan.locator('#fluence-run').isEnabled(), 'selecting the example did not reset the interval inputs');
+      await planningDuration.fill('99');
+      await planningDuration.fill('100');
       for (const [id, label] of [['let', 'LET']]) {
         const input = page.locator('#fluence-' + id);
         await input.press('-');
