@@ -31,6 +31,7 @@
       <ul>
         <li><a href="#event-counting">対象と事象の定義</a></li>
         <li><a href="#test-conditions">重イオンと照射条件</a></li>
+        <li><a href="#tilt-angle">垂直照射・斜め照射と cos θ</a></li>
         <li><a href="#sample-preparation">樹脂除去・基板の薄化</a></li>
         <li><a href="#health-monitoring">素子別の健全性確認</a></li>
         <li><a href="#test-operations">照射中・照射後の操作</a></li>
@@ -98,11 +99,27 @@
       <p>通常動作と待機で別の回路が動く場合は、どちらも対象にします。電源電流、実端子電圧、温度、負荷、クロック、メモリのデータパターンを記録します。SEB・SEGR の機構から厳しい電界を見積もっても、発生・非発生の範囲は素子ごとの測定で確かめます。</p>
       <h2 id="beam-geometry">重イオンの LET・飛程と照射角</h2>
       <p>LET はイオンが通る物質によって変わります。施設の公称値だけでなく、窓、空気、ふた、配線層、基板を通った後の感応領域での <a href="/guide/terms-units/#let">LET</a> と<a href="/guide/terms-units/#range">飛程</a>を確認します。開封や裏面の薄化が必要なら、残した材料の厚さと、加工による電気特性の変化を記録します。JEDEC JESD57A（2017年）の公開適用範囲は、開封した集積回路を原子番号 &gt; 2 のイオンで試験する手順です。陽子は対象外です。 <a id="cite-10b" href="#source-10" aria-label="出典 10b">[10b]</a> <a id="cite-11" href="#source-11" aria-label="出典 11">[11]</a></p>
-      <p>薄く平らな感応領域で、LET が入射経路に沿ってほぼ一定なら、法線から角度 θ だけ傾けると通過距離は 1/cos θ 倍です。ESCC 25100 の実効 LET ≈ LET/cos θ は、この距離の増加を垂直入射に換算した量で、局所の阻止能が変わるという意味ではありません。たとえば θ = 60° なら経路は2倍、ビームに垂直な面で測ったフルエンスを部品面に換算すると Φ cos θ = 0.5 Φ です。断面積の投影補正は実効 LET の計算とは別です。感応領域に届かない場合や横に抜ける場合、途中で LET が大きく変わる場合はこの換算を使わず、垂直入射の結果や飛程計算と比べます。 <a id="cite-10c" href="#source-10" aria-label="出典 10c">[10c]</a></p>
       <figure class="guide-diagram">
         <img src="/see-test-geometry.drawio.svg" width="420" height="308" alt="法線から角度 θ で入るイオンは、薄い感応層を貫通するときの距離が t/cos θ。別のイオンは上層で止まり感応層に届かない。">
         <figcaption>重イオンの照射配置の模式図。傾斜の換算を使う前に、上層通過後の飛程が足りるかを確認します。</figcaption>
       </figure>
+      <h3 id="tilt-angle">垂直照射を基準にして斜め照射を比べる</h3>
+      <p>傾斜角 θ はダイ面の法線とビーム軸の間の角度です。垂直照射（θ = 0°）は経路と投影の補正が不要で、斜め照射の比較基準になります。斜め照射は、薄い層で粒子の経路を伸ばす試験にも、素子の角度依存性そのものを測る試験にも使います。目的を分け、次の二つの換算を混同しません。 <a id="cite-10c" href="#source-10" aria-label="出典 10c">[10c]</a></p>
+      <dl class="reference-list">
+        <div><dt>感応層での経路と実効 LET</dt><dd>厚さ <var>t</var> の平行な層を一方の面から反対側まで貫けば、経路は垂直時の <var>t</var> から <var>t</var>/cos θ に伸びます。層内の LET がほぼ一定なら、同じ経路に沿ったエネルギー付与を垂直照射に換算した実効 LET は <var>LET</var><sub>eff</sub> ≈ <var>LET</var>/cos θ です。局所の LET や実測の感応度がこの比で増えるという意味ではありません。</dd></div>
+        <div><dt>投影面積とフルエンス</dt><dd>ダイ面積 <var>A</var> をビームに垂直な面へ投影すると <var>A</var> cos θ です。ビームが一様で遮られなければ、ダイへ入る粒子数は <var>Φ</var><sub>beam</sub> <var>A</var> cos θ、ダイ面積当たりのフルエンスは <var>Φ</var><sub>die</sub> = <var>Φ</var><sub>beam</sub> cos θ です。ダイ面基準の断面積は <var>σ</var><sub>die</sub> = <var>N</var>/<var>Φ</var><sub>die</sub>（1素子の場合、事象を監視できた区間で計算）。ビーム直交面基準なら <var>N</var>/<var>Φ</var><sub>beam</sub> です。採用した基準を明記し、ダイ面へ換算済みの値に cos θ を再適用しません。</dd></div>
+      </dl>
+      <p>たとえば θ = 60° では、経路は2倍ですが、同じビームフルエンスに対するダイの投影面積とダイ面フルエンスは半分です。この面積の換算と、<a href="#event-counting">監視できた区間だけを数える処理</a>は別に行います。</p>
+      <figure class="guide-diagram">
+        <img src="/see-testing-tilt-angle-cos.drawio.svg" width="420" height="740" loading="lazy" alt="垂直照射と斜め照射を比較する。斜めでは薄い層を貫く経路が t を cos θ で割った長さになり、ダイのビーム直交面への投影面積は A に cos θ を掛けた値になる。同じ傾斜角でもダイ上の向きが違えば横切るセルが異なる。上層での減速、壁の影、側面抜けがあると単純な実効 LET 換算では比較できない。">
+        <figcaption>模式図。経路を伸ばす換算と、粒子を受ける面積の投影は別です。セル配置や軌跡は模式的な例で、反転の数や位置を予測するものではありません。</figcaption>
+      </figure>
+      <ul>
+        <li><strong>方位とセル配置：</strong>軌跡をダイ面へ投影した向き（方位角 φ）を変えると、同じ θ でも軌跡が通るセルや、電荷を共有する領域が変わり、複数セル反転（MCU）の分布が変わることがあります。同一ワード内の複数ビット反転（MBU）かどうかは、セルの物理配置に加えてワードへの割当てで決まります。傾けた方向をダイの軸に対して記録します。 <a id="cite-42" href="#source-42" aria-label="出典 42">[42]</a></li>
+        <li><strong>上層と飛程：</strong>保護膜、配線層、残留樹脂でも、平行な層を貫く経路は 1/cos θ 倍になります。そのぶん減速し、感応領域での LET や残存飛程が垂直時と異なることがあります。粒子が止まる、層内で LET が大きく変わる場合は換算だけに頼らず、<a href="#sample-preparation">実際の積層と厚さ</a>で飛程を確認します。</li>
+        <li><strong>影や側面抜け：</strong>高い傾斜角でパッケージの壁や蓋、治具などがビームを遮る場合、一様な照射を前提にした <var>A</var> cos θ だけでは実際の照射範囲を求められません。厚い、または立体的な感応領域では、軌跡が側面から出て反対側の面まで届かないこともあり、<var>t</var>/cos θ は使えません。</li>
+      </ul>
+      <p>垂直と斜めの結果を比べるときは、粒子種・エネルギー、θ と φ、開口と照射範囲、残存飛程、電気条件を残します。必要に応じて方位を変えて再測定します。補正前の計数とフルエンスを保存し、換算条件を満たさないデータは入射条件別に報告します。</p>
       <h3 id="sample-preparation">感応領域まで重イオンを届かせる試料加工</h3>
       <p>樹脂封止（モールド）は、必ずしも除去する必要はありません。高エネルギーの重イオンや陽子など、試験目的に合うビームが未加工の封止を通って感応領域全体に届き、必要な残存飛程と LET または粒子エネルギーを確保できるなら、未加工のまま照射できます。粒子が樹脂や Si 基板で止まる場合などは、ダイの向きとビームの通り道に合わせて、樹脂の除去・部分切削や Si 基板の薄化を選びます。陽子を同じ LET の重イオンの代わりに使えるとは限りません。<a href="#proton-see-plot">陽子による SEE</a>も参照してください。 <a id="cite-41" href="#source-41" aria-label="出典 41">[41]</a></p>
       <figure class="guide-diagram">
@@ -138,7 +155,7 @@
       </ul>
       <p>試験前に、許容する累積線量・損傷と基準値の変化を定めます。ランの間に同じ条件で基準を再測定し、次の照射で上限に達する見込みがあるか、許容範囲を外れたら新しい試料に替えます。劣化後は SEE 感度や断面積が変わり得るため、初期状態と一緒に集計しません。<a href="#cite-10e">打ち切り条件</a>と<a href="/guide/tid-testing/#health-monitoring">TID 試験での測定項目</a>も参照してください。</p>
       <h2 id="cross-section">発生断面積（Event Cross Section）</h2>
-      <p>事象ごとに、監視が有効だった間のフルエンスを使います。断面積には規格化に使った部品数またはビット数を添えます。</p>
+      <p>事象ごとに、監視が有効だった間のフルエンスを使います。断面積には規格化に使った部品数またはビット数を添えます。斜め照射では、<a href="#tilt-angle">どの面を基準にしたフルエンスか</a>も明記します。</p>
       <p>照射試験で観測した事象数を入射フルエンスで割って、事象の起こりやすさを面積の次元で表す量です。部品あたりの cm²/device か、評価対象ビット数で規格化した cm²/bit かで値の意味が異なります。事象の種類、部品の動作条件、ビットなどの分母が同じか確認します。</p>
       <p class="source"><a id="cite-3" href="#source-3" aria-label="出典 3">[3]</a></p>
       <h2 id="saturation-cross-section">飽和断面積（Saturation Cross Section）</h2>
@@ -324,6 +341,7 @@
         <li id="source-39"><a href="https://sma.jaxa.jp/techdoc.html">JAXA JERG-2-143A（耐放射線設計標準、2023年 A 改定）</a>§2.5.2–2.5.5、図2.5-1。 <a href="#cite-39a" aria-label="出典 39a の引用箇所へ戻る">引用箇所aへ戻る</a> <a href="#cite-39b" aria-label="出典 39b の引用箇所へ戻る">引用箇所bへ戻る</a></li>
         <li id="source-40"><a href="https://www.bipm.org/en/publications/si-brochure">BIPM 国際単位系（SI）文書 第9版</a>（吸収線量の SI 単位、接頭語）、<a href="https://physics.nist.gov/cgi-bin/cuu/Value?evj">NIST、2022 CODATA 推奨値</a>（eV–J 換算）。この単位換算と、薄い層での電離の質量阻止能から式を導出しました。（2026年12月30日確認） <a href="#cite-40" aria-label="出典 40 の引用箇所へ戻る">引用箇所へ戻る</a></li>
         <li id="source-41">K. A. LaBel、L. M. Cohn、<a href="https://ntrs.nasa.gov/citations/20050243591">Radiation Testing and Evaluation Issues for Modern Integrated Circuits</a>（2005年、NASA NTRS 20050243591）、§3.3・§5.1（開封・パッケージによる到達制約）。 <a href="#cite-41" aria-label="出典 41 の引用箇所へ戻る">引用箇所へ戻る</a></li>
+        <li id="source-42">Yinhong Luo ほか、<a href="https://doi.org/10.1088/1674-4926/36/11/114009">Impacts of test factors on heavy ion single event multiple-cell upsets in nanometer-scale SRAM</a>（2015年、Journal of Semiconductors 36(11), 114009、公開要旨）。65 nm SRAM での傾斜角・素子の向きによる複数セル反転の変化（2026年12月30日確認）。 <a href="#cite-42" aria-label="出典 42 の引用箇所へ戻る">引用箇所へ戻る</a></li>
       </ol>
       <p class="source">出典10–31・38–39の公開資料・データの確認日：<time datetime="2026-12-20">2026年12月20日</time>。</p>
     </section>
