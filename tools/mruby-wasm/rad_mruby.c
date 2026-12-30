@@ -144,7 +144,7 @@ static int fixed_symbol(mrb_state *mrb, struct run *run, mrb_value value, const 
 }
 
 static int write_fluence(mrb_state *mrb, struct run *run, mrb_value value) {
-  if (!mrb_hash_p(value) || mrb_hash_size(mrb, value) != 4) return 0;
+  if (!mrb_hash_p(value) || mrb_hash_size(mrb, value) != 3) return 0;
   mrb_value segments = field(mrb, value, "segments");
   if (!mrb_array_p(segments) || RARRAY_LEN(segments) > MAX_POINTS || !APPEND(run, "{\"segments\":[")) return 0;
   for (mrb_int i = 0; i < RARRAY_LEN(segments); ++i) {
@@ -162,10 +162,6 @@ static int write_fluence(mrb_state *mrb, struct run *run, mrb_value value) {
         !APPEND(run, ",\"state\":\"") || !append(run, name, strlen(name)) || !APPEND(run, "\"}")) return 0;
   }
   if (!APPEND(run, "]")) return 0;
-  mrb_value target = field(mrb, value, "target");
-  if (!mrb_nil_p(target) && (!mrb_hash_p(target) || mrb_hash_size(mrb, target) != 2 ||
-      !APPEND(run, ",\"target\":{\"fluence_cm2\":") || !number(run, field(mrb, target, "fluence_cm2")) ||
-      !APPEND(run, ",\"flux_cm2_s\":") || !number(run, field(mrb, target, "flux_cm2_s")) || !APPEND(run, "}"))) return 0;
   mrb_value let_si = field(mrb, value, "let_mev_cm2_mg_si");
   if (!mrb_nil_p(let_si) &&
       (!APPEND(run, ",\"let_mev_cm2_mg_si\":") || !number(run, let_si))) return 0;

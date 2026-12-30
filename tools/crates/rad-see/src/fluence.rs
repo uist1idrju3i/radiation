@@ -62,20 +62,6 @@ pub fn profile(segments: &[Segment]) -> Result<Vec<Row>, &'static str> {
     Ok(rows)
 }
 
-pub fn required_time(target: f64, flux: f64) -> Result<f64, &'static str> {
-    let seconds = target / flux;
-    if !target.is_finite()
-        || target < 0.0
-        || !flux.is_finite()
-        || flux <= 0.0
-        || !seconds.is_finite()
-        || (target > 0.0 && seconds == 0.0)
-    {
-        return Err("目標フルエンスと逆算用のフラックスを確認してください。");
-    }
-    Ok(seconds)
-}
-
 pub fn convert_current(
     value: f64,
     area: f64,
@@ -144,7 +130,6 @@ mod tests {
             (rows[2].end, rows[2].effective, rows[2].incident),
             (17.0, 1000.0, 1200.0)
         );
-        assert_eq!(required_time(1200.0, 100.0).unwrap(), 12.0);
         let (gy, krad) = silicon_dose(1.0, 1200.0).unwrap();
         assert!((gy - 0.00019226119608).abs() < 1e-18);
         assert_eq!(krad, gy / 10.0);
@@ -168,7 +153,6 @@ mod tests {
                 .is_err()
             );
         }
-        assert!(required_time(1.0, 0.0).is_err());
         assert!(silicon_dose(-1.0, 100.0).is_err());
     }
 

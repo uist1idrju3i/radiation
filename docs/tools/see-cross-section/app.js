@@ -2,9 +2,10 @@ import { detectCapabilities } from '../lib/capabilities.js';
 import { copySource, downloadFile, readRubyFile } from '../lib/io.js';
 import { createRubyEditor } from '../lib/ruby-editor.js';
 import { makeSweepSource } from '../lib/see-source.js';
-import { createDraft, createEventLog } from '../lib/storage.js';
+import { createDraft } from '../lib/storage.js';
 import { bindWebMcpPreference, enableRubyWebMcp } from '../lib/webmcp.js';
 import { requestWorker } from '../lib/worker-host.js';
+import { bindAutoRecalc } from '../lib/auto-recalc.js';
 import { createFluence } from './fluence.js';
 
 const get = (id) => document.getElementById(id);
@@ -25,7 +26,6 @@ let valid = true;
 let rubyDirty = false;
 let autoTimer;
 let recalculate = false;
-let pointRevision = 0;
 let restoring = true;
 const storageStatus = get('storage-status');
 const draft = createDraft('see-cross-section', storageStatus, (state) => {
@@ -39,7 +39,6 @@ const draft = createDraft('see-cross-section', storageStatus, (state) => {
   draft.save(state.fluence ? { ...seeDraftState(), fluence: fluence.draftState() } : seeDraftState());
   draft.flush();
 }, 'fluence-calculator');
-const eventLog = createEventLog(get('event-log'), 'see-cross-section', caps.download, storageStatus, 'fluence-calculator');
 const draftFields = ['confidence', 'custom', 'use-tilt', 'let', 'angle', 'beam', 'preset'];
 
 function seeDraftState() {
@@ -249,7 +248,6 @@ async function calculate(signal) {
   if (running || !valid || !caps.wasm || !caps.worker) return;
   cancelAutomaticRun();
   const source = editor.value;
-  const submittedRevision = pointRevision;
   running = true;
   updateRun();
   showResult(null);
@@ -257,14 +255,12 @@ async function calculate(signal) {
   try {
     const data = await requestWorker('run', source, undefined, signal);
     signal?.throwIfAborted();
-    if (pointRevision === submittedRevision) {
-      ruby.showResult(source, data.highlighted);
-      showResult(data);
-      status.textContent = '計算が完了しました。結果は実行時の Ruby コードに対応します。';
-    }
+    ruby.showResult(source, data.highlighted);
+    showResult(data);
+    status.textContent = '計算が完了しました。結果は実行時の Ruby コードに対応します。';
     return data;
   } catch (error) {
-    if (pointRevision === submittedRevision) status.textContent = error.message;
+    status.textContent = error.message;
     if (signal) throw error;
   } finally {
     running = false;
@@ -274,9 +270,6 @@ async function calculate(signal) {
 }
 
 run.addEventListener('click', () => calculate());
-autoRun.addEventListener('change', () => {
-  if (!autoRun.checked) cancelAutomaticRun();
-});
 
 get('copy').addEventListener('click', async () => {
   try {
@@ -315,23 +308,8 @@ function exportJson(filename, primary) {
     ...summary(primary),
     see: result ? summary(result) : null,
     fluence: fluence.result() ? summary(fluence.result()) : null,
-    event_log: eventLog.entries(),
   };
   downloadFile(filename, JSON.stringify(snapshot, null, 2) + '\n', 'application/json');
-}
-
-function useFluence(value) {
-  if (points.children.length >= 64) return '照射点が64点に達しています。';
-  pointRevision++;
-  cancelAutomaticRun();
-  showResult(null);
-  status.textContent = '照射点を追加したため、SEE の計算結果を消去しました。';
-  const row = addPoint(['', String(value), null]);
-  get('preset').value = '';
-  renumber();
-  generate();
-  field(row, 'energy').focus();
-  return '新しい照射点に反映しました。エネルギーと観測状態を入力してください。';
 }
 
 const mcp = get('webmcp');
@@ -344,17 +322,25 @@ async function runMcpRuby(source, signal) {
 }
 
 
-autoRun.checked = false;
 autoRun.disabled = !caps.wasm || !caps.worker;
 const saved = draft.load();
 const fluence = createFluence({
   saveDraft: (state) => { if (!restoring) draft.save({ fluence: state }); },
-  useFluence, exportJson, initial: saved?.fluence,
+  autoEnabled: () => autoRun.checked, exportJson, initial: saved?.fluence,
 });
 setPreset('single');
 restoreDraft(saved);
 restoring = false;
 draft.initialize({ ...seeDraftState(), fluence: fluence.draftState() });
+bindAutoRecalc(autoRun, get('auto-status'), (enabled) => {
+  if (!enabled) {
+    cancelAutomaticRun();
+    fluence.cancelAutomatic();
+  }
+});
+document.querySelector('a[href="#fluence-planning"]').addEventListener('click', () => {
+  get('fluence-planning').open = true;
+});
 bindWebMcpPreference(mcp, get('mcp-status'), Boolean(caps.modelContext && caps.wasm && caps.worker),
   () => {
     const stopSee = enableRubyWebMcp(caps.modelContext, 'radiation_see_run_ruby',
@@ -369,10 +355,9 @@ bindWebMcpPreference(mcp, get('mcp-status'), Boolean(caps.modelContext && caps.w
       throw error;
     }
   });
-get('clear-draft').addEventListener('click', async () => {
-  if (!confirm('このブラウザーに保存した照射条件、Ruby コード、事象ログを消去しますか？')) return;
-  if (await eventLog.clear()) {
-    draft.discardPending();
+get('clear-draft').addEventListener('click', () => {
+  if (!confirm('このブラウザーに保存した入力、Ruby コード、保存履歴を消去しますか？')) return;
+  if (draft.clear()) {
     location.reload();
   }
 });

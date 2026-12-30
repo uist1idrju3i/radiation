@@ -163,7 +163,7 @@ def main():
     assert not out["imports"]
     assert set(out["exports"]) - {"__data_end", "__heap_base"} == {
         "memory", "alloc", "dealloc", "result_len",
-        "rad_see_eval", "rad_drawio_svg", "rad_csv_export", "rad_ruby_highlight",
+        "rad_see_eval", "rad_drawio_svg", "rad_csv_export", "rad_ruby_highlight", "rad_fluence_eval",
     }
 
     for nominal, envelope, numerator in zip(decimals, out["bounds"], out["numerators"], strict=True):

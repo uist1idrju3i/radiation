@@ -2,7 +2,6 @@ module Radiation
   class Fluence
     def initialize
       @segments = []
-      @target = nil
       @let_si = nil
       @beam = nil
       yield self if block_given?
@@ -10,11 +9,6 @@ module Radiation
 
     def segment(flux_cm2_s:, duration_s:, state: :active)
       @segments << { flux_cm2_s: flux_cm2_s, duration_s: duration_s, state: state }
-      self
-    end
-
-    def target(fluence_cm2:, flux_cm2_s:)
-      @target = { fluence_cm2: fluence_cm2, flux_cm2_s: flux_cm2_s }
       self
     end
 
@@ -29,7 +23,7 @@ module Radiation
     end
 
     def to_h
-      { segments: @segments, target: @target, let_mev_cm2_mg_si: @let_si, beam: @beam }
+      { segments: @segments, let_mev_cm2_mg_si: @let_si, beam: @beam }
     end
   end
 

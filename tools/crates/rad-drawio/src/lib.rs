@@ -111,7 +111,7 @@ impl Diagram {
     }
 }
 
-pub fn fluence_svg(rows: &[rad_see::fluence::Row], target: Option<f64>) -> String {
+pub fn fluence_svg(rows: &[rad_see::fluence::Row]) -> String {
     use rad_see::fluence::State;
     let mut diagram = Diagram {
         svg: String::new(),
@@ -120,10 +120,7 @@ pub fn fluence_svg(rows: &[rad_see::fluence::Row], target: Option<f64>) -> Strin
     };
     let duration = rows.last().map_or(1.0, |row| row.end);
     let flux_max = rows.iter().map(|row| row.segment.flux).fold(0.0, f64::max);
-    let fluence_max = rows
-        .last()
-        .map_or(0.0, |row| row.incident)
-        .max(target.unwrap_or(0.0));
+    let fluence_max = rows.last().map_or(0.0, |row| row.incident);
     let x = |value| X0 + (X1 - X0) * (value / duration);
     let flux_y = |value| 143.0 - 84.0 * (value / if flux_max > 0.0 { flux_max } else { 1.0 });
     let fluence_y =
@@ -160,15 +157,6 @@ pub fn fluence_svg(rows: &[rad_see::fluence::Row], target: Option<f64>) -> Strin
         );
         (start, incident, effective, previous_flux) =
             (row.end, row.incident, row.effective, Some(level));
-    }
-    if let Some(value) = target {
-        diagram.line(
-            (X0, fluence_y(value)),
-            (X1, fluence_y(value)),
-            "#8a3879",
-            true,
-        );
-        diagram.label(X0, 376.0, "紫の破線：目標", "#8a3879");
     }
     diagram.label(X0, 43.0, "フラックス（cm⁻² s⁻¹）", INK);
     diagram.label(X0, 189.0, "累積フルエンス（cm⁻²）", INK);

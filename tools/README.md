@@ -19,7 +19,7 @@
 - 出力は `{"ok":true,"result":...}` または `{"ok":false,"error":"..."}` の UTF-8 JSON。計算の失敗時に部分結果は返しません。
 - `rad_see_eval` は `{"op":"sweep","confidence":0.95,"points":[{"energy_mev":200,"fluence_cm2":10000000,"observation":{"status":"observed","events":"0"}}]}` または `{"op":"tilt","angle_deg":60,"let_mev_cm2_mg_si":10,"beam_fluence_cm2":10000000}` を受け取ります。未観測は `{"status":"unobserved"}`。スイープは陽子エネルギーをダイ到達時の MeV、断面積の規格化を device 単位とし、入力順で最大1024点を処理します。
 - `rad_drawio_svg` と `rad_csv_export` は `op` を除いたスイープ入力を受け、編集可能な SVG または CSV を文字列で返します。
-- `rad_fluence_eval` は `Radiation::Fluence.new` が組み立てた区間と任意の逆算・線量・電流換算の条件を受け、結果、CSV、編集可能な SVG をまとめて返します。不感時間中のフルエンスは全入射にのみ加算します。電流の検算例：電荷数1、面積2 cm²、1.602176634 pA なら 5 × 10⁶ cm⁻² s⁻¹（テストの絶対許容差 10⁻⁸）。電気素量は [BIPM の SI 定義](https://www.bipm.org/en/measurement-units/si-defining-constants)に従います。
+- `rad_fluence_eval` は `Radiation::Fluence.new` が組み立てた区間と任意の線量・電流換算の条件を受け、結果、CSV、編集可能な SVG をまとめて返します。不感時間中のフルエンスは全入射にのみ加算します。電流の検算例：電荷数1、面積2 cm²、1.602176634 pA なら 5 × 10⁶ cm⁻² s⁻¹（テストの絶対許容差 10⁻⁸）。電気素量は [BIPM の SI 定義](https://www.bipm.org/en/measurement-units/si-defining-constants)に従います。
 - `rad_ruby_highlight` は Ruby ソース文字列そのものを受け、エスケープ済み文字列と固定クラスの span だけを返します。ハイライトはツール用の字句表示で、Ruby 全文法の構文解析とは異なります。
 
 ## mruby WASM（試作）

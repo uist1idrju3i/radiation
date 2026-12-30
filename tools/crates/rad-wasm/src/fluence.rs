@@ -1,5 +1,5 @@
 use super::*;
-use rad_see::fluence::{Segment, State, convert_current, profile, required_time, silicon_dose};
+use rad_see::fluence::{Segment, State, convert_current, profile, silicon_dose};
 use std::fmt::Write;
 
 #[derive(Deserialize)]
@@ -16,13 +16,6 @@ struct Interval {
     flux_cm2_s: f64,
     duration_s: f64,
     state: Phase,
-}
-
-#[derive(Deserialize)]
-#[serde(deny_unknown_fields)]
-struct Reverse {
-    fluence_cm2: f64,
-    flux_cm2_s: f64,
 }
 
 #[derive(Deserialize)]
@@ -55,7 +48,6 @@ struct Beam {
 #[serde(deny_unknown_fields)]
 struct Request {
     segments: Vec<Interval>,
-    target: Option<Reverse>,
     let_mev_cm2_mg_si: Option<f64>,
     beam: Option<Beam>,
 }
@@ -79,11 +71,6 @@ pub(super) fn evaluate(input: &str) -> Output {
         })
         .collect();
     let rows = profile(&segments)?;
-    let time = request
-        .target
-        .as_ref()
-        .map(|target| required_time(target.fluence_cm2, target.flux_cm2_s))
-        .transpose()?;
     let incident = rows.last().map_or(0.0, |row| row.incident);
     let dose = request
         .let_mev_cm2_mg_si
@@ -98,16 +85,6 @@ pub(super) fn evaluate(input: &str) -> Output {
         writeln!(csv, "# beam_flux_cm2_s={flux},current={current},current_unit={unit},area_cm2={},charge={}", beam.area_cm2, beam.charge).unwrap();
         Ok::<_, &'static str>(json!({ "flux_cm2_s": flux, "current": current, "current_unit": unit }))
     }).transpose()?;
-    if let Some(target) = &request.target {
-        writeln!(
-            csv,
-            "# target_cm2={},target_flux_cm2_s={},required_s={}",
-            target.fluence_cm2,
-            target.flux_cm2_s,
-            time.unwrap()
-        )
-        .unwrap();
-    }
     if let Some((gy, krad)) = dose {
         writeln!(
             csv,
@@ -140,11 +117,10 @@ pub(super) fn evaluate(input: &str) -> Output {
     Ok(json!({
         "result": {
             "rows": data, "incident_cm2": incident, "effective_cm2": rows.last().map_or(0.0, |row| row.effective), "beam": beam,
-            "required_time": time.map(|seconds| json!({ "seconds": seconds, "minutes": seconds / 60.0, "hours": seconds / 3600.0 })),
             "dose": dose.map(|(gy, krad)| json!({ "gy_si": gy, "krad_si": krad })),
         },
         "csv": csv,
-        "svg": rad_drawio::fluence_svg(&rows, request.target.map(|target| target.fluence_cm2)),
+        "svg": rad_drawio::fluence_svg(&rows),
     }))
 }
 
@@ -154,8 +130,9 @@ mod tests {
 
     #[test]
     fn fluence_payload_contains_plot_and_exports() {
-        let result = evaluate(r#"{"segments":[{"flux_cm2_s":10,"duration_s":2,"state":"dead_time"}],"target":{"fluence_cm2":40,"flux_cm2_s":20}}"#).unwrap();
-        assert_eq!(result["result"]["required_time"]["seconds"], 2.0);
+        let result =
+            evaluate(r#"{"segments":[{"flux_cm2_s":10,"duration_s":2,"state":"dead_time"}]}"#)
+                .unwrap();
         assert_eq!(result["result"]["incident_cm2"], 20.0);
         assert_eq!(result["result"]["effective_cm2"], 0.0);
         assert!(

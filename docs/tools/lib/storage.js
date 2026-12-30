@@ -1,5 +1,3 @@
-import { downloadFile } from './io.js';
-
 const draftKey = (name) => 'radiation.moe:tools:' + name + ':v1';
 const clock = (timestamp) => new Date(timestamp).toLocaleTimeString('ja-JP', {
   hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23',
@@ -28,24 +26,56 @@ function accessStorage(operation, status, write = false) {
   }
 }
 
+const labels = {
+  preset: '入力例', confidence: '片側信頼水準', custom: '任意の信頼水準',
+  'use-tilt': '斜入射換算', let: 'シリコンの LET', angle: '入射角', beam: 'ビームフルエンス',
+  direction: '換算方向', 'beam-value': '換算する値', 'beam-unit': '電流単位',
+  'beam-area': '照射面積', 'beam-charge': '電荷数',
+};
+const display = (value) => value === '' || value == null ? '未入力'
+  : typeof value === 'boolean' ? (value ? 'はい' : 'いいえ')
+  : ({ to_flux: '電流からフラックス', to_current: 'フラックスから電流',
+    active: '計測中', dead_time: '不感時間', off: 'ビーム停止' })[value] ?? String(value);
+
+function rubyDiff(before, after) {
+  const oldLines = before.split('\n');
+  const newLines = after.split('\n');
+  let first = 0;
+  let oldEnd = oldLines.length;
+  let newEnd = newLines.length;
+  while (first < Math.min(oldEnd, newEnd) && oldLines[first] === newLines[first]) first++;
+  while (oldEnd > first && newEnd > first && oldLines[oldEnd - 1] === newLines[newEnd - 1]) {
+    oldEnd--;
+    newEnd--;
+  }
+  return ['Ruby（' + (first + 1) + '行目から）',
+    ...oldLines.slice(first, oldEnd).map((line) => '- ' + line),
+    ...newLines.slice(first, newEnd).map((line) => '+ ' + line)];
+}
+
 function draftDiff(previous, current) {
-  if (!previous) return 'この履歴で最も古い状態';
+  if (!previous) return ['この履歴で最も古い状態'];
   const changes = [];
-  const fields = Object.keys(current.fields).filter((key) => !same(previous.fields[key], current.fields[key]));
-  if (fields.length) changes.push('照射条件 ' + fields.length + ' 項目を変更');
+  const change = (label, before, after) => {
+    if (!same(before, after)) changes.push(label + '：' + display(before) + ' → ' + display(after));
+  };
+  for (const id of Object.keys(current.fields)) {
+    if (Object.hasOwn(labels, id)) change(labels[id], previous.fields[id], current.fields[id]);
+  }
   const before = previous.points ?? previous.rows;
   const after = current.points ?? current.rows;
-  if (before.length !== after.length) changes.push('入力行 ' + before.length + ' → ' + after.length);
-  else if (!same(before, after)) changes.push('入力行を変更');
-  if (previous.source !== current.source || (previous.rubyDirty ?? previous.dirty) !== (current.rubyDirty ?? current.dirty)) {
-    const lines = (source) => source.split('\n').length;
-    changes.push('Ruby を変更（' + lines(previous.source) + ' → ' + lines(current.source) + ' 行）');
+  const columns = current.points ? ['エネルギー', 'フルエンス', '事象数', '観測済み'] : ['状態', 'フラックス', '時間'];
+  for (let i = 0; i < Math.max(before.length, after.length); i++) {
+    const name = (current.points ? '照射点 ' : '照射区間 ') + (i + 1);
+    columns.forEach((column, index) => change(name + '・' + column, before[i]?.[index], after[i]?.[index]));
   }
+  change('Ruby を手動編集', previous.rubyDirty ?? previous.dirty, current.rubyDirty ?? current.dirty);
+  if (previous.source !== current.source) changes.push(...rubyDiff(previous.source, current.source));
   if (current.fluence && previous.fluence) {
-    const fluenceChanges = draftDiff(previous.fluence, current.fluence);
-    if (fluenceChanges) changes.push('フルエンス：' + fluenceChanges);
-  } else if (current.fluence) changes.push('フルエンス条件を追加');
-  return changes.join('、');
+    const plan = draftDiff(previous.fluence, current.fluence);
+    if (plan.length) changes.push('試験計画', ...plan);
+  } else if (current.fluence) changes.push('試験計画を追加');
+  return changes;
 }
 
 export function createDraft(name, status, restore, previousFluence) {
@@ -57,7 +87,7 @@ export function createDraft(name, status, restore, previousFluence) {
   const empty = document.createElement('p');
   empty.textContent = '保存履歴はありません。';
   const scope = document.createElement('p');
-  scope.textContent = '照射条件と Ruby を復元します。事象ログは変わりません。';
+  scope.textContent = '試験計画、試験結果の入力と Ruby を復元します。';
   details.append(summary, scope, empty, list);
   status.after(details);
   savedStatus(status);
@@ -79,7 +109,11 @@ export function createDraft(name, status, restore, previousFluence) {
       button.type = 'button';
       button.textContent = 'この状態へ戻す';
       button.addEventListener('click', () => restore(entry.state));
-      row.append(clock(entry.timestamp) + '　' + (draftDiff(history[index - 1]?.state, entry.state) || '変更なし') + ' ', button);
+      const diff = document.createElement('pre');
+      diff.className = 'tool-history-diff';
+      const changes = draftDiff(history[index - 1]?.state, entry.state);
+      diff.textContent = changes.length ? changes.join('\n') : '変更なし';
+      row.append(clock(entry.timestamp) + ' ', button, diff);
       list.append(row);
     }
   }
@@ -102,7 +136,7 @@ export function createDraft(name, status, restore, previousFluence) {
       const timestamp = Date.now();
       snapshots.push({ timestamp, state });
       const next = snapshots.slice(-20);
-      store.setItem(key, JSON.stringify({ ...state, events: saved?.events, savedAt: timestamp, history: next }));
+      store.setItem(key, JSON.stringify({ ...state, savedAt: timestamp, history: next }));
       pending = undefined;
       history = next;
       render();
@@ -132,130 +166,14 @@ export function createDraft(name, status, restore, previousFluence) {
       timer = setTimeout(flush, 450);
     },
     flush,
-    discardPending() {
-      clearTimeout(timer);
-      pending = undefined;
-    },
-  };
-}
-
-export function createEventLog(root, name, download, storageStatus, previousFluence) {
-  const form = root.querySelector('form');
-  const list = root.querySelector('tbody');
-  const kind = form.elements.namedItem('kind');
-  const comment = form.elements.namedItem('comment');
-  const status = root.querySelector('[role="status"]');
-  const kinds = new Set([...kind.options].map(({ value }) => value));
-  const limit = 200;
-  const key = draftKey(name) + ':events';
-  const access = (operation, write) => accessStorage(operation, storageStatus, write);
-  const locked = (operation) => navigator.locks ? navigator.locks.request(key, operation) : operation();
-  const saveButton = document.createElement('button');
-  saveButton.type = 'button';
-  saveButton.textContent = '事象ログを .csv で保存';
-  root.querySelector('.tool-table-wrap').after(saveButton);
-  let entries = [];
-  let unsaved = [];
-  let adding = false;
-
-  function stored() {
-    return access((store) => {
-      const read = (id) => {
-        const draft = draftKey(id);
-        const saved = JSON.parse(store.getItem(draft + ':events') ?? store.getItem(draft) ?? 'null');
-        const rows = Array.isArray(saved) ? saved : saved?.events;
-        return Array.isArray(rows) ? rows.slice(0, limit).flatMap((entry, index) =>
-          typeof entry?.timestamp === 'string' && entry.timestamp.length <= 30 && kinds.has(entry.kind)
-          && typeof entry.comment === 'string' && entry.comment.length <= 500
-            ? [{ ...entry, id: typeof entry.id === 'string' ? entry.id : id + '-legacy-' + index }] : []) : [];
-      };
-      const current = read(name);
-      if (!previousFluence || store.getItem(key) !== null) return current;
-      return merge(current, read(previousFluence))
-        .sort((a, b) => a.timestamp.localeCompare(b.timestamp));
-    });
-  }
-
-  function merge(saved, pending) {
-    return [...new Map([...saved, ...pending].map((entry) => [entry.id, entry])).values()];
-  }
-
-  function render() {
-    list.replaceChildren();
-    for (const entry of entries) {
-      const row = list.insertRow();
-      for (const value of [entry.timestamp, entry.kind, entry.comment]) row.insertCell().textContent = value;
-    }
-    list.closest('table').hidden = entries.length === 0;
-    form.querySelector('button').disabled = adding || entries.length >= limit;
-    saveButton.disabled = !download || entries.length === 0;
-    status.textContent = entries.length >= limit ? '200件に達しました。必要な記録を保存してから下書きを消去してください。' : '';
-  }
-
-  form.addEventListener('submit', async (event) => {
-    event.preventDefault();
-    if (adding || entries.length >= limit || !kinds.has(kind.value) || comment.value.length > 500) return;
-    adding = true;
-    const timestamp = new Date().toISOString();
-    const id = globalThis.crypto?.randomUUID?.() ?? timestamp + '-' + Math.random().toString(36).slice(2);
-    const input = comment.value;
-    const pending = [...unsaved, { id, timestamp, kind: kind.value, comment: input.trim() }];
-    render();
-    try {
-      await locked(() => {
-        const latest = stored() ?? entries;
-        const merged = merge(latest, pending);
-        if (merged.length > limit) {
-          entries = latest;
-          return;
-        }
-        entries = merged;
-        const saved = access((store) => {
-          store.setItem(key, JSON.stringify(entries));
-          return Date.now();
-        }, true);
-        unsaved = saved ? [] : pending;
-        if (comment.value === input) comment.value = '';
-      });
-    } finally {
-      adding = false;
-      render();
-    }
-  });
-  function refresh() {
-    const saved = stored();
-    if (saved?.length) {
-      const timestamp = Date.parse(saved.at(-1).timestamp);
-      if (timestamp > Number(storageStatus.dataset.savedAt || 0)) savedStatus(storageStatus, timestamp);
-    }
-    entries = merge(saved ?? entries, unsaved);
-    render();
-  }
-  addEventListener('storage', (event) => {
-    if (event.key === key || event.key === draftKey(name) || event.key === null) refresh();
-  });
-  saveButton.addEventListener('click', () => downloadFile(name + '-events.csv', eventLogCsv(entries), 'text/csv;charset=utf-8'));
-  refresh();
-
-  return {
-    entries: () => entries,
-    async clear() {
-      return locked(() => access((store) => {
-        store.removeItem(draftKey(name));
+    clear() {
+      return accessStorage((store) => {
         store.removeItem(key);
-        if (previousFluence) {
-          store.removeItem(draftKey(previousFluence));
-          store.removeItem(draftKey(previousFluence) + ':events');
-        }
+        if (previousFluence) store.removeItem(draftKey(previousFluence));
+        clearTimeout(timer);
+        pending = undefined;
         return true;
-      }));
+      }, status);
     },
   };
-}
-
-function eventLogCsv(entries) {
-  const cell = (value) => '"' + (/^[\s\uFEFF]*[=+@-]|^[\r\n\t]/u.test(value) ? "'" : '')
-    + value.replaceAll('"', '""') + '"';
-  return 'timestamp,event,comment\n'
-    + entries.map(({ timestamp, kind, comment }) => [timestamp, kind, comment].map(cell).join(',')).join('\n') + '\n';
 }
