@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SEE 断面積と0件上限 | radiation.moe</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/tools/lib/tools.css">
+  <script src="/app.js" defer></script>
+  <script type="module" src="/tools/see-cross-section/app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">本文へ移動</a>
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a class="brand" href="/">radiation.moe</a>
+      <nav aria-label="メインメニュー">
+        <a href="/guide/">技術解説</a>
+        <a href="/tools/" aria-current="location">ツール</a>
+        <a href="https://deepwiki.com/uist1idrju3i/radiation">DeepWiki</a>
+      </nav>
+    </div>
+  </header>
+  <main id="main" class="shell prose" tabindex="-1">
+    <h1>SEE 断面積と0件上限</h1>
+    <p class="intro">陽子照射のフルエンスと事象数から、デバイス当たりの単一事象効果（SEE）断面積を求めます。入力はブラウザー内で処理します。</p>
+    <noscript><p>計算には JavaScript、Web Worker、WebAssembly が必要です。</p></noscript>
+    <div class="tool-layout">
+      <section class="tool-panel" aria-labelledby="conditions-title">
+        <h2 id="conditions-title">照射条件</h2>
+        <p>入力に合わせて Ruby コードを生成します。</p>
+        <form id="conditions">
+          <div class="tool-fields">
+            <label>入力例
+              <select id="preset">
+                <option value="single">架空例：観測して0件</option>
+                <option value="sweep">架空例：4点スイープ</option>
+                <option value="" disabled>手入力</option>
+              </select>
+            </label>
+            <label>片側信頼水準
+              <select id="confidence">
+                <option value="0.5">50%</option><option value="0.9">90%</option>
+                <option value="0.95" selected>95%</option><option value="0.99">99%</option>
+                <option value="custom">任意の値</option>
+              </select>
+            </label>
+            <label id="custom-field" hidden>任意の信頼水準（0より大きく1未満）
+              <input id="custom" type="number" step="any" value="0.92">
+            </label>
+          </div>
+          <div id="points"></div>
+          <button type="button" id="add-point">照射点を追加</button>
+          <p><label><input id="use-tilt" type="checkbox"> 斜入射の換算を別に計算する</label></p>
+          <fieldset class="tool-row" id="tilt-fields" hidden>
+            <legend>斜入射の条件</legend>
+            <div class="tool-fields">
+              <label>シリコンの LET（MeV·cm²/mg）<input id="let" type="number" step="any" value="10"></label>
+              <label>法線からの角度（度）<input id="angle" type="number" step="any" value="60"></label>
+              <label>ビームフルエンス（cm⁻²）<input id="beam" type="number" step="any" value="1e7"></label>
+            </div>
+          </fieldset>
+          <p id="gui-status" role="status"></p>
+        </form>
+      </section>
+      <section class="tool-panel" aria-labelledby="ruby-title">
+        <h2 id="ruby-title">Ruby</h2>
+        <p id="editor-description">生成されたコードをそのまま実行するか、書き換えて独自のスイープを作れます。照射条件を変更するとコードを再生成できます。</p>
+        <label for="ruby">Ruby コード</label>
+        <textarea class="tool-editor" id="ruby" spellcheck="false" autocapitalize="off" aria-describedby="editor-description"></textarea>
+        <details open>
+          <summary>構文の色分け</summary>
+          <pre class="tool-code" aria-hidden="true"><code id="highlighted"></code></pre>
+        </details>
+        <div class="tool-actions">
+          <button id="run" class="tool-primary" type="button" disabled>Ruby を実行</button>
+          <button id="copy" type="button">Ruby をコピー</button>
+          <button id="save-ruby" type="button">.rb を保存</button>
+          <label>Ruby ファイルを開く<input id="open-ruby" type="file" accept=".rb,text/plain"></label>
+        </div>
+        <p id="run-status" role="status" aria-live="polite"></p>
+      </section>
+      <section class="tool-panel tool-wide" aria-labelledby="results-title">
+        <h2 id="results-title">計算結果</h2>
+        <p id="result-summary">実行すると結果を表示します。</p>
+        <div id="table-wrap" class="tool-table-wrap" role="region" aria-label="SEE 断面積の結果表" tabindex="0" hidden>
+          <table class="tool-table">
+            <thead><tr><th scope="col">エネルギー<br>MeV</th><th scope="col">フルエンス<br>cm⁻²</th><th scope="col">事象数</th><th scope="col">観測状態</th><th scope="col">断面積<br>cm²/device</th><th scope="col">片側上限<br>cm²/device</th></tr></thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </div>
+        <p id="tilt-result" hidden></p>
+        <img class="tool-plot" id="plot" alt="照射エネルギーごとの SEE 断面積と0件上限。数値は結果表を参照。" width="720" height="420" hidden>
+        <div class="tool-actions" id="exports" hidden>
+          <button id="save-svg" type="button">.drawio.svg を保存</button>
+          <button id="save-csv" type="button">.csv を保存</button>
+          <button id="save-json" type="button">.json を保存</button>
+        </div>
+      </section>
+      <section class="tool-panel tool-wide" aria-labelledby="assumptions-title">
+        <h2 id="assumptions-title">計算の前提</h2>
+        <p>観測して0件のときは点推定を0とし、事象が一定の断面積で独立に発生するポアソンモデルで片側上限を求めます。未評価の点には断面積も上限もありません。<a href="/guide/see-testing/">SEE 試験の条件と断面積</a>を参照してください。</p>
+        <p>斜入射換算は粒子が一様な薄い平行層を貫通する近似です。法線からの角度を θ として LET を cos θ で割り、ビームフルエンスに cos θ を掛けます。この換算値をスイープには適用しません。高角度などでの制約は<a href="/guide/see-testing/#tilt-angle">斜入射の適用条件</a>を確認してください。</p>
+        <p>設計に使う前に、照射条件、事象の判定基準、数値を原典で確認してください。</p>
+        <label><input id="webmcp" type="checkbox" disabled> WebMCP で1点計算を許可する</label>
+        <p id="mcp-status" role="status">有効にした場合のみ、新たに指定された条件の計算結果を呼び出し元に返します。編集した Ruby や過去の結果は渡しません。</p>
+      </section>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="shell footer-inner">
+      <p class="footer-disclaimer">当サイトは現状有姿で提供し、いかなる保証も行いません。</p>
+      <nav aria-label="プロジェクト情報"><a href="https://github.com/uist1idrju3i/radiation">GitHub</a></nav>
+    </div>
+  </footer>
+  <template id="point-template">
+    <fieldset class="tool-row">
+      <legend></legend>
+      <div class="tool-fields">
+        <label>ダイでの陽子エネルギー（MeV）<input name="energy" type="number" min="0" step="any"></label>
+        <label>ダイのフルエンス（cm⁻²）<input name="fluence" type="number" min="0" step="any"></label>
+        <label class="check"><input name="observed" type="checkbox"> 観測済み</label>
+        <label>事象数<input name="events" inputmode="numeric" maxlength="20"></label>
+        <button type="button">この点を削除</button>
+      </div>
+    </fieldset>
+  </template>
+</body>
+</html>

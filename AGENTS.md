@@ -16,6 +16,8 @@
 
 ## 公開範囲と構成
 
+- `tools/` は技術ツールの開発用 Cargo workspace です。`docs/` への配信やサイトのビルド手順とは分けます。計算基盤の検証手順は [tools/README.md](tools/README.md) に記載します。
+
 - 宇宙空間の放射線が半導体に与える影響を扱う静的 HTML サイトです。GitHub と連携する Cloudflare Pages プロジェクト `radiation-moe` は `docs/` をビルドせず配信します。npm は本番 browser E2E 専用です。`vendor/yomiyasu` やエージェント設定は配信しません。
 - `docs/_headers` は配信ヘッダを定義します。`Cache-Control: no-transform` は HTML の書き換えを抑えます。`_redirects` や Wrangler の設定はありません。`radiation.moe` の HSTS は Cloudflare 側の設定です。`docs/_headers` にないヘッダや HSTS を変更するときは、Cloudflare 側の設定と重複しないか必ず確認します。
 - `docs/404.html` により、存在しないパスは HTTP 404 になります。`docs/app.js` が登録する service worker は同一 origin の GET を network-first で扱い、オフラインではキャッシュを使います。キャッシュ更新以外の通信に使わないでください。precache 対象を変えるときは `docs/asset-manifest.json` の `version` と `docs/sw.js` の `assetManifestVersion` を同じ正の整数へそろえて増やします。

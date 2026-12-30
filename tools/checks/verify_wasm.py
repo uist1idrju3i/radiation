@@ -1,0 +1,222 @@
+from csv import DictReader
+from fractions import Fraction
+from html.parser import HTMLParser
+import json
+from math import inf, nextafter
+from pathlib import Path
+import subprocess
+from xml.etree import ElementTree as ET
+
+
+NODE = r"""
+const fs = require("node:fs");
+(async () => {
+  const bytes = fs.readFileSync(process.argv[1]);
+  const { module, instance } = await WebAssembly.instantiate(bytes);
+  const wasm = instance.exports;
+  const encoder = new TextEncoder();
+  const decoder = new TextDecoder("utf-8", { fatal: true });
+  function call(fn, input) {
+    const bytes = input instanceof Uint8Array ? input : encoder.encode(
+      typeof input === "string" ? input : JSON.stringify(input)
+    );
+    const ptr = wasm.alloc(bytes.length);
+    if (!ptr) throw new Error("allocation refused");
+    try {
+      new Uint8Array(wasm.memory.buffer, ptr, bytes.length).set(bytes);
+      const result = wasm[fn](ptr, bytes.length);
+      return JSON.parse(decoder.decode(
+        new Uint8Array(wasm.memory.buffer, result, wasm.result_len())
+      ));
+    } finally {
+      wasm.dealloc(ptr);
+    }
+  }
+  const { points, presets, ruby } = JSON.parse(fs.readFileSync(0, "utf8"));
+  const sweep = (confidence, points) => call("rad_see_eval", {op: "sweep", confidence, points});
+  const tilt = (angle_deg, let_mev_cm2_mg_si, beam_fluence_cm2) =>
+    call("rad_see_eval", {op: "tilt", angle_deg, let_mev_cm2_mg_si, beam_fluence_cm2});
+  const invalid = wasm.rad_see_eval(1, 10);
+  const badPtr = JSON.parse(decoder.decode(
+    new Uint8Array(wasm.memory.buffer, invalid, wasm.result_len())
+  ));
+  const emptyPtr = wasm.alloc(0);
+  const secondAlloc = wasm.alloc(1);
+  const invalidLength = wasm.rad_ruby_highlight(emptyPtr, 1);
+  const badLength = JSON.parse(decoder.decode(
+    new Uint8Array(wasm.memory.buffer, invalidLength, wasm.result_len())
+  ));
+  wasm.dealloc(emptyPtr);
+  process.stdout.write(JSON.stringify({
+    imports: WebAssembly.Module.imports(module),
+    exports: Object.keys(wasm).sort(),
+    bounds: presets.map(c => sweep(c, points.slice(0, 1))),
+    numerators: presets.map(c => sweep(c, [{...points[0], fluence_cm2: 1}])),
+    mixed: sweep(0.95, points),
+    empty: sweep(0.95, []),
+    small: sweep(1e-20, points.slice(0, 1)),
+    tilt: [tilt(0, 10, 1e7), tilt(30, 10, 1e7), tilt(60, 10, 1e7)],
+    csv: call("rad_csv_export", {confidence: 0.95, points}),
+    svg: call("rad_drawio_svg", {confidence: 0.95, points}),
+    emptySvg: call("rad_drawio_svg", {confidence: 0.95, points: []}),
+    highlight: call("rad_ruby_highlight", ruby),
+    bad: [
+      tilt(90, 10, 1e7), sweep(1, points), sweep(0.95, [
+        {...points[0], observation: {status: "observed", events: "18446744073709551616"}}
+      ]), sweep(0.95, [{...points[0], fluence_cm2: 0}]),
+      call("rad_ruby_highlight", Uint8Array.of(255)), badPtr, badLength
+    ],
+    blockedAlloc: [secondAlloc, wasm.alloc(262145)]
+  }));
+})().catch(error => {
+  console.error(error);
+  process.exitCode = 1;
+});
+"""
+
+
+def log_from_one_to_two(x):
+    z = (x - 1) / (x + 1)
+    assert 0 <= z <= Fraction(1, 3)
+    n = 32
+    low = 2 * sum(z ** (2*k + 1) / (2*k + 1) for k in range(n))
+    tail = 2 * z ** (2*n + 1) / ((2*n + 1) * (1 - z*z))
+    return low, low + tail
+
+
+def log_bracket(x):
+    # ln(x) = k ln(2) + 2 atanh((x / 2**k - 1) / (x / 2**k + 1)).
+    # Bound the omitted odd-power series by a geometric tail, using exact rationals.
+    k = 0
+    while x >= 2:
+        x /= 2
+        k += 1
+    low, high = log_from_one_to_two(x)
+    lo2, hi2 = log_from_one_to_two(Fraction(2))
+    return low + k*lo2, high + k*hi2
+
+
+class Highlight(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.text = []
+        self.depth = 0
+
+    def handle_starttag(self, tag, attrs):
+        assert tag == "span" and self.depth == 0
+        assert len(attrs) == 1 and attrs[0][0] == "class"
+        assert attrs[0][1] in {
+            "tok-string", "tok-symbol", "tok-identifier", "tok-keyword",
+            "tok-number", "tok-comment", "tok-operator",
+        }
+        self.depth += 1
+
+    def handle_endtag(self, tag):
+        assert tag == "span" and self.depth == 1
+        self.depth -= 1
+
+    def handle_data(self, text):
+        self.text.append(text)
+
+
+def verify_svg(document):
+    svg = ET.fromstring(document)
+    ns = "{http://www.w3.org/2000/svg}"
+    assert svg.tag == ns + "svg"
+    assert svg.findall(".//" + ns + "text")
+    mx = ET.fromstring(svg.attrib["content"])
+    assert mx.tag == "mxfile"
+    assert mx.find("./diagram/mxGraphModel/root") is not None
+    assert len(mx.findall(".//mxGeometry")) > 4
+    assert len({cell.get("id") for cell in mx.findall(".//mxCell")}) == len(mx.findall(".//mxCell"))
+    for tree in [svg, mx]:
+        for node in tree.iter():
+            assert node.tag.split("}")[-1] in {
+                "svg", "g", "title", "text", "circle", "rect", "path",
+                "mxfile", "diagram", "mxGraphModel", "root", "mxCell", "mxGeometry",
+            }
+            for key, value in node.attrib.items():
+                assert not key.startswith("on") and "href" not in key
+                assert "url(" not in value and "http:" not in value and "https:" not in value
+    return svg
+
+
+def main():
+    workspace = Path(__file__).resolve().parents[1]
+    wasm = workspace / "target/wasm32-unknown-unknown/release/rad_wasm.wasm"
+    event_counts = ["0", "2", None, "18446744073709551615"]
+    points = [
+        {"energy_mev": energy, "fluence_cm2": 1e7, "observation": (
+            {"status": "unobserved"} if count is None else {"status": "observed", "events": count}
+        )}
+        for energy, count in zip([20, 70, 100, 200], event_counts, strict=True)
+    ]
+    decimals = ["0.50", "0.90", "0.95", "0.99"]
+    ruby = 'if 測定[:ok] != "</span><img onerror=\'x\'>&" # test\r\n1.5e-3\nend'
+    proc = subprocess.run(
+        ["node", "-e", NODE, str(wasm)], capture_output=True, text=True,
+        input=json.dumps({"points": points, "presets": list(map(float, decimals)), "ruby": ruby}),
+    )
+    if proc.returncode:
+        raise RuntimeError(proc.stderr)
+    out = json.loads(proc.stdout)
+    assert not out["imports"]
+    assert set(out["exports"]) - {"__data_end", "__heap_base"} == {
+        "memory", "alloc", "dealloc", "result_len",
+        "rad_see_eval", "rad_drawio_svg", "rad_csv_export", "rad_ruby_highlight",
+    }
+
+    for nominal, envelope, numerator in zip(decimals, out["bounds"], out["numerators"], strict=True):
+        bracket = log_bracket(1 / (1 - Fraction(nominal)))
+        row = envelope["result"]["rows"][0]
+        numeric_lower, numeric_upper = row["numeric_interval_cm2"]
+        assert Fraction(numeric_lower) <= bracket[0] / 10**7
+        assert Fraction(numeric_upper) >= bracket[1] / 10**7
+        lo, hi = numerator["result"]["rows"][0]["numeric_interval_cm2"]
+        assert Fraction(nextafter(lo, inf)) < bracket[0] <= bracket[1] < Fraction(nextafter(hi, -inf))
+        expected = float(bracket[0] / 10**7)
+        assert abs(row["upper_limit_cm2"] / expected - 1) < 4e-16
+    assert out["small"]["result"]["rows"][0]["numeric_interval_cm2"] is None
+    assert abs(out["small"]["result"]["rows"][0]["upper_limit_cm2"] - 1e-27) < 1e-42
+
+    for case, cosine in zip(out["tilt"], [1.0, 3**0.5/2, 0.5], strict=True):
+        assert abs(case["result"]["effective_let_mev_cm2_mg_si"] - 10/cosine) < 1e-13
+        assert abs(case["result"]["die_fluence_cm2"] - 1e7*cosine) < 1e-8
+
+    rows = out["mixed"]["result"]["rows"]
+    assert [row["events"] for row in rows] == event_counts
+    assert [row["status"] for row in rows] == ["zero_events", "measured", "unobserved", "measured"]
+    assert rows[0]["cross_section_cm2"] == 0
+    assert rows[1]["cross_section_cm2"] == 2e-7
+    assert rows[2]["cross_section_cm2"] is None and rows[2]["upper_limit_cm2"] is None
+    assert out["empty"]["result"]["rows"] == []
+    assert all(not item["ok"] for item in out["bad"])
+    assert out["blockedAlloc"] == [0, 0]
+
+    lines = out["csv"]["result"].splitlines()
+    meta = dict(line[2:].split("=", 1) for line in lines if line.startswith("# "))
+    assert set(meta) == {"tool", "version", "model", "reference", "confidence", "units"}
+    assert meta["model"] == "poisson-zero-one-sided"
+    assert meta["confidence"] == "0.95"
+    assert meta["units"] == "MeV; cm^-2; cm^2/device"
+    csv_rows = list(DictReader(line for line in lines if not line.startswith("# ")))
+    assert [r["events"] for r in csv_rows] == ["0", "2", "", "18446744073709551615"]
+    assert csv_rows[2]["numeric_lower_cm2"] == csv_rows[2]["upper_limit_cm2"] == ""
+    assert float(csv_rows[0]["upper_limit_cm2"]) == rows[0]["upper_limit_cm2"]
+
+    svg = verify_svg(out["svg"]["result"])
+    assert len(svg.findall(".//{*}circle")) == 3  # 2 measured and 1 legend
+    assert len(svg.findall(".//{*}path")) == 2  # 1 upper limit and 1 legend
+    verify_svg(out["emptySvg"]["result"])
+    hi = Highlight()
+    hi.feed(out["highlight"]["result"])
+    hi.close()
+    assert "".join(hi.text) == ruby and hi.depth == 0
+
+    print(f"WASM: {wasm.stat().st_size} bytes, 0 imports")
+    print("Exports: " + " ".join(out["exports"]))
+    print("Independent WASM checks: Poisson intervals, tilt, errors, CSV, draw.io XML, Ruby escaping: OK")
+
+
+if __name__ == "__main__":
+    main()

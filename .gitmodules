@@ -2,3 +2,11 @@
 	path = vendor/yomiyasu
 	url = https://github.com/nanaism/yomiyasu
 	shallow = true
+[submodule "vendor/emsdk"]
+	path = vendor/emsdk
+	url = https://github.com/emscripten-core/emsdk.git
+	shallow = true
+[submodule "vendor/mruby"]
+	path = vendor/mruby
+	url = https://github.com/mruby/mruby.git
+	shallow = true

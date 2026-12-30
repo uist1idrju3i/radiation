@@ -1,0 +1,44 @@
+# 技術ツールの計算基盤
+
+ここは開発用の Cargo workspace です。`docs/` に資材を追加しないため、まだサイトでは実行できません。GUI、WebMCP、公開時の CSP・Service Worker の検証は別の段階です。
+
+## 数値の扱い
+
+物理量は IEEE 754 の倍精度（`f64`）に固定します。事象数は整数 `u64` とし、JSON では JavaScript が大きな整数を丸めないよう十進文字列にします。事象数を断面積に換算するときだけ `f64` に変換し、2^53 を超える数では丸めがあり得ます。材料・単位は型とフィールド名で区別します。有限値のみ受理し、丸めによるゼロへの消失やオーバーフローを検出した場合はエラーにします。
+
+0件の点推定は0、未観測は数値なしです。0件の片側 Poisson 上限は、50・90・95・99% のとき、入力を正確な十進プリセットとして扱い、定数と除算の数値包絡を返します。この包絡は統計的な区間ではなく、上限値の計算誤差を表します。他の信頼水準は `ln_1p` で計算し、数値包絡なしとします。傾斜換算は薄い平行層の貫通・一様照射を仮定し、角度は法線から 0° 以上 90° 未満です。高角度での適用性は別に確認してください。
+
+将来、微小差分、長い総和・数値積分には、まず安定な式・補償和・誤差評価を選びます。厳密な換算定数には有理数、誤差保証には区間、境界の参照値には多倍長を使い分けます。公開計算で一律により広い浮動小数点型を採用する予定はありません。
+
+## WASM ABI（試作）
+
+`cargo build --release --target wasm32-unknown-unknown -p rad-wasm` でビルドし、外部 import のないモジュールを `WebAssembly.instantiate(bytes)` で初期化します。ネットワーク経由で読む方法はこの基盤に含めません。
+
+- `alloc(byteLength)` は入力領域のポインタを返します。上限 256 KiB、同時に1つ。拒否は0。ホストは確保した長さだけ書き込みます。`dealloc(ptr)` で解放します。
+- 各関数は入力ポインタと UTF-8 バイト数を受け取り、出力ポインタを返します。`result_len()` は出力バイト数です。出力は次の処理要求まで有効で、ホストはメモリが伸びる可能性を考慮し、処理後に `memory.buffer` から読みます。
+- 出力は `{"ok":true,"result":...}` または `{"ok":false,"error":"..."}` の UTF-8 JSON。計算の失敗時に部分結果は返しません。
+- `rad_see_eval` は `{"op":"sweep","confidence":0.95,"points":[{"energy_mev":200,"fluence_cm2":10000000,"observation":{"status":"observed","events":"0"}}]}` または `{"op":"tilt","angle_deg":60,"let_mev_cm2_mg_si":10,"beam_fluence_cm2":10000000}` を受け取ります。未観測は `{"status":"unobserved"}`。スイープは陽子エネルギーをダイ到達時の MeV、断面積の規格化を device 単位とし、入力順で最大1024点を処理します。
+- `rad_drawio_svg` と `rad_csv_export` は `op` を除いたスイープ入力を受け、編集可能な SVG または CSV を文字列で返します。
+- `rad_ruby_highlight` は Ruby ソース文字列そのものを受け、エスケープ済み文字列と固定クラスの span だけを返します。ハイライトはツール用の字句表示で、Ruby 全文法の構文解析とは異なります。
+
+## mruby WASM（試作）
+
+リポジトリの最上位で次を実行します。ビルド済みの同じ SDK を使う場合は `RAD_EMSDK_ROOT` にそのルートを指定します。
+
+```sh
+git submodule update --init --depth 1 -- vendor/emsdk vendor/mruby
+git -C vendor/mruby submodule update --init --depth 1 -- mrbgems/mruby-compiler/lib/prism
+scripts/build-mruby-wasm.sh
+cargo build --manifest-path tools/Cargo.toml --locked --release --target wasm32-unknown-unknown -p rad-wasm
+node --test tools/mruby-wasm/rad_mruby.test.mjs
+```
+
+`Radiation::SEE.point(energy_mev:, fluence_cm2:, events:)` と `Radiation::SEE.sweep(points, confidence: 0.95)` でスイープ条件を組み立てます。事象数は非負整数または十進文字列で指定し、未観測は `nil` にします。点のないスイープには空配列を渡せます。斜入射条件には `Radiation::SEE.tilt(let_mev_cm2_mg_si:, beam_fluence_cm2:, angle_deg: 0.0)` を別に使います。最後の式が返した仕様を JSON に変換するだけで、物理量の範囲検証と計算は Rust が行います。ホストはスイープに `op: "sweep"` を加えて `rad_see_eval` に渡し、出力関数には元の仕様を渡します。斜入射の仕様には `op: "tilt"` が含まれます。
+
+生成した `tools/target/mruby-wasm/rad-mruby.mjs` の既定 export で初期化します。ホストは `HEAPU8` の `_rad_input()` が示す位置に UTF-8 ソースを書き込み、`_rad_run(byteLength)` を呼びます。出力は呼び出し後の `HEAPU8` から `_rad_output()` と `_rad_output_len()` を使って読み、次の実行前にコピーします。実行ごとに VM を作り直し、状態は共有しません。
+
+入力は 64 KiB、出力は 192 KiB、スイープは 1024 点、命令数は 100 万、WASM メモリは 32 MiB が上限です。戻り値は成功（0）、入力長不正または NUL あり（1）、構文エラー（2）、Ruby 実行エラー（3）、仕様の形または値の型が不正（4）、VM 初期化エラー（5）、命令数超過（6）です。失敗時は部分出力を返しません。命令数の上限は構文解析やネイティブ処理の所要時間を制限しません。公開時は Worker の強制停止で実時間の上限も設けます。
+
+## 検証
+
+`cargo fmt --all -- --check`、`cargo clippy --workspace --all-targets -- -D warnings`、`cargo test --workspace` を実行します。上記の WASM ビルド後に `python3 checks/verify_wasm.py` で実際の WASM、包絡、CSV、SVG の構造を検査します。Node.js は検査での WASM 実行にだけ使います。

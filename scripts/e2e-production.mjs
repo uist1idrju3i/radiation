@@ -5,6 +5,7 @@ import { chromium } from 'playwright-core';
 
 const base = process.env.E2E_BASE_URL || 'https://radiation.moe';
 const outDir = process.env.E2E_OUT_DIR || 'e2e-artifacts';
+const toolsOutDir = process.env.E2E_TOOLS_OUT_DIR || outDir;
 const runId = `${Date.now()}`;
 const rootDir = path.resolve(new URL('..', import.meta.url).pathname);
 const assetManifest = JSON.parse(fs.readFileSync(path.join(rootDir, 'docs/asset-manifest.json'), 'utf8'));
@@ -69,6 +70,7 @@ const guideDiagrams = {
 const sitePages = [
   { route: '/guide/', heading: '技術解説の目次' },
   { route: '/tools/', heading: 'ツール' },
+  { route: '/tools/see-cross-section/', heading: 'SEE 断面積と0件上限' },
   { route: '/guide/introduction/', heading: '宇宙放射線の影響を知る', title: '宇宙放射線の影響を知る | 技術解説' },
   { route: '/guide/terms-units/', heading: '用語と単位', title: '用語と単位 | 技術解説' },
   { route: '/guide/radiation-detectors/', heading: '放射線の検出とビーム計測', title: '放射線の検出とビーム計測 | 技術解説' },
@@ -116,7 +118,15 @@ async function assertGuideDiagram(page, route) {
     const diagram = figure.locator(`img[src="${src}"]`);
     assert(await diagram.count() === 1, `${route} is missing ${src}`);
     await diagram.scrollIntoViewIfNeeded();
-    await diagram.evaluate((img) => img.decode());
+    try {
+      await page.waitForFunction((selector) => {
+        const img = document.querySelector(selector);
+        return img?.currentSrc && img.complete && img.naturalWidth > 0;
+      }, `figure img[src="${src}"]`);
+      await diagram.evaluate((img) => img.decode());
+    } catch (error) {
+      throw new Error(`${route}: unable to decode ${src}`, { cause: error });
+    }
     assert(await diagram.evaluate((img) => img.complete && img.naturalWidth > 0 && img.alt.trim().length > 0),
       `${src} did not load on ${route} or lacks alternative text`);
     assert(await figure.locator('figcaption').textContent(), `${src} lacks a caption on ${route}`);
@@ -166,6 +176,91 @@ let browser;
 let context;
 let failure = null;
 
+async function checkSeeTool(browser) {
+  fs.mkdirSync(toolsOutDir, { recursive: true });
+  const route = '/tools/see-cross-section/';
+  for (const [width, colorScheme] of [[320, 'dark'], [1440, 'light']]) {
+    const ctx = await browser.newContext({ viewport: { width, height: 960 }, colorScheme });
+    try {
+      await ctx.addInitScript(() => {
+        window.cspViolations = [];
+        addEventListener('securitypolicyviolation', (event) => window.cspViolations.push(event.violatedDirective));
+      });
+      const testPage = await ctx.newPage();
+      const errors = [];
+      ctx.on('request', (request) => {
+        if (new URL(request.url()).origin !== new URL(base).origin) errors.push(request.url());
+      });
+      testPage.on('console', (message) => { if (message.type() === 'error') errors.push(message.text()); });
+      testPage.on('pageerror', (error) => errors.push(error.message));
+      const response = await testPage.goto(base + route);
+      assert(response?.status() === 200, 'SEE tool did not return HTTP 200');
+      await testPage.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
+      const onlineCsp = (await response.headerValue('content-security-policy')) ?? '';
+      assert(onlineCsp.includes("script-src 'self' 'wasm-unsafe-eval'") && !onlineCsp.includes(',')
+        && onlineCsp.includes("connect-src 'none'"), 'SEE tool CSP is not scoped and detached correctly');
+
+      for (const offline of [false, true]) {
+        if (offline) {
+          await ctx.setOffline(true);
+          const cached = await testPage.reload();
+          assert(cached?.status() === 200 && cached.fromServiceWorker(), 'SEE tool was not available offline');
+        }
+        await testPage.locator('#preset').selectOption('sweep');
+        await testPage.locator('#use-tilt').check();
+        assert((await testPage.locator('#ruby').inputValue()).includes('Radiation::SEE.with_tilt'), 'GUI did not generate Ruby');
+        await testPage.locator('#run').focus();
+        await testPage.locator('#run').press('Enter');
+        await testPage.getByText('未評価', { exact: true }).waitFor();
+        assert(await testPage.getByText('観測して0件', { exact: true }).count() === 1, '0 events were not distinguished');
+        assert((await testPage.locator('#tilt-result').textContent()).includes('2.000000e+1'), 'tilt calculation is incorrect');
+        await testPage.locator('#plot').evaluate((plot) => plot.decode());
+        assert(await testPage.locator('#highlighted .tok-number').count() > 0, 'Ruby was not highlighted');
+        assert(await testPage.evaluate(() => document.documentElement.scrollWidth === innerWidth), 'SEE tool overflows');
+        assert((await testPage.evaluate(() => window.cspViolations)).length === 0, 'SEE tool CSP violation');
+        assert(errors.length === 0, `SEE tool browser errors: ${JSON.stringify(errors)}`);
+        const file = path.join(toolsOutDir, `see-${width}-${colorScheme}-${offline ? 'offline' : 'online'}.png`);
+        await testPage.screenshot({ path: file, fullPage: true });
+        console.log(`SEE tool: ${width}px ${colorScheme}, ${offline ? 'offline' : 'online'}: ok (${file})`);
+      }
+      const downloads = [
+        ['#save-svg', 'see-cross-section.drawio.svg'],
+        ['#save-csv', 'see-cross-section.csv'],
+        ['#save-json', 'see-cross-section.json'],
+        ['#save-ruby', 'see-cross-section.rb'],
+      ];
+      for (const [button, filename] of downloads) {
+        const pending = testPage.waitForEvent('download');
+        await testPage.locator(button).click();
+        const download = await pending;
+        assert(download.suggestedFilename() === filename && await download.failure() === null, `download failed: ${filename}`);
+      }
+      await testPage.locator('#open-ruby').setInputFiles({
+        name: 'empty.rb', mimeType: 'text/plain', buffer: Buffer.from('Radiation::SEE.sweep([])'),
+      });
+      await testPage.getByText('Ruby ファイルを読み込みました。コードはまだ実行していません。').waitFor();
+      await testPage.locator('#run').click();
+      await testPage.getByText(/^0 点。/).waitFor();
+      await testPage.locator('#ruby').fill('while true; end');
+      await testPage.locator('#run').click();
+      await testPage.getByText(/上限を超え|制限時間を超え/).waitFor();
+      assert(await testPage.evaluate(async () => {
+        const { requestWorker } = await import('/tools/lib/worker-host.js');
+        try {
+          await requestWorker('run', 'while true; end', 1);
+          return false;
+        } catch (error) {
+          return error.message.includes('制限時間を超え');
+        }
+      }), 'Worker wall-clock deadline was not enforced');
+      assert((await testPage.evaluate(() => window.cspViolations)).length === 0 && errors.length === 0,
+        `SEE tool browser errors after editing: ${JSON.stringify(errors)}`);
+    } finally {
+      await ctx.close();
+    }
+  }
+}
+
 async function saveEvidence() {
   results.finishedAt = new Date().toISOString();
   fs.writeFileSync(path.join(outDir, 'evidence.json'), JSON.stringify(results, null, 2));
@@ -183,11 +278,15 @@ try {
   assert(rootHeaderResponse.status === 200, 'production root did not return HTTP 200');
   assert(swHeaderResponse.status === 200, 'service worker did not return HTTP 200');
   assert(rootCsp.includes("connect-src 'none'"), 'root CSP does not contain connect-src none');
+  assert(!rootCsp.includes('wasm-unsafe-eval'), 'root CSP enables WASM');
+  const guideCsp = (await fetch(`${base}/guide/`, { cache: 'no-store' })).headers.get('content-security-policy') || '';
+  assert(guideCsp.includes("connect-src 'none'") && !guideCsp.includes('wasm-unsafe-eval'), 'guide CSP enables WASM or network');
   assert(swCsp.includes("connect-src 'self'"), 'service worker CSP does not contain connect-src self');
 
   const executablePath = chromeExecutable();
   assert(executablePath, 'Google Chrome executable was not found');
   browser = await chromium.launch({ executablePath, headless: true });
+  await checkSeeTool(browser);
   for (const width of [320, 1440]) {
     const tocPage = await browser.newPage({ javaScriptEnabled: false, viewport: { width, height: 900 } });
     try {
@@ -255,7 +354,8 @@ try {
     const current = await globalNav.locator('[aria-current]').evaluateAll((links) =>
       links.map((link) => [link.getAttribute('href'), link.getAttribute('aria-current')]));
     const expectedCurrent = route === '/guide/' || route === '/tools/' ? [[route, 'page']]
-      : route?.startsWith('/guide/') ? [['/guide/', 'location']] : [];
+      : route?.startsWith('/guide/') ? [['/guide/', 'location']]
+        : route?.startsWith('/tools/') ? [['/tools/', 'location']] : [];
     assert(JSON.stringify(current) === JSON.stringify(expectedCurrent), `${title} has incorrect current menu state`);
     if (route === '/') await assertMainLinks(page.locator('main .actions'), 'home actions');
     const footer = page.getByRole('contentinfo');
@@ -459,7 +559,7 @@ try {
     }
     await assertSiteIdentity(title, route);
     if (route === '/tools/') {
-      assert((await bodyText()).includes('Coming soon'), 'tools page did not show its release status');
+      assert(await page.locator('main a[href="/tools/see-cross-section/"]').isVisible(), 'SEE tool is not listed');
       assert(await page.locator('main a[href="/guide/"]').count() === 0, 'tools page repeats the guide navigation link');
     }
   }

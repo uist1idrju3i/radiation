@@ -1,0 +1,89 @@
+.tool-layout {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.tool-panel {
+  min-width: 0;
+  padding: clamp(.75rem, 3vw, 1.25rem);
+  border: 1px solid var(--line);
+  border-radius: .65rem;
+  background: var(--surface);
+}
+
+.tool-panel [hidden] { display: none !important; }
+
+.tool-wide { grid-column: 1 / -1; }
+
+.tool-panel h2 { margin-block-start: 0; }
+
+.tool-fields, .tool-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: .65rem;
+}
+
+.tool-fields label:not(.check) { display: grid; flex: 1 1 9rem; min-width: 0; }
+.tool-actions label, .tool-actions input[type="file"] { min-width: 0; max-width: 100%; }
+.tool-actions input[type="file"] { display: block; box-sizing: border-box; }
+.tool-fields input:not([type="checkbox"]), .tool-fields select, .tool-editor {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.tool-panel input, .tool-panel button, .tool-panel select, .tool-editor {
+  font: inherit;
+  color: inherit;
+}
+
+.tool-panel input:not([type="checkbox"]), .tool-panel button,
+.tool-panel select, .tool-editor {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: .35rem;
+  padding: .35rem .5rem;
+}
+
+.tool-panel button { min-height: 2.75rem; }
+.tool-panel button:not(:disabled) { cursor: pointer; }
+.tool-panel button:disabled { opacity: .65; }
+.tool-panel .tool-primary { background: var(--accent); color: var(--on-accent); font-weight: 700; }
+
+.tool-row {
+  min-width: 0;
+  padding: .5rem;
+  margin: .5rem 0;
+  border: 1px solid var(--line);
+}
+
+.tool-editor, .tool-code {
+  font-family: ui-monospace, monospace;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  tab-size: 2;
+}
+
+.tool-editor { min-height: 13rem; resize: vertical; }
+.tool-code { min-height: 3rem; padding: .5rem; margin: 0; }
+
+.tool-table-wrap { max-width: 100%; overflow-x: auto; }
+.tool-table { width: 100%; border-collapse: collapse; }
+.tool-table :is(th, td) { padding: .35rem .5rem; border: 1px solid var(--line); }
+.tool-plot { display: block; max-width: 100%; height: auto; margin-block: 1rem; }
+.tok-comment { color: var(--muted); }
+.tok-keyword, .tok-symbol { color: var(--link); font-weight: 700; }
+.tok-string { color: #14683d; }
+.tok-number { color: #8b3c06; }
+
+@media (prefers-color-scheme: dark) {
+  .tok-string { color: #8bdfab; }
+  .tok-number { color: #ffb987; }
+}
+
+@media (max-width: 52rem) {
+  .tool-layout { grid-template-columns: minmax(0, 1fr); }
+}

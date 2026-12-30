@@ -1,0 +1,31 @@
+[workspace]
+members = [
+    "crates/rad-units",
+    "crates/rad-see",
+    "crates/rad-drawio",
+    "crates/rad-export",
+    "crates/rad-ruby-hl",
+    "crates/rad-wasm",
+]
+resolver = "3"
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.90"
+license = "BSD-3-Clause"
+
+[workspace.dependencies]
+rad-units = { path = "crates/rad-units" }
+rad-see = { path = "crates/rad-see" }
+rad-drawio = { path = "crates/rad-drawio" }
+rad-export = { path = "crates/rad-export" }
+rad-ruby-hl = { path = "crates/rad-ruby-hl" }
+serde = { version = "1.0.229", features = ["derive"] }
+serde_json = { version = "1.0.154", features = ["float_roundtrip"] }
+
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+panic = "abort"

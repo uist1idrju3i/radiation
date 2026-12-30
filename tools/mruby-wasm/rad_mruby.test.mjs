@@ -1,0 +1,160 @@
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import { test } from "node:test";
+
+import loadMruby from "../target/mruby-wasm/rad-mruby.mjs";
+
+const rustPath = new URL("../target/wasm32-unknown-unknown/release/rad_wasm.wasm", import.meta.url);
+const encoder = new TextEncoder();
+const decoder = new TextDecoder("utf-8", { fatal: true });
+
+function rubyRun(mruby, source) {
+    const bytes = encoder.encode(source);
+    assert.ok(bytes.length <= 65536);
+    mruby.HEAPU8.set(bytes, mruby._rad_input());
+    const status = mruby._rad_run(bytes.length);
+    const ptr = mruby._rad_output();
+    const text = decoder.decode(mruby.HEAPU8.subarray(ptr, ptr + mruby._rad_output_len()));
+    return { status, text };
+}
+
+async function loadCore() {
+    const { instance } = await WebAssembly.instantiate(await readFile(rustPath));
+    const rust = instance.exports;
+    return (fn, input) => {
+        const bytes = encoder.encode(input);
+        const ptr = rust.alloc(bytes.length);
+        assert.ok(ptr);
+        try {
+            new Uint8Array(rust.memory.buffer, ptr, bytes.length).set(bytes);
+            const resultPtr = rust[fn](ptr, bytes.length);
+            return JSON.parse(decoder.decode(
+                new Uint8Array(rust.memory.buffer, resultPtr, rust.result_len()),
+            ));
+        } finally {
+            rust.dealloc(ptr);
+        }
+    };
+}
+
+test("Ruby loop and helpers → JSON sweep → Rust SEE, CSV and editable SVG", async () => {
+    const mruby = await loadMruby();
+    const call = await loadCore();
+    const { status, text } = rubyRun(mruby, [
+        "def events_at(energy_mev)",
+        "  return nil if energy_mev == 21",
+        '  return "18446744073709551615" if energy_mev == 22',
+        "  energy_mev == 20 ? 0 : 2",
+        "end",
+        "points = []",
+        "(20..23).each do |energy_mev|",
+        "  points << Radiation::SEE.point(energy_mev: energy_mev,",
+        "    fluence_cm2: 1.0e7, events: events_at(energy_mev))",
+        "end",
+        "Radiation::SEE.sweep(points)",
+    ].join("\n"));
+
+    assert.equal(status, 0);
+    const spec = JSON.parse(text);
+    assert.equal(spec.confidence, 0.95);
+    assert.deepEqual(spec.points.map((p) => p.observation), [
+        { status: "observed", events: "0" },
+        { status: "unobserved" },
+        { status: "observed", events: "18446744073709551615" },
+        { status: "observed", events: "2" },
+    ]);
+    const evaluation = call("rad_see_eval", '{"op":"sweep",' + text.slice(1));
+    assert.equal(evaluation.ok, true);
+    const rows = evaluation.result.rows;
+    assert.deepEqual(rows.map((row) => row.status), ["zero_events", "unobserved", "measured", "measured"]);
+    assert.equal(rows[2].events, "18446744073709551615");
+    assert.equal(rows[3].cross_section_cm2, 2e-7);
+    const expected = -Math.log(0.05) / 1e7;
+    assert.ok(Math.abs(rows[0].upper_limit_cm2 - expected) < 1e-22);
+    const [lo, hi] = rows[0].numeric_interval_cm2;
+    assert.ok(lo <= expected && expected <= hi);
+
+    const csv = call("rad_csv_export", text);
+    assert.equal(csv.ok, true);
+    assert.match(csv.result, /^# tool=see-cross-section/m);
+    assert.match(csv.result, /,unobserved,,,,\n/);
+    assert.match(csv.result, /,18446744073709551615,measured,/);
+    const svg = call("rad_drawio_svg", text);
+    assert.equal(svg.ok, true);
+    assert.match(svg.result, /^<svg[^>]+content="&lt;mxfile&gt;/);
+    assert.match(svg.result, /&lt;mxGraphModel/);
+    assert.match(svg.result, /<text /);
+    assert.doesNotMatch(svg.result, /foreignObject|<script|\bhref=/i);
+});
+
+test("binary64 is round-tripped without turning a non-preset into a confidence preset", async () => {
+    const mruby = await loadMruby();
+    const call = await loadCore();
+    const { status, text } = rubyRun(mruby, [
+        "point = Radiation::SEE.point(energy_mev: 1.0000000000000002,",
+        "  fluence_cm2: 1.0e7, events: 0)",
+        "Radiation::SEE.sweep([point], confidence: 0.9500000000000001)",
+    ].join("\n"));
+    assert.equal(status, 0);
+    const result = call("rad_see_eval", '{"op":"sweep",' + text.slice(1)).result;
+    assert.equal(result.confidence, 0.9500000000000001);
+    assert.equal(result.rows[0].energy_mev, 1.0000000000000002);
+    assert.equal(result.rows[0].numeric_interval_cm2, null);
+});
+
+test("Ruby passes unit-named tilt inputs to the same Rust core", async () => {
+    const mruby = await loadMruby();
+    const call = await loadCore();
+    const run = (args) => rubyRun(mruby, "Radiation::SEE.tilt(" +
+        "let_mev_cm2_mg_si: 10, beam_fluence_cm2: 1.0e7" + args + ")");
+    const normal = run("");
+    assert.equal(normal.status, 0);
+    assert.equal(JSON.parse(normal.text).angle_deg, 0);
+    assert.equal(call("rad_see_eval", normal.text).result.effective_let_mev_cm2_mg_si, 10);
+    const tilted = run(", angle_deg: 60");
+    assert.equal(tilted.status, 0);
+    const result = call("rad_see_eval", tilted.text).result;
+    assert.ok(Math.abs(result.effective_let_mev_cm2_mg_si - 20) < 1e-12);
+    assert.ok(Math.abs(result.die_fluence_cm2 - 5e6) < 1e-8);
+    assert.equal(call("rad_see_eval", run(", angle_deg: 90").text).ok, false);
+    assert.deepEqual(run(", angle_deg: nil"), { status: 4, text: "" });
+});
+
+test("empty result, failures without partial output and isolation on the same WASM instance", async () => {
+    const mruby = await loadMruby();
+    const empty = "Radiation::SEE.sweep([])";
+    const emptySpec = rubyRun(mruby, empty);
+    assert.equal(emptySpec.status, 0);
+    assert.deepEqual(JSON.parse(emptySpec.text), { confidence: 0.95, points: [] });
+    const call = await loadCore();
+    assert.deepEqual(call("rad_see_eval", '{"op":"sweep",' + emptySpec.text.slice(1)).result.rows, []);
+    assert.deepEqual(rubyRun(mruby, ""), { status: 1, text: "" });
+    assert.deepEqual(rubyRun(mruby, "\0"), { status: 1, text: "" });
+    assert.deepEqual(rubyRun(mruby, "def ("), { status: 2, text: "" });
+    assert.deepEqual(rubyRun(mruby, "raise 'broken'"), { status: 3, text: "" });
+    assert.deepEqual(rubyRun(mruby, "nil"), { status: 4, text: "" });
+    const point = (events) => "Radiation::SEE.sweep([Radiation::SEE.point(" +
+        "energy_mev: 20, fluence_cm2: 1.0e7, events: " + events + ")])";
+    for (const value of ["false", "-1", "0.0", '"18446744073709551616"', '"a\\""']) {
+        assert.deepEqual(rubyRun(mruby, point(value)), { status: 4, text: "" });
+    }
+    assert.deepEqual(rubyRun(mruby, "Radiation::SEE.sweep([nil] * 1025)"), { status: 4, text: "" });
+    assert.deepEqual(rubyRun(mruby, "while true; end"), { status: 6, text: "" });
+
+    assert.equal(rubyRun(mruby, "$prior = true\n" + empty).status, 0);
+    assert.equal(rubyRun(mruby, "raise 'state leaked' if $prior\n" + empty).status, 0);
+});
+
+test("Ruby cannot use I/O, filesystem, host/time APIs or dynamic source evaluation", async () => {
+    const mruby = await loadMruby();
+    const result = rubyRun(mruby, [
+        "[:IO, :File, :Dir, :Socket, :Process, :Time, :ENV].each do |name|",
+        "  raise name.to_s if Object.const_defined?(name)",
+        "end",
+        "[:eval, :require, :load, :system, :exec, :sleep, :rand, :p, :print, :puts, :printf].each do |name|",
+        "  raise name.to_s if Kernel.respond_to?(name) || respond_to?(name, true)",
+        "end",
+        "Radiation::SEE.sweep([])",
+    ].join("\n"));
+    assert.equal(result.status, 0);
+});

@@ -1,0 +1,18 @@
+[package]
+name = "rad-wasm"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+rad-units.workspace = true
+rad-see.workspace = true
+rad-drawio.workspace = true
+rad-export.workspace = true
+rad-ruby-hl.workspace = true
+serde.workspace = true
+serde_json.workspace = true

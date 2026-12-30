@@ -1,0 +1,10 @@
+[package]
+name = "rad-drawio"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+rad-units.workspace = true
+rad-see.workspace = true
