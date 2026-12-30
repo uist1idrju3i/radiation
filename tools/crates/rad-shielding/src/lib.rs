@@ -208,15 +208,16 @@ fn query(points: &[Point], x: f64) -> Option<f64> {
 }
 
 fn required(points: &[Point], limit: f64) -> Required {
-    if points[0].dose <= limit {
+    let meets_limit = |dose: f64| dose - limit <= comparison_tolerance(limit);
+    if meets_limit(points[0].dose) {
         return Required::AtFirstPoint {
             depth: points[0].depth,
         };
     }
     for pair in points.windows(2) {
         let (a, b) = (pair[0], pair[1]);
-        if b.dose <= limit {
-            let depth = if b.dose == limit {
+        if meets_limit(b.dose) {
+            let depth = if b.dose >= limit {
                 b.depth
             } else {
                 let t = (log_delta(a.dose, limit) / log_delta(a.dose, b.dose)).clamp(0.0, 1.0);
@@ -360,6 +361,24 @@ mod tests {
         assert_eq!(query(&[p(1.0, 40.0), p(bound, 10.0)], 1.89), Some(10.0));
         assert_eq!(query(&[p(bound, 40.0), p(3.0, 10.0)], 1.88), None);
         assert_eq!(query(&[p(1.0, 40.0), p(bound, 10.0)], 1.90), None);
+    }
+
+    #[test]
+    fn target_lookup_accepts_rounding_at_threshold() {
+        let limit = 0.3_f64 / 3.0;
+        assert!(limit < 0.1);
+        assert!(matches!(
+            required(&[p(2.0, 0.1), p(3.0, 0.2)], limit),
+            Required::AtFirstPoint { depth: 2.0 }
+        ));
+        assert!(matches!(
+            required(&[p(2.0, 0.2), p(3.0, 0.1)], limit),
+            Required::Crossing { depth: 3.0 }
+        ));
+        assert!(matches!(
+            required(&[p(2.0, 0.2), p(3.0, 0.10000000001)], limit),
+            Required::NotReached
+        ));
     }
 
     #[test]
