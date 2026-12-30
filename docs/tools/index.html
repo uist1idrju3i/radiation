@@ -41,23 +41,26 @@ python3 -m http.server 4173 --bind 127.0.0.1 --directory docs</code></pre>
       <p>計算条件の分野専用言語（DSL）に生産性が高い Ruby を採用しています。入力した Ruby は、WASM 版の <a href="https://mruby.org/">mruby</a> がブラウザー内で実行します。</p>
       <p><a href="https://www.ruby-lang.org/ja/">Ruby 公式サイト</a>は「書きたいことをそのまま表現できる設計思想」に触れ、「Rubyは表現力豊かな文法により、複雑なロジックも簡潔に記述できます。」と説明しています。</p>
     </section>
-    <p class="intro"><a href="/tools/see-cross-section/">陽子 SEE 試験</a></p>
-    <p>照射区間の計画と積算、ビーム電流の換算、SEE 断面積と0件上限の計算を1ページで行えます。結果は CSV や編集可能な図で保存できます。</p>
-    <p class="intro"><a href="/tools/tid-rdm/">TID・面密度・設計マージン</a></p>
-    <p>吸収線量と面密度を換算し、照射条件からの線量や、設計に必要な試験線量を検算できます。</p>
-    <p class="intro"><a href="/tools/ddd-niel/">DDD・NIEL 等価フルエンス</a></p>
-    <p>入力した NIEL と粒子スペクトルから、変位損傷線量と参照条件に対する等価フルエンスを求めます。</p>
-    <p class="intro"><a href="/tools/shielding-dose-curve/">遮蔽厚・面密度・線量曲線比較</a></p>
-    <p>手元の曲線を重ねて、同じ遮蔽深さでの線量差と比、目標線量に最初に達する深さを求めます。</p>
-    <p class="intro"><a href="/tools/see-rate-convolution/">SEE 発生率畳み込み・軌道環境概算</a></p>
-    <p>手元の軌道環境スペクトルと試験断面積から、SEE の発生率、期待件数、未評価の割合を求めます。</p>
-    <p class="intro"><a href="/tools/nist-star/">NIST STAR 質量阻止能・CSDA 飛程</a></p>
-    <p>NIST STAR 1.2 の表を用いて、電子・陽子・アルファ粒子の質量阻止能と飛程、板を通過した後の残存エネルギーを求めます。</p>
-    <p class="intro"><a href="/tools/igrf-14/">IGRF-14 地磁気・双極子近似</a></p>
-    <p>年と地点を指定して主磁場を求めます。双極子磁気緯度、双極子 L、鉛直遮断剛性の近似も表示します。</p>
-    <p class="intro"><a href="/tools/ae8-ap8/">NASA AE-8 / AP-8 捕捉粒子フラックス</a></p>
-    <p>NASA の経験モデルから、磁気座標とエネルギーに応じた捕捉電子・陽子の積分フラックスを求めます。</p>
-    <p>線量や事象の発生率を見積もる手順は、メインメニューの「技術解説」から「評価・予測」へ進むと読めます。</p>
+    <section aria-labelledby="tools-list-title">
+      <h2 id="tools-list-title">計算ツール</h2>
+      <p class="intro"><a href="/tools/see-cross-section/">陽子 SEE 試験</a></p>
+      <p>照射区間の計画と積算、ビーム電流の換算、SEE 断面積と0件上限の計算を1ページで行えます。結果は CSV や編集可能な図で保存できます。</p>
+      <p class="intro"><a href="/tools/tid-rdm/">TID・面密度・設計マージン</a></p>
+      <p>吸収線量と面密度を換算し、照射条件からの線量や、設計に必要な試験線量を検算できます。</p>
+      <p class="intro"><a href="/tools/ddd-niel/">DDD・NIEL 等価フルエンス</a></p>
+      <p>入力した NIEL と粒子スペクトルから、変位損傷線量と参照条件に対する等価フルエンスを求めます。</p>
+      <p class="intro"><a href="/tools/shielding-dose-curve/">遮蔽厚・面密度・線量曲線比較</a></p>
+      <p>手元の曲線を重ねて、同じ遮蔽深さでの線量差と比、目標線量に最初に達する深さを求めます。</p>
+      <p class="intro"><a href="/tools/see-rate-convolution/">SEE 発生率畳み込み・軌道環境概算</a></p>
+      <p>手元の軌道環境スペクトルと試験断面積から、SEE の発生率、期待件数、未評価の割合を求めます。</p>
+      <p class="intro"><a href="/tools/nist-star/">NIST STAR 質量阻止能・CSDA 飛程</a></p>
+      <p>NIST STAR 1.2 の表を用いて、電子・陽子・アルファ粒子の質量阻止能と飛程、板を通過した後の残存エネルギーを求めます。</p>
+      <p class="intro"><a href="/tools/igrf-14/">IGRF-14 地磁気・双極子近似</a></p>
+      <p>年と地点を指定して主磁場を求めます。双極子磁気緯度、双極子 L、鉛直遮断剛性の近似も表示します。</p>
+      <p class="intro"><a href="/tools/ae8-ap8/">NASA AE-8 / AP-8 捕捉粒子フラックス</a></p>
+      <p>NASA の経験モデルから、磁気座標とエネルギーに応じた捕捉電子・陽子の積分フラックスを求めます。</p>
+      <p>線量や事象の発生率を見積もる手順は、メインメニューの「技術解説」から「評価・予測」へ進むと読めます。</p>
+    </section>
     <section aria-labelledby="settings-title">
       <h2 id="settings-title">グローバル設定</h2>
       <p><label><input id="auto-run" type="checkbox"> 自動的に再計算</label></p>
