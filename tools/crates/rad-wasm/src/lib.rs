@@ -10,6 +10,7 @@ mod ddd;
 mod fluence;
 mod see_rate;
 mod shielding;
+mod star;
 mod tid;
 
 const MAX_POINTS: usize = 1024;
@@ -312,6 +313,11 @@ mod abi {
     #[unsafe(no_mangle)]
     pub extern "C" fn rad_see_rate_eval(ptr: u32, len: u32) -> u32 {
         dispatch(ptr, len, see_rate::evaluate_request)
+    }
+
+    #[unsafe(no_mangle)]
+    pub extern "C" fn rad_star_eval(ptr: u32, len: u32) -> u32 {
+        dispatch(ptr, len, star::evaluate_request)
     }
 }
 

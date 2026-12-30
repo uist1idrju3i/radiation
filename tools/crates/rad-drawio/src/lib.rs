@@ -513,6 +513,87 @@ pub fn see_rate_svg(input: &rad_see_rate::Input, result: &rad_see_rate::ResultSe
     )
 }
 
+pub fn star_svg(input: &rad_star::Input, result: &rad_star::ResultSet) -> String {
+    let mut diagram = Diagram {
+        svg: String::new(),
+        cells: String::new(),
+        id: 1,
+    };
+    let height = 670;
+    diagram.rect(0.0, 0.0, f64::from(WIDTH), f64::from(height), "#ffffff");
+    let name = format!("{} 1.2 / {}", result.model, input.material.label());
+    diagram.label(24.0, 28.0, &name, INK);
+    let xmin = result.min_energy_mev.log10();
+    let xmax = result.max_energy_mev.log10();
+    let x = |e: f64| X0 + (X1 - X0) * (e.log10() - xmin) / (xmax - xmin);
+    let stop = |p: rad_star::Point| p.stopping_mev_cm2_g;
+    let range = |p: rad_star::Point| p.csda_g_cm2;
+    type Axis = (&'static str, fn(rad_star::Point) -> f64, &'static str, bool);
+    let axes: [Axis; 2] = [
+        ("全質量阻止能 (MeV·cm²/g)", stop, MEASURED, false),
+        ("CSDA 飛程 (g/cm²)", range, "#28734d", true),
+    ];
+    for (i, (title, value, color, is_range)) in axes.into_iter().enumerate() {
+        let top = 84.0 + 303.0 * i as f64;
+        let bottom = top + 220.0;
+        let ymin = result
+            .curve
+            .iter()
+            .map(|p| value(*p).log10())
+            .reduce(f64::min)
+            .unwrap_or(0.0)
+            .floor();
+        let ymax = result
+            .curve
+            .iter()
+            .map(|p| value(*p).log10())
+            .reduce(f64::max)
+            .unwrap_or(1.0)
+            .ceil()
+            .max(ymin + 1.0);
+        let y = |v: f64| bottom - (bottom - top) * (v.log10() - ymin) / (ymax - ymin);
+        diagram.label(24.0, top - 12.0, title, color);
+        for tick in ymin as i32..=ymax as i32 {
+            let tick_y = y(10.0_f64.powi(tick));
+            diagram.line((X0, tick_y), (X1, tick_y), "#d8e0e8", false);
+            diagram.label(58.0, tick_y + 5.0, &format!("10^{tick}"), INK);
+        }
+        for tick in xmin.ceil() as i32..=xmax.floor() as i32 {
+            let tick_x = x(10.0_f64.powi(tick));
+            diagram.line((tick_x, top), (tick_x, bottom), "#d8e0e8", false);
+            diagram.label(tick_x - 14.0, bottom + 20.0, &format!("10^{tick}"), INK);
+        }
+        for p in result.curve.windows(2) {
+            diagram.line(
+                (x(p[0].energy_mev), y(value(p[0]))),
+                (x(p[1].energy_mev), y(value(p[1]))),
+                color,
+                false,
+            );
+        }
+        for row in &result.rows {
+            let v = if is_range {
+                row.csda_g_cm2
+            } else {
+                row.stopping_mev_cm2_g
+            };
+            diagram.marker(x(row.energy_mev), y(v), false);
+        }
+        diagram.label(
+            X0,
+            bottom + 44.0,
+            "入射エネルギー (MeV、両軸とも対数目盛)",
+            INK,
+        );
+    }
+    finish_sized(
+        diagram,
+        "nist-star",
+        "NIST STAR stopping power and CSDA range",
+        height,
+    )
+}
+
 fn finish(diagram: Diagram, id: &str, title: &str) -> String {
     finish_sized(diagram, id, title, HEIGHT)
 }

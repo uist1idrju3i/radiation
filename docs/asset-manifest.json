@@ -1,5 +1,5 @@
 {
-  "version": 96,
+  "version": 97,
   "precache": [
     "/asset-manifest.json",
     "/",
@@ -51,6 +51,8 @@
     "/tools/shielding-dose-curve/app.js",
     "/tools/see-rate-convolution/",
     "/tools/see-rate-convolution/app.js",
+    "/tools/nist-star/",
+    "/tools/nist-star/app.js",
     "/tools/lib/auto-recalc.js",
     "/tools/lib/capabilities.js",
     "/tools/lib/io.js",

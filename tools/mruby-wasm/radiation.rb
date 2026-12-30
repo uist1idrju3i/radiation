@@ -1,4 +1,32 @@
 module Radiation
+  class STAR
+    def initialize(particle:, material:)
+      @particle = particle
+      @material = material
+      @energies_mev = []
+      @degrader = nil
+      yield self if block_given?
+    end
+
+    def energy(mev:)
+      @energies_mev << mev
+      self
+    end
+
+    def degrader(thickness_mm: nil, areal_density_g_cm2: nil)
+      raise ArgumentError, "Specify one degrader" unless @degrader.nil?
+      if thickness_mm.nil? == areal_density_g_cm2.nil?
+        raise ArgumentError, "Specify exactly one of thickness_mm or areal_density_g_cm2"
+      end
+      @degrader = { thickness_mm: thickness_mm, areal_density_g_cm2: areal_density_g_cm2 }
+      self
+    end
+
+    def to_h
+      { particle: @particle, material: @material, energies_mev: @energies_mev, degrader: @degrader }
+    end
+  end
+
   class SEERate
     class Table
       def initialize(interpolation:)

@@ -1,5 +1,31 @@
 # Third-party notices for the development mruby/WASM bundle
 
+## NIST STAR 1.2 derived data
+
+`tools/crates/rad-star/src/tables.bin` and the corresponding WASM data are
+derived from NIST Standard Reference Database 124 (ESTAR, PSTAR, ASTAR),
+version 1.2, by M. J. Berger, J. S. Coursey, M. A. Zucker and J. Chang.
+Source: [NIST STAR 1.2](https://physics.nist.gov/PhysRefData/Star/Text/download.html),
+[`STAR.tar.gz`](https://physics.nist.gov/PhysRefData/Star/STAR.tar.gz)
+(SHA-256 `b8241beb0e721b6b89dd316e32b23ac6c80e9a8908bd43da1570216de51de2c6`).
+
+Modified: the data are limited to aluminum, silicon and liquid water.
+The build-time generator extracts total mass stopping power and CSDA range
+from the native program outputs, adds intermediate PSTAR/ASTAR samples,
+and packs them and the reference densities as little-endian binary64.
+The browser uses its own log-linear interpolation and inverse range lookup.
+No NIST Fortran executable or source is included in the browser bundle.
+
+NIST's distribution notice states:
+
+> You may redistribute and/or modify it freely provided that any derivative works
+> bear some notice that they are derived from it, and any modified versions bear
+> some notice that they have been modified.
+
+NIST makes no guarantees regarding the database and does not endorse this tool.
+
+## WASM build tools
+
 emsdk and its bundled Node.js 24.19.0 are build tools only and are not
 redistributed in `rad-mruby.mjs`. See the SDK's Node.js `LICENSE` or the
 [pinned upstream license](https://github.com/nodejs/node/blob/v24.19.0/LICENSE).

@@ -51,6 +51,8 @@ const fs = require("node:fs");
       {energy_mev: 10, sigma_cm2: 1e-7}, {energy_mev: 20, sigma_cm2: 1e-7}]},
     bins: [12, 24].map(energy_mev => ({energy_mev, bin_width: 2, flux_cm2_s: 50}))};
   const rate = input => call("rad_see_rate_eval", input);
+  const starInput = {particle: "proton", material: "al", energies_mev: [0.001, 10], degrader: {areal_density_g_cm2: 0.1}};
+  const star = input => call("rad_star_eval", input);
   const dose = {op: "dose", material: "si_o2", value: 1, from: "krad", to: "gy"};
   const areal = {op: "areal_density", density_g_cm3: 2.7, thickness_mm: 1};
   const letDose = {op: "ionizing_estimate", material: "si", let_mev_cm2_mg: 10, fluence_cm2: 1e7};
@@ -85,6 +87,8 @@ const fs = require("node:fs");
     badDdd: [ddd([]), ddd(spectrum, {...ref, material: "ga_as"}),
       ddd(spectrum, {...ref, niel_mev_cm2_g: 0}), ddd([bin(1, 1e300, 1e100)])],
     shielding: shielding(shield),
+    star: star(starInput),
+    badStar: [star({...starInput, energies_mev: []}), star({...starInput, energies_mev: [10001]})],
     seeRate: rate(rateInput),
     invalidSeeRate: rate({...rateInput, bins: []}),
     badShielding: [shielding({...shield, curves: []}), shielding({...shield, density_g_cm3: null}),
@@ -201,6 +205,7 @@ def main():
         "rad_ddd_eval",
         "rad_shielding_eval",
         "rad_see_rate_eval",
+        "rad_star_eval",
     }
 
     for nominal, envelope, numerator in zip(decimals, out["bounds"], out["numerators"], strict=True):
@@ -271,6 +276,15 @@ def main():
     assert abs(result["required"][0]["depth"] - 0.54) < 1e-12
     assert any(row["status"] == "out_of_range" for row in DictReader(shielding["csv"].splitlines()))
     verify_svg(shielding["svg"])
+    star = out["star"]["result"]
+    stopped, transmitted = star["result"]["result"]["rows"]
+    assert stopped["residual"]["status"] == "stopped"
+    assert transmitted["stopping_mev_cm2_g"] == 33.76
+    assert transmitted["csda_g_cm2"] == 0.1705
+    assert 0 < transmitted["residual"]["energy_mev"] < 10
+    assert all(not response["ok"] for response in out["badStar"])
+    assert list(DictReader(star["csv"].splitlines()))[1]["csda_g_cm2"] == "0.1705"
+    verify_svg(star["svg"])
     assert all(not error["ok"] for error in out["badShielding"])
 
     rate = out["seeRate"]["result"]
@@ -308,7 +322,7 @@ def main():
 
     print(f"WASM: {wasm.stat().st_size} bytes, 0 imports")
     print("Exports: " + " ".join(out["exports"]))
-    print("Independent WASM checks: Poisson intervals, tilt, TID, DDD, shielding, SEE rate, errors, CSV, draw.io XML, Ruby escaping: OK")
+    print("Independent WASM checks: Poisson intervals, tilt, TID, DDD, shielding, SEE rate, STAR, errors, CSV, draw.io XML, Ruby escaping: OK")
 
 
 if __name__ == "__main__":
