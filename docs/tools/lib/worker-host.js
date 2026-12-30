@@ -1,10 +1,16 @@
-export function requestWorker(action, source, timeoutMs = 5000) {
+export function requestWorker(action, source, timeoutMs = 5000, signal) {
   return new Promise((resolve, reject) => {
+    signal?.throwIfAborted();
     const worker = new Worker(new URL('./rad-worker.mjs', import.meta.url), { type: 'module' });
     const timeout = setTimeout(() => finish(reject, new Error('制限時間を超えたため停止しました。')), timeoutMs);
 
+    function abort() {
+      finish(reject, signal.reason);
+    }
+
     function finish(settle, value) {
       clearTimeout(timeout);
+      signal?.removeEventListener('abort', abort);
       worker.terminate();
       settle(value);
     }
@@ -17,6 +23,7 @@ export function requestWorker(action, source, timeoutMs = 5000) {
       finish(reject, new Error('計算用 Worker を起動または実行できませんでした。'));
     };
     worker.onmessageerror = () => finish(reject, new Error('計算結果を読み取れませんでした。'));
+    signal?.addEventListener('abort', abort, { once: true });
     worker.postMessage({ action, source });
   });
 }

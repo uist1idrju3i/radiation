@@ -12,24 +12,21 @@ function eventsLiteral(value) {
       || BigInt(value) > 18446744073709551615n) {
     throw new Error('事象数を 0 以上の整数で入力してください。');
   }
-  return JSON.stringify(value);
+  const count = BigInt(value);
+  return count <= BigInt(Number.MAX_SAFE_INTEGER) ? count.toString() : JSON.stringify(value);
 }
 
 export function makeSweepSource(points, confidence, tilt = null) {
-  const lines = ['points = ['];
+  const lines = ['Radiation::SEE.new(confidence: ' + decimal(confidence, '信頼水準') + ') do |see|'];
   for (const point of points) {
     const energy = decimal(point.energy_mev, 'エネルギー');
     const fluence = decimal(point.fluence_cm2, 'フルエンス');
-    lines.push('  Radiation::SEE.point(energy_mev: ' + energy + ', fluence_cm2: '
-      + fluence + ', events: ' + eventsLiteral(point.events) + '),');
+    lines.push('  see.point(energy_mev: ' + energy + ', fluence_cm2: '
+      + fluence + ', events: ' + eventsLiteral(point.events) + ')');
   }
-  lines.push(']');
-  const sweep = 'Radiation::SEE.sweep(points, confidence: ' + decimal(confidence, '信頼水準') + ')';
-  if (!tilt) return [...lines, sweep, ''].join('\n');
-  lines.push('sweep = ' + sweep, 'tilt = Radiation::SEE.tilt(',
-    '  let_mev_cm2_mg_si: ' + decimal(tilt.let_mev_cm2_mg_si, 'LET') + ',',
-    '  beam_fluence_cm2: ' + decimal(tilt.beam_fluence_cm2, 'ビームフルエンス') + ',',
-    '  angle_deg: ' + decimal(tilt.angle_deg, '角度') + ')',
-    'Radiation::SEE.with_tilt(sweep, tilt)', '');
-  return lines.join('\n');
+  if (tilt) lines.push('  see.tilt(',
+    '    let_mev_cm2_mg_si: ' + decimal(tilt.let_mev_cm2_mg_si, 'LET') + ',',
+    '    beam_fluence_cm2: ' + decimal(tilt.beam_fluence_cm2, 'ビームフルエンス') + ',',
+    '    angle_deg: ' + decimal(tilt.angle_deg, '角度') + ')');
+  return [...lines, 'end', ''].join('\n');
 }

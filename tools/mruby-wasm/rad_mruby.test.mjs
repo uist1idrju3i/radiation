@@ -87,6 +87,29 @@ test("Ruby loop and helpers → JSON sweep → Rust SEE, CSV and editable SVG", 
     assert.doesNotMatch(svg.result, /foreignObject|<script|\bhref=/i);
 });
 
+test("a SEE block builds a sweep and tilt without exposing a partial result", async () => {
+    const mruby = await loadMruby();
+    const { status, text } = rubyRun(mruby, [
+        "Radiation::SEE.new(confidence: 0.9) do |see|",
+        "  [0, nil, '18446744073709551615'].each do |events|",
+        "    see.point(energy_mev: 30, fluence_cm2: 1e7, events: events)",
+        "  end",
+        "  see.tilt(let_mev_cm2_mg_si: 10, beam_fluence_cm2: 1e7)",
+        "end",
+    ].join("\n"));
+    assert.equal(status, 0);
+    const { sweep, tilt } = JSON.parse(text);
+    assert.equal(sweep.confidence, 0.9);
+    assert.deepEqual(sweep.points.map(({ observation }) => observation), [
+        { status: "observed", events: "0" },
+        { status: "unobserved" },
+        { status: "observed", events: "18446744073709551615" },
+    ]);
+    assert.equal(tilt.angle_deg, 0);
+    assert.deepEqual(JSON.parse(rubyRun(mruby, "Radiation::SEE.new").text).points, []);
+    assert.deepEqual(rubyRun(mruby, "Radiation::SEE.new { |see| see.point(energy_mev: 30, fluence_cm2: 1e7, events: -1) }"), { status: 4, text: "" });
+});
+
 test("binary64 is round-tripped without turning a non-preset into a confidence preset", async () => {
     const mruby = await loadMruby();
     const call = await loadCore();

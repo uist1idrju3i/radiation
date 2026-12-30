@@ -155,6 +155,7 @@ static mrb_value run_source(mrb_state *mrb, void *data) {
   run->context->capture_errors = TRUE;
   (void)mrb_load_nstring_cxt(mrb, dsl, sizeof(dsl), run->context);
   if (mrb->exc) return mrb_nil_value();
+  struct RClass *see = mrb_class_get_under(mrb, mrb_module_get(mrb, "Radiation"), "SEE");
   mrb_ccontext_free(mrb, run->context);
   run->context = NULL;
 
@@ -163,6 +164,9 @@ static mrb_value run_source(mrb_state *mrb, void *data) {
   run->context->capture_errors = TRUE;
   mrb->code_fetch_hook = tick;
   mrb_value value = mrb_load_nstring_cxt(mrb, source, run->length, run->context);
+  if (!mrb->exc && mrb_obj_class(mrb, value) == see) {
+    value = mrb_funcall(mrb, value, "to_h", 0);
+  }
   mrb->code_fetch_hook = NULL;
   if (run->status != BUDGET_EXCEEDED && !mrb->exc) {
     run->status = write_spec(mrb, run, value) ? OK : INVALID_RESULT;

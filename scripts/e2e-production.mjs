@@ -70,7 +70,7 @@ const guideDiagrams = {
 const sitePages = [
   { route: '/guide/', heading: '技術解説の目次' },
   { route: '/tools/', heading: 'ツール' },
-  { route: '/tools/see-cross-section/', heading: 'SEE 断面積と0件上限' },
+  { route: '/tools/see-cross-section/', heading: '陽子 SEE 断面積' },
   { route: '/guide/introduction/', heading: '宇宙放射線の影響を知る', title: '宇宙放射線の影響を知る | 技術解説' },
   { route: '/guide/terms-units/', heading: '用語と単位', title: '用語と単位 | 技術解説' },
   { route: '/guide/radiation-detectors/', heading: '放射線の検出とビーム計測', title: '放射線の検出とビーム計測 | 技術解説' },
@@ -218,9 +218,11 @@ async function checkSeeTool(browser) {
         await testPage.locator('#use-tilt').check();
         const advanced = testPage.locator('.tool-advanced');
         assert(!await advanced.evaluate((details) => details.open), 'Ruby settings are open by default');
-        assert((await testPage.locator('#ruby').inputValue()).includes('Radiation::SEE.with_tilt'), 'GUI did not generate Ruby');
+        assert((await testPage.locator('#ruby').inputValue()).includes('see.tilt'), 'GUI did not generate Ruby');
+        assert(!await testPage.locator('#auto-run').isChecked(), 'automatic calculation is enabled by default');
         assert(await testPage.getByRole('button', { name: '計算を実行', exact: true }).isVisible(), 'run button is inside Ruby settings');
         await testPage.locator('#run').focus();
+        await testPage.locator('#run-tip').waitFor();
         await testPage.locator('#run').press('Enter');
         await testPage.getByText('未評価', { exact: true }).waitFor();
         assert(await testPage.getByText('観測して0件', { exact: true }).count() === 1, '0 events were not distinguished');
@@ -231,7 +233,7 @@ async function checkSeeTool(browser) {
         assert(errors.length === 0, `SEE tool browser errors: ${JSON.stringify(errors)}`);
         const file = path.join(toolsOutDir, `see-${width}-${colorScheme}-${offline ? 'offline' : 'online'}.png`);
         await testPage.screenshot({ path: file, fullPage: true });
-        await advanced.locator('summary').click();
+        await advanced.locator(':scope > summary').click();
         await advanced.locator('#highlighted .tok-number').first().waitFor();
         assert(await testPage.evaluate(() => document.documentElement.scrollWidth === innerWidth), 'expanded Ruby editor overflows');
         if (!offline) await testPage.screenshot({ path: path.join(toolsOutDir, `see-${width}-${colorScheme}-ruby.png`), fullPage: true });
@@ -258,12 +260,25 @@ async function checkSeeTool(browser) {
       await testPage.locator('#preset').selectOption('single');
       assert(await testPage.locator('#ruby').inputValue() === 'Radiation::SEE.sweep([])', 'GUI discarded imported Ruby');
       await testPage.locator('#regenerate').click();
-      assert((await testPage.locator('#ruby').inputValue()).includes('Radiation::SEE.point'), 'explicit regeneration failed');
+      assert((await testPage.locator('#ruby').inputValue()).includes('see.point'), 'explicit regeneration failed');
       await testPage.locator('#ruby').fill('while true; end');
       await testPage.locator('#preset').selectOption('sweep');
       assert(await testPage.locator('#ruby').inputValue() === 'while true; end', 'GUI discarded edited Ruby');
       await testPage.locator('#run').click();
       await testPage.getByText(/上限を超え|制限時間を超え/).waitFor();
+      await testPage.locator('#auto-run').check();
+      await testPage.locator('#ruby').fill('Radiation::SEE.new');
+      assert(await testPage.getByText(/^0 点。/).count() === 0, 'Ruby recalculated before the edit was committed');
+      await testPage.locator('#ruby').blur();
+      await testPage.getByText(/^0 点。/).waitFor();
+      await testPage.locator('#regenerate').click();
+      await testPage.getByText('観測して0件', { exact: true }).waitFor();
+      await testPage.locator('#preset').selectOption('single');
+      await testPage.waitForFunction(() => document.querySelectorAll('#rows tr').length === 1);
+      await testPage.locator('#ruby').fill('nil');
+      await testPage.locator('#ruby').blur();
+      await testPage.getByText(/Ruby が返した計算条件/).waitFor();
+      await testPage.locator('#auto-run').uncheck();
       assert(await testPage.evaluate(async () => {
         const { requestWorker } = await import('/tools/lib/worker-host.js');
         try {
@@ -281,6 +296,34 @@ async function checkSeeTool(browser) {
       assert(!await testPage.evaluate(() => Boolean(window.seeTool)), 'WebMCP tool survived opting out');
       await mcp.check();
       assert(await testPage.evaluate(() => Boolean(window.seeTool)), 'WebMCP did not register again');
+      const mcpSource = [
+        'Radiation::SEE.new do |see|',
+        '  see.point(energy_mev: 30, fluence_cm2: 1e7, events: 0)',
+        '  see.point(energy_mev: 60, fluence_cm2: 2e7, events: nil)',
+        'end',
+      ].join('\n');
+      const mcpResult = await testPage.evaluate(async (code) => {
+        const tool = window.seeTool;
+        if (tool.name !== 'radiation_see_run_ruby') throw new Error('incorrect WebMCP tool');
+        const unchanged = document.querySelector('#ruby').value;
+        for (const input of [{ code: '' }, { code: 'あ'.repeat(6000) }, { energy_mev: 30 }]) {
+          if (!(await tool.execute(input)).isError || document.querySelector('#ruby').value !== unchanged) {
+            throw new Error('invalid WebMCP call modified editor');
+          }
+        }
+        return tool.execute({ code });
+      }, mcpSource);
+      assert(mcpResult.structuredContent?.spec.points.length === 2, 'WebMCP did not return a sweep');
+      assert(await testPage.locator('#ruby').inputValue() === mcpSource, 'WebMCP did not update editor');
+      await testPage.locator('#highlighted .tok-keyword').first().waitFor();
+      await testPage.getByText('未評価', { exact: true }).waitFor();
+      await testPage.locator('#plot').evaluate((plot) => plot.decode());
+      assert(await testPage.evaluate(async (code) => {
+        const tool = window.seeTool;
+        const pending = tool.execute({ code });
+        document.querySelector('#webmcp').click();
+        return (await pending).isError && (await tool.execute({ code })).isError && !window.seeTool;
+      }, mcpSource), 'WebMCP did not abort safely on opt-out');
       const longSource = ('# ' + 'Ruby'.repeat(120) + '\n').repeat(12);
       await testPage.locator('#ruby').fill(longSource);
       await testPage.locator('#highlighted .tok-comment').first().waitFor();

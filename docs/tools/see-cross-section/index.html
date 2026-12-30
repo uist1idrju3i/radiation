@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>SEE 断面積と0件上限 | radiation.moe</title>
+  <title>陽子 SEE 断面積 | radiation.moe</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="/style.css">
   <link rel="stylesheet" href="/tools/lib/tools.css">
@@ -23,7 +23,7 @@
     </div>
   </header>
   <main id="main" class="shell prose" tabindex="-1">
-    <h1>SEE 断面積と0件上限</h1>
+    <h1>陽子 SEE 断面積</h1>
     <p class="intro">陽子照射のフルエンスと事象数から、デバイス当たりの単一事象効果（SEE）断面積を求めます。入力はブラウザー内で処理します。</p>
     <noscript><p>計算には JavaScript、Web Worker、WebAssembly が必要です。</p></noscript>
     <div class="tool-layout">
@@ -63,7 +63,7 @@
           </fieldset>
         </form>
         <details class="tool-advanced">
-          <summary>高度な設定（Ruby）</summary>
+          <summary class="tool-hint" aria-label="高度な設定（Ruby）" aria-describedby="ruby-tip"><svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 6-6 6 6 6m8-12 6 6-6 6m-3-14-2 16"/></svg> 高度な設定（Ruby）<span id="ruby-tip" class="tool-tip" role="tooltip">Ruby コードの編集と読み込み、WebMCP の設定を開きます。</span></summary>
           <p id="editor-description">コードを書き換えて、独自のスイープを作れます。</p>
           <label for="ruby">Ruby コード</label>
           <div class="tool-code-editor">
@@ -71,14 +71,30 @@
             <textarea class="tool-editor" id="ruby" spellcheck="false" autocapitalize="off" aria-describedby="editor-description gui-status"></textarea>
           </div>
           <div class="tool-actions">
-            <button id="copy" type="button">Ruby をコピー</button>
-            <button id="save-ruby" type="button">.rb を保存</button>
-            <label>Ruby ファイルを開く<input id="open-ruby" type="file" accept=".rb,text/plain"></label>
+            <span class="tool-hint"><button id="copy" type="button" aria-describedby="copy-tip"><svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 8h12v13H8zM16 4H4v13"/></svg> Ruby をコピー</button><span id="copy-tip" class="tool-tip" role="tooltip">エディターの Ruby コードをクリップボードにコピーします。</span></span>
+            <span class="tool-hint"><button id="save-ruby" type="button" aria-describedby="save-ruby-tip"><svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg> .rb を保存</button><span id="save-ruby-tip" class="tool-tip" role="tooltip">エディターの Ruby コードをファイルに保存します。</span></span>
+            <span class="tool-hint"><label><svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20h15l3-10H7L3 20V5h7l2 3h7"/></svg> Ruby ファイルを開く<input id="open-ruby" type="file" accept=".rb,text/plain" aria-describedby="open-ruby-tip"></label><span id="open-ruby-tip" class="tool-tip" role="tooltip">エディターの内容を選んだファイルで置き換えます。</span></span>
           </div>
+          <details>
+            <summary>Ruby のクラスとメソッド</summary>
+            <dl>
+              <dt><code>Radiation::SEE.new(confidence: 0.95)</code></dt>
+              <dd>照射条件をまとめるオブジェクトを作ります。信頼水準は0より大きく1未満です。ブロック内では <code>|see|</code> でこのオブジェクトを受け取ります。</dd>
+              <dt><code>see.point(energy_mev:, fluence_cm2:, events:)</code></dt>
+              <dd>照射点を1つ追加します。ダイに到達した陽子のエネルギーを MeV、フルエンスを cm⁻² で指定します。<code>events: 0</code> は観測して0件、<code>events: nil</code> は未評価です。2<sup>53</sup> を超える事象数は十進文字列で指定してください。</dd>
+              <dt><code>see.tilt(let_mev_cm2_mg_si:, beam_fluence_cm2:, angle_deg: 0.0)</code></dt>
+              <dd>照射点とは別に斜入射を換算します。シリコンの LET を MeV·cm²/mg、ビームフルエンスを cm⁻²、法線からの角度を度で指定します。複数回呼ぶと最後の条件を使います。</dd>
+            </dl>
+            <p>スクリプトの最後の式は <code>Radiation::SEE</code> のオブジェクトにします。入力が不正な場合は結果を返さず、画面にエラーを表示します。</p>
+          </details>
+          <span class="tool-hint"><label><input id="webmcp" type="checkbox" aria-describedby="webmcp-tip mcp-description mcp-status" disabled> <svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a4 4 0 0 0 6 1l4-4a4 4 0 0 0-6-6l-2 2m2 5a4 4 0 0 0-6-1l-4 4a4 4 0 0 0 6 6l2-2"/></svg> WebMCP を有効化する</label><span id="webmcp-tip" class="tool-tip" role="tooltip">呼び出し元による Ruby の編集と計算を許可します。</span></span>
+          <p id="mcp-description">有効にすると、呼び出し元が渡した Ruby でエディターの内容を置き換え、計算を実行します。呼び出し元にはその計算の結果だけを返します。置き換え前の Ruby や過去の結果は渡しません。</p>
+          <p id="mcp-status" role="status"></p>
         </details>
         <p id="gui-status" role="status"></p>
         <div class="tool-actions">
-          <button id="run" class="tool-primary" type="button" disabled>計算を実行</button>
+          <span class="tool-hint"><button id="run" class="tool-primary" type="button" aria-describedby="run-tip" disabled><svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg> 計算を実行</button><span id="run-tip" class="tool-tip" role="tooltip">現在の Ruby コードで断面積などを計算します。</span></span>
+          <span class="tool-hint"><label><input id="auto-run" type="checkbox" aria-describedby="auto-run-tip" disabled> <svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5M4.5 9a8 8 0 0 1 13-3l2.5 3M4 15l2.5 3a8 8 0 0 0 13-3"/></svg> 自動的に再計算</label><span id="auto-run-tip" class="tool-tip" role="tooltip">照射条件の変更や Ruby の編集確定後に計算します。</span></span>
           <button id="regenerate" type="button" hidden>照射条件から Ruby を再生成</button>
         </div>
         <p id="run-status" role="status" aria-live="polite"></p>
@@ -95,9 +111,9 @@
         <p id="tilt-result" hidden></p>
         <img class="tool-plot" id="plot" alt="照射エネルギーごとの SEE 断面積と0件上限。数値は結果表を参照。" width="720" height="420" hidden>
         <div class="tool-actions" id="exports" hidden>
-          <button id="save-svg" type="button">.drawio.svg を保存</button>
-          <button id="save-csv" type="button">.csv を保存</button>
-          <button id="save-json" type="button">.json を保存</button>
+          <span class="tool-hint"><button id="save-svg" type="button" aria-describedby="save-svg-tip"><svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg> .drawio.svg を保存</button><span id="save-svg-tip" class="tool-tip" role="tooltip">結果の図を diagrams.net で再編集できる形式で保存します。</span></span>
+          <span class="tool-hint"><button id="save-csv" type="button" aria-describedby="save-csv-tip"><svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg> .csv を保存</button><span id="save-csv-tip" class="tool-tip" role="tooltip">結果表を表計算ソフトに読み込める形式で保存します。</span></span>
+          <span class="tool-hint"><button id="save-json" type="button" aria-describedby="save-json-tip"><svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg> .json を保存</button><span id="save-json-tip" class="tool-tip" role="tooltip">照射条件と計算結果をまとめて保存します。</span></span>
         </div>
       </section>
       <section class="tool-panel tool-wide" aria-labelledby="assumptions-title">
@@ -105,8 +121,6 @@
         <p>観測して0件のときは点推定を0とし、事象が一定の断面積で独立に発生するポアソンモデルで片側上限を求めます。未評価の点には断面積も上限もありません。<a href="/guide/see-testing/">SEE 試験の条件と断面積</a>を参照してください。</p>
         <p>斜入射換算は粒子が一様な薄い平行層を貫通する近似です。法線からの角度を θ として LET を cos θ で割り、ビームフルエンスに cos θ を掛けます。この換算値をスイープには適用しません。高角度などでの制約は<a href="/guide/see-testing/#tilt-angle">斜入射の適用条件</a>を確認してください。</p>
         <p>設計に使う前に、照射条件、事象の判定基準、数値を原典で確認してください。</p>
-        <label><input id="webmcp" type="checkbox" disabled> WebMCP で1点計算を許可する</label>
-        <p id="mcp-status" role="status">有効にした場合のみ、新たに指定された条件の計算結果を呼び出し元に返します。編集した Ruby や過去の結果は渡しません。</p>
       </section>
     </div>
   </main>

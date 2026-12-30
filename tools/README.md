@@ -33,7 +33,7 @@ cargo build --manifest-path tools/Cargo.toml --locked --release --target wasm32-
 node --test tools/mruby-wasm/rad_mruby.test.mjs
 ```
 
-`Radiation::SEE.point(energy_mev:, fluence_cm2:, events:)` と `Radiation::SEE.sweep(points, confidence: 0.95)` でスイープ条件を組み立てます。事象数は非負整数または十進文字列で指定し、未観測は `nil` にします。点のないスイープには空配列を渡せます。斜入射条件には `Radiation::SEE.tilt(let_mev_cm2_mg_si:, beam_fluence_cm2:, angle_deg: 0.0)` を別に使います。最後の式が返した仕様を JSON に変換するだけで、物理量の範囲検証と計算は Rust が行います。ホストはスイープに `op: "sweep"` を加えて `rad_see_eval` に渡し、出力関数には元の仕様を渡します。斜入射の仕様には `op: "tilt"` が含まれます。
+`Radiation::SEE.new(confidence: 0.95)` にブロックを渡し、`see.point(energy_mev:, fluence_cm2:, events:)` で点を加えます。事象数は非負整数または十進文字列で指定し、未観測は `nil` にします。点を追加しなければ空のスイープになります。`see.tilt(let_mev_cm2_mg_si:, beam_fluence_cm2:, angle_deg: 0.0)` はスイープとは別の斜入射条件を設定します。最後の式が返したオブジェクトを JSON に変換し、物理量の範囲検証と計算は Rust が行います。以前の `Radiation::SEE.sweep` などが返す仕様も引き続き読み込めます。ホストはスイープに `op: "sweep"` を加えて `rad_see_eval` に渡し、出力関数には元の仕様を渡します。斜入射の仕様には `op: "tilt"` が含まれます。
 
 生成した `tools/target/mruby-wasm/rad-mruby.mjs` の既定 export で初期化します。ホストは `HEAPU8` の `_rad_input()` が示す位置に UTF-8 ソースを書き込み、`_rad_run(byteLength)` を呼びます。出力は呼び出し後の `HEAPU8` から `_rad_output()` と `_rad_output_len()` を使って読み、次の実行前にコピーします。実行ごとに VM を作り直し、状態は共有しません。
 

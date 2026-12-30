@@ -11,6 +11,7 @@ const editor = get('ruby');
 const ruby = createRubyEditor(editor, get('highlighted'));
 const points = get('points');
 const run = get('run');
+const autoRun = get('auto-run');
 const status = get('run-status');
 const presets = {
   single: [[200, '1e7', '0']],
@@ -20,6 +21,22 @@ let result;
 let running = false;
 let valid = true;
 let rubyDirty = false;
+let autoTimer;
+let recalculate = false;
+
+function cancelAutomaticRun() {
+  clearTimeout(autoTimer);
+  recalculate = false;
+}
+
+function scheduleAutomaticRun() {
+  cancelAutomaticRun();
+  if (!autoRun.checked || !valid || !caps.wasm || !caps.worker) return;
+  autoTimer = setTimeout(() => {
+    if (running) recalculate = true;
+    else calculate();
+  }, 250);
+}
 
 function updateRun() {
   run.disabled = running || !valid || !caps.wasm || !caps.worker;
@@ -86,6 +103,7 @@ function generate() {
     valid = false;
   }
   updateRun();
+  scheduleAutomaticRun();
 }
 
 function setPreset(name) {
@@ -112,6 +130,7 @@ get('add-point').addEventListener('click', () => {
 });
 
 function edited() {
+  cancelAutomaticRun();
   rubyDirty = true;
   get('regenerate').hidden = false;
   get('gui-status').textContent = '編集中の Ruby で計算します。照射条件から再生成すると、編集中のコードを置き換えます。';
@@ -119,6 +138,7 @@ function edited() {
   updateRun();
 }
 editor.addEventListener('input', edited);
+editor.addEventListener('change', scheduleAutomaticRun);
 get('regenerate').addEventListener('click', () => {
   rubyDirty = false;
   generate();
@@ -167,23 +187,34 @@ function showResult(data) {
   get('save-svg').disabled = !data?.svg;
 }
 
-run.addEventListener('click', async () => {
+async function calculate(signal) {
+  if (running || !valid || !caps.wasm || !caps.worker) return;
+  cancelAutomaticRun();
   const source = editor.value;
   running = true;
   updateRun();
   showResult(null);
   status.textContent = '計算中です。';
   try {
-    const data = await requestWorker('run', source);
+    const data = await requestWorker('run', source, undefined, signal);
+    signal?.throwIfAborted();
     ruby.showResult(source, data.highlighted);
     showResult(data);
     status.textContent = '計算が完了しました。結果は実行時の Ruby コードに対応します。';
+    return data;
   } catch (error) {
     status.textContent = error.message;
+    if (signal) throw error;
   } finally {
     running = false;
     updateRun();
+    if (recalculate) scheduleAutomaticRun();
   }
+}
+
+run.addEventListener('click', () => calculate());
+autoRun.addEventListener('change', () => {
+  if (!autoRun.checked) cancelAutomaticRun();
 });
 
 get('copy').addEventListener('click', async () => {
@@ -200,7 +231,9 @@ get('open-ruby').addEventListener('change', async (event) => {
   try {
     ruby.setSource(await readRubyFile(file));
     edited();
-    status.textContent = 'Ruby ファイルを読み込みました。コードはまだ実行していません。';
+    status.textContent = autoRun.checked ? 'Ruby ファイルを読み込みました。'
+      : 'Ruby ファイルを読み込みました。コードはまだ実行していません。';
+    scheduleAutomaticRun();
   } catch (error) {
     status.textContent = error.message;
   } finally {
@@ -217,19 +250,27 @@ get('save-json').addEventListener('click', () => {
 });
 
 const mcp = get('webmcp');
+async function runMcpRuby(source, signal) {
+  if (running) throw new Error('計算中です。完了してから再試行してください。');
+  ruby.setSource(source);
+  edited();
+  const { spec, result, tilt } = await calculate(signal);
+  return { spec, result, tilt };
+}
+
 mcp.checked = false;
 let disableMcp;
 if (caps.modelContext && caps.wasm && caps.worker) mcp.disabled = false;
 else get('mcp-status').textContent = 'このブラウザーでは WebMCP を利用できません。Ruby による計算は WebMCP を必要としません。';
 mcp.addEventListener('change', () => {
   try {
-    if (mcp.checked) disableMcp = enableSeeWebMcp(caps.modelContext);
+    if (mcp.checked) disableMcp = enableSeeWebMcp(caps.modelContext, runMcpRuby);
     else {
       disableMcp?.();
       disableMcp = undefined;
     }
     get('mcp-status').textContent = mcp.checked
-      ? '新たに指定された条件の計算結果だけを WebMCP の呼び出し元に返します。' : 'WebMCP の登録を解除しました。';
+      ? '呼び出し元が Ruby エディターの内容を置き換えて計算し、その結果を受け取れます。' : 'WebMCP の登録を解除しました。';
   } catch (error) {
     mcp.checked = false;
     get('mcp-status').textContent = error.message;
@@ -241,5 +282,7 @@ addEventListener('pagehide', () => {
   mcp.checked = false;
 });
 
+autoRun.checked = false;
+autoRun.disabled = !caps.wasm || !caps.worker;
 setPreset('single');
 if (!caps.wasm || !caps.worker) status.textContent = 'このブラウザーでは WebAssembly または Web Worker を利用できません。';
