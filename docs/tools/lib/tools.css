@@ -66,7 +66,11 @@
 .tool-panel .tool-editor, .tool-panel .tool-code {
   box-sizing: border-box;
   font: 1rem/1.5 ui-monospace, monospace;
-  white-space: pre;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  overflow-x: hidden;
+  overflow-y: auto;
+  scrollbar-width: none;
   tab-size: 2;
   scrollbar-gutter: stable;
   padding: .5rem;
@@ -74,8 +78,8 @@
   border-radius: .35rem;
   margin: 0;
 }
-.tool-panel .tool-editor { display: block; position: relative; min-height: 13rem; resize: vertical; overflow: auto; }
-.tool-panel .tool-code { position: absolute; inset: 0; overflow: hidden; pointer-events: none; background: var(--bg); }
+.tool-panel .tool-editor { display: block; position: relative; min-height: 13rem; resize: vertical; }
+.tool-panel .tool-code { position: absolute; inset: 0; pointer-events: none; background: var(--bg); }
 .tool-code code { font: inherit; }
 .tool-panel .tool-editor-overlay { color: transparent; caret-color: var(--text); background: transparent; }
 .tool-editor-overlay::selection { color: transparent; background: color-mix(in srgb, var(--accent) 30%, transparent); }

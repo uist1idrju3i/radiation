@@ -7,7 +7,6 @@ export function createRubyEditor(input, highlighted) {
 
   function syncScroll() {
     backdrop.scrollTop = input.scrollTop;
-    backdrop.scrollLeft = input.scrollLeft;
   }
 
   function paint(source, markup) {

@@ -281,6 +281,17 @@ async function checkSeeTool(browser) {
       assert(!await testPage.evaluate(() => Boolean(window.seeTool)), 'WebMCP tool survived opting out');
       await mcp.check();
       assert(await testPage.evaluate(() => Boolean(window.seeTool)), 'WebMCP did not register again');
+      const longSource = ('# ' + 'Ruby'.repeat(120) + '\n').repeat(12);
+      await testPage.locator('#ruby').fill(longSource);
+      await testPage.locator('#highlighted .tok-comment').first().waitFor();
+      assert(await testPage.evaluate(async () => {
+        const input = document.querySelector('#ruby');
+        const backdrop = document.querySelector('#highlighted').parentElement;
+        input.scrollTop = input.scrollHeight;
+        await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+        return input.scrollTop > 0 && Math.abs(input.scrollTop - backdrop.scrollTop) <= 1
+          && input.scrollWidth === input.clientWidth && backdrop.scrollWidth === backdrop.clientWidth;
+      }), 'wrapped Ruby and its highlighting drift at the bottom of the editor');
       assert((await testPage.evaluate(() => window.cspViolations)).length === 0 && errors.length === 0,
         `SEE tool browser errors after editing: ${JSON.stringify(errors)}`);
     } finally {

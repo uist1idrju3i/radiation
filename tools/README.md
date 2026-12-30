@@ -1,6 +1,6 @@
 # 技術ツールの計算基盤
 
-ここは開発用の Cargo workspace です。`docs/` に資材を追加しないため、まだサイトでは実行できません。GUI、WebMCP、公開時の CSP・Service Worker の検証は別の段階です。
+ここは開発用の Cargo workspace です。公開サイトの SEE ツールは、`scripts/build-tools.sh` が `docs/tools/lib/wasm/` に生成する WASM を使います。
 
 ## 数値の扱い
 
@@ -42,3 +42,18 @@ node --test tools/mruby-wasm/rad_mruby.test.mjs
 ## 検証
 
 `cargo fmt --all -- --check`、`cargo clippy --workspace --all-targets -- -D warnings`、`cargo test --workspace` を実行します。上記の WASM ビルド後に `python3 checks/verify_wasm.py` で実際の WASM、包絡、CSV、SVG の構造を検査します。Node.js は検査での WASM 実行にだけ使います。
+
+### 形式検証
+
+`tools/` で次を実行します。CI でも同じ検証を実行します。
+
+```sh
+cargo install --locked kani-verifier --version 0.69.0
+cargo kani setup
+cargo kani --workspace -Z stubbing
+gappa proofs/see-division.g
+```
+
+- Kani は全 binary64 入力について各物理量のコンストラクターが受理する範囲と、妥当な照射条件で未評価の観測に推定値が付かないことを検査します。0件上限は4つの信頼水準とフルエンス 1・2 cm⁻²、観測ありの断面積は事象数 1〜256 とフルエンス 1・2 cm⁻² を検査します。斜入射では正で1以下の余弦を仮定し、限定した入力で除算と積の結果を検査します。三角関数自体の証明ではありません。
+- Gappa はフルエンス `[2^-20, 2^67]`、binary64 に変換済みの事象数 `[1, 2^64]`、0件上限の分子 `[0.5, 5]` について、最近接・偶数丸めでの除算結果が正の有限値となり、相対丸め誤差が `2^-53` 以下であることを検査します。整数から binary64 への変換、分子の対数、物理モデルの妥当性、配布 WASM と Rust ソースの等価性は証明の対象外です。
+- 正の有限フルエンスでも、除算結果がオーバーフローしたり丸めでゼロになったりする場合があります。実装はそのとき値でなくエラーを返します。Kani が未評価と区別する0件分岐で保持するのは上限と信頼水準で、点推定の0は出力への変換時に付けます。
