@@ -63,13 +63,18 @@
     <section>
       <h2 id="mission-count">任務・機器の判断には何を渡すか</h2>
       <p>平均率と短時間の太陽粒子事象に対する率は分け、評価した動作モードと滞在時間、部品数、断面積が部品当たりかビット当たりかを添えます。独立な事象をポアソン過程と近似できる場合、期待件数 λ に対し1件以上の確率は 1 − exp(−λ) です。相関のある同時事象や、機器の停止確率に読み替えることはできません。停止や復帰時間の評価は<a href="/guide/see-mitigation/">回路とシステムでの SEE 対策</a>で扱います。</p>
+      <p>粒子環境と部品の動作モードのどちらかが変わる時点で、任務を区切ります。各区間で、フラックスとそのモードの断面積から率を求め、区間の長さを掛けて期待件数を足します。期間フルエンスを入力に使うときは、時間をもう一度掛けません。強い粒子環境と特定の動作モードが同じ時間帯に重なると、任務全体の平均フラックスとそのモードの平均稼働割合だけでは、その重なりを反映できません<a id="cite-2a" href="#source-2" aria-label="出典 2a">[2a]</a>。</p>
+      <figure class="guide-diagram">
+        <img src="/see-mission-mode-exposure.drawio.svg" alt="粒子環境と部品の動作モードの変わり目で任務を区切り、区間ごとの期待件数を足す。" width="420" height="413" loading="lazy">
+        <figcaption>模式図。区間は計算手順を示す例です。未評価のモードを期待件数ゼロとして扱いません。</figcaption>
+      </figure>
     </section>
     <p><a href="/guide/">技術解説の目次に戻る</a></p>
     <section class="citations" aria-labelledby="sources">
       <h2 id="sources">出典</h2>
       <ol>
         <li id="source-1"><a href="https://sma.jaxa.jp/techdoc.html">JAXA JERG-2-141（2010年制定、通知1）</a>。§9.4.4、§9.6 d（2026年12月21日確認）。 <a href="#cite-1" aria-label="出典 1 の引用箇所 1 へ戻る">引用箇所へ戻る</a></li>
-        <li id="source-2"><a href="https://sma.jaxa.jp/techdoc.html">JAXA JERG-2-143A（2023年A改定）</a>。§2.5.2–3・図2.5-1、§2.5.5（2026年12月21日確認）。 <a href="#cite-2" aria-label="出典 2 の引用箇所 1 へ戻る">引用箇所へ戻る</a></li>
+        <li id="source-2"><a href="https://sma.jaxa.jp/techdoc.html">JAXA JERG-2-143A（2023年A改定）</a>。§2.5.2–3・図2.5-1、§2.5.5（2026年12月21日確認）。 <a href="#cite-2" aria-label="出典 2 の引用箇所 1 へ戻る">引用箇所へ戻る</a> ／ <a href="#cite-2a" aria-label="出典 2a の引用箇所へ戻る">引用箇所 2a へ戻る</a></li>
         <li id="source-3"><a href="https://ecss.nl/standard/ecss-e-st-10-12c-methods-for-the-calculation-of-radiation-received-and-its-effects-and-a-policy-for-design-margins/">ECSS-E-ST-10-12C（2008年、訂正1：2017年）</a>。§9.5.1–3（2026年12月21日確認）。 <a href="#cite-3a" aria-label="出典 3 の引用箇所 1 へ戻る">引用箇所1へ戻る</a> ／ <a href="#cite-3b" aria-label="出典 3 の引用箇所 2 へ戻る">引用箇所2へ戻る</a></li>
       </ol>
     </section>

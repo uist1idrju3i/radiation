@@ -70,6 +70,7 @@
             <li><a href="#mcu">MCU</a></li>
             <li><a href="#mbu">MBU</a></li>
             <li><a href="#set">SET</a></li>
+            <li><a href="#sefi">単一イベント機能中断（SEFI）</a></li>
             <li><a href="#sel">SEL</a></li>
             <li><a href="#availability">可用性</a></li>
             <li><a href="#seb">SEB</a></li>
@@ -268,6 +269,10 @@
       <h3 id="set">SET（Single-Event Transient）</h3>
       <p>シングルイベント過渡現象。粒子の入射で一時的な信号パルスが生じ、伝搬や取り込みによって誤動作につながる場合があります。</p>
       <p class="source"><a id="cite-25" href="#source-25" aria-label="出典 25">[25]</a></p>
+      <h3 id="sefi">単一イベント機能中断（Single Event Functional Interrupt、SEFI）</h3>
+      <p>単一粒子の入射をきっかけに、部品の機能が中断する現象です。復帰にリセットや再初期化、電源の再投入が必要な場合があります。反転したビットの数とは別に、失われた機能、復帰操作とその結果を記録します。</p>
+      <p class="source"><a id="cite-45" href="#source-45" aria-label="出典 45">[45]</a></p>
+      <p><a href="/guide/see/#non-destructive">SEE で起きる現象</a>と<a href="/guide/see-testing/#event-counting">試験での数え方</a>を参照してください。</p>
       <h3 id="sel">SEL（Single-Event Latch-up）</h3>
       <p>シングルイベントラッチアップ。素子内の寄生構造が導通し、過電流が持続します。破壊につながる場合がありますが、現象そのものを破壊と同一視しません。</p>
       <p class="source"><a id="cite-26" href="#source-26" aria-label="出典 26">[26]</a></p>
@@ -395,6 +400,7 @@
         <li id="source-42"><a href="https://doi.org/10.1109/JRPROC.1952.274045">W. N. Papian, A Coincident-Current Magnetic Memory Cell for the Storage of Digital Information</a>（1952年、公開抄録）。 <a href="#cite-42" aria-label="出典 42 の引用箇所へ戻る">引用箇所へ戻る</a></li>
         <li id="source-43"><a href="https://ntrs.nasa.gov/citations/19670019422">W. H. Kohl ほか、The requirements placed on electron tubes for space applications</a>（1967年、NASA TN D-3733）、環境条件の節。 <a href="#cite-43" aria-label="出典 43 の引用箇所へ戻る">引用箇所へ戻る</a></li>
         <li id="source-44"><a href="https://doi.org/10.1109/23.101205">A. H. Johnston、B. W. Hughlock、Latchup in CMOS from single particles</a>（1990年、公開抄録）。 <a href="#cite-44" aria-label="出典 44 の引用箇所へ戻る">引用箇所へ戻る</a></li>
+        <li id="source-45">ESA、<a href="https://escies.org/specification/listpubspecs?family=1&amp;pubcode=1">ESCC 25100（Issue 2、2014年）</a>。§3.1、§4.2–4.3（2026年12月30日確認）。 <a href="#cite-45" aria-label="出典 45 の引用箇所へ戻る">引用箇所へ戻る</a></li>
       </ol>
       <p>部品とメモリの種類の公開資料（[32]〜[44]）は2026年12月20日に確認しました。</p>
     </section>

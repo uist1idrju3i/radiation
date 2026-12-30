@@ -50,6 +50,7 @@
         <img src="/tid-eldrs.drawio.svg" width="420" height="548" alt="同じ吸収線量で比べると、一部のリニア・バイポーラ集積回路では、低線量率で照射したほうが電気的特性の劣化が大きくなります。図は酸化膜内の再結合と界面準位が増える過程も示します。" loading="lazy">
         <figcaption>低線量率増速劣化（ELDRS）の模式図。曲線は測定値ではありません。</figcaption>
       </figure>
+      <p>図に水素関連反応を示したのは、一部のリニア・バイポーラ回路で、封止内の分子状水素が線量率に対する応答に影響した実験例があるためです<a id="cite-10" href="#source-10" aria-label="出典 10">[10]</a>。界面準位が増える経路の一例として、<a href="/guide/tid/#conditions">線量率とバイアスで応答が変わる理由</a>で説明します。</p>
       <h3 id="bias-temperature">照射中の温度と通電状態</h3>
       <p>MOS 素子では、酸化膜内の電界で電荷の捕まり方が変わり、温度で捕まった電荷の回復の速さも変わります。通電時でも、待機と動作では端子電圧やデューティ比が異なります。非通電も、端子短絡・接地と、端子が浮いた状態を区別します。ESCC 22900 Issue 6 は、MOSFET のゲートなどを対象に、別の指定がなければ最も劣化するバイアスを求めます。照射時の周囲温度は 20 ± 10 °C、照射中の変動は ±3 °C 以内とし、電気測定時の温度は別に指定します<a id="cite-1e" href="#source-1" aria-label="出典 1e">[1e]</a><a id="cite-7a" href="#source-7" aria-label="出典 7a">[7a]</a>。</p>
       <p>McClure らは、同じ日付コードの負電圧レギュレータ LT1185CT をコバルト60で照射しました。低線量率の通電群は入力 −6.5 V、出力 −5.0 V、負荷電流 100 mA、無バイアス群は全端子を短絡しました。無バイアス群の最大出力電流はより大きく低下し、図10では 30 krad(Si)（300 Gy(Si)）の照射後に出力が得られませんでした。これはその部品・試験条件での比較です。別の部品や別の電気特性で非通電のほうが厳しいとは限りません<a id="cite-8" href="#source-8" aria-label="出典 8">[8]</a>。</p>
@@ -102,6 +103,7 @@
         <li id="source-7">JAXA JERG-2-143A §1.4.1 (15)・§2.3.3 (1)、McWhorter ほか <a href="https://www.osti.gov/biblio/6713271">Modeling the Anneal of Radiation-Induced Trapped Holes in a Varying Thermal Environment</a>（1990年、§I、図5・9）。 <a href="#cite-7a" aria-label="出典 7a の引用箇所へ戻る">引用箇所 a へ戻る</a> <a href="#cite-7b" aria-label="出典 7b の引用箇所へ戻る">b</a></li>
         <li id="source-8">McClure ほか <a href="https://doi.org/10.1109/REDW.2000.896278">Dose Rate and Bias Dependency of Total Dose Sensitivity of Low Dropout Voltage Regulators</a>（2000年、§III・§IV.E、表I・II、図10）。 <a href="#cite-8" aria-label="出典 8 の引用箇所へ戻る">引用箇所へ戻る</a></li>
         <li id="source-9">Casey ほか、NASA <a href="https://ntrs.nasa.gov/citations/20200001449">RH1021BMH-10 Precision 10 V Reference Total Ionizing Dose Test Report</a>（2019年、§4.1、表2、§7–8）。 <a href="#cite-9" aria-label="出典 9 の引用箇所へ戻る">引用箇所へ戻る</a></li>
+        <li id="source-10">R. Pease ほか、<a href="https://ntrs.nasa.gov/citations/20210002160">Understanding how molecular hydrogen impacts the total dose and dose rate response of linear bipolar circuits</a>（NASA NTRS 20210002160）。公開抄録、分子状水素と線量率応答の実験（2026年12月30日確認）。 <a href="#cite-10" aria-label="出典 10 の引用箇所へ戻る">引用箇所へ戻る</a></li>
       </ol>
     </section>
   </main>

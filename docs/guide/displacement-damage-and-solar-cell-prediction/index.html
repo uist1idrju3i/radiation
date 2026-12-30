@@ -26,9 +26,10 @@
     <section>
       <h2 id="inputs">計算はどの位置・材料から始まるか</h2>
       <p>地磁気による遮蔽と機体・カバーによる輸送を反映した、部品位置での粒子別の微分フルエンスを使います。エネルギー帯、方向、粒子種、評価材料を記録します。セル前面のカバーで減速した後と背面から入射した後のスペクトルは別に求めます。JERG-2-141 §9.6 f–g の仕様書への記載は必要に応じたもので、採用素子の個別評価を代替しません<a id="cite-1a" href="#source-1" aria-label="出典 1a">[1a]</a>。</p>
+      <p>この節の図では、遮蔽後の粒子スペクトルから換算を経て照射曲線を参照するまでの流れを示します。換算の係数や照射曲線の横軸は<a href="#solar-cells">太陽電池の RDC 法と DDD 法の比較</a>で確認できます。</p>
       <figure class="guide-diagram">
         <img src="/displacement-prediction-flow.drawio.svg" width="392" height="312" alt="遮蔽後の粒子スペクトルを等価フルエンスまたは変位損傷線量に換算し、それぞれに対応する照射曲線で特性を読む。">
-        <figcaption>遮蔽後の粒子スペクトルを等価フルエンスまたは変位損傷線量に換算し、それぞれに対応する照射曲線で特性を読む。 矢印や図形の大きさは測定値を表しません。</figcaption>
+        <figcaption>模式図。評価点の粒子スペクトルから、換算と照射曲線の照合を経てセル特性を見積もるまでの全体像です。</figcaption>
       </figure>
     </section>
     <section>
@@ -55,7 +56,7 @@
       <p>143A は採用セルに相対損傷係数（Relative Damage Coefficient、RDC）法か DDD 法を使うよう求めています。RDC 法は採用セルの照射データから、粒子とエネルギーごとの損傷を基準照射に対する等価フルエンスへ換算します。基準と換算の定義が異なる値は分けて扱います。DDD 法は NIEL で換算した線量と、同じセルの照射データで求めた応答曲線から特性を読みます<a id="cite-2b" href="#source-2" aria-label="出典 2b">[2b]</a>。JERG-2-141 の試験データがない場合の等価仮定は Si・GaAs の指定条件に限り、背面無限遮蔽を仮定したモデルではその仮定を報告し、パネルの背面入射は別途評価します<a id="cite-1c" href="#source-1" aria-label="出典 1c">[1c]</a>。カバーの透過率、温度、配線の影響は、セルの残存率と分けて<a href="/guide/solar-cell-radiation-degradation/">寿命末期の電力評価</a>へ渡します。</p>
       <figure class="guide-diagram">
         <img src="/solar-cell-rdc-ddd.drawio.svg" alt="セル位置の粒子スペクトルを、RDC 法では等価フルエンスに、DDD 法では変位損傷線量に換算する。" width="420" height="509" loading="lazy">
-        <figcaption>模式図。各方式で求めた量を、同じ換算基準で作成した採用セルの照射応答曲線と照合します。</figcaption>
+        <figcaption>模式図。相対損傷係数を使う RDC 法では等価フルエンス、NIEL を使う DDD 法では変位損傷線量を求めます。採用セルの照射応答曲線を使うときは、換算基準と、横軸に使う量をそろえます。</figcaption>
       </figure>
     </section>
     <p><a href="/guide/">技術解説の目次に戻る</a></p>
